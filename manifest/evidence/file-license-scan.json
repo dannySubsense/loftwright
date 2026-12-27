@@ -1,0 +1,6087 @@
+{
+ "freecad.ship": [
+  {
+   "path": ".gitignore",
+   "sha256": "39601d63f948721eebcd131bb3d8f8ac2de015573b68f46c57197b423fc4eb1a",
+   "bytes": 1106,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": ".travis.yml",
+   "sha256": "79aa1de773474b46750dd4dfea23b0f5d4149beff48e23d47787642f84890434",
+   "bytes": 693,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "CMakeLists.txt",
+   "sha256": "edc497859c6cb019bf0a8bfdeb5f3c43d80c37ec74614f0c966010066661d14b",
+   "bytes": 4755,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "LICENSE",
+   "sha256": "5525fbd0911b8dcbdc6f0c081ac27fd55b75d6d261c62fa05b9bdc0b72b481f6",
+   "bytes": 26462,
+   "binary": false
+  },
+  {
+   "path": "MANIFEST.in",
+   "sha256": "ee2c832ec5de8cc78b16e2e10a8cb6c7068ab0830029272dcee68b108c40d281",
+   "bytes": 87,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "README.md",
+   "sha256": "59561c4d580fb7daaf5d23c3ba82425fc9c1d19aed1b181f4f323351ad04b974",
+   "bytes": 6854,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/Instance.py",
+   "sha256": "a25f3c7b2331307f41a3228de60576c23f63fb9aa021d89ce73a8d1b0c38afa7",
+   "bytes": 13843,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/Ship.py",
+   "sha256": "4a4881c198da5aaa5a1e1c231c557dafe6f930a44d75c808c29b255f3c6665d5",
+   "bytes": 2270,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2015 Jose Luis Cercos Pita <jlcercos@gmail.com>         *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/ShipGui.py",
+   "sha256": "514b007328ff0e1bbd6dbf0bc80d75b0421d09c2120a12efeac690fd26a76c9e",
+   "bytes": 11832,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/TankInstance.py",
+   "sha256": "0bcf7e2cb0531a8585fa227d7e23f228924ed713bf00e4bfbf9965f518174d99",
+   "bytes": 12337,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/WeightInstance.py",
+   "sha256": "1549e5d2cfeccdc6ff0329fc76d8aaaf82e796876c20984d9aba7f1e6ecb874c",
+   "bytes": 14841,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/__init__.py",
+   "sha256": "2736ff45f82f5c2ae6fd243801f786562d4ddfa6326f19cce66a72c6b9e28602",
+   "bytes": 33,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/init_gui.py",
+   "sha256": "c50eb8aa4448d4f94aecab933b1ad0de8cc02e0e2f12c07a8d1e90f2fc1e4895",
+   "bytes": 4403,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceAmadeo/Amadeo.py",
+   "sha256": "29bd026d61f27b2ab113c61c6c12a7cfc783f64211b3ccfc0b77f03513de32e2",
+   "bytes": 5489,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "# *   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "# *   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "# *   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "# *   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "# *   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "# *   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceAmadeo/PlotAux.py",
+   "sha256": "0753fce49d50946d7990b0cb41c0425fbdde9c0b860152a05eb240f632001cdb",
+   "bytes": 9331,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceAmadeo/TaskPanel.py",
+   "sha256": "d758f7bc4db89052a55ae3bbbc6e3154612ffa22aeea1376c7153d1b4cf250a4",
+   "bytes": 10324,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceAmadeo/__init__.py",
+   "sha256": "92600a468d36f04df0434440436fb499294889c27795e0f72a0c2d4056cb844e",
+   "bytes": 1683,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceBlountFox/BlountFox.py",
+   "sha256": "472098cfe90075c4ab56652a1491081bbe2fe30dae6f78f3e488d2400215931a",
+   "bytes": 9958,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "# *   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "# *   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "# *   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "# *   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "# *   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "# *   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceBlountFox/PlotAux.py",
+   "sha256": "7789cec073227473b043d3f9fb02f0756d2905c0fff69dd34ac94247583fb825",
+   "bytes": 13004,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceBlountFox/TaskPanel.py",
+   "sha256": "4365b3d68aea7ff2f4a509aad02e6870b2ba8e5903e802b22ca8eed5b5a18160",
+   "bytes": 8632,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceBlountFox/__init__.py",
+   "sha256": "92600a468d36f04df0434440436fb499294889c27795e0f72a0c2d4056cb844e",
+   "bytes": 1683,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceHoltrop/Holtrop.py",
+   "sha256": "15e81a141d1c23c6543fd78a7dbe9e90c0959f208b7b899a0df5e8654efac972",
+   "bytes": 9967,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "# *   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "# *   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "# *   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "# *   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "# *   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "# *   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceHoltrop/PlotAux.py",
+   "sha256": "ba70b7262719e04bd7d60104832a6d38b47323661e00cbac75d81b9fddee034a",
+   "bytes": 11454,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceHoltrop/TaskPanel.py",
+   "sha256": "bf71314f3d95cb6cda9f54fe878deb3995d397e773caf93115c095ffaca3a723",
+   "bytes": 12924,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceHoltrop/__init__.py",
+   "sha256": "92600a468d36f04df0434440436fb499294889c27795e0f72a0c2d4056cb844e",
+   "bytes": 1683,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceSavitsky/PlotAux.py",
+   "sha256": "f4b31b97d5cdd97752675882d652dd37afdb80f2640b4ccce8ee81fe263135e6",
+   "bytes": 12108,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceSavitsky/Savitsky.py",
+   "sha256": "efdaed58e3dc00a410732d1c16f44eb25d8f71748b7e0693da4ed409c2f43d89",
+   "bytes": 9159,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "# *   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "# *   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "# *   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "# *   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "# *   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "# *   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceSavitsky/TaskPanel.py",
+   "sha256": "306588f35052bb2e20e6a207e23b95d25346bbb166df4b8b0400554fdf90bf66",
+   "bytes": 8359,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resistanceSavitsky/__init__.py",
+   "sha256": "92600a468d36f04df0434440436fb499294889c27795e0f72a0c2d4056cb844e",
+   "bytes": 1683,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/Ship.qrc",
+   "sha256": "00b1017119a28fbd973266d477c21d7ce511980d37c3c4e44a9a09ef672699a3",
+   "bytes": 3440,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/examples/s60.fcstd",
+   "sha256": "8af4b8bae4da380faaf0513bfa0bb3e032824cd4d1451a65820723af619b5297",
+   "bytes": 140452,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/examples/s60_katamaran.fcstd",
+   "sha256": "9fe0bfab4cee0bd998b90e9d5224ac7a583ba1901828645d747b728c5a53b784",
+   "bytes": 270031,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/examples/wigley.fcstd",
+   "sha256": "cf4c9dbd241e0422f79a3a15f732ba50f866712d4af113f8f48fc1d9b64ae24c",
+   "bytes": 129681,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/examples/wigley_katamaran.fcstd",
+   "sha256": "addaae8f5644b36624fea7cd147da718353da4f119fd75e9670c0cda946f5233",
+   "bytes": 255420,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/icons/Resistance_Amadeo.svg",
+   "sha256": "517b1e2bf2df6b96988f4c6919c3cd31cbf3dd394fa76845bf89c6e609ed11a9",
+   "bytes": 20474,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 429,
+     "text": "rdf:resource=\"http://purl.org/dc/dcmitype/StillImage\" /><dc:title /><dc:creator><cc:Agent><dc:title>[Cercos-Pita J.L]</dc:title></cc:Agent></dc:creator><dc:title>Ship_AreaCurve</dc:title><dc:date>2014-02-18</dc:date><dc:relation>https://wiki.freecad.org/index.php?title=Artwork</dc:relation><dc:publi"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Resistance_BlountFox.svg",
+   "sha256": "ef42334e18e07c1251b60378cf0eddbbc0940a66007df32f8a4c2c89d0df2345",
+   "bytes": 18721,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 454,
+     "text": "rdf:resource=\"http://purl.org/dc/dcmitype/StillImage\" /><dc:title /><dc:creator><cc:Agent><dc:title>[Cercos-Pita J.L]</dc:title></cc:Agent></dc:creator><dc:title>Ship_AreaCurve</dc:title><dc:date>2014-02-18</dc:date><dc:relation>https://wiki.freecad.org/index.php?title=Artwork</dc:relation><dc:publi"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Resistance_Holtrop.svg",
+   "sha256": "2976d34adf49604822c2191cfa41177171fa523b62eed87886aa56a22336b1d5",
+   "bytes": 20475,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 429,
+     "text": "rdf:resource=\"http://purl.org/dc/dcmitype/StillImage\" /><dc:title /><dc:creator><cc:Agent><dc:title>[Cercos-Pita J.L]</dc:title></cc:Agent></dc:creator><dc:title>Ship_AreaCurve</dc:title><dc:date>2014-02-18</dc:date><dc:relation>https://wiki.freecad.org/index.php?title=Artwork</dc:relation><dc:publi"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Resistance_Savitsky.svg",
+   "sha256": "715b7c628617d8d5fd78229fd3c8e25576375be9ca7eb6dd329a28fefd3a529a",
+   "bytes": 19550,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 454,
+     "text": "rdf:resource=\"http://purl.org/dc/dcmitype/StillImage\" /><dc:title /><dc:creator><cc:Agent><dc:title>[Cercos-Pita J.L]</dc:title></cc:Agent></dc:creator><dc:title>Ship_AreaCurve</dc:title><dc:date>2014-02-18</dc:date><dc:relation>https://wiki.freecad.org/index.php?title=Artwork</dc:relation><dc:publi"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Seakeeping_RAOs.svg",
+   "sha256": "b01a8ee85587075e8cd4700f9184817032783cb8a1164dbf2da4d65b37c440de",
+   "bytes": 28306,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 369,
+     "text": "<cc:license>https://www.gnu.org/copyleft/lesser.html</cc:license>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Seakeeping_SetMesh.svg",
+   "sha256": "6e510a30f049823d19b121cbc596df0e9505f580d3a59f868dac8823136e60df",
+   "bytes": 24487,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 360,
+     "text": "<cc:license>https://www.gnu.org/copyleft/lesser.html</cc:license>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Ship_AreaCurve.svg",
+   "sha256": "f4ca20ca9837ddb43e6a942c4f2846dd76f1672ccd37e5b82aaa31a0a10d242e",
+   "bytes": 13286,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 118,
+     "text": "<cc:license>https://www.gnu.org/copyleft/lesser.html</cc:license>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Ship_CapacityCurve.svg",
+   "sha256": "f3e38accb59e81968ca4688ca665d0ef36b48f336eac75ee8231e84b7670245b",
+   "bytes": 28286,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 204,
+     "text": "<cc:license>https://www.gnu.org/copyleft/lesser.html</cc:license>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Ship_GZ.svg",
+   "sha256": "533ee6046db4a5673ba57f67aea700810a56964e770bcaf86d9bed0642ac35d9",
+   "bytes": 40000,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 295,
+     "text": "<cc:license>https://www.gnu.org/copyleft/lesser.html</cc:license>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Ship_Hydrostatics.svg",
+   "sha256": "d895e8eb95c82509a2e04057520f74a6c3fa5241b71876d1ffaaa494e0231239",
+   "bytes": 26894,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 200,
+     "text": "<cc:license>https://www.gnu.org/copyleft/lesser.html</cc:license>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Ship_Instance.svg",
+   "sha256": "4f09da1ab3f74afe262fce3c458c041e4c114b451ccda0a8a598fec5a17ca5e5",
+   "bytes": 16531,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 103,
+     "text": "<cc:license>https://www.gnu.org/copyleft/lesser.html</cc:license>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Ship_Load.svg",
+   "sha256": "7adca852aef94c28f0afeee09965a45d66114af405c392c01a482f86cc203147",
+   "bytes": 31888,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 138,
+     "text": "<cc:license>https://www.gnu.org/copyleft/lesser.html</cc:license>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Ship_LoadCondition.svg",
+   "sha256": "f2ff1b988badca858a0d77faaf4baded65e2d475ac18b6e08214a001531ded81",
+   "bytes": 19334,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 134,
+     "text": "<cc:license rdf:resource=\"https://www.gnu.org/licenses/lgpl-3.0.en.html\"/>"
+    },
+    {
+     "line": 160,
+     "text": "<cc:License rdf:about=\"http://creativecommons.org/licenses/by-sa/3.0/\">"
+    },
+    {
+     "line": 167,
+     "text": "</cc:License>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Ship_Logo.svg",
+   "sha256": "661d42d7189e6c5fbefb38550b876019e4a701a5b710c02b12ac1109739c8090",
+   "bytes": 20979,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 118,
+     "text": "<cc:license>https://www.gnu.org/copyleft/lesser.html</cc:license>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Ship_Module.svg",
+   "sha256": "b2a6efc0fb5fb43872d76fc04d59d2f2916aa4e7acacd6a64201e16b31be8504",
+   "bytes": 20979,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 118,
+     "text": "<cc:license>https://www.gnu.org/copyleft/lesser.html</cc:license>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Ship_SinkAndTrim.svg",
+   "sha256": "00494700e4d569011c4f2168ada0f6c699a150a24479fa71bb50560f2b80be9b",
+   "bytes": 42348,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1202,
+     "text": "<cc:license"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Ship_Tank.svg",
+   "sha256": "e5e125be7f1cc5635a8689ec9f9d9b7f341bda330db5f4ea690f71fd9c0e868f",
+   "bytes": 25308,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 193,
+     "text": "<cc:license>https://www.gnu.org/copyleft/lesser.html</cc:license>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Ship_Weight.svg",
+   "sha256": "fa738f3e7c78328bfeac7531cfa4851139964f2a21f1ceb5c218a9c6c7e53b4b",
+   "bytes": 17611,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 145,
+     "text": "<cc:license>https://www.gnu.org/copyleft/lesser.html</cc:license>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/icons/Ship_Workbench.svg",
+   "sha256": "8368f9aa07cd0313c6f657939317cf542ff0355f2e020c6ccffdaf65f589f5eb",
+   "bytes": 20979,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 118,
+     "text": "<cc:license>https://www.gnu.org/copyleft/lesser.html</cc:license>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/translations/README.md",
+   "sha256": "9458e2ddac89b01b447f37a882880af877bb1f9feb5d63a671abe0893ba63c33",
+   "bytes": 3764,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship.ts",
+   "sha256": "2b3c906f50a1905943210854885fa16b15832e8e709e4dd5754789ca6ac1ac3e",
+   "bytes": 60670,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_af.qm",
+   "sha256": "3a5712e0ece8eee596d623183f3ca645196256e3789601993cc6c1c3c1bef23c",
+   "bytes": 167,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_af.ts",
+   "sha256": "170777bab7877cb43ac256fd86b7533927ae58d915d1350ff53335ee290245bf",
+   "bytes": 70244,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_ar.qm",
+   "sha256": "8b4a6d802305324ec2ad391515b551f6e9a6396990869cbcdb092fe1a6b7f966",
+   "bytes": 3714,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_ar.ts",
+   "sha256": "47cde3d1c0110a333661f9d02472f8270156f5e6540ebdca83ddf5c78646b8f3",
+   "bytes": 70345,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_be.qm",
+   "sha256": "544410b3f50d18e9e041922f5b0e82ca0f5a8eb620ccfc4cb8efe4c1815b2426",
+   "bytes": 6224,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_be.ts",
+   "sha256": "17d00c7bc0f76199a7e4e7f171f642c4b420ba513b467dc1145d5617c29bdec7",
+   "bytes": 71160,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_bg.qm",
+   "sha256": "fd2fb2b335a3f0680593b7fdaed5472073975869bda09955281d1e1f1fc5692e",
+   "bytes": 653,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_bg.ts",
+   "sha256": "5bf7bfbbb876e9790688f4509aaec027793e1e7e639ec25d7b69bcce1a35ade7",
+   "bytes": 70277,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_ca.qm",
+   "sha256": "016e60754c6d85d02e39e44a8815ab93eae9f136ae717fd91ff40d751221011e",
+   "bytes": 6403,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_ca.ts",
+   "sha256": "f6d71f1430019e0f1bc320b8ca76c893fda017214847eccd9825e23001a246ef",
+   "bytes": 70012,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_cs.qm",
+   "sha256": "7b852272c4576485f0bc2ff00cda2bc9fefe72af353d47de371e89dd7e51116f",
+   "bytes": 5867,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_cs.ts",
+   "sha256": "2a9497af22adbc514325945ef78ea93d4bf4f91aefb701e5f27a1da3424b5246",
+   "bytes": 69792,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_da.qm",
+   "sha256": "d6cc6bffd2a2aa8f03386a886dadf1b2f739c68e2928603b7beecfc0e4a7c195",
+   "bytes": 266,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_da.ts",
+   "sha256": "e6132bb60c0e0e9018390a8fc56960908ee5e421dfa498bb97d12207850504aa",
+   "bytes": 70219,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_de.qm",
+   "sha256": "738848ff28abe165f0f6a5e45a3c145ac84e915afeb16465410a47e64a70ce51",
+   "bytes": 9332,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_de.ts",
+   "sha256": "2293ef08193dac1c1baee824ef8fa16a7cd27a77e39ed3a3d2c2f32169bd7d23",
+   "bytes": 69394,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1237,
+     "text": "<translation>Boolesche Operation ist fehlgeschlagen beim Versuch die Unterwasser Seite zu erhalten. Das Tool versucht es nochmals mit einer leicht Verschiebung der freien Oberfläche</translation>"
+    },
+    {
+     "line": 1318,
+     "text": "<translation>Winkel [deg] mit GZ-Kurvenwerkzeug ausgewählt</translation>"
+    },
+    {
+     "line": 1323,
+     "text": "<translation>Anzahl von Punkten mit GZ-Kurvenwerkzeug ausgewählt</translation>"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_el.qm",
+   "sha256": "fc555838413c4eade94af0a6ab61a50f62b4b68902a88d27085c11912c896c21",
+   "bytes": 8892,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_el.ts",
+   "sha256": "bcec4d4835914571ab08c5be9ac5a345b2df98f43e185743ed0adbc160e39adc",
+   "bytes": 72140,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_es-AR.qm",
+   "sha256": "73c39562ea4561e28d4cab021e140c515e974d770a9cbaadd036af4adf29eac5",
+   "bytes": 43127,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_es-AR.ts",
+   "sha256": "3331f80f251e9054eaa692a6a5ac0aaf89d2497b8bb7fb0024b59697586a81f9",
+   "bytes": 67231,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_es-ES.qm",
+   "sha256": "760862060ced1b9697e4dc76c9bd854f0ba7c4abd23c6206d4659e552f484e1b",
+   "bytes": 43127,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_es-ES.ts",
+   "sha256": "09e0997b1868e19cc11934cbd8952436b885e13b9689e7d094bd4bf35b890146",
+   "bytes": 67231,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_eu.qm",
+   "sha256": "d5d698f3b005f53696e72167fb48c022e12894cc13c3ff81450c70d5275e44c7",
+   "bytes": 6307,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_eu.ts",
+   "sha256": "f179b63f35421a873e521e50371520c7d8c17da51f3b8cfb7a5c37523472faa5",
+   "bytes": 69868,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_fi.qm",
+   "sha256": "5ab8f9b1ec0b2a06c8e505d6213f1a2fbb9f4000b2d9509a8d0af4e3e1bd5f62",
+   "bytes": 5929,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_fi.ts",
+   "sha256": "64e931d3c22ebe44bd55a5bf5b4d458c7ddfeb9dfbf1b38299f4df84845772a4",
+   "bytes": 69747,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_fil.qm",
+   "sha256": "bd550ddf02f9530e7cee933afa4f4b9957c82ef21aecdc024767d3bb1ddf6d13",
+   "bytes": 6245,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_fil.ts",
+   "sha256": "a58fa464d4266c5967a52167a72264ae050aa93aee3d4b63badc979d4c6150d0",
+   "bytes": 70073,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_fr.qm",
+   "sha256": "45552232ce22c2fe2578ce8d003926d6c0e946e6724d774f3936c7ce8f7433f1",
+   "bytes": 6754,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_fr.ts",
+   "sha256": "f1cfaebe2de14bc4252cf7065f616646cd90b77f0354d58d4dc37a5556e1f245",
+   "bytes": 69998,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_gl.qm",
+   "sha256": "93996f4e0c91873965ccd0d65a16f9e19907691d8d712c3590bcc0326abf3f57",
+   "bytes": 6319,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_gl.ts",
+   "sha256": "3ab112a4aeaab5008e12a7a91fd4c27cca4325f83016501bdbb5e0c9b5174cd1",
+   "bytes": 69909,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_hr.qm",
+   "sha256": "96b8bc7ff1db3b4f38be7a9d181d9d5ff98003faecd69795b80bd6e75752d4ab",
+   "bytes": 6076,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_hr.ts",
+   "sha256": "2aac20de254b674ba0612b954d14cbe6ea1d1a863583d343ebc82d8c89385714",
+   "bytes": 69793,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_hu.qm",
+   "sha256": "56da7723a8c6c6d8e1b33b7bcd5f875483270e52b211c5a1b878fd07025fbe34",
+   "bytes": 6060,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_hu.ts",
+   "sha256": "b2dc34431eb1bd88769da586c9cfb0060980c2639dadbb9f9cb160d4008f45c3",
+   "bytes": 69931,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_id.qm",
+   "sha256": "0d9f67b0ce18d7c65a9eb5a97ad1699f248e5b6778077092d2948660621be996",
+   "bytes": 5673,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_id.ts",
+   "sha256": "c4c61391b959754a4fcdaf24ca7075b7ee06fd5ae3af6c89b63f23bf5b6ea5a3",
+   "bytes": 69655,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_it.qm",
+   "sha256": "1a40a7892a3a3a83ea796635670a4735086fcf214b8724501fecaae043261dcb",
+   "bytes": 8696,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_it.ts",
+   "sha256": "b34d70c12f12739098259f12b69279e63403c2588252b2efedd3a1bde98dc454",
+   "bytes": 69993,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_ja.qm",
+   "sha256": "48871ffe6d7832789d1a1f0de1eb4092ef3b2ca446ab194c3b279d719cbb96f6",
+   "bytes": 4326,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_ja.ts",
+   "sha256": "dd6ddf1f2d883a96dbee60bb645ca77e3ce778427e847f80700b14d9f87dfa6e",
+   "bytes": 70001,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_ka.qm",
+   "sha256": "efec2450c8ac1e31f938adbf58a7a1da38cbe7a5d7f91577ce6386afad51e363",
+   "bytes": 1667,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_ka.ts",
+   "sha256": "4852dea4023e5390cac01eab701d7dffb5fbce7d056353e4a19fe15a7de1c5cf",
+   "bytes": 70552,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_kab.qm",
+   "sha256": "d21675e3689189ce59fe86fd78e341901319d66b0c583cefdbeea168224dd080",
+   "bytes": 6519,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_kab.ts",
+   "sha256": "a0045322d7cf1280f9587f75ebc1be548d7d26c45a724025737bbbb1dbd41039",
+   "bytes": 70035,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_ko.qm",
+   "sha256": "aff608f6aa2d02f680b73fb99dc0af24ba4a7eb67beec59d84b99c3b0c0b69b7",
+   "bytes": 401,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_ko.ts",
+   "sha256": "60fe606021aa6edf629d2bc978cc257cbe7fc6009bb3a1659cfb1abacf2c5f2d",
+   "bytes": 70152,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_lt.qm",
+   "sha256": "1e0b894a9c2c44c495f3d04eb46951e5cdc1d0a0019928c1502e63f4a7688abf",
+   "bytes": 2177,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_lt.ts",
+   "sha256": "7edd0b6a7c43db79677f26a1f098ed62668973896b7bf2b8f99fa4be23cccf08",
+   "bytes": 70097,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_nl.qm",
+   "sha256": "10bdbb1dc007c4afba316a61daf0aa7697a703606a71f5633d5f754567e2928f",
+   "bytes": 6237,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_nl.ts",
+   "sha256": "94494932c9af996eebc6f218224dbbaa8c3698b5a2a682458209de031b830517",
+   "bytes": 69976,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_no.qm",
+   "sha256": "c364d65651d9c6ff7df1602fdb35a3af4061ffaec8c62d17ce548b6fe4f1de3d",
+   "bytes": 1062,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_no.ts",
+   "sha256": "622b2fcecd0f4d70cea93f94eb7f79905621dfb239a4dc4109a3b01aa9bdb683",
+   "bytes": 70072,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_pl.qm",
+   "sha256": "b47031c3942540e28d77d3fde28618c7ad8c5a81aa7cc5ebf9ae2282038b98df",
+   "bytes": 12005,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_pl.ts",
+   "sha256": "399c43d8affc1c819d38fa2bd1ffb82830ba155d49bd6480893482f4792abd91",
+   "bytes": 69516,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_pt-BR.qm",
+   "sha256": "3594577f5c2c50136a4377a9648c11c1a00b15ec6956b0b18822812032ce763d",
+   "bytes": 6594,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_pt-BR.ts",
+   "sha256": "b38921647e12a686262055da925803d314460d113dd29b1c36f23a3f50f23e92",
+   "bytes": 69860,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_pt-PT.qm",
+   "sha256": "7af56cc5aa5ee18cbe5424b56aeadb9a358f30be1731435b33f2756f0668750e",
+   "bytes": 6421,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_pt-PT.ts",
+   "sha256": "608899b81e958341fc77115ca101fc200cc276d81fb989017537f7d7379a9fc8",
+   "bytes": 69933,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_ro.qm",
+   "sha256": "c9d28aa384e8dbe6c420fe96e37c2afc4f2d87309444e8dd24f948bdc2775019",
+   "bytes": 6390,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_ro.ts",
+   "sha256": "2fab7fb480826e4e50ca0f870dbcdce3c0e0bbef6149d8ec2c2e94ed39baddb2",
+   "bytes": 69974,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_ru.qm",
+   "sha256": "182d7d3a65a686215efc9c630f46a0ac1f2267a58755666ea8d9cc997071289d",
+   "bytes": 6286,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_ru.ts",
+   "sha256": "809701a82695ddf041df5d17b3b5fe37267b2de2856ac8b5f8e492fc94cb682d",
+   "bytes": 71274,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_sk.qm",
+   "sha256": "1ae8d70a7c581627e2caee7a59b03d6400f14aee26f02c11e95c885d74578ba6",
+   "bytes": 816,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_sk.ts",
+   "sha256": "1db99c95afe6bcdaa7da6bdd23473d07fd2a8086fc76b5092588e969fb64fdfc",
+   "bytes": 70160,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_sl.qm",
+   "sha256": "1197276adf1d0860a1707c0616a9bec26ae81325d5eaeec4df5c16c8f35ad684",
+   "bytes": 6110,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_sl.ts",
+   "sha256": "e62ffafb96c7b26d67f37af465fec9a4c3a9718f48ff2e3adfbaa1637c75aee1",
+   "bytes": 69764,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_sr-CS.qm",
+   "sha256": "8b343dbe48df7e8718cec5d219c583f321613c77a0fcd7b242d3bdb96193c2d8",
+   "bytes": 1468,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_sr-CS.ts",
+   "sha256": "48a329b39cf887552daf0438705ef5d8251570d987bf896b3f0e3ce76c373e01",
+   "bytes": 70065,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_sr.qm",
+   "sha256": "859c8620bb1428f5e9c732bc4b94522dab990423299033c3f1512d61ce5ceef2",
+   "bytes": 1457,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_sr.ts",
+   "sha256": "7a9d55f2a8320bda6e8e8d250b906e7c09f7711ec9593675ab2f4dc6f5603899",
+   "bytes": 70292,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_sv-SE.qm",
+   "sha256": "13231229fc5777a761d3006588e732e7a372f0aa619ebb1c810eaa534bb0b7ca",
+   "bytes": 2800,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_sv-SE.ts",
+   "sha256": "9e6b611b1bb7aa16d8fb140b5131a65cd347ea74a17a2fd2d0b591a4dba71ec8",
+   "bytes": 69805,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_tr.qm",
+   "sha256": "911c4ee78b7c20b8788513ce094c93563d44dc368b229d6433adbb6c3bac5881",
+   "bytes": 5832,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_tr.ts",
+   "sha256": "88357d54313c6afbf0098f740a52e8c68223d8ff688d397be1fb13ac7ab54953",
+   "bytes": 69704,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_uk.qm",
+   "sha256": "2add18af4cbb4717646f91393f39d287d7390ae814c9e68d433cda497e5be3d3",
+   "bytes": 3728,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_uk.ts",
+   "sha256": "eb277f530437d4eb0ee588d92124a694ce8ca9cb9170f3eb7d7244a005ae22f7",
+   "bytes": 70710,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_val-ES.qm",
+   "sha256": "d2bb989edfc70e220d5673c7a180aac4d1ef15c9c4f3be4158414222f1149a18",
+   "bytes": 6490,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_val-ES.ts",
+   "sha256": "13cb5c34addd08dc50d55720076493d9577d5414f1909a7d3792016b4e210a85",
+   "bytes": 70005,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_vi.qm",
+   "sha256": "3f23e1e28e3619516198b76636d6371855e3591ca4c31909a704b5dae8619d74",
+   "bytes": 6034,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_vi.ts",
+   "sha256": "6ce1c617d1d47972002195df172384e6f8d3ac347a0307ff8b6f5ffc260096da",
+   "bytes": 70230,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_zh-CN.qm",
+   "sha256": "0a5ed3493bc397209a07555a5ad424b69731a2268c32d780cdd6842222a7feaa",
+   "bytes": 3943,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_zh-CN.ts",
+   "sha256": "c5ef71895e41572e4e828cee2d8147d9bc346baeef290434cb3f8ba9f4b3b290",
+   "bytes": 69433,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_zh-TW.qm",
+   "sha256": "9abb576204f6ba4ddc5c4aeaed0ce7e3a5df6d49052d2ce5873385bf0cb82a6a",
+   "bytes": 1110,
+   "binary": true
+  },
+  {
+   "path": "freecad/ship/resources/translations/Ship_zh-TW.ts",
+   "sha256": "af7f1bc708dd26a59a634cfb1a7950ca12c684ba36aa5c2d4397709796acce30",
+   "bytes": 69984,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/translations/update_translation.sh",
+   "sha256": "08c3a51ad632a417cdb78c842ecbf2a5c4c578561e16e4f071687d80f8594a67",
+   "bytes": 6033,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_resistanceAmadeo.ui",
+   "sha256": "414e371dc2120edb863a8620b175fe77ced655b12a022919f47a9e85ddc3945f",
+   "bytes": 16682,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_resistanceBlountFox.ui",
+   "sha256": "16d9698e49a0efef756a5dfb4755adb13aefe7c46ed1ee6acdb2709bc0994b7f",
+   "bytes": 13558,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_resistanceHoltrop.ui",
+   "sha256": "78b595344d6c09a826752cb68aeb90e46c81ffac5128c76562248c5f514612df",
+   "bytes": 30465,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_resistanceSavitsky.ui",
+   "sha256": "9ff8530b9ba26416cd47a2e30823fc40c68c091a5b1d4900708aaf79ce93a1d3",
+   "bytes": 13555,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_seakeepingRAOs.ui",
+   "sha256": "266ca46f0a4bed1adcbcdae102d551233d3938fb22827e8fc19530e0c130dbc6",
+   "bytes": 5216,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_seakeepingSetMesh.ui",
+   "sha256": "f77017c238a25287e9a3a740b80ae175c7eadbaf837827043f9ee6eb92251956",
+   "bytes": 1844,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_shipAreasCurve.ui",
+   "sha256": "f71a0ad0ae7753ca84ac46aab24e5ed982932efdccb6f7f28d5d89b6266b0b5b",
+   "bytes": 3401,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_shipCapacityCurve.ui",
+   "sha256": "6d9a69906bf30db8c19f118750637176fe482c07eb58c0cbe9dbd8e5a19f057d",
+   "bytes": 2054,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_shipCreateShip.ui",
+   "sha256": "7be4d86a8dcea912cb67049f08eed1d2e8ff1e08b26584d6ab2f4f0ca66b3eb7",
+   "bytes": 4220,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_shipCreateTank.ui",
+   "sha256": "a39aec05355b0e5733777c0d35660816d3ede4a6a61a1d92ce78638ef6329c12",
+   "bytes": 1613,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_shipCreateWeight.ui",
+   "sha256": "e0d9fdc64603ff3f66b40d84dec101d7127f896637e8d1fabfec1187979dd873",
+   "bytes": 13368,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_shipGZ.ui",
+   "sha256": "c55765f7838d57be7afde4da10dc25b43e54404e25fe582b4ffd2e48d90dd784",
+   "bytes": 3485,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_shipHydrostatics.ui",
+   "sha256": "ffabd006dd1d6a06c5f07421039591f46d50fa86fcd99245c4043ea34856a566",
+   "bytes": 6276,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_shipLoadExample.ui",
+   "sha256": "04bc94194bd16f36517dfeb9747013b2df07e007e92280d8061aacd71ff57855",
+   "bytes": 3438,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_shipOutlineDraw.ui",
+   "sha256": "dddb3ad7fea90eb02a116ce2813c63c337c819fa89bd5d9ecd9b7c0e5a0b19a1",
+   "bytes": 7041,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/resources/ui/TaskPanel_shipSinkAndTrim.ui",
+   "sha256": "e3980ba5366fd67944867f87ec3e468ea5c1040e26cddee184b3792964ebfd00",
+   "bytes": 1953,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/seakeepingRAOs/PlotAux.py",
+   "sha256": "00bfc09234ac890211a0d0ddf46c5270efc2155053d391e67d1dbb312ac4c951",
+   "bytes": 6391,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/seakeepingRAOs/TaskPanel.py",
+   "sha256": "c2e2044a2a48ea6c38ec1e307beb31366c0e5c9552ba5527011378087aa73898",
+   "bytes": 8140,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016                                              *"
+    },
+    {
+     "line": 7,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 9,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 10,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 15,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 18,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/seakeepingRAOs/Tools.py",
+   "sha256": "b2ebf2ab0f23b7bad47999256eec6ea7ffb2bc0cef1a0eb6284cbfc564159446",
+   "bytes": 7674,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/seakeepingRAOs/__init__.py",
+   "sha256": "a3ba456f1aae05da5be1b47faca1bff4f628981191b7e274097e16e7e31c3ac2",
+   "bytes": 1788,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016                                              *"
+    },
+    {
+     "line": 7,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 9,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 10,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 15,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 18,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/seakeepingSetMesh/TaskPanel.py",
+   "sha256": "fbb4230c6def6731930bd2e677a8f98aab42ee0942dde06dda0fbc9c3c396cd7",
+   "bytes": 5466,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016                                              *"
+    },
+    {
+     "line": 7,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 9,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 10,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 15,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 18,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/seakeepingSetMesh/__init__.py",
+   "sha256": "a3ba456f1aae05da5be1b47faca1bff4f628981191b7e274097e16e7e31c3ac2",
+   "bytes": 1788,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016                                              *"
+    },
+    {
+     "line": 7,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 9,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 10,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 15,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 18,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/ship.dox",
+   "sha256": "0bbdb8de85640671b59dbdd0ef1ef61d4364f388e6dbd447be4b7b43734d0417",
+   "bytes": 106,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/shipAreasCurve/PlotAux.py",
+   "sha256": "e5cf22d8b8e38cf8f5f6c6d48e713261d6fcfdab213f234171abe7750ce9eb95",
+   "bytes": 5888,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipAreasCurve/Preview.py",
+   "sha256": "986990f7879cf8ba1ca2b67b10d2a2b40463876bf404b6ac9dfba7cbbe7b8846",
+   "bytes": 3133,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipAreasCurve/TaskPanel.py",
+   "sha256": "79b97e78189b9135e98334a1468db56cb9e593a04dd16ec89d681b1de5fe2b11",
+   "bytes": 11693,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipAreasCurve/__init__.py",
+   "sha256": "d170bf4e96528003766f97b4461d47b658804ccb84a89f0f0ad43bcdc7ba1e42",
+   "bytes": 1710,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCapacityCurve/PlotAux.py",
+   "sha256": "bba6f4ef7955d43659046dc5001704fd31e2859fc5776b68376ae44895415a20",
+   "bytes": 6103,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCapacityCurve/TaskPanel.py",
+   "sha256": "c43ea9307ecc4d329ac81a87757fdbd0405da4f83851c4666db97a326b6f4216",
+   "bytes": 6160,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCapacityCurve/Tools.py",
+   "sha256": "2f3deaed188a3a657cd90615e5ca1035ebbe94e13823b8825bb081690756dcbb",
+   "bytes": 3085,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCapacityCurve/__init__.py",
+   "sha256": "d170bf4e96528003766f97b4461d47b658804ccb84a89f0f0ad43bcdc7ba1e42",
+   "bytes": 1710,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCreateLoadCondition/Tools.py",
+   "sha256": "ba771004b47f5ff9e4500739db6cfe07a7cde3b75788a69caf382ac7e7ab2ea5",
+   "bytes": 5426,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>         *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more detaillc.                 *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCreateLoadCondition/__init__.py",
+   "sha256": "3f42ab872fd9eeb9e7dc026255a5febd6892290217982ae74d86472fc0360009",
+   "bytes": 2199,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCreateShip/Preview.py",
+   "sha256": "f152d775a6e6742df84e4c5cd1ca7bc32f3b3fb1cbd37a476942706461e43558",
+   "bytes": 8089,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCreateShip/TaskPanel.py",
+   "sha256": "83d7fbb38f6331722054567e47ec62ceccf91ec059b84c497bab67d1d3cd7cd2",
+   "bytes": 9103,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCreateShip/Tools.py",
+   "sha256": "ab565d62338a88cdfa19bc18cbc69e9d767b006099dd49c45c70653a36ca28e3",
+   "bytes": 2836,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCreateShip/__init__.py",
+   "sha256": "d170bf4e96528003766f97b4461d47b658804ccb84a89f0f0ad43bcdc7ba1e42",
+   "bytes": 1710,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCreateTank/TaskPanel.py",
+   "sha256": "327e697ca1a0cca683c938ab3c21f8f8eecb38f4ecda008023f4e800fe3f78fb",
+   "bytes": 5088,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCreateTank/Tools.py",
+   "sha256": "ad97b644529f17e633b2d94e7a5382f887912d469abd2444e9bebe05f090bc30",
+   "bytes": 2549,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>         *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCreateTank/__init__.py",
+   "sha256": "d170bf4e96528003766f97b4461d47b658804ccb84a89f0f0ad43bcdc7ba1e42",
+   "bytes": 1710,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCreateWeight/TaskPanel.py",
+   "sha256": "e69752ad7f210d9e2b7b47bcf4863a95984303453c40d2f8b9a92859faee9ce0",
+   "bytes": 9410,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCreateWeight/Tools.py",
+   "sha256": "c5319ed53dc12b61bd57765b5b8b6be93f76f40153f15d8bebf71d2cd3d720e0",
+   "bytes": 4641,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipCreateWeight/__init__.py",
+   "sha256": "d170bf4e96528003766f97b4461d47b658804ccb84a89f0f0ad43bcdc7ba1e42",
+   "bytes": 1710,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipGZ/PlotAux.py",
+   "sha256": "22efc21820d9e221ff4660ebdb5564c8abb4701d5d262eeff4b0de242818a89e",
+   "bytes": 5329,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipGZ/TaskPanel.py",
+   "sha256": "e0267d14750a5c11caaa1ca1ea0fc17636015e7cac7ee4fad2490a8cb9fc9517",
+   "bytes": 9969,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipGZ/Tools.py",
+   "sha256": "9811144aaf1d0e39032f99eac1b856ef2dbec388d7919ac6983b4cc80fb545e5",
+   "bytes": 12726,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipGZ/__init__.py",
+   "sha256": "d170bf4e96528003766f97b4461d47b658804ccb84a89f0f0ad43bcdc7ba1e42",
+   "bytes": 1710,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipHydrostatics/PlotAux.py",
+   "sha256": "c17aeb8e3543c632df7ecae94f9f24a550eb5ef1563571837c8233f6d73306c7",
+   "bytes": 17399,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipHydrostatics/TaskPanel.py",
+   "sha256": "28e957f3ca2b6fbf70e1facdceee5d22a11d5139cae97f656e5f9ff907804559",
+   "bytes": 16154,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipHydrostatics/Tools.py",
+   "sha256": "7460046b91dbde13cbaea06f94620f341f9f387a5a632abbcb7091adecc3d2f1",
+   "bytes": 20989,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipHydrostatics/__init__.py",
+   "sha256": "d170bf4e96528003766f97b4461d47b658804ccb84a89f0f0ad43bcdc7ba1e42",
+   "bytes": 1710,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipLoadExample/TaskPanel.py",
+   "sha256": "06a14f7332bef314696d0c2424cd09fdef78279f169fc89a5634d0f2619a9ff9",
+   "bytes": 4735,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipLoadExample/__init__.py",
+   "sha256": "d170bf4e96528003766f97b4461d47b658804ccb84a89f0f0ad43bcdc7ba1e42",
+   "bytes": 1710,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipSinkAndTrim/TaskPanel.py",
+   "sha256": "bb6d935806689a548eb1ab17b5b75a2f546998e16dc04e06fd67848c6f9d585d",
+   "bytes": 6441,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipSinkAndTrim/Tools.py",
+   "sha256": "6562189d4e3672284066006478e4163fee8a399c6e6680aa6af6f8e1e2d02470",
+   "bytes": 6784,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipSinkAndTrim/__init__.py",
+   "sha256": "d170bf4e96528003766f97b4461d47b658804ccb84a89f0f0ad43bcdc7ba1e42",
+   "bytes": 1710,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipUtils/LoadCondition.py",
+   "sha256": "2d903a42ba1a712558167ae0aa92b8833416f06eff8a2bc0d950c2198ab09747",
+   "bytes": 3488,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipUtils/Locale.py",
+   "sha256": "92ce0557b436da1d0de4365d7ad4d1b7dc65ae287a336c2fd038bb22a1364277",
+   "bytes": 2129,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipUtils/Math.py",
+   "sha256": "d84f984f24a74095aee97d03c85fe249a0aa02d220931abf7ffc2a550e166951",
+   "bytes": 6078,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipUtils/Paths.py",
+   "sha256": "6ddc528dbb50dfb864d313e1be24a7c288bb17074fff6e9f55281973b902a646",
+   "bytes": 2033,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipUtils/Selection.py",
+   "sha256": "785df5784ee8aa83e8bb7eb55983dec02db6610e08c958571aa906a758021f33",
+   "bytes": 7650,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/shipUtils/Serialize.py",
+   "sha256": "9b3e165c902ab1b4b5af59dc64a8b83dc1d01830d27d4e74b83847a787ab25cb",
+   "bytes": 1223,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "freecad/ship/shipUtils/__init__.py",
+   "sha256": "d429d2d9d84377d5c4f67e1c67ebe0777d8787055371845c1480299461c3692d",
+   "bytes": 1689,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 3,
+     "text": "#*   Copyright (c) 2011, 2016 Jose Luis Cercos Pita <jlcercos@gmail.com>   *"
+    },
+    {
+     "line": 6,
+     "text": "#*   it under the terms of the GNU Lesser General Public License (LGPL)    *"
+    },
+    {
+     "line": 8,
+     "text": "#*   the License, or (at your option) any later version.                   *"
+    },
+    {
+     "line": 9,
+     "text": "#*   for detail see the LICENCE text file.                                 *"
+    },
+    {
+     "line": 14,
+     "text": "#*   GNU Library General Public License for more details.                  *"
+    },
+    {
+     "line": 17,
+     "text": "#*   License along with this program; if not, write to the Free Software   *"
+    }
+   ]
+  },
+  {
+   "path": "freecad/ship/version.py",
+   "sha256": "42f95587825397724bee34008daefac8ab53f88bc5e3adf50128d6635c12e804",
+   "bytes": 22,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "package.xml",
+   "sha256": "6016a2b449066b5019e404bdbc9754f54b19177cadfaf31a1cfff3f3ff5b9013",
+   "bytes": 1114,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 8,
+     "text": "<license file=\"LICENSE\">LGPL-2.1-or-later</license>"
+    }
+   ]
+  },
+  {
+   "path": "setup.py",
+   "sha256": "7fc42ff429f3b612080e4864d780d4965d6a5d0cb4511490a3d5a1e632540969",
+   "bytes": 1367,
+   "binary": false,
+   "license_mentions": []
+  }
+ ],
+ "navaltoolbox-lib": [
+  {
+   "path": ".github/workflows/README.md",
+   "sha256": "d864830687cdb06668258f920e78cb6dee1f37ce2fff8abf86032884012027c7",
+   "bytes": 1947,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": ".github/workflows/ci.yml",
+   "sha256": "f57578a4a056914f376533b1a677ad1ed4790012cdfd6689758b34de5f38cbf9",
+   "bytes": 4826,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": ".github/workflows/docs.yml",
+   "sha256": "298be3075ce8eba0795ea61740f3981e069de38d7f7221a2286919123ecc11a6",
+   "bytes": 1659,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 10,
+     "text": "permissions:"
+    }
+   ]
+  },
+  {
+   "path": ".github/workflows/publish.yml",
+   "sha256": "e6154e5d2336f0e6f2cbd3bd0ce7762b065c192eb5dee3c45c912b6f53fcbc67",
+   "bytes": 6475,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 23,
+     "text": "permissions:"
+    }
+   ]
+  },
+  {
+   "path": ".gitignore",
+   "sha256": "83b0829acc0f18b69385b9d04dface66c2175d875573fa73139025caa7f8e58b",
+   "bytes": 197,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "CHANGELOG.md",
+   "sha256": "18893492ca46e826c3e4757e11776ecf9d9a378db6655e4e92b0e88988ed7c11",
+   "bytes": 9958,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "Dockerfile",
+   "sha256": "2817a9bffd1eeb1cc129e642f1d9f75b106554cdd4220df7d9f8fe46e0fa3688",
+   "bytes": 3615,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "LICENSE",
+   "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+   "bytes": 34523,
+   "binary": false
+  },
+  {
+   "path": "Makefile",
+   "sha256": "baf6fba9e5a333083fb504df6f07db627a7fd8bc4d1f545905d9c0761177b969",
+   "bytes": 4744,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "README.md",
+   "sha256": "66e029d8e994b756a49e50363cc43ce55d84207f32d0978c9cf170a776e705e3",
+   "bytes": 5985,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 160,
+     "text": "## License"
+    },
+    {
+     "line": 162,
+     "text": "AGPL-3.0-or-later"
+    }
+   ]
+  },
+  {
+   "path": "cliff.toml",
+   "sha256": "d9294c851dec1b443717daa95bfdf31fd9d44d6a4cde6bee4fbe1e2627491c86",
+   "bytes": 2797,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/Makefile",
+   "sha256": "cb2bc038087f9105a06909f8eaf2c7b55df34caf99a533f2d15cd4d7957175c1",
+   "bytes": 324,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/_static/custom.css",
+   "sha256": "ffbd5ee3b52150e72c2d3dffdc9885e6ac032d9aae8bf569c8f628ca96ee4b90",
+   "bytes": 8195,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 321,
+     "text": "/* Keep copyright visible */"
+    },
+    {
+     "line": 322,
+     "text": ".bd-footer-content .copyright,"
+    },
+    {
+     "line": 323,
+     "text": "footer .copyright {"
+    }
+   ]
+  },
+  {
+   "path": "docs/source/_static/favicon.png",
+   "sha256": "7921dcaf5119cad150aa147bbcb11cc1e8c3c1abf26b2a6ffffa3cc824daa777",
+   "bytes": 724,
+   "binary": true
+  },
+  {
+   "path": "docs/source/_static/logo.png",
+   "sha256": "e89544a2c519ef5a56c8362896f6dfd47bc96c8e1d58b559e994761efd32821b",
+   "bytes": 36205,
+   "binary": true
+  },
+  {
+   "path": "docs/source/api/index.rst",
+   "sha256": "57108b18c60916f115fdc77f3bbb05f134364d744ce39aa16bbde632acfdce36",
+   "bytes": 150,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/api/python/geometry.rst",
+   "sha256": "6431f62e6a70516b1bb68d514772a6a42a272d81127dbaa7d7dd37967328e670",
+   "bytes": 19922,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/api/python/hydrostatics.rst",
+   "sha256": "ca901a6fb9b2bb1d69f1e03bd0d40c90305b9625171cafb294358ccf47a5aacb",
+   "bytes": 8314,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/api/python/index.rst",
+   "sha256": "ab8e152def5c3d67f4080f45f34eac2923aa18ab6a83bd5be6532e80ce9c4d27",
+   "bytes": 156,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/api/python/loading.rst",
+   "sha256": "cedc5a4d74f9f424bdb74ea545200d07a7922bd0672ca751f4e6d5bdf23dd17f",
+   "bytes": 5949,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/api/python/plotting.rst",
+   "sha256": "37429c7643db61c205acc2e66693c82ff74cbcccffedb01d90bc13ec0bb0d859",
+   "bytes": 856,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/api/python/scripting.rst",
+   "sha256": "35f4e95a38ead312649797be2ef013e9861aba35f90a1d832ec1b18abeefc78e",
+   "bytes": 3723,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/api/python/stability.rst",
+   "sha256": "75dfb976b7dc4271e4a5c5916d8daa9e68c2f2e1896c307e6f3459293dd64542",
+   "bytes": 8121,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/api/python/tanks.rst",
+   "sha256": "e816509dd14cf3fd673724a141bd1bc90911aad6f846b1b52dc4c2211dca0603",
+   "bytes": 4215,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/api/python/visualization.rst",
+   "sha256": "2289997577126186376f2f729b6086edadcc4ce24a81eeb46e5d67577480378d",
+   "bytes": 3152,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/api/rust.rst",
+   "sha256": "947cb643c8cdc9ab21e2b6081f09cd6ce234f2ed0a13e170033881b11459f1dc",
+   "bytes": 1760,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/conf.py",
+   "sha256": "c719d4fab319f48a1ee3ebf0bb1dfa96ecc4e4a581f4b6cf5917cfbc2cd00235",
+   "bytes": 2864,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 13,
+     "text": "copyright = \"2026, Antoine ANCEAU\""
+    }
+   ]
+  },
+  {
+   "path": "docs/source/examples/loading_condition_template.csv",
+   "sha256": "7e9631fed04a1d729f42c2ee28590d97f90f67809b278077eb928c92c34aa365",
+   "bytes": 175,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/index.rst",
+   "sha256": "96656bd09e9d731abeb2149d8de5e90ff39a31f0f80b9577f7eb1ac0a95b589f",
+   "bytes": 2666,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/tutorials/hydrostatics.rst",
+   "sha256": "12826219bee30fc8ee2cc8c70f4beed676bdd7c011dfc829d6f30769958f3c23",
+   "bytes": 9707,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/tutorials/index.rst",
+   "sha256": "9a89e21acf848571ea97106804049a5d8949234edc498be8037962da1c907e6d",
+   "bytes": 951,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/tutorials/stability.rst",
+   "sha256": "cac38caa971d8841aeb92c837ed44eb8076826b2a7e4364a9b014cc40549ee30",
+   "bytes": 10281,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/tutorials/visualization.rst",
+   "sha256": "a71281635a84da5697cf18ce7ec485a47f457d4e5304c2f51a008a4e5a55f936",
+   "bytes": 4303,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/userguide/coordinates.rst",
+   "sha256": "af946465d511a869f96ceb89bd9958650cc95c52e4d0859e866647551ff76197",
+   "bytes": 2443,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/userguide/index.rst",
+   "sha256": "df4f7a6bf2934f08110d633341b809b22ae7924364c427e24aaa8b167d63697d",
+   "bytes": 2278,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 39,
+     "text": "License"
+    },
+    {
+     "line": 42,
+     "text": "This project is licensed under the **GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later)**: https://github.com/NavalToolbox/navaltoolbox-lib/blob/main/LICENSE"
+    }
+   ]
+  },
+  {
+   "path": "docs/source/userguide/installation.rst",
+   "sha256": "7a14059dc50cb1e942896a4ee0f582566cdd2f7731e916edf8e118a9a6efe96a",
+   "bytes": 723,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/userguide/quickstart.rst",
+   "sha256": "eea8d1194cb75f2f47d2c1ca407a4de97dbf9f8533713c770b652330e1e53ca0",
+   "bytes": 6470,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/source/userguide/scripting.rst",
+   "sha256": "42547ab4273301a97af2f011eb435aa2fb92c4e71775b57a60c996a2883f66d8",
+   "bytes": 4193,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "python/README.md",
+   "sha256": "2c9d304db58c3087184fecb083b70852157ea37a02063134c60aa94948c30f3b",
+   "bytes": 8765,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 6,
+     "text": "[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)"
+    },
+    {
+     "line": 194,
+     "text": "## License"
+    },
+    {
+     "line": 196,
+     "text": "This project is licensed under the **GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later)**."
+    },
+    {
+     "line": 201,
+     "text": "- ⚠️ Source code must be made available under AGPL"
+    },
+    {
+     "line": 202,
+     "text": "- ⚠️ Network use is considered distribution (AGPL provision)"
+    },
+    {
+     "line": 204,
+     "text": "See the [LICENSE](https://github.com/NavalToolbox/navaltoolbox-lib/blob/main/LICENSE) file for details."
+    }
+   ]
+  },
+  {
+   "path": "python/examples/viz_demo.py",
+   "sha256": "2c75b8843ce4fe2053913be802b66a8eda46b2b49a3f30512205f1fd0bbc48ff",
+   "bytes": 4602,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "python/navaltoolbox/__init__.py",
+   "sha256": "b6bf2345beea7e76865f04d660323f2305125bcc12ea13adf27466e2cba4f1a5",
+   "bytes": 2728,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "# Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "# it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "# the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "# GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "# You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "# along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "python/navaltoolbox/navaltoolbox.pyi",
+   "sha256": "b6f8ec60ac578d06627f16ba19c54d57ffa68cc7d0ae5f5ae0703614f3950f25",
+   "bytes": 63255,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "# Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "# it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "# the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "# GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "# You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "# along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "python/navaltoolbox/plotting.py",
+   "sha256": "4de7b229f51e9ec8bb1402aa959832e49faeb964f4d8189661d310fad4f626b3",
+   "bytes": 5306,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "# Copyright (C) 2026 Antoine ANCEAU"
+    }
+   ]
+  },
+  {
+   "path": "python/navaltoolbox/py.typed",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "python/navaltoolbox/visualization.py",
+   "sha256": "c1f61354f83539fc829fde6dbbc63e17c5d15f34ac893582760c2083185cbfbb",
+   "bytes": 33738,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "# Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "# it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "# the Free Software Foundation, either version 3 of the License, or"
+    }
+   ]
+  },
+  {
+   "path": "python/pyproject.toml",
+   "sha256": "7d84377938ce1c311609ae90be1d16317b8772084e15c11f36e083b4f3515245",
+   "bytes": 1505,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 9,
+     "text": "license = {text = \"AGPL-3.0-or-later\"}"
+    },
+    {
+     "line": 18,
+     "text": "\"License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)\","
+    }
+   ]
+  },
+  {
+   "path": "python/test.py",
+   "sha256": "0fdd92360945ebadcc69ae660e84ad59b97cd175425bcdda181d871559d88707",
+   "bytes": 949,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "python/tests/test_bindings.py",
+   "sha256": "50ea56bd1fb382a6dd99cbe86844ce0d8ab1f8c259a55116c08037d489dff6eb",
+   "bytes": 32453,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "# Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "# it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "# the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "# GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "# You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "# along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "python/tests/test_loading.py",
+   "sha256": "ae9f22c30bff2f4fa3217310f0e15cf75b04ce3fb459ad952a30c022dcb44d29",
+   "bytes": 11249,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "python/tests/test_rhai_scripting.py",
+   "sha256": "f73125b044a2c24b91589c163f4d3fe5ef0487929444eb68d7cd95fdab66befd",
+   "bytes": 6167,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "python/tests/test_silhouette_integrity.py",
+   "sha256": "9c42fd355ec65e470c4cc7cb252abf094895f06ab7ff6a5d62bae0df56ba9f66",
+   "bytes": 4616,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "rules/div222_intact_stability.rhai",
+   "sha256": "b74a0827eb4165b42e56de0ca423c23bd1fd19e2f28eb4df2e3a3bb2e17a8cbe",
+   "bytes": 11028,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "rules/hsc_2000_monohull_intact.rhai",
+   "sha256": "2a45c1f34a02865f0779d5cfce5b41f1eb15a767cc37bf92b6d663ec9a4a20da",
+   "bytes": 11075,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "rules/is_code_2008_complete.rhai",
+   "sha256": "a2f00e98513662704e3c230be95b1d8d5ad99f1604269db5859852aae5567ee2",
+   "bytes": 12847,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "rules/is_code_2008_general.rhai",
+   "sha256": "d0f1567c9ca36d9e622261d9d5db6829c721e5489f2ca8e85058524bc4722a57",
+   "bytes": 7656,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "rules/is_code_2008_passenger.rhai",
+   "sha256": "c81bbb73562ad7b0c235aca9bcc78c720c2aede4690adf4505018d1c5e5fbb0a",
+   "bytes": 4134,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "rules/template.rhai",
+   "sha256": "690c36c0042703683c47e5831c1c7daee50f7dc8ab397ec4183afb44bfb19f73",
+   "bytes": 4221,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "rust/Cargo.lock",
+   "sha256": "9a59a7144f40749ec44f7307d26919242dfd54c78d1107e18e170817d994449c",
+   "bytes": 41897,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "rust/Cargo.toml",
+   "sha256": "7e4c9f8d2a57640527eb02c1c255c7b46b26ad9e7596f7042d077567e0bb8c57",
+   "bytes": 1589,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 7,
+     "text": "license = \"AGPL-3.0-or-later\""
+    }
+   ]
+  },
+  {
+   "path": "rust/src/appendage.rs",
+   "sha256": "a54e5457bc6ddcb76a301c93042022b1cd0bb10c9af0c7defbd4a4764c793610",
+   "bytes": 16324,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/deckedge.rs",
+   "sha256": "35f973afccea53a4112986c417df28348a8fc133478cc3802e8b9acab4a96ad0",
+   "bytes": 12312,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/downflooding/loader.rs",
+   "sha256": "861e9de32537b815b50e1a24acfbaa60590ae602e093a842dc60b5f686ff8769",
+   "bytes": 12179,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    }
+   ]
+  },
+  {
+   "path": "rust/src/downflooding/mod.rs",
+   "sha256": "9bde20c1d41e21e3a56467756e5bc5c77bc0c360a1b58bd43c5e8fcfee987e62",
+   "bytes": 8687,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/hull.rs",
+   "sha256": "cccfb709d34d15f28cdcd530f9f6231db6b3180b5382591be051dd257d87490e",
+   "bytes": 16894,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/hydrostatics/calculator.rs",
+   "sha256": "23b57928c76111f4dbb63e10cda250b8fa17b45742e05f3152c5c9603ebbea6a",
+   "bytes": 74278,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/hydrostatics/dataclasses.rs",
+   "sha256": "d3fe08953bb4d2b26ff6594f5056717faf51a7071e4f17d5cbd6d821dbc4c4a3",
+   "bytes": 7935,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/hydrostatics/mod.rs",
+   "sha256": "d0aa539cdcb6ed3daa0aed9e1d109416a402219b4ac2c38ec86ef24408ccb3f0",
+   "bytes": 1218,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/lib.rs",
+   "sha256": "611d8cb64c89a4523e6e5a2ac93a14e4dbfe14ae4e7114f9d0c63161a724a0d8",
+   "bytes": 3234,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/loading/dataclasses.rs",
+   "sha256": "42bf0af51b351bccb6b78fa790589c380d85c35d4c324008bbd62659c586c602",
+   "bytes": 16297,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/loading/mod.rs",
+   "sha256": "1314929183eb706b09dd845bff4eb9c470bbf71c3b4b5ec5e283861d73eb9283",
+   "bytes": 1029,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/mesh/clipper.rs",
+   "sha256": "4a4c31df2ce19859d6c7cb89a8cf261917dec414b395f610a262a5a95310ed9e",
+   "bytes": 17806,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/mesh/loader.rs",
+   "sha256": "2cfc1c5f049335158c73ee355d39c6a68944af5012dcbad80371e4a4848b3b2a",
+   "bytes": 8539,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/mesh/mod.rs",
+   "sha256": "60c636a0b5915ddba81784938865058989fe4440d71fc49c8ef66920eb44239a",
+   "bytes": 1161,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/mesh/transform.rs",
+   "sha256": "3e65eadd1fd716139d841f18d6a76bd5c6d50d329257d58e134930520adccdfa",
+   "bytes": 3630,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/mesh/waterplane.rs",
+   "sha256": "8b2c6d568dd09ea0d4cd260f0018d932ea89473297697504130e6ad975758c88",
+   "bytes": 18639,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/python.rs",
+   "sha256": "3b633fbc2b841cbde2465566da96b0945cbad18d6d97ba473fc79735366707b7",
+   "bytes": 91985,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/scripting/context.rs",
+   "sha256": "4ef892e8c24e74b85012b47dcf827196275c84e01befea3973d072118bc0fa7d",
+   "bytes": 20489,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/scripting/engine.rs",
+   "sha256": "322b740be816be8d14d1f076be11a90e1b5ae7fdebc71197b2d43b99590d0761",
+   "bytes": 25007,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/scripting/mod.rs",
+   "sha256": "0d1a3c10817671c2d67799bd980895cbdf7db68547a23d6f151b201abd115bb6",
+   "bytes": 1167,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/scripting/result.rs",
+   "sha256": "0bf58b8c0a1e6cb03dc86c13d39a073207fdd94133893ac952e3131654876e0a",
+   "bytes": 9515,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/silhouette/core.rs",
+   "sha256": "3f693bff5f00fdcefca2fbe9fde615a0300f01185003e9ef5717619196996170",
+   "bytes": 18403,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/silhouette/loader.rs",
+   "sha256": "fd5fa7af038c4ce65a1bd9725f7c4d875a76f9ecb4fd974335e1edc5adf966db",
+   "bytes": 15209,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/silhouette/mod.rs",
+   "sha256": "02d724bb182265fd6f5e6ee333012956bec738f9b0a5534c2e268fbdf69e843d",
+   "bytes": 1069,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/stability/calculator.rs",
+   "sha256": "4a431a456c49535c3238e3a45bb1c700eaab3eb42fd9aea6631778440225643c",
+   "bytes": 47763,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/stability/complete.rs",
+   "sha256": "6e3d1b63f08790fe635ee6665e8a4baae2a70faabf095010d240348e405d218e",
+   "bytes": 4977,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/stability/dataclasses.rs",
+   "sha256": "80e8b635d15e84cbb5b1f389ed17a2b765ccfee0941d1ab278219f9081b472fc",
+   "bytes": 6293,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/stability/mod.rs",
+   "sha256": "a8387c2d3e2e174e7cd8d2f320b7442a6df070a7d6f3e1c42fb08d6e54f32b8e",
+   "bytes": 1088,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/tanks/dataclasses.rs",
+   "sha256": "42d08a0faa3d928ded9fffc0fd28b84d6b4f225d65b4e8d1816d31a88e99f128",
+   "bytes": 1598,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/tanks/mod.rs",
+   "sha256": "d0416001fda1d3a4c34a21301e0fe0872173394f0d810231fe56a5dcabf23d13",
+   "bytes": 1119,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/tanks/tank.rs",
+   "sha256": "032887079784bc3fff012cb4ae2c24ea3da171ad156e27998c4b4844201803be",
+   "bytes": 24225,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/src/vessel.rs",
+   "sha256": "aa9cb6d15011edb8224b489daa581de14afd79458154ed16a653ae88f9261cda",
+   "bytes": 31484,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  },
+  {
+   "path": "rust/tests/data/box_10x10.stl",
+   "sha256": "6cd90b1d7891e2cc304d23fad5c880e31d07d6d16079664fc99361efdd6a2223",
+   "bytes": 1334,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "rust/tests/data/dtmb5415.stl",
+   "sha256": "a9c83d42f1038949f39011fe61b7c1d6b11f081e8c87965a018aa3a23e99c779",
+   "bytes": 1116618,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "rust/tests/dtmb_validation.rs",
+   "sha256": "16eafd39efa9818a37b4c5b214aa5e9838e7b724c88cfbc33a975979d2b9fad3",
+   "bytes": 5927,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "rust/tests/extended_hydrostatics.rs",
+   "sha256": "9807ad7738be8c615f3643a2a948aa7097520ca3e8ffc3c55352245c8f9fa86a",
+   "bytes": 3726,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "rust/tests/integration_tests.rs",
+   "sha256": "cd42b73cc18e14d08674bf0c90b5148709cb7c5248e3e22fb9702fa933fc216a",
+   "bytes": 28853,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "rust/tests/tank_stability.rs",
+   "sha256": "68e7e87103d3c2f64994d76b948462c8efa75e8c325d67ac8ce87fbc930414c2",
+   "bytes": 5837,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "rust/tests/waterplane_distribution_tests.rs",
+   "sha256": "17c3621b590491ac0e33ca467f6c3ad0f25ef98cacd192453d46ea39304e5ccf",
+   "bytes": 10225,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 1,
+     "text": "// Copyright (C) 2026 Antoine ANCEAU"
+    },
+    {
+     "line": 6,
+     "text": "// it under the terms of the GNU Affero General Public License as published by"
+    },
+    {
+     "line": 7,
+     "text": "// the Free Software Foundation, either version 3 of the License, or"
+    },
+    {
+     "line": 13,
+     "text": "// GNU Affero General Public License for more details."
+    },
+    {
+     "line": 15,
+     "text": "// You should have received a copy of the GNU Affero General Public License"
+    },
+    {
+     "line": 16,
+     "text": "// along with this program. If not, see <https://www.gnu.org/licenses/>."
+    }
+   ]
+  }
+ ],
+ "shipshape": [
+  {
+   "path": ".github/workflows/publish.yml",
+   "sha256": "21b5995d1a2a67fa794005e44adaf601a0d54e16f34b047917da450001327ac0",
+   "bytes": 670,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 27,
+     "text": "permissions:"
+    }
+   ]
+  },
+  {
+   "path": ".gitignore",
+   "sha256": "b4a63258ccadc13fc2541183ed5cb5f7a2ca8b31b87b4aec072fcf8659e47562",
+   "bytes": 71,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "LICENSE",
+   "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+   "bytes": 11357,
+   "binary": false
+  },
+  {
+   "path": "README.md",
+   "sha256": "016d9f95caea626270c5c12fadf4d3326a58938288d96cf3c7fb7eb5f3ff51f4",
+   "bytes": 2566,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 86,
+     "text": "## License"
+    },
+    {
+     "line": 88,
+     "text": "Apache 2.0"
+    }
+   ]
+  },
+  {
+   "path": "pyproject.toml",
+   "sha256": "972f2a8a897d0c89a8681cb35d591da7793cf925cc0aef2358fcaea124f5ee70",
+   "bytes": 932,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 10,
+     "text": "license = \"MIT\""
+    },
+    {
+     "line": 19,
+     "text": "\"License :: OSI Approved :: MIT License\","
+    }
+   ]
+  },
+  {
+   "path": "src/shipshape/__init__.py",
+   "sha256": "1dbff5fda8d815609f604437dfe392a1e3b1732d05a803df3091146029a4a516",
+   "bytes": 102,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/buoyancy/__init__.py",
+   "sha256": "8a1a600a15730b661eefec5c336ac36d528a60d8522de5a9d09bf85b9a2abc39",
+   "bytes": 130,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/buoyancy/__main__.py",
+   "sha256": "677aff46041477cfafa357b91d3eca4c8e1cf2f28d02f190d21f34a4e3467f3f",
+   "bytes": 5907,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/buoyancy/solve.py",
+   "sha256": "bd5187bb26ab3add1355cb3e22cc84f6aafc7da068ee91b5bc360c83dd570d1d",
+   "bytes": 16351,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/gz/__init__.py",
+   "sha256": "c98c9d170e7b6ba2498d68f59d23b41402e79e6e941f374629b1bc2b678f803d",
+   "bytes": 144,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/gz/__main__.py",
+   "sha256": "ffc9974efe25d7f9eb348a36f36c4d03f0f0081e4fdea956f742d9f7e76c7d4f",
+   "bytes": 5996,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/gz/compute.py",
+   "sha256": "114adc80e6207ca2ce1c49787fd45ede9119f3818c262b048d3c87d7495699d0",
+   "bytes": 22429,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/mass/__init__.py",
+   "sha256": "3afc838dac6bd873d88305eee8abe0edc1e30793ae53a08806d021926affdddc",
+   "bytes": 110,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/mass/__main__.py",
+   "sha256": "5e1fa553f01bcab1dd54818c953817aecc0473de7b1d8d5d2a3e234f03b344d3",
+   "bytes": 1387,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/mass/analyze.py",
+   "sha256": "3298aea367f6b01aa011525fe06ac3f902b611bf596cef1cfce8339d3fd281a7",
+   "bytes": 3462,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/parameter/__init__.py",
+   "sha256": "28dc047dbd8217caa31bade0f83b86fdb05f6dcb795e0edba59d71e4d3a4c514",
+   "bytes": 59,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/parameter/__main__.py",
+   "sha256": "b03c9c8cf01abb8583d4c25d6fbc2f049775a60f8b03f9784c05be658d9ff6ff",
+   "bytes": 1196,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/physics/__init__.py",
+   "sha256": "baff74bbc1d5262672245557d5c030624a083559b2b0953dae9053ac374b3d5c",
+   "bytes": 1209,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/physics/__main__.py",
+   "sha256": "9e8a302e3f4d94a0dce063937c920e558b239c9c603a0bbb0f471b2e6655ee17",
+   "bytes": 5644,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/physics/center_of_buoyancy.py",
+   "sha256": "56e927075a1845d5d2166ed830d7b8d321fdd99d6da3b5dc8557e9db4a8e85f8",
+   "bytes": 19510,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/physics/center_of_mass.py",
+   "sha256": "e5aebd1d1c4e5bfcdef2790ab76713003aa3311de56839d479758bd37fb49614",
+   "bytes": 6725,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/physics/geometry.py",
+   "sha256": "e501cafaf70fb9829830bda2d9206521cdc91120fe6dd3fdf4ae3b258817b6e6",
+   "bytes": 3871,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/shipshape/physics/geometry_freecad.py",
+   "sha256": "4855542a542ae46474977848d3c24b537f156d3effe68b43a01d9769f81714e4",
+   "bytes": 4972,
+   "binary": false,
+   "license_mentions": []
+  }
+ ],
+ "solar-proa": [
+  {
+   "path": ".github/workflows/pages.yml",
+   "sha256": "8fad8eaf29b2cef38611414763983ed828b71a4e05586e54008bf13888110ee3",
+   "bytes": 9650,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 8,
+     "text": "permissions:"
+    }
+   ]
+  },
+  {
+   "path": ".gitignore",
+   "sha256": "b6900157b761064702a8d4d06130ed05230b4383774955ee2364eab3c9c171b7",
+   "bytes": 127,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "LICENSE",
+   "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+   "bytes": 11357,
+   "binary": false
+  },
+  {
+   "path": "Makefile",
+   "sha256": "98ee62d53812e55b9c75b2fb48aa7584e6092485d9a7ad96eab3437e6bf3aa77",
+   "bytes": 25907,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "README.md",
+   "sha256": "e06f383a322c16acb2d429cf4ec629d6e12112b13c5faf2ec0b2416ca774b98b",
+   "bytes": 6917,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "SolarProa.FCMacro",
+   "sha256": "12f931b0fae1c77543b500e492603246a8bb277192aed5b0ff1bf7b74db7a6a1",
+   "bytes": 20191,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "TODO.md",
+   "sha256": "6ef62a2bd5dd55c640fe9b8139ffa7e265542f792f31a17e81589b4fbb9fd8f9",
+   "bytes": 29,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "abstract.txt",
+   "sha256": "959e5d0deebe3df46ac75a0b7ff1c72ec5e8883fbdfc96a4b14519a5c192d5fe",
+   "bytes": 5230,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "ama_notes.txt",
+   "sha256": "437b59a45ec51750566e875cf6646d7e7f1744aff7e958b7d936c8c962218637",
+   "bytes": 710,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/boat/rp1.json",
+   "sha256": "bf9a5c49d86e9012bf0d3a8f9a5ae85e786ae200111e5bced4f25e82036ab820",
+   "bytes": 3327,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/boat/rp2.json",
+   "sha256": "0588990b6ebef63f4d2a46962f8c6f1ad4faaa0ab0b87e2dff17b41ea43779f3",
+   "bytes": 3390,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/boat/rp3.json",
+   "sha256": "1ceca18b39363ad179e4e8e16be1592e7eb2c090f91c18d01a284df3d08be281",
+   "bytes": 3369,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/configuration/beaching.json",
+   "sha256": "7d83aed1700b8116f82e88bb1cd48834ea52e3e0bcbb2d0fca90899ccbbc2199",
+   "bytes": 883,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/configuration/beamreach.json",
+   "sha256": "34d9e8d36988fae07477a7763f24bb1b6eecadf3bad8b08f6a791435e4b88107",
+   "bytes": 720,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/configuration/broadreach.json",
+   "sha256": "27868a971e2adcdd925fc209cc0a39a4ce9db657155446390c38c22fdc884ce0",
+   "bytes": 723,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/configuration/closehaul.json",
+   "sha256": "e6711bbe548e2eb8d9aec05321f6f00d7bcb215ce8e70566efd922fc7d7ba8e2",
+   "bytes": 719,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/configuration/closehaulreefed.json",
+   "sha256": "ca0c504b0b8646ed52a91d432447ed8fb868df2e7f3dcd638448b0db177e023d",
+   "bytes": 763,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/configuration/goosewing.json",
+   "sha256": "95f96bce7e416ec709cf8daf30b5e52cce41a92b37c3e0b32f9e230ffa587282",
+   "bytes": 728,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/electrical/boat/rp1/circuit_setup.json",
+   "sha256": "c2d246356fbe53efdc5fa85b7b21dd01166ccf56966ae61c24560ddf6015cc03",
+   "bytes": 763,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/electrical/boat/rp2/circuit_setup.json",
+   "sha256": "5b54a7d21a72bcb1cc60caf1b6a244390e76afdc738ab14e38f9eacf7df4dab5",
+   "bytes": 695,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/electrical/boat/rp3/circuit_setup.json",
+   "sha256": "2cb946fd0a26e061e85077d3e18a5c70b626add9cec523673a50e2cedd2f6a4d",
+   "bytes": 762,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/electrical/components.json",
+   "sha256": "c76d3d4ab531d9ed50761c4b4bad3c05b8f4f950ffa587d497abbe43f5d4baa8",
+   "bytes": 2252,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/electrical/constants.json",
+   "sha256": "c759bf45bc71da85bbd38b1d7058ef1ca6a0bf8dce61b6def35d447e653e7d57",
+   "bytes": 402,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/electrical/voyage_setup.json",
+   "sha256": "3b66378fa2498ebeab0aae3979ef3ccbd5f4002717530121dd96256b10d325f0",
+   "bytes": 640,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/hull_groups.json",
+   "sha256": "731a2774c0ddeae2f5ff31b4773d1100e66dd934b79bd4b26caa05835b581872",
+   "bytes": 148,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/material/proa.json",
+   "sha256": "357888cfe4ae26adfd25d2d2a940fea3174b649a8d86249d541e37832abbd4fe",
+   "bytes": 4873,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/material/wiring.json",
+   "sha256": "9ec248be0d5e7fa3d16db68adaf878957539e981d0e271edb202080adbd99639",
+   "bytes": 1716,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "constant/standards/iso12215.json",
+   "sha256": "1b14069abe23088dda7ab7176ad6a8a3d4500065c6b34dab4348aac9e2da4d2a",
+   "bytes": 9262,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 6,
+     "text": "\"ISO/BSI documents are copyrighted and this repository is public (shipshape-marine/solar-proa, published to\","
+    }
+   ]
+  },
+  {
+   "path": "constant/view.json",
+   "sha256": "117c00d8ce0623756e9ddaeb8c960a64e3e1cd866b67051a15022c79bce598a7",
+   "bytes": 332,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/.gitignore",
+   "sha256": "63fbb21c5d77949774e0819a821e14194e797c85af9d1134fdfd65ba11829cc1",
+   "bytes": 110,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/CNAME",
+   "sha256": "74c033434776401defe2f156c3316881226957aba74073dddc7068c2611faf68",
+   "bytes": 14,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/Gemfile",
+   "sha256": "6c6e02b0838ca1c51cb200659a063b07b4c14cb2753e54ba69074d75956b89c2",
+   "bytes": 87,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/README.md",
+   "sha256": "d2d5f3c471a1573b8d9b96f167e18c15dd566624857b10b7dff7ec44683b6169",
+   "bytes": 294,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/_config.yml",
+   "sha256": "b379f2d9ac284583768b3841ec7947e754f146d40172ad29e9ba5f69d20ab37e",
+   "bytes": 741,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/_includes/head-custom.html",
+   "sha256": "d4d248587ad330338e59f54a32174f1f73c19fa46bd83674f134923bffd5c30a",
+   "bytes": 830,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/_layouts/default.html",
+   "sha256": "ab8eba129fe40a3fc0b16da4837099fbe17d6f24b2bcad67a20d10d9d44374dc",
+   "bytes": 2169,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/assets/css/style.scss",
+   "sha256": "a8c1eb311b694713892468166f72b2633dbd436351935134f63ad6c4bc91481e",
+   "bytes": 1091,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/design_rp2.md",
+   "sha256": "0338e6cc13cd55aae2adf11bfe005a6ef4c8dbc1345e84b0eb9e4822a04b937b",
+   "bytes": 6032,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 115,
+     "text": "**License:** Models are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) - free to use, modify, and share with attribution."
+    }
+   ]
+  },
+  {
+   "path": "docs/downloads/index.md",
+   "sha256": "b09a0dc40130ea0954681a0d5c138d53ce9df10199c954c0ec7642b14bcc5509",
+   "bytes": 4088,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/electrical_rp2.md",
+   "sha256": "ea191dcf9196986ceda07c03eaf56bfb122ebf7d41c7ce3214820a53e2eac2cc",
+   "bytes": 29253,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/favicon-16x16.png",
+   "sha256": "860276be04d0340132a277cb64ebfac92cb517c986dac81044eac219ac2e1083",
+   "bytes": 764,
+   "binary": true
+  },
+  {
+   "path": "docs/favicon-32x32.png",
+   "sha256": "a1f87d120a9a302b518042e1678336223c33056a50b23d107e75b77fc374c901",
+   "bytes": 2015,
+   "binary": true
+  },
+  {
+   "path": "docs/favicon.ico",
+   "sha256": "d1fb5b9d7c25ed22a54e1eb3ddfffcca85b71272c04e7103077cc3dfd45461ea",
+   "bytes": 15406,
+   "binary": true
+  },
+  {
+   "path": "docs/generate_configurations_yaml.py",
+   "sha256": "8a4d45e0de5cde31dde8a1fc08a9cae7cf4d064189fab74534be7444648c41ff",
+   "bytes": 2480,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/generate_dependency_graph.py",
+   "sha256": "94f9e08ff44f869fdeb62a4d52569afbe98792aa8a1a4f5986a5b96cbad98e10",
+   "bytes": 7742,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/generate_downloads_yaml.py",
+   "sha256": "39fd31ecd7988a6f31e2c49cc805ead5f3d970fc79f381d85bdd5acb651e061a",
+   "bytes": 4503,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/id/design_rp2.md",
+   "sha256": "12c7bba386dc6373f077be1a0fc04e6a28cdbb1e0f8e2c720f03b98530372a5d",
+   "bytes": 5798,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 111,
+     "text": "**Lisensi:** Model dibagikan di bawah [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) - bebas digunakan, dimodifikasi, dan dibagikan dengan atribusi."
+    }
+   ]
+  },
+  {
+   "path": "docs/id/electrical_rp2.md",
+   "sha256": "999974c23a3610e931c9493a1cc6a28434206d669101f9b7bae9975b86ffd05d",
+   "bytes": 15955,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/id/index.md",
+   "sha256": "3f25ade3b87d6db71e1c61ee4d9bbe75e349ea60f5acec1f24458744ced7be82",
+   "bytes": 8818,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/id/rp1.md",
+   "sha256": "84731c8de0e23b4cd6a1753c2ed713c64c35905586ffc532b61064c5a6227a05",
+   "bytes": 3565,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/id/rp2.md",
+   "sha256": "8e36146167ba86a75b42da409bb359bd7259c941126f856f4fdfb8b832649e4b",
+   "bytes": 6471,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/id/rp3.md",
+   "sha256": "df7b28acf36d1cf87ec1a1e4be8a28e78c186c0b8eca4ede4cc7e7a7586252f3",
+   "bytes": 5879,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/id/stability_rp2.md",
+   "sha256": "925a37b6468507ad4b5e70e10dfaf16af10b1fde7379ed33733ab93dd04d569b",
+   "bytes": 7506,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/id/technical.md",
+   "sha256": "98dfb48e255323c512279d87cc55b8fdb055c964f09999ef3aa452cf479a6f3d",
+   "bytes": 6663,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 137,
+     "text": "Seluruh proyek adalah sumber terbuka di bawah [Lisensi Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)."
+    }
+   ]
+  },
+  {
+   "path": "docs/id/validation_rp2.md",
+   "sha256": "b8aa2dd3239d607eee0179f591fbb2ef49af6c19395f29a4f2ff7e83af6fec97",
+   "bytes": 28423,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/images/circuit_diagrams_temp/Sensor Reader V3-Microcontroller.png",
+   "sha256": "d78a5425b1a53f683814d2372887b05c45dfa43e10402337cf15c446c88338f9",
+   "bytes": 181230,
+   "binary": true
+  },
+  {
+   "path": "docs/images/circuit_diagrams_temp/Sensor Reader V3.png",
+   "sha256": "65d97bdfe87f01ce79ad5cfda3718e4ff55e7ac7f4954dfefbdc08ec2b5e9360",
+   "bytes": 372897,
+   "binary": true
+  },
+  {
+   "path": "docs/images/rp1.jpg",
+   "sha256": "9079e2ff2c05ad065a62419732005e45d41c18a93423a26050d29069e92b4cdd",
+   "bytes": 195326,
+   "binary": true
+  },
+  {
+   "path": "docs/images/rp2construction.jpg",
+   "sha256": "31d19aa3cb329e36aa2421348798814df8bfe04f072eab5f4534db0c7538b19a",
+   "bytes": 168366,
+   "binary": true
+  },
+  {
+   "path": "docs/images/rp3.closehaul.render.isometric.png",
+   "sha256": "c2207e8583e2249eeb61ef018adc27b397cb3a81c5898d95947013189dd4a74c",
+   "bytes": 45863,
+   "binary": true
+  },
+  {
+   "path": "docs/images/team.jpg",
+   "sha256": "5d74ff0743b5a35d7f97aea48e087e0436c38b0e0ec52c2a0a91a14becc7f0d8",
+   "bytes": 2447387,
+   "binary": true
+  },
+  {
+   "path": "docs/index.md",
+   "sha256": "ff51513e0f5db4d6e0c770adee7019cdc85a5f11a7a59a1966d3cb153bbd10a6",
+   "bytes": 8570,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/iso_traceability.md",
+   "sha256": "3c32f356704e48b9d00a9a4e2709d265662fd0843551ab3d6a0ac8a88d88c7cc",
+   "bytes": 13793,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 19,
+     "text": "in the repository. Per copyright terms, the ISO/BSI source PDFs themselves are held"
+    }
+   ]
+  },
+  {
+   "path": "docs/logos/aiko.png",
+   "sha256": "aeea9e5154908f3921d0ad32006338c04590b9678c2f102eed425b3bb85e3775",
+   "bytes": 1463,
+   "binary": true
+  },
+  {
+   "path": "docs/logos/dexmarine.png",
+   "sha256": "cff8fbbb53683c6e1142c5a4a2cf6b47acb7af3999a21632e28c376710a3d5b7",
+   "bytes": 35952,
+   "binary": true
+  },
+  {
+   "path": "docs/logos/rezeca.svg",
+   "sha256": "8046f9216d54030aaf7e5a5e33997cdf3ee5db2d7123786d85b90480f5f6035f",
+   "bytes": 8846,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/renders/index.md",
+   "sha256": "4de28bf40150ac9cdc94aeff12054ebcb64afea172a1fc146f7511f7aaeed452",
+   "bytes": 1022,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/rp1.md",
+   "sha256": "108ba3afadbb3308bbe0665ca7ee1968a5ee118a2c797be7a46fcc14f17f47c0",
+   "bytes": 3366,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/rp2.md",
+   "sha256": "c7b594a9ad917386dd02ada4458e317a6dcb52726abd2c88601cd12cd663e499",
+   "bytes": 6249,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/rp3.md",
+   "sha256": "a3ad967be0f945432a010175bb1fa30c804b60ceaaff7d6300a168666f4cd9cb",
+   "bytes": 5678,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/stability_rp2.md",
+   "sha256": "92185628473a719500374ce9cf9b19b483f3a64eb7e40abcfe43a66945f66d2a",
+   "bytes": 7284,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "docs/technical.md",
+   "sha256": "4cc0dbb42b15a32af9a02ddc6cd861d8ceded461766bbf83f1b403d6c8f425c8",
+   "bytes": 6409,
+   "binary": false,
+   "license_mentions": [
+    {
+     "line": 135,
+     "text": "The entire project is open source under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)."
+    }
+   ]
+  },
+  {
+   "path": "docs/validation_rp2.md",
+   "sha256": "9ab70138a14c77009fde68b0a5a6b0cacb664b9c370ed924ba781a6dfcb26be6",
+   "bytes": 28391,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "requirements.txt",
+   "sha256": "930edf1c88565f7146d01a2303173a02070848f6d6e85845d20213c2ee583034",
+   "bytes": 35,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "scripts/test_physics.sh",
+   "sha256": "79884e635e72d7516abf54cbcb833fbce6399e0ad048c11dc13a2f7e41d71e65",
+   "bytes": 3642,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/.gitignore",
+   "sha256": "01e4be1ecd240cc723f14c39777a226fce87873ab6b1f273d8f9234482a8999c",
+   "bytes": 24,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/buoyancy_design/__init__.py",
+   "sha256": "637781231c02f98b1c0030c7286ab8d33705b2444823d045659a0d2c801e10cb",
+   "bytes": 69,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/buoyancy_design/__main__.py",
+   "sha256": "e896fe5d6cdec5972407a9f5f90da4a0cb6815f1fbee224ce634d48e853e4721",
+   "bytes": 13222,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/buoyancy_design/buoyancy_design_mac.sh",
+   "sha256": "46663e2b75504ccd32ab59a7a098ce943248559f270ddcfcf0166d22fbb065ff",
+   "bytes": 9908,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/color/__init__.py",
+   "sha256": "981655d7746a1b53d91df4eff448e7108cf390022dde0e8b6e71d4d272368e4f",
+   "bytes": 464,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/color/__main__.py",
+   "sha256": "2671b64a74483d8b1e7320dc2bd2b0bf4b3e82c963281f2da81b5438e6547da3",
+   "bytes": 7254,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/color/color_mac.sh",
+   "sha256": "c3f4d7b41a0894d64393012a93c09528d7dc97b7a6cf0a2b65fadcd77336593c",
+   "bytes": 5769,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/design/__init__.py",
+   "sha256": "c5b5078122cd7995070c1b62de8af31403a645c4927d78926180069fbfc670d2",
+   "bytes": 17,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/design/central.py",
+   "sha256": "ade08212c600a0aa5eb24e8cc7130dce30f49d6bf3ebfd06af1baf11891870cc",
+   "bytes": 11098,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/design/fix_visibility.sh",
+   "sha256": "23b503baf499f37ccef1bcaac5e9bef94d8e80c70187f99692befcb63dcb5040",
+   "bytes": 1701,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/design/fix_visibility_mac.sh",
+   "sha256": "23b503baf499f37ccef1bcaac5e9bef94d8e80c70187f99692befcb63dcb5040",
+   "bytes": 1701,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/design/main.py",
+   "sha256": "da7200d5bb81ad9bab6ec8d9e48fd19c123789c017a93a3f53f7daa7b02b3cde",
+   "bytes": 12147,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/design/mirror.py",
+   "sha256": "cf1592cfbf3a80a5b24618fecb0d905aa3540afce8b2eeb409f629119f422b13",
+   "bytes": 55142,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/design/rotating.py",
+   "sha256": "0fe3279e0e6bd5f64b3a2acba6d315f9866d59cab99757bdcda2f9530849436b",
+   "bytes": 17607,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/design/shapes.py",
+   "sha256": "840e04851571efc481045d3a6c9deee7f53c606c2a85c7e75fb4f1555dea85ea",
+   "bytes": 13397,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/__main__.py",
+   "sha256": "8b20f834bfb1047d922ce5da200b76884b46e947cf5c988683d08f532adbf6d4",
+   "bytes": 7830,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/circuit_constructor.py",
+   "sha256": "1c8d08d92f07f0129917d90f149e42d34ca4f2f640953d90308a92ab59112154",
+   "bytes": 5277,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/components/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/components/battery_array.py",
+   "sha256": "0d9effec516d4ac110c0ed07e7a32b96cfe3a9dc8e901897348e6e1f8cde65a8",
+   "bytes": 4116,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/components/load.py",
+   "sha256": "a72feca2e23e278e55670b74ce5d9da8181140755dcf5f3d41ada58e66d4c049",
+   "bytes": 1173,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/components/load_array.py",
+   "sha256": "b8c768517a88000a30abf4f242b8072b91b871d3fbfd9746b3f37b4005c90a16",
+   "bytes": 2771,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/components/load_bak.py",
+   "sha256": "063f82e862f753316d8f468cc0f4c47f1ddfd8c4e860f470ab2a5fcb73a266be",
+   "bytes": 2745,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/components/load_balancer.py",
+   "sha256": "e85fa6b148c2470d162d0d6723e7a43b7cf6b0ec39fc10c5af60c21df487da98",
+   "bytes": 1158,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/components/mppt.py",
+   "sha256": "d3d058b68eb7ca1a1e169e1082074c81485def9bcf7e9e066800401097d6e695",
+   "bytes": 4535,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/components/solar_panel_array.py",
+   "sha256": "1407b8564e933219e75086aae7cdd88f7ee00860d7c0a8839533181d7a7eb0c4",
+   "bytes": 3657,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/parse_result.py",
+   "sha256": "20dc85c705911f053fd3b7d0e3f9a707d1657c737105dbc7b005b1ea5d4e3cca",
+   "bytes": 5333,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/pyspice_simulator.py",
+   "sha256": "8bd73eb938ef751808d7f3e7e91104e800d3738978a4c845e7685d573fd81f48",
+   "bytes": 4204,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/readme.md",
+   "sha256": "7727b428530658ba603d694fa310914411808dc911f974f94c97a8b60cf783dd",
+   "bytes": 8595,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/result_checker.py",
+   "sha256": "e984d3b8c2a9c986e20ed5ae88934afb42f1d5b366599a787eeebe00020f5c05",
+   "bytes": 3816,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/result_saver.py",
+   "sha256": "dba98bac553c06452e8e8221bb2a141e5795fba4e332f7e3d2120ab62380ec91",
+   "bytes": 280,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/simulation_over_time.py",
+   "sha256": "773f57c75a346fb8256e9def0878e6be8e8a571c65e479c240a60eb93115b3aa",
+   "bytes": 6665,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/simulation_sweeper.py",
+   "sha256": "819ef159350762d91ae372c26619680a830e556b8a826c74725ab31e4d12ba27",
+   "bytes": 3274,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/sweep_graph_generation.py",
+   "sha256": "2261c146a612f47a0f147b8a20ab379808e53843d772b3c179e515d0d272f429",
+   "bytes": 12366,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/electrical_simulation/todo.md",
+   "sha256": "c542ea7e01c06b2e8c30d1c09c3c8807870b98c2f904fc43032a909bd9785edc",
+   "bytes": 220,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/lines/__init__.py",
+   "sha256": "c0f81cb86848ed10f88fd781ab06f74e7eed1ac0e4c70434cd4ee06905e18be2",
+   "bytes": 31,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/lines/__main__.py",
+   "sha256": "56ebdcf7677eb34ee584c6a0fe0b40f7e113c48ced49828ffdad35110c9f9ae2",
+   "bytes": 61253,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/lines/lines_mac.sh",
+   "sha256": "0e9c50bd9728808e99224f27424938eaf88509c61a8dc7a84f46961b4be1128c",
+   "bytes": 1329,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/parameter/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/parameter/compute.py",
+   "sha256": "a4fc3c19f1ecd2c895e2d5df1302b308a558ca9b4885aaf9d2e22c731333e6ad",
+   "bytes": 7014,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/power_cables/__main__.py",
+   "sha256": "e4eb2c7b373baf7aee5bfaed1bd36a9746f17199369e10842edf083beb5a84cb",
+   "bytes": 3107,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/power_cables/power_cables_mac.sh",
+   "sha256": "e8ed25c0cd9a0c4d577ed47fcf27b261b5bcceed29747f310b50689a32327344",
+   "bytes": 3377,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/power_cables/wiring.py",
+   "sha256": "4b93d57076a6b22d49f0d68c8bf4749ae2b90dbd386efcf233591f4f79cd0a09",
+   "bytes": 8237,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/render/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/render/__main__.py",
+   "sha256": "177c3291898a782b2cdb77960a41e68634c3ea3f7b68f9ed670e5fce77e3dd5e",
+   "bytes": 7170,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/render/render_mac.sh",
+   "sha256": "4b01758f09faf1f8077f939121a744a86fa6526a6e36e77729cc17ef405ba45f",
+   "bytes": 3964,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/step/__init__.py",
+   "sha256": "b4175986963cd55d4e01e8354d6f48f55cb282373ce377496462f8af720eea6b",
+   "bytes": 21,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/step/__main__.py",
+   "sha256": "e9702520ebe9aef9b3b98f26fb8c25684e6a5e9ab15261dbf495101255b1522d",
+   "bytes": 1941,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/step/step_mac.sh",
+   "sha256": "00a991a39c824f83a12106af54bc6699cdba9427fa52d4aa8a9fdef776639d57",
+   "bytes": 2486,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/__init__.py",
+   "sha256": "1bf08291899f879a2ac0ac2c26de4e30257382cadcc4612f8adef3be36875e0b",
+   "bytes": 120,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/__main__.py",
+   "sha256": "5af68a0e7894413c4653fbf2e01462be201228f155aba90c2a5866b16e426b8e",
+   "bytes": 24303,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/aka_analysis.py",
+   "sha256": "4d1e2d9894108419accab0d47bafd605649c71028e023b05a199591ea216f4e9",
+   "bytes": 9603,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/aka_point_load.py",
+   "sha256": "e86dcf8896554bed65310fb84604cff7ec15ae967cbb2483e8836828024d87c0",
+   "bytes": 5671,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/beam_mechanics.py",
+   "sha256": "2daae55a343fe85605097fec5e947f857701a565493333a55baa35e66f238c08",
+   "bytes": 7299,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/brace_analysis.py",
+   "sha256": "0ff4b81e87c87fc6649f0d03e103a4d9b9c206b0092f1beff1dc35ee09ae6df3",
+   "bytes": 10160,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/capsize_analysis.py",
+   "sha256": "0eba3affec47a6d3c470fa37dadf65ac8f0279cec02215ecd1075a374ca81421",
+   "bytes": 7358,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/diagrams.py",
+   "sha256": "c8f63bfaa4dbc5a14c6341c69baa96359c6546e128dd4b2a6ccfff99f572f865",
+   "bytes": 42896,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/gunwale_analysis.py",
+   "sha256": "6f7b969e07385d1a72a095e34e99aec81caa0f7633a33169a10bc6346772f65a",
+   "bytes": 15721,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/iso_design_pressure.py",
+   "sha256": "5916a3b922bdddb994ae28f0051ed9dd87ac1edcb49abe4ff790c6b4c7db559d",
+   "bytes": 8679,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/iso_global_loads.py",
+   "sha256": "558f0ade57ee5a5c768e036d3580640757672d9d6299c5939e627f14d675acaa",
+   "bytes": 10296,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/iso_joint_check.py",
+   "sha256": "2e1d62614ee8399f17c5e7ed059090d8fe86dd9099a971be1e63e598231e7930",
+   "bytes": 10523,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/iso_materials.py",
+   "sha256": "3b67dec034617cc25ccee88f52a02128fe4d31ecff15b0b1094b3d2b462e9d41",
+   "bytes": 7839,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/lifting_sling.py",
+   "sha256": "2c1e1fa8fcdcace2c6e39145b6f843942c142dc39b6f8e7cf506093f1461e2ee",
+   "bytes": 17687,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/mast_analysis.py",
+   "sha256": "14c56b2abafde798da69bbb99e84b6d7556f48054bb0b9bfa01dce96c2d35555",
+   "bytes": 13509,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/spine_analysis.py",
+   "sha256": "05cc2c63292fd86f6eb2e2af094262a3321243d41cdd1c1055f4509cbb976525",
+   "bytes": 12975,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/validate.py",
+   "sha256": "9902adf037d212937fe542a8605bc8ef9753f0113503180b5d2f71a4327edbbb",
+   "bytes": 5130,
+   "binary": false,
+   "license_mentions": []
+  },
+  {
+   "path": "src/structural/wave_slam.py",
+   "sha256": "83626d4fff0c8a6d21a00eaf79642b537c2c12aef8c679c5c2bbb545d1726c52",
+   "bytes": 32214,
+   "binary": false,
+   "license_mentions": []
+  }
+ ]
+}

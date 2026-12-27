@@ -1,0 +1,8 @@
+#!/bin/bash
+F=/tmp/batten-phase0/freecad-runtime/squashfs-root
+export FREECAD_USER_HOME=/tmp/batten-phase0/home/freecad
+mkdir -p "$FREECAD_USER_HOME"
+export LD_LIBRARY_PATH=$F/usr/lib:${LD_LIBRARY_PATH:-}
+export PYTHONPATH=$PWD:$PWD/src:/tmp/batten-phase0/work/shipshape/src:$F/usr/lib:$F/usr/Mod:$F/usr/Ext:$F/usr/lib/python3.11/site-packages:/tmp/batten-phase0/fc-deps
+export MPLBACKEND=Agg
+exec $F/usr/bin/python "$@"

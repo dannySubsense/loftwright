@@ -1,0 +1,147 @@
+{
+  "converged": true,
+  "iterations": 4,
+  "equilibrium": {
+    "z_offset_mm": -294.93,
+    "pitch_deg": 0.1891,
+    "roll_deg": 1.3597
+  },
+  "center_of_gravity_body": {
+    "x": 3630.62,
+    "y": -67.64,
+    "z": 1567.17
+  },
+  "center_of_gravity_world": {
+    "x": 3651.49,
+    "y": -70.52,
+    "z": 1284.59
+  },
+  "center_of_buoyancy": {
+    "x": 3651.39,
+    "y": -69.73,
+    "z": -115.4
+  },
+  "total_mass_kg": 2460.64,
+  "weight_N": 24138.88,
+  "buoyancy_force_N": 24130.43,
+  "submerged_volume_liters": 2399.78,
+  "hull_groups": {
+    "ama": {
+      "submerged_volume_liters": 442.7,
+      "total_volume_liters": 823.9,
+      "submerged_percent": 53.7,
+      "z_world_mm": -196.0
+    },
+    "vaka": {
+      "submerged_volume_liters": 1957.0,
+      "total_volume_liters": 10926.2,
+      "submerged_percent": 17.9,
+      "z_world_mm": -267.0
+    }
+  },
+  "final_residuals": {
+    "force": -0.00035,
+    "pitch_moment": 0.000793,
+    "roll_moment": -0.000103,
+    "norm": 0.000873
+  },
+  "iteration_history": [
+    {
+      "iteration": 0,
+      "z_mm": -275.88,
+      "pitch_deg": 0.0,
+      "roll_deg": 0.0,
+      "residual_norm": 0.392384,
+      "force_residual": -0.000419,
+      "pitch_residual": 0.06555,
+      "roll_residual": -0.38687,
+      "buoyancy_N": 24128.76,
+      "submerged_liters": 2399.62,
+      "group_breakdown": {
+        "ama": {
+          "submerged_liters": 663.7,
+          "total_liters": 823.9,
+          "z_world": -276.0
+        },
+        "vaka": {
+          "submerged_liters": 1736.0,
+          "total_liters": 10926.2,
+          "z_world": -276.0
+        }
+      }
+    },
+    {
+      "iteration": 1,
+      "z_mm": -298.24,
+      "pitch_deg": 0.1835,
+      "roll_deg": 1.5407,
+      "residual_norm": 0.057387,
+      "force_residual": 0.008761,
+      "pitch_residual": -0.000193,
+      "roll_residual": 0.056714,
+      "buoyancy_N": 24350.37,
+      "submerged_liters": 2421.66,
+      "group_breakdown": {
+        "ama": {
+          "submerged_liters": 413.1,
+          "total_liters": 823.9,
+          "z_world": -186.0
+        },
+        "vaka": {
+          "submerged_liters": 2008.5,
+          "total_liters": 10926.2,
+          "z_world": -266.0
+        }
+      }
+    },
+    {
+      "iteration": 2,
+      "z_mm": -293.14,
+      "pitch_deg": 0.1836,
+      "roll_deg": 1.3387,
+      "residual_norm": 0.007966,
+      "force_residual": -0.006825,
+      "pitch_residual": 0.001658,
+      "roll_residual": -0.003759,
+      "buoyancy_N": 23974.13,
+      "submerged_liters": 2384.24,
+      "group_breakdown": {
+        "ama": {
+          "submerged_liters": 442.0,
+          "total_liters": 823.9,
+          "z_world": -196.0
+        },
+        "vaka": {
+          "submerged_liters": 1942.2,
+          "total_liters": 10926.2,
+          "z_world": -265.0
+        }
+      }
+    },
+    {
+      "iteration": 3,
+      "z_mm": -294.93,
+      "pitch_deg": 0.1891,
+      "roll_deg": 1.3597,
+      "residual_norm": 0.000873,
+      "force_residual": -0.00035,
+      "pitch_residual": 0.000793,
+      "roll_residual": -0.000103,
+      "buoyancy_N": 24130.43,
+      "submerged_liters": 2399.78,
+      "group_breakdown": {
+        "ama": {
+          "submerged_liters": 442.7,
+          "total_liters": 823.9,
+          "z_world": -196.0
+        },
+        "vaka": {
+          "submerged_liters": 1957.0,
+          "total_liters": 10926.2,
+          "z_world": -267.0
+        }
+      }
+    }
+  ],
+  "validator": "buoyancy"
+}

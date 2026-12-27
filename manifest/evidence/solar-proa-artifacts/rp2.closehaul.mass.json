@@ -1,0 +1,1970 @@
+{
+  "validator": "mass",
+  "total_mass_kg": 2460.81,
+  "total_volume_liters": 13292.08,
+  "total_unsinkable_volume_liters": 3705.44,
+  "total_unsinkable_displacement_saltwater_kg": 3798.08,
+  "materials": {
+    "air": {
+      "mass_kg": 11.5,
+      "volume_liters": 9586.63
+    },
+    "aluminum": {
+      "mass_kg": 459.91,
+      "volume_liters": 170.34
+    },
+    "boat_indicator": {
+      "mass_kg": 0.0,
+      "volume_liters": 26.72
+    },
+    "fiberglass": {
+      "mass_kg": 95.57,
+      "volume_liters": 95.57
+    },
+    "fiberglass_bottom": {
+      "mass_kg": 37.25,
+      "volume_liters": 37.25
+    },
+    "foam": {
+      "mass_kg": 107.7,
+      "volume_liters": 1795.04
+    },
+    "load": {
+      "mass_kg": 900.0,
+      "volume_liters": 9.0
+    },
+    "nylon": {
+      "mass_kg": 120.9,
+      "volume_liters": 120.9
+    },
+    "plastic": {
+      "mass_kg": 7.07,
+      "volume_liters": 7.07
+    },
+    "plywood": {
+      "mass_kg": 240.94,
+      "volume_liters": 382.44
+    },
+    "pvc": {
+      "mass_kg": 63.53,
+      "volume_liters": 45.38
+    },
+    "pvc_bottom": {
+      "mass_kg": 63.53,
+      "volume_liters": 45.38
+    },
+    "solar": {
+      "mass_kg": 95.91,
+      "volume_liters": 31.97
+    },
+    "solar_dark": {
+      "mass_kg": 95.91,
+      "volume_liters": 31.97
+    },
+    "steel": {
+      "mass_kg": 85.34,
+      "volume_liters": 10.67
+    },
+    "wind_indicator": {
+      "mass_kg": 0.0,
+      "volume_liters": 769.51
+    },
+    "wood": {
+      "mass_kg": 75.74,
+      "volume_liters": 126.23
+    }
+  },
+  "components": [
+    {
+      "name": "Deck_Load__load_",
+      "mass_kg": 200.0,
+      "volume_liters": 2.0,
+      "material": "Load"
+    },
+    {
+      "name": "Sole_Load__load_",
+      "mass_kg": 200.0,
+      "volume_liters": 2.0,
+      "material": "Load"
+    },
+    {
+      "name": "Deck_Load__load_001",
+      "mass_kg": 200.0,
+      "volume_liters": 2.0,
+      "material": "Load"
+    },
+    {
+      "name": "Sole_Load__load_001",
+      "mass_kg": 200.0,
+      "volume_liters": 2.0,
+      "material": "Load"
+    },
+    {
+      "name": "Hull__fiberglass_",
+      "mass_kg": 95.57,
+      "volume_liters": 95.57,
+      "material": "Fiberglass"
+    },
+    {
+      "name": "Foam_Below_Sole__foam_",
+      "mass_kg": 63.71,
+      "volume_liters": 1061.86,
+      "material": "Foam"
+    },
+    {
+      "name": "Sail__nylon_",
+      "mass_kg": 60.45,
+      "volume_liters": 60.45,
+      "material": "Nylon"
+    },
+    {
+      "name": "Sail__nylon_001",
+      "mass_kg": 60.45,
+      "volume_liters": 60.45,
+      "material": "Nylon"
+    },
+    {
+      "name": "Ama_Load__load_",
+      "mass_kg": 50.0,
+      "volume_liters": 0.5,
+      "material": "Load"
+    },
+    {
+      "name": "Ama_Load__load_001",
+      "mass_kg": 50.0,
+      "volume_liters": 0.5,
+      "material": "Load"
+    },
+    {
+      "name": "Sole__plywood_",
+      "mass_kg": 45.64,
+      "volume_liters": 72.44,
+      "material": "Plywood"
+    },
+    {
+      "name": "Deck__plywood_",
+      "mass_kg": 38.47,
+      "volume_liters": 61.06,
+      "material": "Plywood"
+    },
+    {
+      "name": "Deck__plywood_001",
+      "mass_kg": 38.47,
+      "volume_liters": 61.06,
+      "material": "Plywood"
+    },
+    {
+      "name": "Bottom__fiberglass_bottom_",
+      "mass_kg": 37.25,
+      "volume_liters": 37.25,
+      "material": "Fiberglass"
+    },
+    {
+      "name": "Mast_lower_section__aluminum_",
+      "mass_kg": 36.58,
+      "volume_liters": 13.55,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Mast_lower_section__aluminum_001",
+      "mass_kg": 36.58,
+      "volume_liters": 13.55,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Clamp__wood_",
+      "mass_kg": 36.44,
+      "volume_liters": 60.73,
+      "material": "Wood"
+    },
+    {
+      "name": "Mast_upper_section__aluminum_",
+      "mass_kg": 33.4,
+      "volume_liters": 12.37,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Mast_upper_section__aluminum_001",
+      "mass_kg": 33.4,
+      "volume_liters": 12.37,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Rudder_Post__steel_",
+      "mass_kg": 31.94,
+      "volume_liters": 3.99,
+      "material": "Steel"
+    },
+    {
+      "name": "Rudder_Post__steel_001",
+      "mass_kg": 31.94,
+      "volume_liters": 3.99,
+      "material": "Steel"
+    },
+    {
+      "name": "Ama_pipe_upper__pvc_001",
+      "mass_kg": 26.97,
+      "volume_liters": 19.27,
+      "material": "PVC"
+    },
+    {
+      "name": "Ama_pipe_lower__pvc_bottom_001",
+      "mass_kg": 26.97,
+      "volume_liters": 19.27,
+      "material": "PVC"
+    },
+    {
+      "name": "Ama_pipe_upper__pvc_",
+      "mass_kg": 26.92,
+      "volume_liters": 19.23,
+      "material": "PVC"
+    },
+    {
+      "name": "Ama_pipe_lower__pvc_bottom_",
+      "mass_kg": 26.92,
+      "volume_liters": 19.23,
+      "material": "PVC"
+    },
+    {
+      "name": "Panel_0_0__solar_",
+      "mass_kg": 23.98,
+      "volume_liters": 7.99,
+      "material": "Solar panels"
+    },
+    {
+      "name": "Panel_0_1__solar_dark_",
+      "mass_kg": 23.98,
+      "volume_liters": 7.99,
+      "material": "Solar panels"
+    },
+    {
+      "name": "Panel_1_0__solar_dark_",
+      "mass_kg": 23.98,
+      "volume_liters": 7.99,
+      "material": "Solar panels"
+    },
+    {
+      "name": "Panel_1_1__solar_",
+      "mass_kg": 23.98,
+      "volume_liters": 7.99,
+      "material": "Solar panels"
+    },
+    {
+      "name": "Panel_0_0__solar_001",
+      "mass_kg": 23.98,
+      "volume_liters": 7.99,
+      "material": "Solar panels"
+    },
+    {
+      "name": "Panel_0_1__solar_dark_001",
+      "mass_kg": 23.98,
+      "volume_liters": 7.99,
+      "material": "Solar panels"
+    },
+    {
+      "name": "Panel_1_0__solar_dark_001",
+      "mass_kg": 23.98,
+      "volume_liters": 7.99,
+      "material": "Solar panels"
+    },
+    {
+      "name": "Panel_1_1__solar_001",
+      "mass_kg": 23.98,
+      "volume_liters": 7.99,
+      "material": "Solar panels"
+    },
+    {
+      "name": "Aka_1__aluminum_001",
+      "mass_kg": 23.28,
+      "volume_liters": 8.62,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Aka_2__aluminum_001",
+      "mass_kg": 23.28,
+      "volume_liters": 8.62,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Aka_1__aluminum_",
+      "mass_kg": 23.27,
+      "volume_liters": 8.62,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Aka_2__aluminum_",
+      "mass_kg": 23.27,
+      "volume_liters": 8.62,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Spine__aluminum_",
+      "mass_kg": 20.8,
+      "volume_liters": 7.7,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Ama_Body_Foam__foam_001",
+      "mass_kg": 19.8,
+      "volume_liters": 329.94,
+      "material": "Foam"
+    },
+    {
+      "name": "Ama_Body_Foam__foam_",
+      "mass_kg": 19.63,
+      "volume_liters": 327.12,
+      "material": "Foam"
+    },
+    {
+      "name": "Cockpit_Sole__plywood_",
+      "mass_kg": 14.94,
+      "volume_liters": 23.71,
+      "material": "Plywood"
+    },
+    {
+      "name": "Mast_Partner__wood_",
+      "mass_kg": 13.54,
+      "volume_liters": 22.57,
+      "material": "Wood"
+    },
+    {
+      "name": "Mast_Partner__wood_001",
+      "mass_kg": 13.54,
+      "volume_liters": 22.57,
+      "material": "Wood"
+    },
+    {
+      "name": "Crossdeck__plywood_",
+      "mass_kg": 12.78,
+      "volume_liters": 20.28,
+      "material": "Plywood"
+    },
+    {
+      "name": "Crossdeck__plywood_001",
+      "mass_kg": 12.78,
+      "volume_liters": 20.28,
+      "material": "Plywood"
+    },
+    {
+      "name": "Vaka_Stringer__wood_",
+      "mass_kg": 12.21,
+      "volume_liters": 20.35,
+      "material": "Wood"
+    },
+    {
+      "name": "Air_Inside_Vaka__air_",
+      "mass_kg": 11.5,
+      "volume_liters": 9586.63,
+      "material": "Air"
+    },
+    {
+      "name": "Overhead__plywood_",
+      "mass_kg": 10.93,
+      "volume_liters": 17.36,
+      "material": "Plywood"
+    },
+    {
+      "name": "Aka_3__aluminum_",
+      "mass_kg": 8.82,
+      "volume_liters": 3.27,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Aka_End__aluminum_",
+      "mass_kg": 8.82,
+      "volume_liters": 3.27,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Aka_3__aluminum_001",
+      "mass_kg": 8.82,
+      "volume_liters": 3.27,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Aka_End__aluminum_001",
+      "mass_kg": 8.82,
+      "volume_liters": 3.27,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Mast_Step__aluminum_001",
+      "mass_kg": 8.66,
+      "volume_liters": 3.21,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Mast_Step__aluminum_",
+      "mass_kg": 8.58,
+      "volume_liters": 3.18,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Yard__aluminum_",
+      "mass_kg": 7.93,
+      "volume_liters": 2.94,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Boom__aluminum_",
+      "mass_kg": 7.93,
+      "volume_liters": 2.94,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Yard__aluminum_001",
+      "mass_kg": 7.93,
+      "volume_liters": 2.94,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Boom__aluminum_001",
+      "mass_kg": 7.93,
+      "volume_liters": 2.94,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Motor_Backing_Plate__aluminum_",
+      "mass_kg": 6.07,
+      "volume_liters": 2.25,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Side_Board_Plate__aluminum_",
+      "mass_kg": 6.07,
+      "volume_liters": 2.25,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Frame_1__plywood_",
+      "mass_kg": 5.42,
+      "volume_liters": 8.61,
+      "material": "Plywood"
+    },
+    {
+      "name": "Frame_1__plywood_001",
+      "mass_kg": 5.42,
+      "volume_liters": 8.61,
+      "material": "Plywood"
+    },
+    {
+      "name": "Bottom_Frame_1__plywood_",
+      "mass_kg": 4.97,
+      "volume_liters": 7.89,
+      "material": "Plywood"
+    },
+    {
+      "name": "Bottom_Frame_1__plywood_001",
+      "mass_kg": 4.97,
+      "volume_liters": 7.89,
+      "material": "Plywood"
+    },
+    {
+      "name": "Frame_2__plywood_",
+      "mass_kg": 4.84,
+      "volume_liters": 7.68,
+      "material": "Plywood"
+    },
+    {
+      "name": "Frame_2__plywood_001",
+      "mass_kg": 4.84,
+      "volume_liters": 7.68,
+      "material": "Plywood"
+    },
+    {
+      "name": "Ama_Cone_Upper__pvc_001",
+      "mass_kg": 4.83,
+      "volume_liters": 3.45,
+      "material": "PVC"
+    },
+    {
+      "name": "Ama_Cone_Lower__pvc_bottom_001",
+      "mass_kg": 4.83,
+      "volume_liters": 3.45,
+      "material": "PVC"
+    },
+    {
+      "name": "Ama_Cone_Upper__pvc_",
+      "mass_kg": 4.82,
+      "volume_liters": 3.44,
+      "material": "PVC"
+    },
+    {
+      "name": "Ama_Cone_Lower__pvc_bottom_",
+      "mass_kg": 4.82,
+      "volume_liters": 3.44,
+      "material": "PVC"
+    },
+    {
+      "name": "Pillar_1__aluminum_",
+      "mass_kg": 4.6,
+      "volume_liters": 1.7,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Pillar_2__aluminum_",
+      "mass_kg": 4.6,
+      "volume_liters": 1.7,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Pillar_1__aluminum_001",
+      "mass_kg": 4.6,
+      "volume_liters": 1.7,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Pillar_2__aluminum_001",
+      "mass_kg": 4.6,
+      "volume_liters": 1.7,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Bottom_Frame_2__plywood_",
+      "mass_kg": 3.95,
+      "volume_liters": 6.27,
+      "material": "Plywood"
+    },
+    {
+      "name": "Bottom_Frame_2__plywood_001",
+      "mass_kg": 3.95,
+      "volume_liters": 6.27,
+      "material": "Plywood"
+    },
+    {
+      "name": "Frame_3__plywood_",
+      "mass_kg": 3.65,
+      "volume_liters": 5.8,
+      "material": "Plywood"
+    },
+    {
+      "name": "Frame_3__plywood_001",
+      "mass_kg": 3.65,
+      "volume_liters": 5.8,
+      "material": "Plywood"
+    },
+    {
+      "name": "Frame_Center__plywood_",
+      "mass_kg": 2.8,
+      "volume_liters": 4.45,
+      "material": "Plywood"
+    },
+    {
+      "name": "Frame_Center__plywood_001",
+      "mass_kg": 2.8,
+      "volume_liters": 4.45,
+      "material": "Plywood"
+    },
+    {
+      "name": "Bottom_Frame_Center__plywood_",
+      "mass_kg": 2.65,
+      "volume_liters": 4.21,
+      "material": "Plywood"
+    },
+    {
+      "name": "Bottom_Frame_Center__plywood_001",
+      "mass_kg": 2.65,
+      "volume_liters": 4.21,
+      "material": "Plywood"
+    },
+    {
+      "name": "Deck_Stringer_0__aluminum_",
+      "mass_kg": 2.47,
+      "volume_liters": 0.92,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Deck_Stringer_1__aluminum_",
+      "mass_kg": 2.47,
+      "volume_liters": 0.92,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Deck_Stringer_2__aluminum_",
+      "mass_kg": 2.47,
+      "volume_liters": 0.92,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Deck_Stringer_3__aluminum_",
+      "mass_kg": 2.47,
+      "volume_liters": 0.92,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Deck_Stringer_0__aluminum_001",
+      "mass_kg": 2.47,
+      "volume_liters": 0.92,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Deck_Stringer_1__aluminum_001",
+      "mass_kg": 2.47,
+      "volume_liters": 0.92,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Deck_Stringer_2__aluminum_001",
+      "mass_kg": 2.47,
+      "volume_liters": 0.92,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Deck_Stringer_3__aluminum_001",
+      "mass_kg": 2.47,
+      "volume_liters": 0.92,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Ama_Cone_Foam__foam_001",
+      "mass_kg": 2.29,
+      "volume_liters": 38.21,
+      "material": "Foam"
+    },
+    {
+      "name": "Rudder_Vaka_Mount_a_backing_plate__aluminum_",
+      "mass_kg": 2.28,
+      "volume_liters": 0.85,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Ama_Cone_Foam__foam_",
+      "mass_kg": 2.28,
+      "volume_liters": 37.92,
+      "material": "Foam"
+    },
+    {
+      "name": "Rudder_Vaka_Mount_a_backing_plate__aluminum_001",
+      "mass_kg": 2.28,
+      "volume_liters": 0.85,
+      "material": "Aluminum"
+    },
+    {
+      "name": "rudder_vaka_mount_b_backing_plate__aluminum_",
+      "mass_kg": 2.26,
+      "volume_liters": 0.84,
+      "material": "Aluminum"
+    },
+    {
+      "name": "rudder_vaka_mount_b_backing_plate__aluminum_001",
+      "mass_kg": 2.26,
+      "volume_liters": 0.84,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Bottom_Frame_3__plywood_",
+      "mass_kg": 2.25,
+      "volume_liters": 3.58,
+      "material": "Plywood"
+    },
+    {
+      "name": "Bottom_Frame_3__plywood_001",
+      "mass_kg": 2.25,
+      "volume_liters": 3.58,
+      "material": "Plywood"
+    },
+    {
+      "name": "Stringer_a_0__aluminum_",
+      "mass_kg": 2.06,
+      "volume_liters": 0.76,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Stringer_b_0__aluminum_",
+      "mass_kg": 2.06,
+      "volume_liters": 0.76,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Stringer_a_1__aluminum_",
+      "mass_kg": 2.06,
+      "volume_liters": 0.76,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Stringer_b_1__aluminum_",
+      "mass_kg": 2.06,
+      "volume_liters": 0.76,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Stringer_a_0__aluminum_001",
+      "mass_kg": 2.06,
+      "volume_liters": 0.76,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Stringer_b_0__aluminum_001",
+      "mass_kg": 2.06,
+      "volume_liters": 0.76,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Stringer_a_1__aluminum_001",
+      "mass_kg": 2.06,
+      "volume_liters": 0.76,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Stringer_b_1__aluminum_001",
+      "mass_kg": 2.06,
+      "volume_liters": 0.76,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Rudder_Vaka_Mount_A__aluminum_",
+      "mass_kg": 1.87,
+      "volume_liters": 0.69,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Rudder_Vaka_Mount_A__aluminum_001",
+      "mass_kg": 1.87,
+      "volume_liters": 0.69,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Rudder_Vaka_Mount_b__aluminum_",
+      "mass_kg": 1.85,
+      "volume_liters": 0.69,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Rudder_Vaka_Mount_b__aluminum_001",
+      "mass_kg": 1.85,
+      "volume_liters": 0.69,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Rudder_Cap__steel_",
+      "mass_kg": 1.63,
+      "volume_liters": 0.2,
+      "material": "Steel"
+    },
+    {
+      "name": "Rudder_Cap__steel_001",
+      "mass_kg": 1.63,
+      "volume_liters": 0.2,
+      "material": "Steel"
+    },
+    {
+      "name": "Rudder_Blade__plywood_001",
+      "mass_kg": 1.58,
+      "volume_liters": 2.5,
+      "material": "Plywood"
+    },
+    {
+      "name": "Rudder_Blade__plywood_",
+      "mass_kg": 1.57,
+      "volume_liters": 2.5,
+      "material": "Plywood"
+    },
+    {
+      "name": "Trap_Cover__plywood_",
+      "mass_kg": 1.35,
+      "volume_liters": 2.14,
+      "material": "Plywood"
+    },
+    {
+      "name": "Trap_Cover__plywood_001",
+      "mass_kg": 1.35,
+      "volume_liters": 2.14,
+      "material": "Plywood"
+    },
+    {
+      "name": "Outer_Navigation_Light__plastic_001",
+      "mass_kg": 1.14,
+      "volume_liters": 1.14,
+      "material": "Plastic"
+    },
+    {
+      "name": "Inner_Navigation_Light__plastic_001",
+      "mass_kg": 1.14,
+      "volume_liters": 1.14,
+      "material": "Plastic"
+    },
+    {
+      "name": "Masthead_Navigation_Light__plastic_001",
+      "mass_kg": 1.14,
+      "volume_liters": 1.14,
+      "material": "Plastic"
+    },
+    {
+      "name": "Outer_Navigation_Light__plastic_",
+      "mass_kg": 1.13,
+      "volume_liters": 1.13,
+      "material": "Plastic"
+    },
+    {
+      "name": "Inner_Navigation_Light__plastic_",
+      "mass_kg": 1.13,
+      "volume_liters": 1.13,
+      "material": "Plastic"
+    },
+    {
+      "name": "Masthead_Navigation_Light__plastic_",
+      "mass_kg": 1.13,
+      "volume_liters": 1.13,
+      "material": "Plastic"
+    },
+    {
+      "name": "Yard_Spar_Brace__aluminum_",
+      "mass_kg": 0.95,
+      "volume_liters": 0.35,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Yard_Spar_Brace__aluminum_001",
+      "mass_kg": 0.95,
+      "volume_liters": 0.35,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Stanchion_1__steel_001",
+      "mass_kg": 0.78,
+      "volume_liters": 0.1,
+      "material": "Steel"
+    },
+    {
+      "name": "Stanchion_2__steel_001",
+      "mass_kg": 0.78,
+      "volume_liters": 0.1,
+      "material": "Steel"
+    },
+    {
+      "name": "Stanchion_3__steel_001",
+      "mass_kg": 0.78,
+      "volume_liters": 0.1,
+      "material": "Steel"
+    },
+    {
+      "name": "Outer_Crossdeck_Stanchion__steel_",
+      "mass_kg": 0.77,
+      "volume_liters": 0.1,
+      "material": "Steel"
+    },
+    {
+      "name": "Stanchion_1__steel_",
+      "mass_kg": 0.77,
+      "volume_liters": 0.1,
+      "material": "Steel"
+    },
+    {
+      "name": "Stanchion_2__steel_",
+      "mass_kg": 0.77,
+      "volume_liters": 0.1,
+      "material": "Steel"
+    },
+    {
+      "name": "Stanchion_3__steel_",
+      "mass_kg": 0.77,
+      "volume_liters": 0.1,
+      "material": "Steel"
+    },
+    {
+      "name": "Yard_Spar__aluminum_",
+      "mass_kg": 0.68,
+      "volume_liters": 0.25,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Yard_Spar__aluminum_001",
+      "mass_kg": 0.67,
+      "volume_liters": 0.25,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Rudder_Rib_0__steel_",
+      "mass_kg": 0.6,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Rudder_Rib_1__steel_",
+      "mass_kg": 0.6,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Rudder_Rib_2__steel_",
+      "mass_kg": 0.6,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Rudder_Rib_3__steel_",
+      "mass_kg": 0.6,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Rudder_Rib_4__steel_",
+      "mass_kg": 0.6,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Rudder_Rib_0__steel_001",
+      "mass_kg": 0.6,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Rudder_Rib_1__steel_001",
+      "mass_kg": 0.6,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Rudder_Rib_2__steel_001",
+      "mass_kg": 0.6,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Rudder_Rib_3__steel_001",
+      "mass_kg": 0.6,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Rudder_Rib_4__steel_001",
+      "mass_kg": 0.6,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Pillar_Brace_Kuning_1__aluminum_",
+      "mass_kg": 0.59,
+      "volume_liters": 0.22,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Pillar_Brace_Biru_1__aluminum_",
+      "mass_kg": 0.59,
+      "volume_liters": 0.22,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Pillar_Brace_Kuning_2__aluminum_",
+      "mass_kg": 0.59,
+      "volume_liters": 0.22,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Pillar_Brace_Biru_2__aluminum_",
+      "mass_kg": 0.59,
+      "volume_liters": 0.22,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Pillar_Brace_Kuning_1__aluminum_001",
+      "mass_kg": 0.59,
+      "volume_liters": 0.22,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Pillar_Brace_Biru_1__aluminum_001",
+      "mass_kg": 0.59,
+      "volume_liters": 0.22,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Pillar_Brace_Kuning_2__aluminum_001",
+      "mass_kg": 0.59,
+      "volume_liters": 0.22,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Pillar_Brace_Biru_2__aluminum_001",
+      "mass_kg": 0.59,
+      "volume_liters": 0.22,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Cleat__steel_",
+      "mass_kg": 0.57,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Cleat__steel_001",
+      "mass_kg": 0.57,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Cleat__steel_002",
+      "mass_kg": 0.57,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Spine_Cleat__steel_",
+      "mass_kg": 0.57,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Outer_Cleat__steel_",
+      "mass_kg": 0.57,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Center_Cleat__steel_",
+      "mass_kg": 0.57,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Cleat__steel_003",
+      "mass_kg": 0.57,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Cleat__steel_004",
+      "mass_kg": 0.57,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Cleat__steel_005",
+      "mass_kg": 0.57,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Spine_Cleat__steel_001",
+      "mass_kg": 0.57,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Outer_Cleat__steel_001",
+      "mass_kg": 0.57,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Center_Cleat__steel_001",
+      "mass_kg": 0.57,
+      "volume_liters": 0.07,
+      "material": "Steel"
+    },
+    {
+      "name": "Tiller_Rod__aluminum_",
+      "mass_kg": 0.53,
+      "volume_liters": 0.2,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Tiller_Rod__aluminum_001",
+      "mass_kg": 0.53,
+      "volume_liters": 0.2,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Tiller_A__aluminum_",
+      "mass_kg": 0.36,
+      "volume_liters": 0.13,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Tiller_B__aluminum_",
+      "mass_kg": 0.36,
+      "volume_liters": 0.13,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Tiller_A__aluminum_001",
+      "mass_kg": 0.36,
+      "volume_liters": 0.13,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Tiller_B__aluminum_001",
+      "mass_kg": 0.36,
+      "volume_liters": 0.13,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Mast_Handle__aluminum_",
+      "mass_kg": 0.34,
+      "volume_liters": 0.12,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Mast_Handle__aluminum_001",
+      "mass_kg": 0.34,
+      "volume_liters": 0.12,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_right_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_left_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_right_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_left_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_outer_right_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_outer_left_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_outer_right_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_outer_left_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_spine_to_aka_right_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_spine_to_aka_left_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_spine_right_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_spine_left_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_top_right_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_top_left_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_bottom_right_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_bottom_left_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_inside_right_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_inside_left_1__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_right_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_left_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_right_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_left_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_outer_right_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_outer_left_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_outer_right_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_outer_left_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_spine_to_aka_right_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_spine_to_aka_left_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_spine_right_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_spine_left_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_top_right_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_top_left_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_bottom_right_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_bottom_left_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_inside_right_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_inside_left_2__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_right_3__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_left_3__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_right_3__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_left_3__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_outer_right_3__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_outer_left_3__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_outer_right_3__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_outer_left_3__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_right_center__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_outer_right_center__aluminum_",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_right_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_left_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_right_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_left_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_outer_right_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_outer_left_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_outer_right_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_outer_left_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_spine_to_aka_right_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_spine_to_aka_left_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_spine_right_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_spine_left_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_top_right_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_top_left_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_bottom_right_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_bottom_left_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_inside_right_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_inside_left_1__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_right_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_left_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_right_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_left_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_outer_right_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_outer_left_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_outer_right_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_outer_left_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_spine_to_aka_right_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_spine_to_aka_left_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_spine_right_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_spine_left_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_top_right_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_top_left_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_bottom_right_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_bottom_left_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_inside_right_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_pillar_to_ama_inside_left_2__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_right_3__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_left_3__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_right_3__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_left_3__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_outer_right_3__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_clamp_to_aka_outer_left_3__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_outer_right_3__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_outer_left_3__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_right_center__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Gusset_frame_to_clamp_outer_right_center__aluminum_001",
+      "mass_kg": 0.27,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Center_Crossdeck_Stanchion__aluminum_",
+      "mass_kg": 0.26,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Outer_Stanchion__aluminum_",
+      "mass_kg": 0.26,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Inner_Stanchion__aluminum_",
+      "mass_kg": 0.26,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Outer_Stanchion__aluminum_001",
+      "mass_kg": 0.26,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Inner_Stanchion__aluminum_001",
+      "mass_kg": 0.26,
+      "volume_liters": 0.1,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Mast_Cap__aluminum_",
+      "mass_kg": 0.14,
+      "volume_liters": 0.05,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Mast_Cap__aluminum_001",
+      "mass_kg": 0.14,
+      "volume_liters": 0.05,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Rudder_Bearing_Block__plastic_",
+      "mass_kg": 0.13,
+      "volume_liters": 0.13,
+      "material": "Plastic"
+    },
+    {
+      "name": "Rudder_Bearing_Block__plastic_001",
+      "mass_kg": 0.13,
+      "volume_liters": 0.13,
+      "material": "Plastic"
+    },
+    {
+      "name": "Tiller_Brace__aluminum_",
+      "mass_kg": 0.09,
+      "volume_liters": 0.03,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Tiller_Rod_Knob__aluminum_",
+      "mass_kg": 0.09,
+      "volume_liters": 0.03,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Tiller_Brace__aluminum_001",
+      "mass_kg": 0.09,
+      "volume_liters": 0.03,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Tiller_Rod_Knob__aluminum_001",
+      "mass_kg": 0.09,
+      "volume_liters": 0.03,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Cross_Brace_1_0__aluminum_",
+      "mass_kg": 0.07,
+      "volume_liters": 0.03,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Cross_Brace_2_0__aluminum_",
+      "mass_kg": 0.07,
+      "volume_liters": 0.03,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Cross_Brace_1_0__aluminum_001",
+      "mass_kg": 0.07,
+      "volume_liters": 0.03,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Cross_Brace_2_0__aluminum_001",
+      "mass_kg": 0.07,
+      "volume_liters": 0.03,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Rudder_Mount_Pin__aluminum_",
+      "mass_kg": 0.03,
+      "volume_liters": 0.01,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Rudder_Mount_Pin__aluminum_001",
+      "mass_kg": 0.03,
+      "volume_liters": 0.01,
+      "material": "Aluminum"
+    },
+    {
+      "name": "Boat_Arrow__boat_indicator",
+      "mass_kg": 0.0,
+      "volume_liters": 26.72,
+      "material": "Boat Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator001",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator002",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator003",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator004",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator005",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator006",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator007",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator008",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator009",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator010",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator011",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator012",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator013",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator014",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator015",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator016",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator017",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator018",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator019",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator020",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator021",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator022",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator023",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator024",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator025",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator026",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator027",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator028",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator029",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator030",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    },
+    {
+      "name": "Wind_Arrow__wind_indicator031",
+      "mass_kg": 0.0,
+      "volume_liters": 24.05,
+      "material": "Wind Indicator"
+    }
+  ],
+  "component_count": 315
+}

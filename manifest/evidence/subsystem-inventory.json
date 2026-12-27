@@ -1,0 +1,2210 @@
+{
+ "freecad.ship": {
+  "directories": {
+   "(root)": {
+    "files": 8,
+    "lines": 1046,
+    "imports": {
+     "setuptools": 1,
+     "os": 1,
+     "freecad": 1
+    },
+    "members": [
+     ".gitignore",
+     ".travis.yml",
+     "CMakeLists.txt",
+     "LICENSE",
+     "MANIFEST.in",
+     "README.md",
+     "package.xml",
+     "setup.py"
+    ]
+   },
+   "freecad/ship": {
+    "files": 9,
+    "lines": 1642,
+    "imports": {
+     "FreeCAD": 9,
+     "os": 5,
+     "time": 3,
+     "math": 3,
+     "Part": 3,
+     "FreeCADGui": 2,
+     "random": 1,
+     "freecad": 1
+    },
+    "members": [
+     "freecad/ship/Instance.py",
+     "freecad/ship/Ship.py",
+     "freecad/ship/ShipGui.py",
+     "freecad/ship/TankInstance.py",
+     "freecad/ship/WeightInstance.py",
+     "freecad/ship/__init__.py",
+     "freecad/ship/init_gui.py",
+     "freecad/ship/ship.dox",
+     "freecad/ship/version.py"
+    ]
+   },
+   "freecad/ship/resistanceAmadeo": {
+    "files": 4,
+    "lines": 701,
+    "imports": {
+     "FreeCAD": 7,
+     "numpy": 3,
+     "freecad": 3,
+     "os": 2,
+     "matplotlib": 1,
+     "sys": 1,
+     "Spreadsheet": 1,
+     "FreeCADGui": 1,
+     "PySide": 1
+    },
+    "members": [
+     "freecad/ship/resistanceAmadeo/Amadeo.py",
+     "freecad/ship/resistanceAmadeo/PlotAux.py",
+     "freecad/ship/resistanceAmadeo/TaskPanel.py",
+     "freecad/ship/resistanceAmadeo/__init__.py"
+    ]
+   },
+   "freecad/ship/resistanceBlountFox": {
+    "files": 4,
+    "lines": 859,
+    "imports": {
+     "FreeCAD": 8,
+     "freecad": 4,
+     "numpy": 2,
+     "os": 2,
+     "scipy": 1,
+     "matplotlib": 1,
+     "warnings": 1,
+     "sys": 1,
+     "math": 1,
+     "Spreadsheet": 1,
+     "FreeCADGui": 1,
+     "PySide": 1
+    },
+    "members": [
+     "freecad/ship/resistanceBlountFox/BlountFox.py",
+     "freecad/ship/resistanceBlountFox/PlotAux.py",
+     "freecad/ship/resistanceBlountFox/TaskPanel.py",
+     "freecad/ship/resistanceBlountFox/__init__.py"
+    ]
+   },
+   "freecad/ship/resistanceHoltrop": {
+    "files": 4,
+    "lines": 896,
+    "imports": {
+     "FreeCAD": 7,
+     "freecad": 3,
+     "numpy": 2,
+     "os": 2,
+     "matplotlib": 1,
+     "sys": 1,
+     "math": 1,
+     "Spreadsheet": 1,
+     "FreeCADGui": 1,
+     "PySide": 1
+    },
+    "members": [
+     "freecad/ship/resistanceHoltrop/Holtrop.py",
+     "freecad/ship/resistanceHoltrop/PlotAux.py",
+     "freecad/ship/resistanceHoltrop/TaskPanel.py",
+     "freecad/ship/resistanceHoltrop/__init__.py"
+    ]
+   },
+   "freecad/ship/resistanceSavitsky": {
+    "files": 4,
+    "lines": 812,
+    "imports": {
+     "FreeCAD": 8,
+     "freecad": 4,
+     "os": 2,
+     "numpy": 2,
+     "sys": 1,
+     "math": 1,
+     "Spreadsheet": 1,
+     "scipy": 1,
+     "matplotlib": 1,
+     "warnings": 1,
+     "FreeCADGui": 1,
+     "PySide": 1
+    },
+    "members": [
+     "freecad/ship/resistanceSavitsky/PlotAux.py",
+     "freecad/ship/resistanceSavitsky/Savitsky.py",
+     "freecad/ship/resistanceSavitsky/TaskPanel.py",
+     "freecad/ship/resistanceSavitsky/__init__.py"
+    ]
+   },
+   "freecad/ship/resources": {
+    "files": 129,
+    "lines": 72731,
+    "imports": {},
+    "members": [
+     "freecad/ship/resources/Ship.qrc",
+     "freecad/ship/resources/examples/s60.fcstd",
+     "freecad/ship/resources/examples/s60_katamaran.fcstd",
+     "freecad/ship/resources/examples/wigley.fcstd",
+     "freecad/ship/resources/examples/wigley_katamaran.fcstd",
+     "freecad/ship/resources/icons/Resistance_Amadeo.svg",
+     "freecad/ship/resources/icons/Resistance_BlountFox.svg",
+     "freecad/ship/resources/icons/Resistance_Holtrop.svg",
+     "freecad/ship/resources/icons/Resistance_Savitsky.svg",
+     "freecad/ship/resources/icons/Seakeeping_RAOs.svg",
+     "freecad/ship/resources/icons/Seakeeping_SetMesh.svg",
+     "freecad/ship/resources/icons/Ship_AreaCurve.svg",
+     "freecad/ship/resources/icons/Ship_CapacityCurve.svg",
+     "freecad/ship/resources/icons/Ship_GZ.svg",
+     "freecad/ship/resources/icons/Ship_Hydrostatics.svg",
+     "freecad/ship/resources/icons/Ship_Instance.svg",
+     "freecad/ship/resources/icons/Ship_Load.svg",
+     "freecad/ship/resources/icons/Ship_LoadCondition.svg",
+     "freecad/ship/resources/icons/Ship_Logo.svg",
+     "freecad/ship/resources/icons/Ship_Module.svg",
+     "freecad/ship/resources/icons/Ship_SinkAndTrim.svg",
+     "freecad/ship/resources/icons/Ship_Tank.svg",
+     "freecad/ship/resources/icons/Ship_Weight.svg",
+     "freecad/ship/resources/icons/Ship_Workbench.svg",
+     "freecad/ship/resources/translations/README.md",
+     "freecad/ship/resources/translations/Ship.ts",
+     "freecad/ship/resources/translations/Ship_af.qm",
+     "freecad/ship/resources/translations/Ship_af.ts",
+     "freecad/ship/resources/translations/Ship_ar.qm",
+     "freecad/ship/resources/translations/Ship_ar.ts",
+     "freecad/ship/resources/translations/Ship_be.qm",
+     "freecad/ship/resources/translations/Ship_be.ts",
+     "freecad/ship/resources/translations/Ship_bg.qm",
+     "freecad/ship/resources/translations/Ship_bg.ts",
+     "freecad/ship/resources/translations/Ship_ca.qm",
+     "freecad/ship/resources/translations/Ship_ca.ts",
+     "freecad/ship/resources/translations/Ship_cs.qm",
+     "freecad/ship/resources/translations/Ship_cs.ts",
+     "freecad/ship/resources/translations/Ship_da.qm",
+     "freecad/ship/resources/translations/Ship_da.ts",
+     "freecad/ship/resources/translations/Ship_de.qm",
+     "freecad/ship/resources/translations/Ship_de.ts",
+     "freecad/ship/resources/translations/Ship_el.qm",
+     "freecad/ship/resources/translations/Ship_el.ts",
+     "freecad/ship/resources/translations/Ship_es-AR.qm",
+     "freecad/ship/resources/translations/Ship_es-AR.ts",
+     "freecad/ship/resources/translations/Ship_es-ES.qm",
+     "freecad/ship/resources/translations/Ship_es-ES.ts",
+     "freecad/ship/resources/translations/Ship_eu.qm",
+     "freecad/ship/resources/translations/Ship_eu.ts",
+     "freecad/ship/resources/translations/Ship_fi.qm",
+     "freecad/ship/resources/translations/Ship_fi.ts",
+     "freecad/ship/resources/translations/Ship_fil.qm",
+     "freecad/ship/resources/translations/Ship_fil.ts",
+     "freecad/ship/resources/translations/Ship_fr.qm",
+     "freecad/ship/resources/translations/Ship_fr.ts",
+     "freecad/ship/resources/translations/Ship_gl.qm",
+     "freecad/ship/resources/translations/Ship_gl.ts",
+     "freecad/ship/resources/translations/Ship_hr.qm",
+     "freecad/ship/resources/translations/Ship_hr.ts",
+     "freecad/ship/resources/translations/Ship_hu.qm",
+     "freecad/ship/resources/translations/Ship_hu.ts",
+     "freecad/ship/resources/translations/Ship_id.qm",
+     "freecad/ship/resources/translations/Ship_id.ts",
+     "freecad/ship/resources/translations/Ship_it.qm",
+     "freecad/ship/resources/translations/Ship_it.ts",
+     "freecad/ship/resources/translations/Ship_ja.qm",
+     "freecad/ship/resources/translations/Ship_ja.ts",
+     "freecad/ship/resources/translations/Ship_ka.qm",
+     "freecad/ship/resources/translations/Ship_ka.ts",
+     "freecad/ship/resources/translations/Ship_kab.qm",
+     "freecad/ship/resources/translations/Ship_kab.ts",
+     "freecad/ship/resources/translations/Ship_ko.qm",
+     "freecad/ship/resources/translations/Ship_ko.ts",
+     "freecad/ship/resources/translations/Ship_lt.qm",
+     "freecad/ship/resources/translations/Ship_lt.ts",
+     "freecad/ship/resources/translations/Ship_nl.qm",
+     "freecad/ship/resources/translations/Ship_nl.ts",
+     "freecad/ship/resources/translations/Ship_no.qm",
+     "freecad/ship/resources/translations/Ship_no.ts",
+     "freecad/ship/resources/translations/Ship_pl.qm",
+     "freecad/ship/resources/translations/Ship_pl.ts",
+     "freecad/ship/resources/translations/Ship_pt-BR.qm",
+     "freecad/ship/resources/translations/Ship_pt-BR.ts",
+     "freecad/ship/resources/translations/Ship_pt-PT.qm",
+     "freecad/ship/resources/translations/Ship_pt-PT.ts",
+     "freecad/ship/resources/translations/Ship_ro.qm",
+     "freecad/ship/resources/translations/Ship_ro.ts",
+     "freecad/ship/resources/translations/Ship_ru.qm",
+     "freecad/ship/resources/translations/Ship_ru.ts",
+     "freecad/ship/resources/translations/Ship_sk.qm",
+     "freecad/ship/resources/translations/Ship_sk.ts",
+     "freecad/ship/resources/translations/Ship_sl.qm",
+     "freecad/ship/resources/translations/Ship_sl.ts",
+     "freecad/ship/resources/translations/Ship_sr-CS.qm",
+     "freecad/ship/resources/translations/Ship_sr-CS.ts",
+     "freecad/ship/resources/translations/Ship_sr.qm",
+     "freecad/ship/resources/translations/Ship_sr.ts",
+     "freecad/ship/resources/translations/Ship_sv-SE.qm",
+     "freecad/ship/resources/translations/Ship_sv-SE.ts",
+     "freecad/ship/resources/translations/Ship_tr.qm",
+     "freecad/ship/resources/translations/Ship_tr.ts",
+     "freecad/ship/resources/translations/Ship_uk.qm",
+     "freecad/ship/resources/translations/Ship_uk.ts",
+     "freecad/ship/resources/translations/Ship_val-ES.qm",
+     "freecad/ship/resources/translations/Ship_val-ES.ts",
+     "freecad/ship/resources/translations/Ship_vi.qm",
+     "freecad/ship/resources/translations/Ship_vi.ts",
+     "freecad/ship/resources/translations/Ship_zh-CN.qm",
+     "freecad/ship/resources/translations/Ship_zh-CN.ts",
+     "freecad/ship/resources/translations/Ship_zh-TW.qm",
+     "freecad/ship/resources/translations/Ship_zh-TW.ts",
+     "freecad/ship/resources/translations/update_translation.sh",
+     "freecad/ship/resources/ui/TaskPanel_resistanceAmadeo.ui",
+     "freecad/ship/resources/ui/TaskPanel_resistanceBlountFox.ui",
+     "freecad/ship/resources/ui/TaskPanel_resistanceHoltrop.ui",
+     "freecad/ship/resources/ui/TaskPanel_resistanceSavitsky.ui",
+     "freecad/ship/resources/ui/TaskPanel_seakeepingRAOs.ui",
+     "freecad/ship/resources/ui/TaskPanel_seakeepingSetMesh.ui",
+     "freecad/ship/resources/ui/TaskPanel_shipAreasCurve.ui",
+     "freecad/ship/resources/ui/TaskPanel_shipCapacityCurve.ui",
+     "freecad/ship/resources/ui/TaskPanel_shipCreateShip.ui",
+     "freecad/ship/resources/ui/TaskPanel_shipCreateTank.ui",
+     "freecad/ship/resources/ui/TaskPanel_shipCreateWeight.ui",
+     "freecad/ship/resources/ui/TaskPanel_shipGZ.ui",
+     "freecad/ship/resources/ui/TaskPanel_shipHydrostatics.ui",
+     "freecad/ship/resources/ui/TaskPanel_shipLoadExample.ui",
+     "freecad/ship/resources/ui/TaskPanel_shipOutlineDraw.ui",
+     "freecad/ship/resources/ui/TaskPanel_shipSinkAndTrim.ui"
+    ]
+   },
+   "freecad/ship/seakeepingRAOs": {
+    "files": 4,
+    "lines": 574,
+    "imports": {
+     "FreeCAD": 7,
+     "numpy": 3,
+     "os": 2,
+     "math": 2,
+     "capytaine": 2,
+     "sys": 1,
+     "string": 1,
+     "Spreadsheet": 1,
+     "freecad": 1,
+     "cmath": 1,
+     "FreeCADGui": 1,
+     "PySide": 1,
+     "Part": 1,
+     "scipy": 1,
+     "xarray": 1
+    },
+    "members": [
+     "freecad/ship/seakeepingRAOs/PlotAux.py",
+     "freecad/ship/seakeepingRAOs/TaskPanel.py",
+     "freecad/ship/seakeepingRAOs/Tools.py",
+     "freecad/ship/seakeepingRAOs/__init__.py"
+    ]
+   },
+   "freecad/ship/seakeepingSetMesh": {
+    "files": 2,
+    "lines": 171,
+    "imports": {
+     "FreeCAD": 2,
+     "os": 1,
+     "FreeCADGui": 1,
+     "PySide": 1
+    },
+    "members": [
+     "freecad/ship/seakeepingSetMesh/TaskPanel.py",
+     "freecad/ship/seakeepingSetMesh/__init__.py"
+    ]
+   },
+   "freecad/ship/shipAreasCurve": {
+    "files": 4,
+    "lines": 536,
+    "imports": {
+     "FreeCAD": 8,
+     "os": 2,
+     "FreeCADGui": 2,
+     "Spreadsheet": 1,
+     "freecad": 1,
+     "Part": 1,
+     "math": 1,
+     "PySide": 1
+    },
+    "members": [
+     "freecad/ship/shipAreasCurve/PlotAux.py",
+     "freecad/ship/shipAreasCurve/Preview.py",
+     "freecad/ship/shipAreasCurve/TaskPanel.py",
+     "freecad/ship/shipAreasCurve/__init__.py"
+    ]
+   },
+   "freecad/ship/shipCapacityCurve": {
+    "files": 4,
+    "lines": 423,
+    "imports": {
+     "FreeCAD": 7,
+     "os": 2,
+     "PySide": 2,
+     "FreeCADGui": 2,
+     "Spreadsheet": 1,
+     "matplotlib": 1,
+     "freecad": 1,
+     "math": 1
+    },
+    "members": [
+     "freecad/ship/shipCapacityCurve/PlotAux.py",
+     "freecad/ship/shipCapacityCurve/TaskPanel.py",
+     "freecad/ship/shipCapacityCurve/Tools.py",
+     "freecad/ship/shipCapacityCurve/__init__.py"
+    ]
+   },
+   "freecad/ship/shipCreateLoadCondition": {
+    "files": 2,
+    "lines": 163,
+    "imports": {
+     "FreeCAD": 3,
+     "Spreadsheet": 1
+    },
+    "members": [
+     "freecad/ship/shipCreateLoadCondition/Tools.py",
+     "freecad/ship/shipCreateLoadCondition/__init__.py"
+    ]
+   },
+   "freecad/ship/shipCreateShip": {
+    "files": 4,
+    "lines": 520,
+    "imports": {
+     "FreeCAD": 6,
+     "FreeCADGui": 2,
+     "Part": 1,
+     "os": 1,
+     "PySide": 1
+    },
+    "members": [
+     "freecad/ship/shipCreateShip/Preview.py",
+     "freecad/ship/shipCreateShip/TaskPanel.py",
+     "freecad/ship/shipCreateShip/Tools.py",
+     "freecad/ship/shipCreateShip/__init__.py"
+    ]
+   },
+   "freecad/ship/shipCreateTank": {
+    "files": 3,
+    "lines": 220,
+    "imports": {
+     "FreeCAD": 4,
+     "os": 1,
+     "FreeCADGui": 1,
+     "PySide": 1
+    },
+    "members": [
+     "freecad/ship/shipCreateTank/TaskPanel.py",
+     "freecad/ship/shipCreateTank/Tools.py",
+     "freecad/ship/shipCreateTank/__init__.py"
+    ]
+   },
+   "freecad/ship/shipCreateWeight": {
+    "files": 3,
+    "lines": 359,
+    "imports": {
+     "FreeCAD": 4,
+     "os": 1,
+     "FreeCADGui": 1,
+     "PySide": 1
+    },
+    "members": [
+     "freecad/ship/shipCreateWeight/TaskPanel.py",
+     "freecad/ship/shipCreateWeight/Tools.py",
+     "freecad/ship/shipCreateWeight/__init__.py"
+    ]
+   },
+   "freecad/ship/shipGZ": {
+    "files": 4,
+    "lines": 740,
+    "imports": {
+     "FreeCAD": 7,
+     "math": 3,
+     "os": 2,
+     "PySide": 2,
+     "FreeCADGui": 2,
+     "Spreadsheet": 1,
+     "freecad": 1,
+     "Part": 1
+    },
+    "members": [
+     "freecad/ship/shipGZ/PlotAux.py",
+     "freecad/ship/shipGZ/TaskPanel.py",
+     "freecad/ship/shipGZ/Tools.py",
+     "freecad/ship/shipGZ/__init__.py"
+    ]
+   },
+   "freecad/ship/shipHydrostatics": {
+    "files": 4,
+    "lines": 1494,
+    "imports": {
+     "FreeCAD": 10,
+     "math": 3,
+     "freecad": 3,
+     "os": 2,
+     "FreeCADGui": 2,
+     "Part": 2,
+     "sys": 1,
+     "Spreadsheet": 1,
+     "PySide": 1,
+     "random": 1
+    },
+    "members": [
+     "freecad/ship/shipHydrostatics/PlotAux.py",
+     "freecad/ship/shipHydrostatics/TaskPanel.py",
+     "freecad/ship/shipHydrostatics/Tools.py",
+     "freecad/ship/shipHydrostatics/__init__.py"
+    ]
+   },
+   "freecad/ship/shipLoadExample": {
+    "files": 2,
+    "lines": 145,
+    "imports": {
+     "os": 1,
+     "FreeCAD": 1,
+     "FreeCADGui": 1,
+     "PySide": 1
+    },
+    "members": [
+     "freecad/ship/shipLoadExample/TaskPanel.py",
+     "freecad/ship/shipLoadExample/__init__.py"
+    ]
+   },
+   "freecad/ship/shipSinkAndTrim": {
+    "files": 3,
+    "lines": 375,
+    "imports": {
+     "FreeCAD": 5,
+     "math": 2,
+     "FreeCADGui": 2,
+     "os": 1,
+     "PySide": 1,
+     "Part": 1
+    },
+    "members": [
+     "freecad/ship/shipSinkAndTrim/TaskPanel.py",
+     "freecad/ship/shipSinkAndTrim/Tools.py",
+     "freecad/ship/shipSinkAndTrim/__init__.py"
+    ]
+   },
+   "freecad/ship/shipUtils": {
+    "files": 7,
+    "lines": 678,
+    "imports": {
+     "FreeCAD": 7,
+     "FreeCADGui": 2,
+     "PySide": 1,
+     "os": 1,
+     "sys": 1,
+     "pickle": 1
+    },
+    "members": [
+     "freecad/ship/shipUtils/LoadCondition.py",
+     "freecad/ship/shipUtils/Locale.py",
+     "freecad/ship/shipUtils/Math.py",
+     "freecad/ship/shipUtils/Paths.py",
+     "freecad/ship/shipUtils/Selection.py",
+     "freecad/ship/shipUtils/Serialize.py",
+     "freecad/ship/shipUtils/__init__.py"
+    ]
+   }
+  },
+  "tests": []
+ },
+ "navaltoolbox-lib": {
+  "directories": {
+   "(root)": {
+    "files": 7,
+    "lines": 1416,
+    "imports": {},
+    "members": [
+     ".gitignore",
+     "CHANGELOG.md",
+     "Dockerfile",
+     "LICENSE",
+     "Makefile",
+     "README.md",
+     "cliff.toml"
+    ]
+   },
+   ".github": {
+    "files": 4,
+    "lines": 520,
+    "imports": {},
+    "members": [
+     ".github/workflows/README.md",
+     ".github/workflows/ci.yml",
+     ".github/workflows/docs.yml",
+     ".github/workflows/publish.yml"
+    ]
+   },
+   "docs": {
+    "files": 1,
+    "lines": 14,
+    "imports": {},
+    "members": [
+     "docs/Makefile"
+    ]
+   },
+   "docs/source": {
+    "files": 26,
+    "lines": 3997,
+    "imports": {
+     "os": 1,
+     "sys": 1
+    },
+    "members": [
+     "docs/source/_static/custom.css",
+     "docs/source/_static/favicon.png",
+     "docs/source/_static/logo.png",
+     "docs/source/api/index.rst",
+     "docs/source/api/python/geometry.rst",
+     "docs/source/api/python/hydrostatics.rst",
+     "docs/source/api/python/index.rst",
+     "docs/source/api/python/loading.rst",
+     "docs/source/api/python/plotting.rst",
+     "docs/source/api/python/scripting.rst",
+     "docs/source/api/python/stability.rst",
+     "docs/source/api/python/tanks.rst",
+     "docs/source/api/python/visualization.rst",
+     "docs/source/api/rust.rst",
+     "docs/source/conf.py",
+     "docs/source/examples/loading_condition_template.csv",
+     "docs/source/index.rst",
+     "docs/source/tutorials/hydrostatics.rst",
+     "docs/source/tutorials/index.rst",
+     "docs/source/tutorials/stability.rst",
+     "docs/source/tutorials/visualization.rst",
+     "docs/source/userguide/coordinates.rst",
+     "docs/source/userguide/index.rst",
+     "docs/source/userguide/installation.rst",
+     "docs/source/userguide/quickstart.rst",
+     "docs/source/userguide/scripting.rst"
+    ]
+   },
+   "python": {
+    "files": 13,
+    "lines": 5539,
+    "imports": {
+     "navaltoolbox": 53,
+     "os": 4,
+     "pathlib": 4,
+     "typing": 3,
+     "tempfile": 3,
+     "sys": 2,
+     "json": 2,
+     "logging": 2,
+     "matplotlib": 2,
+     "pytest": 2,
+     "numpy": 1,
+     "plotly": 1,
+     "math": 1,
+     "unittest": 1
+    },
+    "members": [
+     "python/README.md",
+     "python/examples/viz_demo.py",
+     "python/navaltoolbox/__init__.py",
+     "python/navaltoolbox/navaltoolbox.pyi",
+     "python/navaltoolbox/plotting.py",
+     "python/navaltoolbox/py.typed",
+     "python/navaltoolbox/visualization.py",
+     "python/pyproject.toml",
+     "python/test.py",
+     "python/tests/test_bindings.py",
+     "python/tests/test_loading.py",
+     "python/tests/test_rhai_scripting.py",
+     "python/tests/test_silhouette_integrity.py"
+    ]
+   },
+   "rules": {
+    "files": 6,
+    "lines": 1465,
+    "imports": {},
+    "members": [
+     "rules/div222_intact_stability.rhai",
+     "rules/hsc_2000_monohull_intact.rhai",
+     "rules/is_code_2008_complete.rhai",
+     "rules/is_code_2008_general.rhai",
+     "rules/is_code_2008_passenger.rhai",
+     "rules/template.rhai"
+    ]
+   },
+   "rust": {
+    "files": 13,
+    "lines": 8854,
+    "imports": {},
+    "members": [
+     "rust/Cargo.lock",
+     "rust/Cargo.toml",
+     "rust/src/appendage.rs",
+     "rust/src/deckedge.rs",
+     "rust/src/hull.rs",
+     "rust/src/lib.rs",
+     "rust/src/python.rs",
+     "rust/src/vessel.rs",
+     "rust/tests/dtmb_validation.rs",
+     "rust/tests/extended_hydrostatics.rs",
+     "rust/tests/integration_tests.rs",
+     "rust/tests/tank_stability.rs",
+     "rust/tests/waterplane_distribution_tests.rs"
+    ]
+   },
+   "rust/src/downflooding": {
+    "files": 2,
+    "lines": 667,
+    "imports": {},
+    "members": [
+     "rust/src/downflooding/loader.rs",
+     "rust/src/downflooding/mod.rs"
+    ]
+   },
+   "rust/src/hydrostatics": {
+    "files": 3,
+    "lines": 2398,
+    "imports": {},
+    "members": [
+     "rust/src/hydrostatics/calculator.rs",
+     "rust/src/hydrostatics/dataclasses.rs",
+     "rust/src/hydrostatics/mod.rs"
+    ]
+   },
+   "rust/src/loading": {
+    "files": 2,
+    "lines": 487,
+    "imports": {},
+    "members": [
+     "rust/src/loading/dataclasses.rs",
+     "rust/src/loading/mod.rs"
+    ]
+   },
+   "rust/src/mesh": {
+    "files": 5,
+    "lines": 1412,
+    "imports": {},
+    "members": [
+     "rust/src/mesh/clipper.rs",
+     "rust/src/mesh/loader.rs",
+     "rust/src/mesh/mod.rs",
+     "rust/src/mesh/transform.rs",
+     "rust/src/mesh/waterplane.rs"
+    ]
+   },
+   "rust/src/scripting": {
+    "files": 4,
+    "lines": 1651,
+    "imports": {},
+    "members": [
+     "rust/src/scripting/context.rs",
+     "rust/src/scripting/engine.rs",
+     "rust/src/scripting/mod.rs",
+     "rust/src/scripting/result.rs"
+    ]
+   },
+   "rust/src/silhouette": {
+    "files": 3,
+    "lines": 1017,
+    "imports": {},
+    "members": [
+     "rust/src/silhouette/core.rs",
+     "rust/src/silhouette/loader.rs",
+     "rust/src/silhouette/mod.rs"
+    ]
+   },
+   "rust/src/stability": {
+    "files": 4,
+    "lines": 1561,
+    "imports": {},
+    "members": [
+     "rust/src/stability/calculator.rs",
+     "rust/src/stability/complete.rs",
+     "rust/src/stability/dataclasses.rs",
+     "rust/src/stability/mod.rs"
+    ]
+   },
+   "rust/src/tanks": {
+    "files": 3,
+    "lines": 781,
+    "imports": {},
+    "members": [
+     "rust/src/tanks/dataclasses.rs",
+     "rust/src/tanks/mod.rs",
+     "rust/src/tanks/tank.rs"
+    ]
+   },
+   "rust/tests/data": {
+    "files": 2,
+    "lines": 24140,
+    "imports": {},
+    "members": [
+     "rust/tests/data/box_10x10.stl",
+     "rust/tests/data/dtmb5415.stl"
+    ]
+   }
+  },
+  "tests": [
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 33,
+    "name": "test_load_normal_stl"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 64,
+    "name": "test_load_box_stl"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 85,
+    "name": "test_empty_stl_file_error"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 116,
+    "name": "test_thickness_properties"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 133,
+    "name": "test_thickness_volume_addition"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 157,
+    "name": "test_thickness_equivalence_gz_and_hydro"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 201,
+    "name": "test_contact_area_wetted_surface"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 231,
+    "name": "test_precomputed_contact_surfaces"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 281,
+    "name": "test_box_tank_volume"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 296,
+    "name": "test_tank_fill_level"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 318,
+    "name": "test_tank_center_of_gravity"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 335,
+    "name": "test_tank_free_surface_moment"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 358,
+    "name": "test_tank_no_free_surface_when_full"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 368,
+    "name": "test_tank_permeability"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 399,
+    "name": "test_vessel_from_tank_manager"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 470,
+    "name": "test_dtmb5415_hull_loads"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 497,
+    "name": "test_dtmb5415_volume_at_reference_draft"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 511,
+    "name": "test_dtmb5415_gz_curve_accuracy"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 550,
+    "name": "test_dtmb5415_max_gz_location"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 577,
+    "name": "test_kn_curve_binding"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 603,
+    "name": "test_fixed_trim_differs_from_free_trim"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 646,
+    "name": "test_wall_sided_gz"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 714,
+    "name": "test_dtmb5415_metacentric_height"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 774,
+    "name": "test_waterplane_properties_exposed"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 810,
+    "name": "test_gmt_gml_optional_without_vcg"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 846,
+    "name": "test_calc_fsc_box_tank"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 928,
+    "name": "test_freeboard_with_deck_edge"
+   },
+   {
+    "file": "python/tests/test_bindings.py",
+    "line": 966,
+    "name": "test_freeboard_without_deck_edge"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 11,
+    "name": "test_create_categories"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 24,
+    "name": "test_create_with_defaults"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 31,
+    "name": "test_create_with_category"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 46,
+    "name": "test_create"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 53,
+    "name": "test_add_masses"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 66,
+    "name": "test_remove_mass"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 76,
+    "name": "test_tank_fill_overrides"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 86,
+    "name": "test_apply_and_resolve"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 119,
+    "name": "test_unaffected_tanks_keep_fill"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 144,
+    "name": "test_json_serialization"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 169,
+    "name": "test_json_file_io"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 187,
+    "name": "test_from_csv"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 210,
+    "name": "test_csv_file_io"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 231,
+    "name": "test_copy"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 250,
+    "name": "test_set_name"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 256,
+    "name": "test_from_loading_restores_fills"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 282,
+    "name": "test_gz_curve_from_loading"
+   },
+   {
+    "file": "python/tests/test_loading.py",
+    "line": 307,
+    "name": "test_from_loading_hydrostatics"
+   },
+   {
+    "file": "python/tests/test_rhai_scripting.py",
+    "line": 32,
+    "name": "test_reproduce_is_code_2008_error"
+   },
+   {
+    "file": "python/tests/test_rhai_scripting.py",
+    "line": 89,
+    "name": "test_minimal_reproduction"
+   },
+   {
+    "file": "python/tests/test_rhai_scripting.py",
+    "line": 120,
+    "name": "test_is_code_2008_values_dtmb5415"
+   },
+   {
+    "file": "python/tests/test_rhai_scripting.py",
+    "line": 157,
+    "name": "test_run_all_rules"
+   },
+   {
+    "file": "python/tests/test_silhouette_integrity.py",
+    "line": 40,
+    "name": "test_csv_loading_xz"
+   },
+   {
+    "file": "python/tests/test_silhouette_integrity.py",
+    "line": 49,
+    "name": "test_txt_loading_xyz"
+   },
+   {
+    "file": "python/tests/test_silhouette_integrity.py",
+    "line": 60,
+    "name": "test_csv_comments_and_headers"
+   },
+   {
+    "file": "python/tests/test_silhouette_integrity.py",
+    "line": 68,
+    "name": "test_dxf_closed_loading"
+   },
+   {
+    "file": "python/tests/test_silhouette_integrity.py",
+    "line": 76,
+    "name": "test_dxf_open_loading"
+   },
+   {
+    "file": "python/tests/test_silhouette_integrity.py",
+    "line": 85,
+    "name": "test_validation_zero_area"
+   },
+   {
+    "file": "python/tests/test_silhouette_integrity.py",
+    "line": 91,
+    "name": "test_stale_calculator_fix"
+   },
+   {
+    "file": "python/tests/test_silhouette_integrity.py",
+    "line": 109,
+    "name": "test_stability_without_silhouette"
+   },
+   {
+    "file": "rust/src/appendage.rs",
+    "line": 400,
+    "name": "test_point_appendage"
+   },
+   {
+    "file": "rust/src/appendage.rs",
+    "line": 408,
+    "name": "test_box_appendage"
+   },
+   {
+    "file": "rust/src/appendage.rs",
+    "line": 420,
+    "name": "test_sphere_appendage"
+   },
+   {
+    "file": "rust/src/appendage.rs",
+    "line": 427,
+    "name": "test_cube_appendage"
+   },
+   {
+    "file": "rust/src/appendage.rs",
+    "line": 434,
+    "name": "test_set_point_volume"
+   },
+   {
+    "file": "rust/src/appendage.rs",
+    "line": 444,
+    "name": "test_set_point_center"
+   },
+   {
+    "file": "rust/src/deckedge.rs",
+    "line": 300,
+    "name": "test_deck_edge_creation"
+   },
+   {
+    "file": "rust/src/deckedge.rs",
+    "line": 310,
+    "name": "test_freeboard_level"
+   },
+   {
+    "file": "rust/src/deckedge.rs",
+    "line": 324,
+    "name": "test_freeboard_heeled"
+   },
+   {
+    "file": "rust/src/deckedge.rs",
+    "line": 341,
+    "name": "test_side_detection"
+   },
+   {
+    "file": "rust/src/downflooding/loader.rs",
+    "line": 218,
+    "name": "test_load_dxf_points"
+   },
+   {
+    "file": "rust/src/downflooding/loader.rs",
+    "line": 263,
+    "name": "test_load_dxf_polyline"
+   },
+   {
+    "file": "rust/src/downflooding/loader.rs",
+    "line": 294,
+    "name": "test_load_vtk_points"
+   },
+   {
+    "file": "rust/src/downflooding/loader.rs",
+    "line": 337,
+    "name": "test_load_vtk_contour"
+   },
+   {
+    "file": "rust/src/downflooding/mod.rs",
+    "line": 236,
+    "name": "test_point_opening"
+   },
+   {
+    "file": "rust/src/downflooding/mod.rs",
+    "line": 249,
+    "name": "test_contour_opening"
+   },
+   {
+    "file": "rust/src/downflooding/mod.rs",
+    "line": 266,
+    "name": "test_submerged_at_heel"
+   },
+   {
+    "file": "rust/src/hull.rs",
+    "line": 464,
+    "name": "test_hull_bounds"
+   },
+   {
+    "file": "rust/src/hull.rs",
+    "line": 505,
+    "name": "test_hull_scale"
+   },
+   {
+    "file": "rust/src/hydrostatics/calculator.rs",
+    "line": 1741,
+    "name": "test_box_barge_volume"
+   },
+   {
+    "file": "rust/src/hydrostatics/calculator.rs",
+    "line": 1760,
+    "name": "test_from_displacement_level"
+   },
+   {
+    "file": "rust/src/hydrostatics/calculator.rs",
+    "line": 1787,
+    "name": "test_calculate_section_area"
+   },
+   {
+    "file": "rust/src/hydrostatics/calculator.rs",
+    "line": 1821,
+    "name": "test_from_displacement_with_vcg"
+   },
+   {
+    "file": "rust/src/hydrostatics/calculator.rs",
+    "line": 1855,
+    "name": "test_constraints_validation"
+   },
+   {
+    "file": "rust/src/hydrostatics/calculator.rs",
+    "line": 1885,
+    "name": "test_from_drafts"
+   },
+   {
+    "file": "rust/src/hydrostatics/calculator.rs",
+    "line": 1912,
+    "name": "test_vcg_handling_scenarios"
+   },
+   {
+    "file": "rust/src/hydrostatics/calculator.rs",
+    "line": 1962,
+    "name": "test_equilibrium_heel_from_tcg_offset"
+   },
+   {
+    "file": "rust/src/hydrostatics/calculator.rs",
+    "line": 2021,
+    "name": "test_equilibrium_trim_from_lcg_offset"
+   },
+   {
+    "file": "rust/src/hydrostatics/calculator.rs",
+    "line": 2047,
+    "name": "test_equilibrium_vertical_alignment"
+   },
+   {
+    "file": "rust/src/loading/dataclasses.rs",
+    "line": 434,
+    "name": "test_from_csv"
+   },
+   {
+    "file": "rust/src/mesh/clipper.rs",
+    "line": 412,
+    "name": "test_clip_cube_at_half_z"
+   },
+   {
+    "file": "rust/src/mesh/clipper.rs",
+    "line": 427,
+    "name": "test_clip_cube_at_half_x"
+   },
+   {
+    "file": "rust/src/mesh/clipper.rs",
+    "line": 440,
+    "name": "test_clip_mesh_with_gap_at_waterline"
+   },
+   {
+    "file": "rust/src/mesh/loader.rs",
+    "line": 188,
+    "name": "test_load_stl_box"
+   },
+   {
+    "file": "rust/src/mesh/loader.rs",
+    "line": 199,
+    "name": "test_validate_mesh_topology_inside_out"
+   },
+   {
+    "file": "rust/src/mesh/loader.rs",
+    "line": 217,
+    "name": "test_validate_mesh_orientation_inside_out"
+   },
+   {
+    "file": "rust/src/mesh/transform.rs",
+    "line": 99,
+    "name": "test_transform_point_identity"
+   },
+   {
+    "file": "rust/src/mesh/transform.rs",
+    "line": 107,
+    "name": "test_transform_point_heel_90"
+   },
+   {
+    "file": "rust/src/mesh/waterplane.rs",
+    "line": 504,
+    "name": "test_box_waterplane_area"
+   },
+   {
+    "file": "rust/src/mesh/waterplane.rs",
+    "line": 521,
+    "name": "test_box_waterplane_centroid"
+   },
+   {
+    "file": "rust/src/scripting/context.rs",
+    "line": 544,
+    "name": "test_area_under_curve_known_values"
+   },
+   {
+    "file": "rust/src/scripting/context.rs",
+    "line": 568,
+    "name": "test_gz_at_angle_interpolation"
+   },
+   {
+    "file": "rust/src/scripting/context.rs",
+    "line": 577,
+    "name": "test_find_max_gz_known_curve"
+   },
+   {
+    "file": "rust/src/scripting/context.rs",
+    "line": 590,
+    "name": "test_limiting_angle_with_flooding"
+   },
+   {
+    "file": "rust/src/scripting/context.rs",
+    "line": 605,
+    "name": "test_vanishing_stability_angle"
+   },
+   {
+    "file": "rust/src/scripting/context.rs",
+    "line": 618,
+    "name": "test_deck_edge_immersion_angle"
+   },
+   {
+    "file": "rust/src/scripting/engine.rs",
+    "line": 561,
+    "name": "test_engine_creation"
+   },
+   {
+    "file": "rust/src/scripting/engine.rs",
+    "line": 565,
+    "name": "test_criterion_helper"
+   },
+   {
+    "file": "rust/src/scripting/engine.rs",
+    "line": 579,
+    "name": "test_criterion_with_op"
+   },
+   {
+    "file": "rust/src/scripting/engine.rs",
+    "line": 613,
+    "name": "test_criteria_context_methods"
+   },
+   {
+    "file": "rust/src/scripting/engine.rs",
+    "line": 665,
+    "name": "test_to_fixed"
+   },
+   {
+    "file": "rust/src/silhouette/core.rs",
+    "line": 416,
+    "name": "test_rectangle_is_closed"
+   },
+   {
+    "file": "rust/src/silhouette/core.rs",
+    "line": 422,
+    "name": "test_rectangle_area"
+   },
+   {
+    "file": "rust/src/silhouette/core.rs",
+    "line": 433,
+    "name": "test_emerged_area_full"
+   },
+   {
+    "file": "rust/src/silhouette/core.rs",
+    "line": 443,
+    "name": "test_emerged_area_half"
+   },
+   {
+    "file": "rust/src/silhouette/core.rs",
+    "line": 454,
+    "name": "test_emerged_area_none"
+   },
+   {
+    "file": "rust/src/silhouette/core.rs",
+    "line": 461,
+    "name": "test_open_silhouette_detection"
+   },
+   {
+    "file": "rust/src/silhouette/core.rs",
+    "line": 473,
+    "name": "test_zero_area_detection"
+   },
+   {
+    "file": "rust/src/silhouette/core.rs",
+    "line": 481,
+    "name": "test_emerged_and_submerged_equivalence"
+   },
+   {
+    "file": "rust/src/silhouette/core.rs",
+    "line": 512,
+    "name": "test_submerged_centroid_full_rectangle"
+   },
+   {
+    "file": "rust/src/silhouette/core.rs",
+    "line": 534,
+    "name": "test_submerged_area_windage_only_silhouette"
+   },
+   {
+    "file": "rust/src/silhouette/core.rs",
+    "line": 550,
+    "name": "test_centroid_rectangle_ccw"
+   },
+   {
+    "file": "rust/src/silhouette/loader.rs",
+    "line": 351,
+    "name": "test_csv_two_columns_comma"
+   },
+   {
+    "file": "rust/src/silhouette/loader.rs",
+    "line": 364,
+    "name": "test_csv_three_columns_space"
+   },
+   {
+    "file": "rust/src/silhouette/loader.rs",
+    "line": 381,
+    "name": "test_csv_semicolons"
+   },
+   {
+    "file": "rust/src/silhouette/loader.rs",
+    "line": 389,
+    "name": "test_csv_tabs"
+   },
+   {
+    "file": "rust/src/silhouette/loader.rs",
+    "line": 396,
+    "name": "test_csv_skips_comments_and_headers"
+   },
+   {
+    "file": "rust/src/silhouette/loader.rs",
+    "line": 404,
+    "name": "test_csv_empty_file_fails"
+   },
+   {
+    "file": "rust/src/silhouette/loader.rs",
+    "line": 411,
+    "name": "test_csv_already_closed"
+   },
+   {
+    "file": "rust/src/silhouette/loader.rs",
+    "line": 420,
+    "name": "test_csv_name_from_filename"
+   },
+   {
+    "file": "rust/src/stability/calculator.rs",
+    "line": 1060,
+    "name": "test_gz_at_zero_heel"
+   },
+   {
+    "file": "rust/src/stability/calculator.rs",
+    "line": 1078,
+    "name": "test_gz_large_heel_draft_not_clamped_to_upright_zmin"
+   },
+   {
+    "file": "rust/src/stability/calculator.rs",
+    "line": 1097,
+    "name": "test_fsc_gz_reduction"
+   },
+   {
+    "file": "rust/src/stability/calculator.rs",
+    "line": 1169,
+    "name": "test_gz_simplification_target"
+   },
+   {
+    "file": "rust/src/tanks/tank.rs",
+    "line": 574,
+    "name": "test_box_tank_volume"
+   },
+   {
+    "file": "rust/src/tanks/tank.rs",
+    "line": 586,
+    "name": "test_tank_fill"
+   },
+   {
+    "file": "rust/src/tanks/tank.rs",
+    "line": 597,
+    "name": "test_from_box_hull_intersection"
+   },
+   {
+    "file": "rust/src/tanks/tank.rs",
+    "line": 632,
+    "name": "test_tank_fsm"
+   },
+   {
+    "file": "rust/src/tanks/tank.rs",
+    "line": 658,
+    "name": "test_tank_permeability"
+   },
+   {
+    "file": "rust/src/tanks/tank.rs",
+    "line": 677,
+    "name": "test_cog_shift_direction"
+   },
+   {
+    "file": "rust/src/vessel.rs",
+    "line": 929,
+    "name": "test_vessel_bounds"
+   },
+   {
+    "file": "rust/src/vessel.rs",
+    "line": 939,
+    "name": "test_vessel_perpendiculars"
+   },
+   {
+    "file": "rust/tests/dtmb_validation.rs",
+    "line": 7,
+    "name": "test_dtmb5415_simman_validation"
+   },
+   {
+    "file": "rust/tests/dtmb_validation.rs",
+    "line": 91,
+    "name": "test_dtmb_equilibrium_trim_from_lcg_offset"
+   },
+   {
+    "file": "rust/tests/dtmb_validation.rs",
+    "line": 136,
+    "name": "test_dtmb_equilibrium_combined"
+   },
+   {
+    "file": "rust/tests/extended_hydrostatics.rs",
+    "line": 6,
+    "name": "test_box_hydrostatics"
+   },
+   {
+    "file": "rust/tests/extended_hydrostatics.rs",
+    "line": 97,
+    "name": "test_box_displacement_calculation"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 92,
+    "name": "test_wall_sided_gz_formula"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 141,
+    "name": "test_kn_curve_relation"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 182,
+    "name": "test_box_volume_at_draft"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 234,
+    "name": "test_from_draft_half_submerged"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 260,
+    "name": "test_different_water_density"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 290,
+    "name": "test_displacement_ratio"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 319,
+    "name": "test_box_tank_volume"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 335,
+    "name": "test_tank_fill_level"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 360,
+    "name": "test_tank_center_of_gravity"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 385,
+    "name": "test_tank_free_surface_moment"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 413,
+    "name": "test_tank_no_free_surface_when_full"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 439,
+    "name": "test_vessel_bounds"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 468,
+    "name": "test_vessel_perpendiculars"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 539,
+    "name": "test_dtmb5415_hull_loads"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 575,
+    "name": "test_dtmb5415_volume_at_reference_draft"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 607,
+    "name": "test_dtmb5415_gz_curve_shape"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 662,
+    "name": "test_dtmb5415_max_gz_location"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 709,
+    "name": "test_dtmb5415_gz_values_accuracy"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 784,
+    "name": "test_complete_stability_without_silhouette"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 829,
+    "name": "test_complete_stability_with_silhouette"
+   },
+   {
+    "file": "rust/tests/integration_tests.rs",
+    "line": 878,
+    "name": "test_complete_stability_with_windage_only_silhouette"
+   },
+   {
+    "file": "rust/tests/tank_stability.rs",
+    "line": 8,
+    "name": "test_complete_stability_with_tanks"
+   },
+   {
+    "file": "rust/tests/tank_stability.rs",
+    "line": 69,
+    "name": "test_complete_stability_equilibrium_trim"
+   },
+   {
+    "file": "rust/tests/tank_stability.rs",
+    "line": 92,
+    "name": "test_displacement_components"
+   },
+   {
+    "file": "rust/tests/waterplane_distribution_tests.rs",
+    "line": 109,
+    "name": "test_u_shape_waterplane"
+   },
+   {
+    "file": "rust/tests/waterplane_distribution_tests.rs",
+    "line": 141,
+    "name": "test_box_waterplane_area"
+   },
+   {
+    "file": "rust/tests/waterplane_distribution_tests.rs",
+    "line": 160,
+    "name": "test_box_waterplane_centroid"
+   },
+   {
+    "file": "rust/tests/waterplane_distribution_tests.rs",
+    "line": 182,
+    "name": "test_box_metacentric_heights"
+   },
+   {
+    "file": "rust/tests/waterplane_distribution_tests.rs",
+    "line": 234,
+    "name": "test_catamaran_two_disjoint_boxes"
+   },
+   {
+    "file": "rust/tests/waterplane_distribution_tests.rs",
+    "line": 269,
+    "name": "test_two_joined_boxes"
+   },
+   {
+    "file": "rust/tests/waterplane_distribution_tests.rs",
+    "line": 301,
+    "name": "test_tank_fsm_modes"
+   }
+  ]
+ },
+ "shipshape": {
+  "directories": {
+   "(root)": {
+    "files": 4,
+    "lines": 330,
+    "imports": {},
+    "members": [
+     ".gitignore",
+     "LICENSE",
+     "README.md",
+     "pyproject.toml"
+    ]
+   },
+   ".github": {
+    "files": 1,
+    "lines": 34,
+    "imports": {},
+    "members": [
+     ".github/workflows/publish.yml"
+    ]
+   },
+   "src/shipshape": {
+    "files": 1,
+    "lines": 3,
+    "imports": {},
+    "members": [
+     "src/shipshape/__init__.py"
+    ]
+   },
+   "src/shipshape/buoyancy": {
+    "files": 3,
+    "lines": 582,
+    "imports": {
+     "shipshape": 3,
+     "sys": 1,
+     "os": 1,
+     "json": 1,
+     "argparse": 1,
+     "math": 1,
+     "numpy": 1
+    },
+    "members": [
+     "src/shipshape/buoyancy/__init__.py",
+     "src/shipshape/buoyancy/__main__.py",
+     "src/shipshape/buoyancy/solve.py"
+    ]
+   },
+   "src/shipshape/gz": {
+    "files": 3,
+    "lines": 768,
+    "imports": {
+     "shipshape": 2,
+     "matplotlib": 2,
+     "sys": 1,
+     "os": 1,
+     "json": 1,
+     "argparse": 1,
+     "math": 1
+    },
+    "members": [
+     "src/shipshape/gz/__init__.py",
+     "src/shipshape/gz/__main__.py",
+     "src/shipshape/gz/compute.py"
+    ]
+   },
+   "src/shipshape/mass": {
+    "files": 3,
+    "lines": 158,
+    "imports": {
+     "sys": 1,
+     "os": 1,
+     "json": 1,
+     "argparse": 1,
+     "shipshape": 1
+    },
+    "members": [
+     "src/shipshape/mass/__init__.py",
+     "src/shipshape/mass/__main__.py",
+     "src/shipshape/mass/analyze.py"
+    ]
+   },
+   "src/shipshape/parameter": {
+    "files": 2,
+    "lines": 41,
+    "imports": {
+     "importlib": 1,
+     "json": 1,
+     "os": 1,
+     "argparse": 1
+    },
+    "members": [
+     "src/shipshape/parameter/__init__.py",
+     "src/shipshape/parameter/__main__.py"
+    ]
+   },
+   "src/shipshape/physics": {
+    "files": 6,
+    "lines": 1274,
+    "imports": {
+     "sys": 2,
+     "shipshape": 2,
+     "__future__": 2,
+     "FreeCAD": 2,
+     "os": 1,
+     "json": 1,
+     "argparse": 1,
+     "math": 1,
+     "typing": 1,
+     "Part": 1
+    },
+    "members": [
+     "src/shipshape/physics/__init__.py",
+     "src/shipshape/physics/__main__.py",
+     "src/shipshape/physics/center_of_buoyancy.py",
+     "src/shipshape/physics/center_of_mass.py",
+     "src/shipshape/physics/geometry.py",
+     "src/shipshape/physics/geometry_freecad.py"
+    ]
+   }
+  },
+  "tests": []
+ },
+ "solar-proa": {
+  "directories": {
+   "(root)": {
+    "files": 9,
+    "lines": 1641,
+    "imports": {
+     "FreeCAD": 1,
+     "sys": 1,
+     "os": 1,
+     "json": 1,
+     "subprocess": 1,
+     "platform": 1,
+     "FreeCADGui": 1,
+     "PySide": 1,
+     "Part": 1
+    },
+    "members": [
+     ".gitignore",
+     "LICENSE",
+     "Makefile",
+     "README.md",
+     "SolarProa.FCMacro",
+     "TODO.md",
+     "abstract.txt",
+     "ama_notes.txt",
+     "requirements.txt"
+    ]
+   },
+   ".github": {
+    "files": 1,
+    "lines": 276,
+    "imports": {},
+    "members": [
+     ".github/workflows/pages.yml"
+    ]
+   },
+   "constant": {
+    "files": 2,
+    "lines": 22,
+    "imports": {},
+    "members": [
+     "constant/hull_groups.json",
+     "constant/view.json"
+    ]
+   },
+   "constant/boat": {
+    "files": 3,
+    "lines": 453,
+    "imports": {},
+    "members": [
+     "constant/boat/rp1.json",
+     "constant/boat/rp2.json",
+     "constant/boat/rp3.json"
+    ]
+   },
+   "constant/configuration": {
+    "files": 6,
+    "lines": 188,
+    "imports": {},
+    "members": [
+     "constant/configuration/beaching.json",
+     "constant/configuration/beamreach.json",
+     "constant/configuration/broadreach.json",
+     "constant/configuration/closehaul.json",
+     "constant/configuration/closehaulreefed.json",
+     "constant/configuration/goosewing.json"
+    ]
+   },
+   "constant/electrical": {
+    "files": 6,
+    "lines": 219,
+    "imports": {},
+    "members": [
+     "constant/electrical/boat/rp1/circuit_setup.json",
+     "constant/electrical/boat/rp2/circuit_setup.json",
+     "constant/electrical/boat/rp3/circuit_setup.json",
+     "constant/electrical/components.json",
+     "constant/electrical/constants.json",
+     "constant/electrical/voyage_setup.json"
+    ]
+   },
+   "constant/material": {
+    "files": 2,
+    "lines": 237,
+    "imports": {},
+    "members": [
+     "constant/material/proa.json",
+     "constant/material/wiring.json"
+    ]
+   },
+   "constant/standards": {
+    "files": 1,
+    "lines": 98,
+    "imports": {},
+    "members": [
+     "constant/standards/iso12215.json"
+    ]
+   },
+   "docs": {
+    "files": 21,
+    "lines": 2806,
+    "imports": {
+     "os": 3,
+     "sys": 3,
+     "json": 2,
+     "glob": 2,
+     "re": 1,
+     "subprocess": 1
+    },
+    "members": [
+     "docs/.gitignore",
+     "docs/CNAME",
+     "docs/Gemfile",
+     "docs/README.md",
+     "docs/_config.yml",
+     "docs/design_rp2.md",
+     "docs/electrical_rp2.md",
+     "docs/favicon-16x16.png",
+     "docs/favicon-32x32.png",
+     "docs/favicon.ico",
+     "docs/generate_configurations_yaml.py",
+     "docs/generate_dependency_graph.py",
+     "docs/generate_downloads_yaml.py",
+     "docs/index.md",
+     "docs/iso_traceability.md",
+     "docs/rp1.md",
+     "docs/rp2.md",
+     "docs/rp3.md",
+     "docs/stability_rp2.md",
+     "docs/technical.md",
+     "docs/validation_rp2.md"
+    ]
+   },
+   "docs/_includes": {
+    "files": 1,
+    "lines": 19,
+    "imports": {},
+    "members": [
+     "docs/_includes/head-custom.html"
+    ]
+   },
+   "docs/_layouts": {
+    "files": 1,
+    "lines": 48,
+    "imports": {},
+    "members": [
+     "docs/_layouts/default.html"
+    ]
+   },
+   "docs/assets": {
+    "files": 1,
+    "lines": 58,
+    "imports": {},
+    "members": [
+     "docs/assets/css/style.scss"
+    ]
+   },
+   "docs/downloads": {
+    "files": 1,
+    "lines": 101,
+    "imports": {},
+    "members": [
+     "docs/downloads/index.md"
+    ]
+   },
+   "docs/id": {
+    "files": 9,
+    "lines": 1815,
+    "imports": {},
+    "members": [
+     "docs/id/design_rp2.md",
+     "docs/id/electrical_rp2.md",
+     "docs/id/index.md",
+     "docs/id/rp1.md",
+     "docs/id/rp2.md",
+     "docs/id/rp3.md",
+     "docs/id/stability_rp2.md",
+     "docs/id/technical.md",
+     "docs/id/validation_rp2.md"
+    ]
+   },
+   "docs/images": {
+    "files": 6,
+    "lines": 0,
+    "imports": {},
+    "members": [
+     "docs/images/circuit_diagrams_temp/Sensor Reader V3-Microcontroller.png",
+     "docs/images/circuit_diagrams_temp/Sensor Reader V3.png",
+     "docs/images/rp1.jpg",
+     "docs/images/rp2construction.jpg",
+     "docs/images/rp3.closehaul.render.isometric.png",
+     "docs/images/team.jpg"
+    ]
+   },
+   "docs/logos": {
+    "files": 3,
+    "lines": 20,
+    "imports": {},
+    "members": [
+     "docs/logos/aiko.png",
+     "docs/logos/dexmarine.png",
+     "docs/logos/rezeca.svg"
+    ]
+   },
+   "docs/renders": {
+    "files": 1,
+    "lines": 33,
+    "imports": {},
+    "members": [
+     "docs/renders/index.md"
+    ]
+   },
+   "scripts": {
+    "files": 1,
+    "lines": 137,
+    "imports": {},
+    "members": [
+     "scripts/test_physics.sh"
+    ]
+   },
+   "src": {
+    "files": 2,
+    "lines": 3,
+    "imports": {},
+    "members": [
+     "src/.gitignore",
+     "src/__init__.py"
+    ]
+   },
+   "src/buoyancy_design": {
+    "files": 3,
+    "lines": 745,
+    "imports": {
+     "FreeCAD": 2,
+     "sys": 1,
+     "os": 1,
+     "json": 1,
+     "argparse": 1,
+     "math": 1,
+     "Part": 1
+    },
+    "members": [
+     "src/buoyancy_design/__init__.py",
+     "src/buoyancy_design/__main__.py",
+     "src/buoyancy_design/buoyancy_design_mac.sh"
+    ]
+   },
+   "src/color": {
+    "files": 3,
+    "lines": 420,
+    "imports": {
+     "FreeCADGui": 2,
+     "sys": 1,
+     "json": 1,
+     "argparse": 1,
+     "os": 1,
+     "platform": 1,
+     "FreeCAD": 1,
+     "PySide": 1
+    },
+    "members": [
+     "src/color/__init__.py",
+     "src/color/__main__.py",
+     "src/color/color_mac.sh"
+    ]
+   },
+   "src/design": {
+    "files": 8,
+    "lines": 2533,
+    "imports": {
+     "FreeCAD": 9,
+     "Part": 5,
+     "math": 5,
+     "shapes": 4,
+     "os": 2,
+     "FreeCADGui": 2,
+     "sys": 1,
+     "json": 1,
+     "central": 1,
+     "rotating": 1,
+     "mirror": 1,
+     "platform": 1,
+     "PySide": 1,
+     "traceback": 1
+    },
+    "members": [
+     "src/design/__init__.py",
+     "src/design/central.py",
+     "src/design/fix_visibility.sh",
+     "src/design/fix_visibility_mac.sh",
+     "src/design/main.py",
+     "src/design/mirror.py",
+     "src/design/rotating.py",
+     "src/design/shapes.py"
+    ]
+   },
+   "src/electrical_simulation": {
+    "files": 20,
+    "lines": 1906,
+    "imports": {
+     "json": 6,
+     "PySpice": 3,
+     "argparse": 1,
+     "re": 1,
+     "datetime": 1,
+     "copy": 1,
+     "matplotlib": 1,
+     "numpy": 1,
+     "typing": 1
+    },
+    "members": [
+     "src/electrical_simulation/__init__.py",
+     "src/electrical_simulation/__main__.py",
+     "src/electrical_simulation/circuit_constructor.py",
+     "src/electrical_simulation/components/__init__.py",
+     "src/electrical_simulation/components/battery_array.py",
+     "src/electrical_simulation/components/load.py",
+     "src/electrical_simulation/components/load_array.py",
+     "src/electrical_simulation/components/load_bak.py",
+     "src/electrical_simulation/components/load_balancer.py",
+     "src/electrical_simulation/components/mppt.py",
+     "src/electrical_simulation/components/solar_panel_array.py",
+     "src/electrical_simulation/parse_result.py",
+     "src/electrical_simulation/pyspice_simulator.py",
+     "src/electrical_simulation/readme.md",
+     "src/electrical_simulation/result_checker.py",
+     "src/electrical_simulation/result_saver.py",
+     "src/electrical_simulation/simulation_over_time.py",
+     "src/electrical_simulation/simulation_sweeper.py",
+     "src/electrical_simulation/sweep_graph_generation.py",
+     "src/electrical_simulation/todo.md"
+    ]
+   },
+   "src/lines": {
+    "files": 3,
+    "lines": 1668,
+    "imports": {
+     "traceback": 13,
+     "os": 2,
+     "sys": 1,
+     "json": 1,
+     "math": 1,
+     "FreeCAD": 1,
+     "FreeCADGui": 1,
+     "Part": 1,
+     "TechDraw": 1,
+     "platform": 1,
+     "PySide": 1,
+     "re": 1
+    },
+    "members": [
+     "src/lines/__init__.py",
+     "src/lines/__main__.py",
+     "src/lines/lines_mac.sh"
+    ]
+   },
+   "src/parameter": {
+    "files": 2,
+    "lines": 139,
+    "imports": {
+     "typing": 1
+    },
+    "members": [
+     "src/parameter/__init__.py",
+     "src/parameter/compute.py"
+    ]
+   },
+   "src/power_cables": {
+    "files": 3,
+    "lines": 445,
+    "imports": {
+     "FreeCAD": 3,
+     "sys": 1,
+     "argparse": 1,
+     "os": 1,
+     "platform": 1,
+     "json": 1,
+     "wiring": 1,
+     "FreeCADGui": 1,
+     "PySide": 1,
+     "Part": 1
+    },
+    "members": [
+     "src/power_cables/__main__.py",
+     "src/power_cables/power_cables_mac.sh",
+     "src/power_cables/wiring.py"
+    ]
+   },
+   "src/render": {
+    "files": 3,
+    "lines": 363,
+    "imports": {
+     "os": 2,
+     "FreeCADGui": 2,
+     "sys": 1,
+     "json": 1,
+     "FreeCAD": 1,
+     "PySide": 1,
+     "platform": 1,
+     "pivy": 1,
+     "subprocess": 1
+    },
+    "members": [
+     "src/render/__init__.py",
+     "src/render/__main__.py",
+     "src/render/render_mac.sh"
+    ]
+   },
+   "src/step": {
+    "files": 3,
+    "lines": 181,
+    "imports": {
+     "sys": 1,
+     "os": 1,
+     "argparse": 1,
+     "FreeCAD": 1,
+     "Part": 1,
+     "Import": 1
+    },
+    "members": [
+     "src/step/__init__.py",
+     "src/step/__main__.py",
+     "src/step/step_mac.sh"
+    ]
+   },
+   "src/structural": {
+    "files": 18,
+    "lines": 6153,
+    "imports": {
+     "typing": 15,
+     "math": 8,
+     "numpy": 3,
+     "matplotlib": 3,
+     "argparse": 2,
+     "json": 1,
+     "sys": 1,
+     "pathlib": 1
+    },
+    "members": [
+     "src/structural/__init__.py",
+     "src/structural/__main__.py",
+     "src/structural/aka_analysis.py",
+     "src/structural/aka_point_load.py",
+     "src/structural/beam_mechanics.py",
+     "src/structural/brace_analysis.py",
+     "src/structural/capsize_analysis.py",
+     "src/structural/diagrams.py",
+     "src/structural/gunwale_analysis.py",
+     "src/structural/iso_design_pressure.py",
+     "src/structural/iso_global_loads.py",
+     "src/structural/iso_joint_check.py",
+     "src/structural/iso_materials.py",
+     "src/structural/lifting_sling.py",
+     "src/structural/mast_analysis.py",
+     "src/structural/spine_analysis.py",
+     "src/structural/validate.py",
+     "src/structural/wave_slam.py"
+    ]
+   }
+  },
+  "tests": []
+ }
+}
