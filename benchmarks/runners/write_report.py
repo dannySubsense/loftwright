@@ -200,7 +200,7 @@ def main():
     add("")
     add((ROOT/"runners"/"report_recommendations.md").read_text().rstrip())
     add("")
-    add(f"Latest test result: **{pytest_log[-1]}**. Tests verify the schema, reference calculations, mesh handling, and harness; they do not require external solvers to pass every benchmark.")
+    add(f"Latest test result: **{summary}**. Tests verify the schema, reference calculations, mesh handling, and harness; they do not require external solvers to pass every benchmark.")
     add("")
     add("## Numerical comparisons")
     add("")

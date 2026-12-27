@@ -489,6 +489,31 @@ def collect(fixtures, raw, commands):
     }
 
 
+def preserve_unselected_solvers(result, raw, args):
+    """Keep recorded entries for solvers that were not rerun and have no local raw file."""
+    path = ROOT/"results"/"b01_b05_results.json"
+    if not path.exists():
+        return
+    previous = json.loads(path.read_text())
+    selected = set(SOLVERS if args.collect_only else args.solvers)
+    missing = [s for s in SOLVERS if s not in raw and s not in selected]
+    if not missing:
+        return
+    result["cases"] = [c for c in result["cases"] if c["solver"] not in missing]
+    result["cases"].extend(c for c in previous.get("cases", []) if c.get("solver") in missing)
+    result["convergence"] = [c for c in result["convergence"] if c.get("solver") not in missing]
+    result["convergence"].extend(c for c in previous.get("convergence", []) if c.get("solver") in missing)
+    result["invariance"] = [c for c in result["invariance"] if c.get("solver") not in missing]
+    result["invariance"].extend(c for c in previous.get("invariance", []) if c.get("solver") in missing)
+    for solver in missing:
+        if solver in previous.get("solvers", {}):
+            result["solvers"][solver] = previous["solvers"][solver]
+        if solver in previous.get("summary", {}):
+            result["summary"][solver] = previous["summary"][solver]
+        if solver in previous.get("commands", {}):
+            result["commands"][solver] = previous["commands"][solver]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--solvers", nargs="+", choices=SOLVERS, default=SOLVERS)
@@ -500,6 +525,7 @@ def main():
     fixtures = load_all()
     verify_artifacts(fixtures)
     (ROOT/"results").mkdir(exist_ok=True)
+    (ROOT/"logs").mkdir(exist_ok=True)
     raw = {}
     commands = {}
     cmdfile = ROOT/"results"/"commands.json"
@@ -542,6 +568,7 @@ def main():
                 continue
             raw[s] = data
     result = collect(fixtures, raw, commands)
+    preserve_unselected_solvers(result, raw, args)
     dump(ROOT/"results"/"b01_b05_results.json", result)
     print(json.dumps(result["summary"], indent=2))
 

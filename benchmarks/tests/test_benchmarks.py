@@ -4,6 +4,10 @@ import ast
 import copy
 import json
 import math
+import os
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import jsonschema
@@ -253,3 +257,78 @@ def test_recorded_results_are_consistent():
             assert [r["status"] for r in rows] == [r["status"] for r in c["comparisons"]]
         if c["solver"] == "baseline":
             assert c["solver_status"] in ("ok", "rejected")
+
+
+def _restore_tree(paths):
+    for path, data in paths.items():
+        if data is None:
+            if path.exists():
+                if path.is_dir():
+                    shutil.rmtree(path)
+                else:
+                    path.unlink()
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+
+
+def test_write_report_succeeds_without_pytest_log():
+    report = ROOT/"REPORT_B01_B05.md"
+    results = ROOT/"results"/"b01_b05_results.json"
+    csv_path = ROOT/"results"/"b01_b05_comparisons.csv"
+    log = ROOT/"logs"/"pytest.log"
+    saved = {
+        report: report.read_bytes(),
+        results: results.read_bytes(),
+        csv_path: csv_path.read_bytes(),
+        log: log.read_bytes() if log.exists() else None,
+    }
+    try:
+        if log.exists():
+            log.unlink()
+        proc = subprocess.run(
+            [sys.executable, "-m", "runners.write_report"],
+            cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT), "PYTHONDONTWRITEBYTECODE": "1"},
+            capture_output=True, text=True)
+        assert proc.returncode == 0, proc.stderr
+        text = report.read_text()
+        assert "Latest test result: **pytest log was not generated**." in text
+    finally:
+        _restore_tree(saved)
+
+
+def test_baseline_subset_preserves_recorded_solvers():
+    results = ROOT/"results"/"b01_b05_results.json"
+    commands = ROOT/"results"/"commands.json"
+    raw_baseline = ROOT/"results"/"raw_baseline.json"
+    logs = ROOT/"logs"
+    saved_files = {
+        results: results.read_bytes(),
+        commands: commands.read_bytes(),
+        raw_baseline: raw_baseline.read_bytes() if raw_baseline.exists() else None,
+    }
+    logs_existed = logs.exists()
+    raw_present = {p.name for p in (ROOT/"results").glob("raw_*.json")}
+    try:
+        if logs.exists():
+            shutil.rmtree(logs)
+        for path in (ROOT/"results").glob("raw_*.json"):
+            path.unlink()
+        proc = subprocess.run(
+            [sys.executable, "-m", "runners.run_suite", "--solvers", "baseline"],
+            cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT), "PYTHONDONTWRITEBYTECODE": "1"},
+            capture_output=True, text=True)
+        assert proc.returncode == 0, proc.stderr
+        data = json.loads(results.read_text())
+        counts = {}
+        for case in data["cases"]:
+            counts[case["solver"]] = counts.get(case["solver"], 0) + 1
+        assert counts == {"baseline": 65, "navaltoolbox": 65, "freecad_ship": 52, "freecad_ship_mesh": 44}
+        assert set(data["solvers"]) == {"baseline", "navaltoolbox", "freecad_ship", "freecad_ship_mesh"}
+    finally:
+        _restore_tree(saved_files)
+        if not logs_existed and logs.exists():
+            shutil.rmtree(logs)
+        for path in (ROOT/"results").glob("raw_*.json"):
+            if path.name not in raw_present:
+                path.unlink()
