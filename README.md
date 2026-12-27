@@ -21,6 +21,10 @@ The files in this repository are original Phase 0 work. They do not vendor FreeC
 
 Read `manifest/LICENSE_AND_RIGHTS_MANIFEST.md` for the file-level review.
 
+## License
+
+Loftwright is licensed under the Apache License, Version 2.0. See `LICENSE`.
+
 ## Tests
 
 Create a virtual environment at the repository root, then install the test dependencies.
@@ -42,4 +46,4 @@ Run the adapter suite from the repository root.
 .venv/bin/python -m pytest spikes/shipshape-adapter/tests
 ```
 
-`test_compatibility_signatures_against_pinned_source_without_import` skips when the pinned Shipshape checkout is absent. That checkout is not vendored here.
+`test_compatibility_signatures_against_pinned_source_without_import` looks for `shipshape/src/shipshape/physics/geometry.py` under `LOFTWRIGHT_UPSTREAM_DIR`, or under `upstream/` at the repository root when that variable is unset. The test skips when that file is absent. This repository does not vendor Shipshape.
