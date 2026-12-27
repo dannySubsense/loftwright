@@ -70,7 +70,7 @@ The pipeline runner invokes each remaining stage separately as §make <stage> BO
 
 {{SOLAR_TABLE}}
 
-Design generation exported 371 objects to STEP. Mass analysis reported 2,460.81 kg across 315 components. Buoyancy converged after 4 iterations, with a submerged volume of 2,399.78 litres. These are observed upstream outputs, not independently validated values. Completed JSON outputs are copied to §evidence/solar-proa-artifacts/§.
+Design generation exported 371 objects to STEP. Mass analysis reported 2,460.81 kg across 315 components. Buoyancy converged after 4 iterations, with a submerged volume of 2,399.78 litres. These are observed upstream outputs, not independently validated values. Upstream Solar Proa outputs were generated locally and are intentionally not committed.
 
 Not attempted: rendering, lines plans, power cables, electrical simulation, and website generation. These need additional tools such as ImageMagick, TeX, PySpice, ngspice, and Jekyll. Design generation used §xvfb-run§; the other completed analysis stages used FreeCAD's bundled Python without a display.
 

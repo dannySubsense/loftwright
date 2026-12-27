@@ -50,7 +50,6 @@ pyt=dict(passed=pcount("passed"),failed=pcount("failed"),skipped=pcount("skipped
 
 solar=[]
 artifacts={"parameter":"parameter.json","design":"design.FCStd","step":"step.step","mass":"mass.json","buoyancy":"buoyancy.json","gz":"gz.json","validate-structure":"validate_structure.json"}
-os.makedirs(E+"/solar-proa-artifacts",exist_ok=True)
 for stage,suffix in artifacts.items():
  name="solar-proa-"+stage
  txt=log(name)
@@ -63,8 +62,6 @@ for stage,suffix in artifacts.items():
  item=dict(stage=stage,status=status,exit_code=rc,log=f"evidence/logs/{name}.log" if txt else None)
  if os.path.exists(p):
   item.update(artifact=os.path.basename(p),artifact_bytes=os.path.getsize(p),artifact_sha256=sha(p))
-  if p.endswith(".json") and status=="passed":
-   with open(p,"rb") as f,open(E+"/solar-proa-artifacts/"+os.path.basename(p),"wb") as g: g.write(f.read())
  solar.append(item)
 smoke=json.load(open(E+"/freecad-ship-smoke.json"))
 
