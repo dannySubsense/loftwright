@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "id": "B05_duplicate_face",
+  "benchmark": "B05",
+  "description": "Duplicate one triangle.",
+  "source": {
+    "origin": "Original analytic geometry created for Danny Clarke's independent Batten Phase 0 program; definitions from handoff-2026-12-28 Part I section 5.",
+    "license": "Original project fixture; no third-party geometry or restricted data.",
+    "rights": "Personally owned independent R&D fixture.",
+    "restricted_data": false
+  },
+  "coordinate_convention": "+x forward, +y port, +z up; origin at horizontal center of bounding box, keel z=0; SI metres, kilograms; angles in degrees; positive heel lowers starboard; positive trim lowers bow",
+  "hull": {
+    "shape": "barge",
+    "parameters": {
+      "length": 10.0,
+      "beam": 3.0,
+      "depth": 2.0
+    },
+    "definition": "Closed box: |x|<=L/2, |y|<=B/2, 0<=z<=D."
+  },
+  "geometry": {
+    "refinement": 1,
+    "vertices": 8,
+    "triangles": 13,
+    "geometry_sha256": "fab5eed2fbd3c8070eb3afd9c5e79d18da1f79b8748562fe82cc8d83e1031558",
+    "files": {
+      "obj": {
+        "path": "fixtures/meshes/B05_duplicate_face.obj",
+        "sha256": "c37e2d0bfc72c2cf58d7c66113e6361be7f8c3b769ba897bc7738a68537e3cc1"
+      },
+      "stl": {
+        "path": "fixtures/meshes/B05_duplicate_face.stl",
+        "sha256": "33d183587273ede19b987faf9619f11c357ed67131743594f1b682042f02fd69"
+      }
+    },
+    "max_vertex_deviation_m": 0.0,
+    "tolerance_note": "Exact planar tessellation."
+  },
+  "waterplane": {
+    "draft_m": 1.0,
+    "heel_deg": 0.0,
+    "trim_deg": 0.0,
+    "definition": "n.p <= n.(0,0,draft); R=Ry(trim)@Rx(heel); n=R^T ez"
+  },
+  "loading": {
+    "density_kg_m3": 1025.0,
+    "cog_m": [
+      0.0,
+      0.0,
+      0.8
+    ],
+    "target_volume_m3": null
+  },
+  "transform": {
+    "linear": [
+      [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "input_unit": "m",
+    "mode": "identity"
+  },
+  "calculation": "fixed_waterplane",
+  "expected": {},
+  "expected_units": {},
+  "expected_rejection": {
+    "code": "NONMANIFOLD",
+    "defect": "Duplicate face creates nonmanifold edges."
+  },
+  "tolerance": {
+    "relative": 0.00002,
+    "absolute_scale": 0.00002,
+    "characteristic_length_m": 1.0,
+    "status": "provisional_pending_naval_architect_review"
+  },
+  "reference_method": "Invalid input; expected deterministic rejection without repair.",
+  "base_fixture": null,
+  "compare_metrics": null
+}

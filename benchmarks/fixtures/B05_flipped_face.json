@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "id": "B05_flipped_face",
+  "benchmark": "B05",
+  "description": "Reverse one face orientation.",
+  "source": {
+    "origin": "Original analytic geometry created for Danny Clarke's independent Batten Phase 0 program; definitions from handoff-2026-12-28 Part I section 5.",
+    "license": "Original project fixture; no third-party geometry or restricted data.",
+    "rights": "Personally owned independent R&D fixture.",
+    "restricted_data": false
+  },
+  "coordinate_convention": "+x forward, +y port, +z up; origin at horizontal center of bounding box, keel z=0; SI metres, kilograms; angles in degrees; positive heel lowers starboard; positive trim lowers bow",
+  "hull": {
+    "shape": "barge",
+    "parameters": {
+      "length": 10.0,
+      "beam": 3.0,
+      "depth": 2.0
+    },
+    "definition": "Closed box: |x|<=L/2, |y|<=B/2, 0<=z<=D."
+  },
+  "geometry": {
+    "refinement": 1,
+    "vertices": 8,
+    "triangles": 12,
+    "geometry_sha256": "a8a3e383efc981b5ea5da8c313104a44573d284a1f5a9c2c81375c002af75b14",
+    "files": {
+      "obj": {
+        "path": "fixtures/meshes/B05_flipped_face.obj",
+        "sha256": "ea3663316bffca3aa4462045e89a27d2d30d73e4204ace48393aba0825cae831"
+      },
+      "stl": {
+        "path": "fixtures/meshes/B05_flipped_face.stl",
+        "sha256": "b4ee66f3ba23cadfba9921dae80044ef99773afabc57d7a2c864d8e8e7385997"
+      }
+    },
+    "max_vertex_deviation_m": 0.0,
+    "tolerance_note": "Exact planar tessellation."
+  },
+  "waterplane": {
+    "draft_m": 1.0,
+    "heel_deg": 0.0,
+    "trim_deg": 0.0,
+    "definition": "n.p <= n.(0,0,draft); R=Ry(trim)@Rx(heel); n=R^T ez"
+  },
+  "loading": {
+    "density_kg_m3": 1025.0,
+    "cog_m": [
+      0.0,
+      0.0,
+      0.8
+    ],
+    "target_volume_m3": null
+  },
+  "transform": {
+    "linear": [
+      [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "input_unit": "m",
+    "mode": "identity"
+  },
+  "calculation": "fixed_waterplane",
+  "expected": {},
+  "expected_units": {},
+  "expected_rejection": {
+    "code": "INCONSISTENT_ORIENTATION",
+    "defect": "One locally reversed triangle."
+  },
+  "tolerance": {
+    "relative": 0.00002,
+    "absolute_scale": 0.00002,
+    "characteristic_length_m": 1.0,
+    "status": "provisional_pending_naval_architect_review"
+  },
+  "reference_method": "Invalid input; expected deterministic rejection without repair.",
+  "base_fixture": null,
+  "compare_metrics": null
+}

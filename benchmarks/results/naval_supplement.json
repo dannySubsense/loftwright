@@ -1,0 +1,2202 @@
+{
+  "alternative_tessellations": [
+    {
+      "fixture_id": "B01_barge_gz_90",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 30.000000000001705,
+          "actual": 30.000000000000007,
+          "absolute_error": 1.6981971384666394e-12,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 30750.000000001746,
+          "actual": 30750.000000000007,
+          "absolute_error": 1.7389538697898388e-09,
+          "pass": true
+        },
+        "lcb": {
+          "expected": 5.921189464667164e-17,
+          "actual": 0.0,
+          "absolute_error": 5.921189464667164e-17,
+          "pass": true
+        },
+        "tcb": {
+          "expected": -0.7499999999999574,
+          "actual": -0.75,
+          "absolute_error": 4.263256414560601e-14,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 1.0,
+          "actual": 1.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 20.0,
+          "actual": 20.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 6.666666666666668,
+          "actual": 6.666666666666667,
+          "absolute_error": 8.881784197001252e-16,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 166.66666666666669,
+          "actual": 166.66666666666666,
+          "absolute_error": 2.842170943040401e-14,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.22222222222220964,
+          "actual": 0.22222222222222218,
+          "absolute_error": 1.2545520178264269e-14,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 5.55555555555524,
+          "actual": 5.555555555555554,
+          "absolute_error": 3.135269821541442e-13,
+          "pass": true
+        },
+        "kb": {
+          "expected": 1.0,
+          "actual": 1.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.2222222222222097,
+          "actual": 1.222222222222222,
+          "absolute_error": 1.2434497875801753e-14,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 6.55555555555524,
+          "actual": 6.555555555555554,
+          "absolute_error": 3.135269821541442e-13,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.4222222222222096,
+          "actual": 0.42222222222222205,
+          "absolute_error": 1.2434497875801753e-14,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 5.75555555555524,
+          "actual": 5.755555555555554,
+          "absolute_error": 3.135269821541442e-13,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 56.000000000002046,
+          "actual": 56.0,
+          "absolute_error": 2.0463630789890885e-12,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.2,
+          "actual": 0.19999999999999996,
+          "absolute_error": 5.551115123125783e-17,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": 5.921189464667164e-17,
+          "actual": 0.0,
+          "absolute_error": 5.921189464667164e-17,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B01_barge_heel_neg",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 30.0,
+          "actual": 29.999999999999993,
+          "absolute_error": 7.105427357601002e-15,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 30750.0,
+          "actual": 30749.999999999993,
+          "absolute_error": 7.275957614183426e-12,
+          "pass": true
+        },
+        "lcb": {
+          "expected": -1.1842378929335003e-16,
+          "actual": -2.9605947323337513e-17,
+          "absolute_error": 8.881784197001252e-17,
+          "pass": true
+        },
+        "tcb": {
+          "expected": 0.13224523553134868,
+          "actual": 0.13224523553134876,
+          "absolute_error": 8.326672684688674e-17,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.5116592015471612,
+          "actual": 0.5116592015471614,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 30.46279835657235,
+          "actual": 30.462798356572346,
+          "absolute_error": 3.552713678800501e-15,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 23.55744257888888,
+          "actual": 23.557442578888878,
+          "absolute_error": 3.552713678800501e-15,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 253.85665297143623,
+          "actual": 253.85665297143623,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.7852480859629627,
+          "actual": 0.7852480859629628,
+          "absolute_error": 1.1102230246251565e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 8.461888432381208,
+          "actual": 8.46188843238121,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.5116592015471612,
+          "actual": 0.5116592015471614,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.2969072875101237,
+          "actual": 1.2969072875101242,
+          "absolute_error": 4.440892098500626e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 8.97354763392837,
+          "actual": 8.973547633928371,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.4969072875101237,
+          "actual": 0.49690728751012414,
+          "absolute_error": 4.440892098500626e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 8.173547633928369,
+          "actual": 8.17354763392837,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 56.0,
+          "actual": 56.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gz": {
+          "expected": -0.08016627905183459,
+          "actual": -0.08016627905183471,
+          "absolute_error": 1.249000902703301e-16,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": -1.1842378929335003e-16,
+          "actual": -2.9605947323337513e-17,
+          "absolute_error": 8.881784197001252e-17,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B01_barge_heel_pos",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 30.0,
+          "actual": 29.999999999999993,
+          "absolute_error": 7.105427357601002e-15,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 30750.0,
+          "actual": 30749.999999999993,
+          "absolute_error": 7.275957614183426e-12,
+          "pass": true
+        },
+        "lcb": {
+          "expected": 6.229584749285602e-17,
+          "actual": 3.700743415417189e-18,
+          "absolute_error": 5.859510407743883e-17,
+          "pass": true
+        },
+        "tcb": {
+          "expected": -0.1322452355313487,
+          "actual": -0.13224523553134876,
+          "absolute_error": 5.551115123125783e-17,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.5116592015471613,
+          "actual": 0.5116592015471613,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 30.46279835657235,
+          "actual": 30.462798356572346,
+          "absolute_error": 3.552713678800501e-15,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 23.55744257888888,
+          "actual": 23.557442578888878,
+          "absolute_error": 3.552713678800501e-15,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 253.85665297143623,
+          "actual": 253.85665297143618,
+          "absolute_error": 5.684341886080802e-14,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.7852480859629627,
+          "actual": 0.7852480859629628,
+          "absolute_error": 1.1102230246251565e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 8.461888432381208,
+          "actual": 8.461888432381208,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.5116592015471613,
+          "actual": 0.5116592015471613,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.296907287510124,
+          "actual": 1.2969072875101242,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 8.97354763392837,
+          "actual": 8.97354763392837,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.4969072875101239,
+          "actual": 0.49690728751012414,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 8.173547633928369,
+          "actual": 8.173547633928369,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 56.0,
+          "actual": 55.99999999999997,
+          "absolute_error": 2.842170943040401e-14,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.08016627905183463,
+          "actual": 0.08016627905183468,
+          "absolute_error": 5.551115123125783e-17,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": 6.229584749285602e-17,
+          "actual": 3.700743415417189e-18,
+          "absolute_error": 5.859510407743883e-17,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B01_barge_large_heel",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 30.0,
+          "actual": 29.99999999999999,
+          "absolute_error": 1.0658141036401503e-14,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 30750.0,
+          "actual": 30749.99999999999,
+          "absolute_error": 1.0913936421275139e-11,
+          "pass": true
+        },
+        "lcb": {
+          "expected": 3.700743415417188e-17,
+          "actual": -8.141635513917818e-17,
+          "absolute_error": 1.1842378929335005e-16,
+          "pass": true
+        },
+        "tcb": {
+          "expected": -0.5921914860598659,
+          "actual": -0.5921914860598659,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.7351658683123978,
+          "actual": 0.735165868312398,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 31.114476537208247,
+          "actual": 31.114476537208247,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 25.10188009215541,
+          "actual": 25.101880092155415,
+          "absolute_error": 3.552713678800501e-15,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 259.28730447673536,
+          "actual": 259.2873044767354,
+          "absolute_error": 5.684341886080802e-14,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.8367293364051804,
+          "actual": 0.8367293364051808,
+          "absolute_error": 3.3306690738754696e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 8.642910149224512,
+          "actual": 8.642910149224518,
+          "absolute_error": 5.329070518200751e-15,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.7351658683123978,
+          "actual": 0.735165868312398,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.5718952047175783,
+          "actual": 1.571895204717579,
+          "absolute_error": 6.661338147750939e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 9.37807601753691,
+          "actual": 9.378076017536916,
+          "absolute_error": 5.329070518200751e-15,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.7718952047175782,
+          "actual": 0.7718952047175789,
+          "absolute_error": 6.661338147750939e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 8.57807601753691,
+          "actual": 8.578076017536915,
+          "absolute_error": 5.329070518200751e-15,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 56.0,
+          "actual": 56.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.41197042062495387,
+          "actual": 0.41197042062495404,
+          "absolute_error": 1.6653345369377348e-16,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": 3.700743415417188e-17,
+          "actual": -8.141635513917818e-17,
+          "absolute_error": 1.1842378929335005e-16,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B01_barge_nominal",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 30.0,
+          "actual": 30.000000000000007,
+          "absolute_error": 7.105427357601002e-15,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 30750.0,
+          "actual": 30750.000000000007,
+          "absolute_error": 7.275957614183426e-12,
+          "pass": true
+        },
+        "lcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "tcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 30.0,
+          "actual": 30.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "lcf": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 22.5,
+          "actual": 22.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 250.0,
+          "actual": 250.00000000000003,
+          "absolute_error": 2.842170943040401e-14,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.75,
+          "actual": 0.7499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 8.333333333333334,
+          "actual": 8.333333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.25,
+          "actual": 1.2499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 8.833333333333334,
+          "actual": 8.833333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.44999999999999996,
+          "actual": 0.44999999999999973,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 8.033333333333333,
+          "actual": 8.033333333333331,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 56.0,
+          "actual": 56.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B01_barge_trim_neg",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 29.999999999999996,
+          "actual": 29.99999999999999,
+          "absolute_error": 7.105427357601002e-15,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 30749.999999999996,
+          "actual": 30749.99999999999,
+          "absolute_error": 7.275957614183426e-12,
+          "pass": true
+        },
+        "lcb": {
+          "expected": -0.43673149402534367,
+          "actual": -0.43673149402534367,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "tcb": {
+          "expected": -1.5265566588595904e-17,
+          "actual": -7.86407975776153e-18,
+          "absolute_error": 7.401486830834374e-18,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.5114440638724165,
+          "actual": 0.5114440638724168,
+          "absolute_error": 3.3306690738754696e-16,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 30.04117037993763,
+          "actual": 30.041170379937626,
+          "absolute_error": 3.552713678800501e-15,
+          "pass": true
+        },
+        "lcf": {
+          "expected": 0.0,
+          "actual": -7.873294689268852e-17,
+          "absolute_error": 7.873294689268852e-17,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 22.53087778495322,
+          "actual": 22.53087778495322,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 251.03067264474052,
+          "actual": 251.03067264474046,
+          "absolute_error": 5.684341886080802e-14,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.7510292594984407,
+          "actual": 0.7510292594984409,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 8.367689088158018,
+          "actual": 8.367689088158018,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.5114440638724165,
+          "actual": 0.5114440638724168,
+          "absolute_error": 3.3306690738754696e-16,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.2624733233708572,
+          "actual": 1.2624733233708576,
+          "absolute_error": 4.440892098500626e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 8.879133152030434,
+          "actual": 8.879133152030436,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.4624733233708571,
+          "actual": 0.46247332337085756,
+          "absolute_error": 4.440892098500626e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 8.079133152030433,
+          "actual": 8.079133152030435,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 56.0,
+          "actual": 56.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gz": {
+          "expected": 1.5265566588595904e-17,
+          "actual": 7.86407975776153e-18,
+          "absolute_error": 7.401486830834374e-18,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": -0.42103111784438396,
+          "actual": -0.421031117844384,
+          "absolute_error": 5.551115123125783e-17,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B01_barge_trim_pos",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 30.0,
+          "actual": 29.99999999999999,
+          "absolute_error": 1.0658141036401503e-14,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 30750.0,
+          "actual": 30749.99999999999,
+          "absolute_error": 1.0913936421275139e-11,
+          "pass": true
+        },
+        "lcb": {
+          "expected": 0.43673149402534367,
+          "actual": 0.43673149402534356,
+          "absolute_error": 1.1102230246251565e-16,
+          "pass": true
+        },
+        "tcb": {
+          "expected": -1.8041124150158794e-17,
+          "actual": 1.3415194880887313e-17,
+          "absolute_error": 3.145631903104611e-17,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.5114440638724165,
+          "actual": 0.5114440638724168,
+          "absolute_error": 3.3306690738754696e-16,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 30.04117037993763,
+          "actual": 30.041170379937626,
+          "absolute_error": 3.552713678800501e-15,
+          "pass": true
+        },
+        "lcf": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 22.53087778495322,
+          "actual": 22.53087778495322,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 251.03067264474052,
+          "actual": 251.03067264474052,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.7510292594984407,
+          "actual": 0.7510292594984409,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 8.367689088158018,
+          "actual": 8.36768908815802,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.5114440638724165,
+          "actual": 0.5114440638724168,
+          "absolute_error": 3.3306690738754696e-16,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.2624733233708572,
+          "actual": 1.2624733233708576,
+          "absolute_error": 4.440892098500626e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 8.879133152030434,
+          "actual": 8.879133152030438,
+          "absolute_error": 3.552713678800501e-15,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.4624733233708571,
+          "actual": 0.46247332337085756,
+          "absolute_error": 4.440892098500626e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 8.079133152030433,
+          "actual": 8.079133152030437,
+          "absolute_error": 3.552713678800501e-15,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 56.0,
+          "actual": 56.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gz": {
+          "expected": 1.8041124150158794e-17,
+          "actual": -1.3415194880887313e-17,
+          "absolute_error": 3.145631903104611e-17,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": 0.42103111784438396,
+          "actual": 0.4210311178443839,
+          "absolute_error": 5.551115123125783e-17,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B02_vwedge_upright",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 8,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 7.5,
+          "actual": 7.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 7687.5,
+          "actual": 7687.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "lcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "tcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.6666666666666666,
+          "actual": 0.6666666666666666,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 15.0,
+          "actual": 15.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "lcf": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 2.8125,
+          "actual": 2.8125,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 125.0,
+          "actual": 125.00000000000001,
+          "absolute_error": 1.4210854715202004e-14,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.375,
+          "actual": 0.375,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 16.666666666666668,
+          "actual": 16.666666666666668,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.6666666666666666,
+          "actual": 0.6666666666666666,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.0416666666666665,
+          "actual": 1.0416666666666665,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 17.333333333333336,
+          "actual": 17.333333333333336,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.24166666666666647,
+          "actual": 0.24166666666666647,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 16.533333333333335,
+          "actual": 16.533333333333335,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 26.5,
+          "actual": 26.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B02_wedge_upright",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 8,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 15.0,
+          "actual": 14.999999999999996,
+          "absolute_error": 3.552713678800501e-15,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 15375.0,
+          "actual": 15374.999999999996,
+          "absolute_error": 3.637978807091713e-12,
+          "pass": true
+        },
+        "lcb": {
+          "expected": -1.6666666666666667,
+          "actual": -1.6666666666666674,
+          "absolute_error": 6.661338147750939e-16,
+          "pass": true
+        },
+        "tcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.5,
+          "actual": 0.5000000000000002,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 15.0,
+          "actual": 15.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "lcf": {
+          "expected": -1.6666666666666667,
+          "actual": -1.6666666666666667,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 5.625,
+          "actual": 5.625,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 83.33333333333333,
+          "actual": 83.33333333333333,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.375,
+          "actual": 0.3750000000000001,
+          "absolute_error": 1.1102230246251565e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 5.555555555555555,
+          "actual": 5.555555555555556,
+          "absolute_error": 8.881784197001252e-16,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.5,
+          "actual": 0.5000000000000002,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 0.875,
+          "actual": 0.8750000000000003,
+          "absolute_error": 3.3306690738754696e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 6.055555555555555,
+          "actual": 6.055555555555556,
+          "absolute_error": 8.881784197001252e-16,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.07499999999999996,
+          "actual": 0.07500000000000029,
+          "absolute_error": 3.3306690738754696e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 5.2555555555555555,
+          "actual": 5.255555555555556,
+          "absolute_error": 8.881784197001252e-16,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 38.22374841615668,
+          "actual": 38.22374841615669,
+          "absolute_error": 7.105427357601002e-15,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": -1.6666666666666667,
+          "actual": -1.6666666666666674,
+          "absolute_error": 6.661338147750939e-16,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B03_barge_scale2",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 240.0,
+          "actual": 240.00000000000006,
+          "absolute_error": 5.684341886080802e-14,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 246000.0,
+          "actual": 246000.00000000006,
+          "absolute_error": 5.820766091346741e-11,
+          "pass": true
+        },
+        "lcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "tcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 1.0,
+          "actual": 1.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 120.0,
+          "actual": 120.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "lcf": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 360.0,
+          "actual": 360.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 4000.0,
+          "actual": 4000.0000000000005,
+          "absolute_error": 4.547473508864641e-13,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 1.5,
+          "actual": 1.4999999999999996,
+          "absolute_error": 4.440892098500626e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 16.666666666666668,
+          "actual": 16.666666666666664,
+          "absolute_error": 3.552713678800501e-15,
+          "pass": true
+        },
+        "kb": {
+          "expected": 1.0,
+          "actual": 1.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 2.5,
+          "actual": 2.4999999999999996,
+          "absolute_error": 4.440892098500626e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 17.666666666666668,
+          "actual": 17.666666666666664,
+          "absolute_error": 3.552713678800501e-15,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.8999999999999999,
+          "actual": 0.8999999999999995,
+          "absolute_error": 4.440892098500626e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 16.066666666666666,
+          "actual": 16.066666666666663,
+          "absolute_error": 3.552713678800501e-15,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 224.0,
+          "actual": 224.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B03_barge_translation",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 30.0,
+          "actual": 30.000000000000007,
+          "absolute_error": 7.105427357601002e-15,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 30750.0,
+          "actual": 30750.000000000007,
+          "absolute_error": 7.275957614183426e-12,
+          "pass": true
+        },
+        "lcb": {
+          "expected": 0.0,
+          "actual": -1.7763568394002505e-15,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "tcb": {
+          "expected": 0.0,
+          "actual": 2.6645352591003757e-15,
+          "absolute_error": 2.6645352591003757e-15,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 30.0,
+          "actual": 30.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "lcf": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 22.5,
+          "actual": 22.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 250.0,
+          "actual": 250.00000000000003,
+          "absolute_error": 2.842170943040401e-14,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.75,
+          "actual": 0.7499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 8.333333333333334,
+          "actual": 8.333333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.25,
+          "actual": 1.2499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 8.833333333333334,
+          "actual": 8.833333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.44999999999999996,
+          "actual": 0.44999999999999973,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 8.033333333333333,
+          "actual": 8.033333333333331,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 56.0,
+          "actual": 56.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.0,
+          "actual": -2.6645352591003757e-15,
+          "absolute_error": 2.6645352591003757e-15,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": 0.0,
+          "actual": -1.7763568394002505e-15,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B03_barge_unit_cm",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 30.0,
+          "actual": 30.000000000000007,
+          "absolute_error": 7.105427357601002e-15,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 30750.0,
+          "actual": 30750.000000000007,
+          "absolute_error": 7.275957614183426e-12,
+          "pass": true
+        },
+        "lcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "tcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 30.0,
+          "actual": 30.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "lcf": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 22.5,
+          "actual": 22.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 250.0,
+          "actual": 250.00000000000003,
+          "absolute_error": 2.842170943040401e-14,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.75,
+          "actual": 0.7499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 8.333333333333334,
+          "actual": 8.333333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.25,
+          "actual": 1.2499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 8.833333333333334,
+          "actual": 8.833333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.44999999999999996,
+          "actual": 0.44999999999999973,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 8.033333333333333,
+          "actual": 8.033333333333331,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 56.0,
+          "actual": 56.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B03_barge_unit_ft",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 30.0,
+          "actual": 30.000000000000007,
+          "absolute_error": 7.105427357601002e-15,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 30750.0,
+          "actual": 30750.000000000007,
+          "absolute_error": 7.275957614183426e-12,
+          "pass": true
+        },
+        "lcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "tcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 30.0,
+          "actual": 30.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "lcf": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 22.5,
+          "actual": 22.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 250.0,
+          "actual": 250.00000000000003,
+          "absolute_error": 2.842170943040401e-14,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.75,
+          "actual": 0.7499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 8.333333333333334,
+          "actual": 8.333333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.25,
+          "actual": 1.2499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 8.833333333333334,
+          "actual": 8.833333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.44999999999999996,
+          "actual": 0.44999999999999973,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 8.033333333333333,
+          "actual": 8.033333333333331,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 56.0,
+          "actual": 56.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B03_barge_unit_mm",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 30.0,
+          "actual": 30.000000000000007,
+          "absolute_error": 7.105427357601002e-15,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 30750.0,
+          "actual": 30750.000000000007,
+          "absolute_error": 7.275957614183426e-12,
+          "pass": true
+        },
+        "lcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "tcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 30.0,
+          "actual": 30.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "lcf": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 22.5,
+          "actual": 22.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 250.0,
+          "actual": 250.00000000000003,
+          "absolute_error": 2.842170943040401e-14,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.75,
+          "actual": 0.7499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 8.333333333333334,
+          "actual": 8.333333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.25,
+          "actual": 1.2499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 8.833333333333334,
+          "actual": 8.833333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.44999999999999996,
+          "actual": 0.44999999999999973,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 8.033333333333333,
+          "actual": 8.033333333333331,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 56.0,
+          "actual": 56.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B03_barge_yaw90",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 30.0,
+          "actual": 30.000000000000007,
+          "absolute_error": 7.105427357601002e-15,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 30750.0,
+          "actual": 30750.000000000007,
+          "absolute_error": 7.275957614183426e-12,
+          "pass": true
+        },
+        "lcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "tcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 30.0,
+          "actual": 30.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 22.5,
+          "actual": 22.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 250.0,
+          "actual": 250.00000000000003,
+          "absolute_error": 2.842170943040401e-14,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.75,
+          "actual": 0.7499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 8.333333333333334,
+          "actual": 8.333333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.25,
+          "actual": 1.2499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 8.833333333333334,
+          "actual": 8.833333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.44999999999999996,
+          "actual": 0.44999999999999973,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 8.033333333333333,
+          "actual": 8.033333333333331,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 56.0,
+          "actual": 56.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B03_wedge_yaw37",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 8,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 15.0,
+          "actual": 15.000000804367529,
+          "absolute_error": 8.043675290281271e-07,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 15375.0,
+          "actual": 15375.000824476718,
+          "absolute_error": 0.0008244767177529866,
+          "pass": true
+        },
+        "lcb": {
+          "expected": -1.6666666666666667,
+          "actual": -1.6666666797755194,
+          "absolute_error": 1.3108852670029592e-08,
+          "pass": true
+        },
+        "tcb": {
+          "expected": 0.0,
+          "actual": 3.9167605712755395e-08,
+          "absolute_error": 3.9167605712755395e-08,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.5,
+          "actual": 0.5000000000000001,
+          "absolute_error": 1.1102230246251565e-16,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 15.0,
+          "actual": 15.00000080436753,
+          "absolute_error": 8.04367530804484e-07,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.5,
+          "actual": 0.5000000000000001,
+          "absolute_error": 1.1102230246251565e-16,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 38.22374841615668,
+          "actual": 38.223749709503196,
+          "absolute_error": 1.2933465143305511e-06,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.0,
+          "actual": -3.9167605712755395e-08,
+          "absolute_error": 3.9167605712755395e-08,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": -1.6666666666666667,
+          "actual": -1.6666666797755194,
+          "absolute_error": 1.3108852670029592e-08,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B04_barge_level_2",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 30.0,
+          "actual": 30.000000000000007,
+          "absolute_error": 7.105427357601002e-15,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 30750.0,
+          "actual": 30750.000000000007,
+          "absolute_error": 7.275957614183426e-12,
+          "pass": true
+        },
+        "lcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "tcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 30.0,
+          "actual": 30.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "lcf": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 22.5,
+          "actual": 22.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 250.0,
+          "actual": 250.00000000000003,
+          "absolute_error": 2.842170943040401e-14,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.75,
+          "actual": 0.7499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 8.333333333333334,
+          "actual": 8.333333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.25,
+          "actual": 1.2499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 8.833333333333334,
+          "actual": 8.833333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.44999999999999996,
+          "actual": 0.44999999999999973,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 8.033333333333333,
+          "actual": 8.033333333333331,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 56.0,
+          "actual": 56.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        }
+      }
+    },
+    {
+      "fixture_id": "B04_barge_level_4",
+      "description": "Same analytic polyhedron, one division per edge (minimal tessellation).",
+      "triangles": 12,
+      "status": "ok",
+      "message": null,
+      "all_returned_metrics_pass": true,
+      "comparisons": {
+        "volume": {
+          "expected": 30.0,
+          "actual": 30.000000000000007,
+          "absolute_error": 7.105427357601002e-15,
+          "pass": true
+        },
+        "displacement": {
+          "expected": 30750.0,
+          "actual": 30750.000000000007,
+          "absolute_error": 7.275957614183426e-12,
+          "pass": true
+        },
+        "lcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "tcb": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "vcb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "waterplane_area": {
+          "expected": 30.0,
+          "actual": 30.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "lcf": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_t": {
+          "expected": 22.5,
+          "actual": 22.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "i_l": {
+          "expected": 250.0,
+          "actual": 250.00000000000003,
+          "absolute_error": 2.842170943040401e-14,
+          "pass": true
+        },
+        "bm_t": {
+          "expected": 0.75,
+          "actual": 0.7499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "bm_l": {
+          "expected": 8.333333333333334,
+          "actual": 8.333333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "kb": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "km_t": {
+          "expected": 1.25,
+          "actual": 1.2499999999999998,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "km_l": {
+          "expected": 8.833333333333334,
+          "actual": 8.833333333333332,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "gm_t": {
+          "expected": 0.44999999999999996,
+          "actual": 0.44999999999999973,
+          "absolute_error": 2.220446049250313e-16,
+          "pass": true
+        },
+        "gm_l": {
+          "expected": 8.033333333333333,
+          "actual": 8.033333333333331,
+          "absolute_error": 1.7763568394002505e-15,
+          "pass": true
+        },
+        "wetted_surface": {
+          "expected": 56.0,
+          "actual": 56.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "gz": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        },
+        "longitudinal_arm": {
+          "expected": 0.0,
+          "actual": 0.0,
+          "absolute_error": 0.0,
+          "pass": true
+        }
+      }
+    }
+  ],
+  "gz_90": [
+    {
+      "refinement": 1,
+      "heel_deg": 90.0,
+      "points": [
+        [
+          90.0,
+          1.0,
+          0.0,
+          0.19999999999999996
+        ]
+      ]
+    },
+    {
+      "refinement": 2,
+      "heel_deg": 90.0,
+      "points": [
+        [
+          90.0,
+          1.0000000000000007,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "refinement": 3,
+      "heel_deg": 90.0,
+      "points": [
+        [
+          90.0,
+          1.0,
+          0.0,
+          0.20000000000000004
+        ]
+      ]
+    },
+    {
+      "refinement": 4,
+      "heel_deg": 90.0,
+      "points": [
+        [
+          90.0,
+          1.5000000000000009,
+          0.0,
+          0.0
+        ]
+      ]
+    }
+  ]
+}

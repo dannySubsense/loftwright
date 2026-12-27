@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "id": "B05_open_bottom",
+  "benchmark": "B05",
+  "description": "Remove one bottom triangle.",
+  "source": {
+    "origin": "Original analytic geometry created for Danny Clarke's independent Batten Phase 0 program; definitions from handoff-2026-12-28 Part I section 5.",
+    "license": "Original project fixture; no third-party geometry or restricted data.",
+    "rights": "Personally owned independent R&D fixture.",
+    "restricted_data": false
+  },
+  "coordinate_convention": "+x forward, +y port, +z up; origin at horizontal center of bounding box, keel z=0; SI metres, kilograms; angles in degrees; positive heel lowers starboard; positive trim lowers bow",
+  "hull": {
+    "shape": "barge",
+    "parameters": {
+      "length": 10.0,
+      "beam": 3.0,
+      "depth": 2.0
+    },
+    "definition": "Closed box: |x|<=L/2, |y|<=B/2, 0<=z<=D."
+  },
+  "geometry": {
+    "refinement": 1,
+    "vertices": 8,
+    "triangles": 11,
+    "geometry_sha256": "ce0c81cc84527c30bd1d6d8eb4df0d756fb28f6f216e98c505606842d435d6b5",
+    "files": {
+      "obj": {
+        "path": "fixtures/meshes/B05_open_bottom.obj",
+        "sha256": "f998a5ba0a172d8540e29cb3e0fb370a3e1b149caf4374e4c66321d06c63a1b2"
+      },
+      "stl": {
+        "path": "fixtures/meshes/B05_open_bottom.stl",
+        "sha256": "3b5f5e7edc552d7bd3ee2edd0422a48ace73d5a91d771b87b08904e253931a6b"
+      }
+    },
+    "max_vertex_deviation_m": 0.0,
+    "tolerance_note": "Exact planar tessellation."
+  },
+  "waterplane": {
+    "draft_m": 1.0,
+    "heel_deg": 0.0,
+    "trim_deg": 0.0,
+    "definition": "n.p <= n.(0,0,draft); R=Ry(trim)@Rx(heel); n=R^T ez"
+  },
+  "loading": {
+    "density_kg_m3": 1025.0,
+    "cog_m": [
+      0.0,
+      0.0,
+      0.8
+    ],
+    "target_volume_m3": null
+  },
+  "transform": {
+    "linear": [
+      [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "input_unit": "m",
+    "mode": "identity"
+  },
+  "calculation": "fixed_waterplane",
+  "expected": {},
+  "expected_units": {},
+  "expected_rejection": {
+    "code": "OPEN",
+    "defect": "Missing submerged bottom triangle."
+  },
+  "tolerance": {
+    "relative": 0.00002,
+    "absolute_scale": 0.00002,
+    "characteristic_length_m": 1.0,
+    "status": "provisional_pending_naval_architect_review"
+  },
+  "reference_method": "Invalid input; expected deterministic rejection without repair.",
+  "base_fixture": null,
+  "compare_metrics": null
+}

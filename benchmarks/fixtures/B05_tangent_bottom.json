@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "id": "B05_tangent_bottom",
+  "benchmark": "B05",
+  "description": "Waterplane tangent to the bottom of an ellipsoid.",
+  "source": {
+    "origin": "Original analytic geometry created for Danny Clarke's independent Batten Phase 0 program; definitions from handoff-2026-12-28 Part I section 5.",
+    "license": "Original project fixture; no third-party geometry or restricted data.",
+    "rights": "Personally owned independent R&D fixture.",
+    "restricted_data": false
+  },
+  "coordinate_convention": "+x forward, +y port, +z up; origin at horizontal center of bounding box, keel z=0; SI metres, kilograms; angles in degrees; positive heel lowers starboard; positive trim lowers bow",
+  "hull": {
+    "shape": "ellipsoid",
+    "parameters": {
+      "length": 10.0,
+      "beam": 3.0,
+      "depth": 2.0
+    },
+    "definition": "Closed ellipsoid: (x/(L/2))^2+(y/(B/2))^2+((z-D/2)/(D/2))^2<=1."
+  },
+  "geometry": {
+    "refinement": 3,
+    "vertices": 162,
+    "triangles": 320,
+    "geometry_sha256": "720a15bbe682e1540019127ce8b859946831f2698bd20ebeaa44f641f59b3e94",
+    "files": {
+      "obj": {
+        "path": "fixtures/meshes/B05_tangent_bottom.obj",
+        "sha256": "38207ecd679cda1173ff6d008444f3e995c7872f92f25a82c7337439e3e6f748"
+      },
+      "stl": {
+        "path": "fixtures/meshes/B05_tangent_bottom.stl",
+        "sha256": "b3d435e8f98243d9270b512506f5248e4a7d7d7659e802ecee9dcfb456f7aeed"
+      }
+    },
+    "max_vertex_deviation_m": 0.08346470183270689,
+    "tolerance_note": "Sampled deviation at edge midpoints and triangle centroids; not a certified Hausdorff bound."
+  },
+  "waterplane": {
+    "draft_m": 0.0,
+    "heel_deg": 0.0,
+    "trim_deg": 0.0,
+    "definition": "n.p <= n.(0,0,draft); R=Ry(trim)@Rx(heel); n=R^T ez"
+  },
+  "loading": {
+    "density_kg_m3": 1025.0,
+    "cog_m": [
+      0.0,
+      0.0,
+      0.8
+    ],
+    "target_volume_m3": null
+  },
+  "transform": {
+    "linear": [
+      [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "input_unit": "m",
+    "mode": "identity"
+  },
+  "calculation": "fixed_waterplane",
+  "expected": {},
+  "expected_units": {},
+  "expected_rejection": {
+    "code": "DRY_OR_TANGENT",
+    "defect": "Tangent waterplane with no immersed volume."
+  },
+  "tolerance": {
+    "relative": 0.005,
+    "absolute_scale": 0.002,
+    "characteristic_length_m": 1.0,
+    "status": "provisional_pending_naval_architect_review"
+  },
+  "reference_method": "Invalid input; expected deterministic rejection without repair.",
+  "base_fixture": null,
+  "compare_metrics": null
+}

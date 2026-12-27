@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0.0",
+  "id": "B03_wedge_yaw37",
+  "benchmark": "B03",
+  "description": "Arbitrary yaw of upright wedge; compare coordinate-independent quantities.",
+  "source": {
+    "origin": "Original analytic geometry created for Danny Clarke's independent Batten Phase 0 program; definitions from handoff-2026-12-28 Part I section 5.",
+    "license": "Original project fixture; no third-party geometry or restricted data.",
+    "rights": "Personally owned independent R&D fixture.",
+    "restricted_data": false
+  },
+  "coordinate_convention": "+x forward, +y port, +z up; origin at horizontal center of bounding box, keel z=0; SI metres, kilograms; angles in degrees; positive heel lowers starboard; positive trim lowers bow",
+  "hull": {
+    "shape": "wedge",
+    "parameters": {
+      "length": 10.0,
+      "beam": 3.0,
+      "depth": 2.0
+    },
+    "definition": "Closed vertical-sided triangular prism: stern x=-L/2 has width B; bow point x=L/2; |y|<=B/2*(L/2-x)/L; 0<=z<=D."
+  },
+  "geometry": {
+    "refinement": 2,
+    "vertices": 18,
+    "triangles": 32,
+    "geometry_sha256": "43e2ab968c53abcfa32a9ac2df098412193f8b2d8489a60be1ea4c9e750f6616",
+    "files": {
+      "obj": {
+        "path": "fixtures/meshes/B03_wedge_yaw37.obj",
+        "sha256": "8344a80071b7a44ec8eb4d0595f8168f9feaab39190bb3d1f309ec572038960e"
+      },
+      "stl": {
+        "path": "fixtures/meshes/B03_wedge_yaw37.stl",
+        "sha256": "1921bc39ac601db058d909f6ef2fe4c8e5386b569fd2afcac2105f5bfaa1e275"
+      }
+    },
+    "max_vertex_deviation_m": 0.0,
+    "tolerance_note": "Exact planar tessellation."
+  },
+  "waterplane": {
+    "draft_m": 1.0,
+    "heel_deg": 0.0,
+    "trim_deg": 0.0,
+    "definition": "n.p <= n.(0,0,draft); R=Ry(trim)@Rx(heel); n=R^T ez"
+  },
+  "loading": {
+    "density_kg_m3": 1025.0,
+    "cog_m": [
+      0.0,
+      0.0,
+      0.8
+    ],
+    "target_volume_m3": null
+  },
+  "transform": {
+    "linear": [
+      [
+        0.7986355100472928,
+        -0.6018150231520483,
+        0.0
+      ],
+      [
+        0.6018150231520483,
+        0.7986355100472928,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "input_unit": "m",
+    "mode": "native"
+  },
+  "calculation": "fixed_waterplane",
+  "expected": {
+    "volume": 15.0,
+    "displacement": 15375.0,
+    "lcb": -1.6666666666666667,
+    "tcb": 0.0,
+    "vcb": 0.5,
+    "waterplane_area": 15.0,
+    "lcf": -1.6666666666666667,
+    "tcf": 0.0,
+    "i_t": 5.625,
+    "i_l": 83.33333333333333,
+    "bm_t": 0.375,
+    "bm_l": 5.555555555555555,
+    "kb": 0.5,
+    "km_t": 0.875,
+    "km_l": 6.055555555555555,
+    "gm_t": 0.07499999999999996,
+    "gm_l": 5.2555555555555555,
+    "wetted_surface": 38.22374841615668,
+    "gz": 0.0,
+    "longitudinal_arm": -1.6666666666666667
+  },
+  "expected_units": {
+    "volume": "m^3",
+    "displacement": "kg",
+    "lcb": "m",
+    "tcb": "m",
+    "vcb": "m",
+    "waterplane_area": "m^2",
+    "lcf": "m",
+    "tcf": "m",
+    "i_t": "m^4",
+    "i_l": "m^4",
+    "bm_t": "m",
+    "bm_l": "m",
+    "kb": "m",
+    "km_t": "m",
+    "km_l": "m",
+    "gm_t": "m",
+    "gm_l": "m",
+    "wetted_surface": "m^2",
+    "gz": "m",
+    "longitudinal_arm": "m"
+  },
+  "expected_rejection": null,
+  "tolerance": {
+    "relative": 0.00002,
+    "absolute_scale": 0.00002,
+    "characteristic_length_m": 1.0,
+    "status": "provisional_pending_naval_architect_review"
+  },
+  "reference_method": "Elementary closed-form upright hydrostatics.",
+  "base_fixture": "B02_wedge_upright",
+  "compare_metrics": [
+    "volume",
+    "displacement",
+    "lcb",
+    "tcb",
+    "vcb",
+    "waterplane_area",
+    "lcf",
+    "tcf",
+    "kb",
+    "wetted_surface",
+    "gz",
+    "longitudinal_arm"
+  ]
+}

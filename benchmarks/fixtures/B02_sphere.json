@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "id": "B02_sphere",
+  "benchmark": "B02",
+  "description": "Sphere with exact spherical-zone wetted area.",
+  "source": {
+    "origin": "Original analytic geometry created for Danny Clarke's independent Batten Phase 0 program; definitions from handoff-2026-12-28 Part I section 5.",
+    "license": "Original project fixture; no third-party geometry or restricted data.",
+    "rights": "Personally owned independent R&D fixture.",
+    "restricted_data": false
+  },
+  "coordinate_convention": "+x forward, +y port, +z up; origin at horizontal center of bounding box, keel z=0; SI metres, kilograms; angles in degrees; positive heel lowers starboard; positive trim lowers bow",
+  "hull": {
+    "shape": "ellipsoid",
+    "parameters": {
+      "length": 2.0,
+      "beam": 2.0,
+      "depth": 2.0
+    },
+    "definition": "Closed ellipsoid: (x/(L/2))^2+(y/(B/2))^2+((z-D/2)/(D/2))^2<=1."
+  },
+  "geometry": {
+    "refinement": 5,
+    "vertices": 2562,
+    "triangles": 5120,
+    "geometry_sha256": "4c3d7861903f85f1162ddd7b67d9e7bb4ee480e96ab4f8a43d1a49b811cbdee9",
+    "files": {
+      "obj": {
+        "path": "fixtures/meshes/B02_sphere.obj",
+        "sha256": "ebe231d7856296985139c965d01c41d2614af86bcf2c27b8ec6d1e37f64b7079"
+      },
+      "stl": {
+        "path": "fixtures/meshes/B02_sphere.stl",
+        "sha256": "97d41f6103f5b6ff0e17603a7a9cb144efb28446d45b1a0f5e028d58b6c06a99"
+      }
+    },
+    "max_vertex_deviation_m": 0.00113788327035892,
+    "tolerance_note": "Sampled deviation at edge midpoints and triangle centroids; not a certified Hausdorff bound."
+  },
+  "waterplane": {
+    "draft_m": 0.8,
+    "heel_deg": 0.0,
+    "trim_deg": 0.0,
+    "definition": "n.p <= n.(0,0,draft); R=Ry(trim)@Rx(heel); n=R^T ez"
+  },
+  "loading": {
+    "density_kg_m3": 1025.0,
+    "cog_m": [
+      0.0,
+      0.0,
+      0.8
+    ],
+    "target_volume_m3": null
+  },
+  "transform": {
+    "linear": [
+      [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "input_unit": "m",
+    "mode": "identity"
+  },
+  "calculation": "fixed_waterplane",
+  "expected": {
+    "volume": 1.4744541520848096,
+    "displacement": 1511.3155058869297,
+    "lcb": 0.0,
+    "tcb": 0.0,
+    "vcb": 0.509090909090909,
+    "waterplane_area": 3.015928947446201,
+    "lcf": 0.0,
+    "tcf": 0.0,
+    "i_t": 0.7238229473870883,
+    "i_l": 0.7238229473870883,
+    "bm_t": 0.4909090909090909,
+    "bm_l": 0.4909090909090909,
+    "kb": 0.509090909090909,
+    "km_t": 1.0,
+    "km_l": 1.0,
+    "gm_t": 0.19999999999999996,
+    "gm_l": 0.19999999999999996,
+    "wetted_surface": 5.026548245743669,
+    "gz": 0.0,
+    "longitudinal_arm": 0.0
+  },
+  "expected_units": {
+    "volume": "m^3",
+    "displacement": "kg",
+    "lcb": "m",
+    "tcb": "m",
+    "vcb": "m",
+    "waterplane_area": "m^2",
+    "lcf": "m",
+    "tcf": "m",
+    "i_t": "m^4",
+    "i_l": "m^4",
+    "bm_t": "m",
+    "bm_l": "m",
+    "kb": "m",
+    "km_t": "m",
+    "km_l": "m",
+    "gm_t": "m",
+    "gm_l": "m",
+    "wetted_surface": "m^2",
+    "gz": "m",
+    "longitudinal_arm": "m"
+  },
+  "expected_rejection": null,
+  "tolerance": {
+    "relative": 0.005,
+    "absolute_scale": 0.002,
+    "characteristic_length_m": 1.0,
+    "status": "provisional_pending_naval_architect_review"
+  },
+  "reference_method": "Affine mapping of a spherical cap; closed-form volume, moments and waterplane. Exact spherical-zone wetted area.",
+  "base_fixture": null,
+  "compare_metrics": null
+}

@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "id": "B03_wedge_mirror_x",
+  "benchmark": "B03",
+  "description": "Mirror longitudinal axis and reverse face winding.",
+  "source": {
+    "origin": "Original analytic geometry created for Danny Clarke's independent Batten Phase 0 program; definitions from handoff-2026-12-28 Part I section 5.",
+    "license": "Original project fixture; no third-party geometry or restricted data.",
+    "rights": "Personally owned independent R&D fixture.",
+    "restricted_data": false
+  },
+  "coordinate_convention": "+x forward, +y port, +z up; origin at horizontal center of bounding box, keel z=0; SI metres, kilograms; angles in degrees; positive heel lowers starboard; positive trim lowers bow",
+  "hull": {
+    "shape": "wedge",
+    "parameters": {
+      "length": 10.0,
+      "beam": 3.0,
+      "depth": 2.0
+    },
+    "definition": "Closed vertical-sided triangular prism: stern x=-L/2 has width B; bow point x=L/2; |y|<=B/2*(L/2-x)/L; 0<=z<=D."
+  },
+  "geometry": {
+    "refinement": 2,
+    "vertices": 18,
+    "triangles": 32,
+    "geometry_sha256": "558bdeb1bfc2fbbc90aee72f964416a7ed88bee1975e2e4df0b194130a99c435",
+    "files": {
+      "obj": {
+        "path": "fixtures/meshes/B03_wedge_mirror_x.obj",
+        "sha256": "5ac7fa9f2e84c24e992089f93c81f9311dcc9c0a18ee3dbfa02329a7550a118d"
+      },
+      "stl": {
+        "path": "fixtures/meshes/B03_wedge_mirror_x.stl",
+        "sha256": "7bbe82e92539b659c31722f53d5251f14cee71e84bb9890a8e0a76e9f5c688d9"
+      }
+    },
+    "max_vertex_deviation_m": 0.0,
+    "tolerance_note": "Exact planar tessellation."
+  },
+  "waterplane": {
+    "draft_m": 1.0,
+    "heel_deg": 8.0,
+    "trim_deg": 2.0,
+    "definition": "n.p <= n.(0,0,draft); R=Ry(trim)@Rx(heel); n=R^T ez"
+  },
+  "loading": {
+    "density_kg_m3": 1025.0,
+    "cog_m": [
+      -1.6666666666666667,
+      0.0,
+      0.8
+    ],
+    "target_volume_m3": null
+  },
+  "transform": {
+    "linear": [
+      [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "input_unit": "m",
+    "mode": "native"
+  },
+  "calculation": "fixed_waterplane",
+  "expected": {
+    "volume": 14.118401102841656,
+    "displacement": 14471.361130412697,
+    "lcb": -1.4585224887868964,
+    "tcb": -0.05599374811938419,
+    "vcb": 0.4782180676975034,
+    "waterplane_area": 15.156646607373597,
+    "lcf": -1.6666666666666667,
+    "tcf": 0.0,
+    "i_t": 5.79803436809778,
+    "i_l": 84.30627518775604,
+    "bm_t": 0.4106721664771793,
+    "bm_l": 5.971375552631626,
+    "kb": 0.4782180676975034,
+    "km_t": 0.8888902341746827,
+    "km_l": 6.4495936203291295,
+    "gm_t": 0.08889023417468267,
+    "gm_l": 5.64959362032913,
+    "wetted_surface": 37.69478907786167,
+    "gz": 0.01066543146032422,
+    "longitudinal_arm": 0.19662467882053478
+  },
+  "expected_units": {
+    "volume": "m^3",
+    "displacement": "kg",
+    "lcb": "m",
+    "tcb": "m",
+    "vcb": "m",
+    "waterplane_area": "m^2",
+    "lcf": "m",
+    "tcf": "m",
+    "i_t": "m^4",
+    "i_l": "m^4",
+    "bm_t": "m",
+    "bm_l": "m",
+    "kb": "m",
+    "km_t": "m",
+    "km_l": "m",
+    "gm_t": "m",
+    "gm_l": "m",
+    "wetted_surface": "m^2",
+    "gz": "m",
+    "longitudinal_arm": "m"
+  },
+  "expected_rejection": null,
+  "tolerance": {
+    "relative": 0.00002,
+    "absolute_scale": 0.00002,
+    "characteristic_length_m": 1.0,
+    "status": "provisional_pending_naval_architect_review"
+  },
+  "reference_method": "Exact clipping of the analytic convex polyhedron by the waterplane; no mesh discretization.",
+  "base_fixture": "B02_wedge_combined",
+  "compare_metrics": null
+}

@@ -1,0 +1,21 @@
+{
+  "navaltoolbox": [
+    "/tmp/batten-bench-venv/bin/python",
+    "/workspace/batten-phase0/benchmarks/runners/naval_worker.py",
+    "/workspace/batten-phase0/benchmarks/results/request_navaltoolbox.json",
+    "/workspace/batten-phase0/benchmarks/results/raw_navaltoolbox.json"
+  ],
+  "freecad_ship": [
+    "/tmp/batten-bench-venv/freecad-runtime/squashfs-root/usr/bin/freecadcmd",
+    "/workspace/batten-phase0/benchmarks/runners/freecad_worker.py"
+  ],
+  "freecad_ship_mesh": [
+    "/tmp/batten-bench-venv/freecad-runtime/squashfs-root/usr/bin/freecadcmd",
+    "/workspace/batten-phase0/benchmarks/runners/freecad_worker.py"
+  ],
+  "baseline": [
+    "/workspace/batten-phase0/benchmarks/.venv-bench/bin/python",
+    "-m",
+    "runners.run_suite"
+  ]
+}

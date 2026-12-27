@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "id": "B04_ellipsoid_level_3",
+  "benchmark": "B04",
+  "description": "Icosphere refinement level 3, ellipsoid at 1.3 m draft.",
+  "source": {
+    "origin": "Original analytic geometry created for Danny Clarke's independent Batten Phase 0 program; definitions from handoff-2026-12-28 Part I section 5.",
+    "license": "Original project fixture; no third-party geometry or restricted data.",
+    "rights": "Personally owned independent R&D fixture.",
+    "restricted_data": false
+  },
+  "coordinate_convention": "+x forward, +y port, +z up; origin at horizontal center of bounding box, keel z=0; SI metres, kilograms; angles in degrees; positive heel lowers starboard; positive trim lowers bow",
+  "hull": {
+    "shape": "ellipsoid",
+    "parameters": {
+      "length": 10.0,
+      "beam": 3.0,
+      "depth": 2.0
+    },
+    "definition": "Closed ellipsoid: (x/(L/2))^2+(y/(B/2))^2+((z-D/2)/(D/2))^2<=1."
+  },
+  "geometry": {
+    "refinement": 3,
+    "vertices": 162,
+    "triangles": 320,
+    "geometry_sha256": "720a15bbe682e1540019127ce8b859946831f2698bd20ebeaa44f641f59b3e94",
+    "files": {
+      "obj": {
+        "path": "fixtures/meshes/B04_ellipsoid_level_3.obj",
+        "sha256": "38207ecd679cda1173ff6d008444f3e995c7872f92f25a82c7337439e3e6f748"
+      },
+      "stl": {
+        "path": "fixtures/meshes/B04_ellipsoid_level_3.stl",
+        "sha256": "b3d435e8f98243d9270b512506f5248e4a7d7d7659e802ecee9dcfb456f7aeed"
+      }
+    },
+    "max_vertex_deviation_m": 0.08346470183270689,
+    "tolerance_note": "Sampled deviation at edge midpoints and triangle centroids; not a certified Hausdorff bound."
+  },
+  "waterplane": {
+    "draft_m": 1.3,
+    "heel_deg": 0.0,
+    "trim_deg": 0.0,
+    "definition": "n.p <= n.(0,0,draft); R=Ry(trim)@Rx(heel); n=R^T ez"
+  },
+  "loading": {
+    "density_kg_m3": 1025.0,
+    "cog_m": [
+      0.0,
+      0.0,
+      0.8
+    ],
+    "target_volume_m3": null
+  },
+  "transform": {
+    "linear": [
+      [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "input_unit": "m",
+    "mode": "identity"
+  },
+  "calculation": "fixed_waterplane",
+  "expected": {
+    "volume": 22.564489234408686,
+    "displacement": 23128.601465268905,
+    "lcb": 0.0,
+    "tcb": 0.0,
+    "vcb": 0.7838235294117647,
+    "waterplane_area": 21.441369860750335,
+    "lcf": 0.0,
+    "tcf": 0.0,
+    "i_t": 10.975301197471577,
+    "i_l": 121.94779108301752,
+    "bm_t": 0.48639705882352935,
+    "bm_l": 5.404411764705882,
+    "kb": 0.7838235294117647,
+    "km_t": 1.270220588235294,
+    "km_l": 6.188235294117647,
+    "gm_t": 0.4702205882352939,
+    "gm_l": 5.3882352941176475,
+    "wetted_surface": 38.863951590906275,
+    "gz": 0.0,
+    "longitudinal_arm": 0.0
+  },
+  "expected_units": {
+    "volume": "m^3",
+    "displacement": "kg",
+    "lcb": "m",
+    "tcb": "m",
+    "vcb": "m",
+    "waterplane_area": "m^2",
+    "lcf": "m",
+    "tcf": "m",
+    "i_t": "m^4",
+    "i_l": "m^4",
+    "bm_t": "m",
+    "bm_l": "m",
+    "kb": "m",
+    "km_t": "m",
+    "km_l": "m",
+    "gm_t": "m",
+    "gm_l": "m",
+    "wetted_surface": "m^2",
+    "gz": "m",
+    "longitudinal_arm": "m"
+  },
+  "expected_rejection": null,
+  "tolerance": {
+    "relative": 0.005,
+    "absolute_scale": 0.002,
+    "characteristic_length_m": 1.0,
+    "status": "provisional_pending_naval_architect_review"
+  },
+  "reference_method": "Affine mapping of a spherical cap; closed-form volume, moments and waterplane. Wetted area only: tensor Gauss-Legendre quadrature (96 x 192).",
+  "base_fixture": null,
+  "compare_metrics": null
+}
