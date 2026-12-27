@@ -11,6 +11,6 @@
     cd benchmarks
     .venv-bench/bin/python -m reference.generate_fixtures
     .venv-bench/bin/python -m runners.run_suite
-    /tmp/batten-bench-venv/bin/python runners/naval_supplement.py
+    .venv-naval/bin/python runners/naval_supplement.py
     .venv-bench/bin/python -m pytest -q tests
     .venv-bench/bin/python -m runners.write_report

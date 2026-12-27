@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-export UV_CACHE_DIR=/tmp/batten-bench-cache/uv
-export CARGO_HOME=/tmp/batten-bench-cache/cargo
-export CARGO_TARGET_DIR=/tmp/batten-bench-cache/cargo-target
-export ZIG_GLOBAL_CACHE_DIR=/tmp/batten-bench-cache/zig
-uv pip install --python /tmp/batten-bench-venv/bin/python ziglang
-mkdir -p /tmp/batten-bench-venv/compiler
-cat > /tmp/batten-bench-venv/compiler/c++ <<EOF
+NAVAL_VENV="${LOFTWRIGHT_NAVAL_VENV:-$ROOT/.venv-naval}"
+CACHE="${LOFTWRIGHT_BENCH_CACHE:-$ROOT/.cache}"
+export UV_CACHE_DIR="$CACHE/uv"
+export CARGO_HOME="$CACHE/cargo"
+export CARGO_TARGET_DIR="$CACHE/cargo-target"
+export ZIG_GLOBAL_CACHE_DIR="$CACHE/zig"
+uv pip install --python "$NAVAL_VENV/bin/python" ziglang
+mkdir -p "$NAVAL_VENV/compiler"
+cat > "$NAVAL_VENV/compiler/c++" <<EOF
 #!/usr/bin/env bash
-exec /tmp/batten-bench-venv/bin/python "$ROOT/runners/zig_cxx.py" "\$@"
+exec "$NAVAL_VENV/bin/python" "$ROOT/runners/zig_cxx.py" "\$@"
 EOF
-chmod +x /tmp/batten-bench-venv/compiler/c++
-export CXX=/tmp/batten-bench-venv/compiler/c++
+chmod +x "$NAVAL_VENV/compiler/c++"
+export CXX="$NAVAL_VENV/compiler/c++"
 cd "$ROOT/external/navaltoolbox-lib/python"
-/tmp/batten-bench-venv/bin/maturin build --release --locked -o "$ROOT/external/wheels" -i /tmp/batten-bench-venv/bin/python
-uv pip install --python /tmp/batten-bench-venv/bin/python "$ROOT"/external/wheels/navaltoolbox-*.whl
+"$NAVAL_VENV/bin/maturin" build --release --locked -o "$ROOT/external/wheels" -i "$NAVAL_VENV/bin/python"
+uv pip install --python "$NAVAL_VENV/bin/python" "$ROOT"/external/wheels/navaltoolbox-*.whl

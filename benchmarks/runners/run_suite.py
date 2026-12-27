@@ -24,9 +24,27 @@ from reference.mesh import GeometryError, file_hash, read_obj, validate
 from runners.common import assemble, clean_json, dump, prepare, world_plane
 from schema.fixture import LENGTH_POWER, UNITS, canonical_hash, load_all, metric_tolerance
 
-NAVAL_PY = Path("/tmp/batten-bench-venv/bin/python")
-FREECAD = Path("/tmp/batten-bench-venv/freecad-runtime/squashfs-root/usr/bin/freecadcmd")
 SOLVERS = ["baseline", "navaltoolbox", "freecad_ship", "freecad_ship_mesh"]
+
+
+def env_path(name, default):
+    return Path(os.environ.get(name, default))
+
+
+def bench_venv():
+    return env_path("LOFTWRIGHT_BENCH_VENV", ROOT/".venv-bench")
+
+
+def naval_python():
+    return env_path("LOFTWRIGHT_NAVAL_PYTHON", ROOT/".venv-naval"/"bin"/"python")
+
+
+def freecad_cmd():
+    return env_path("LOFTWRIGHT_FREECAD", ROOT/".freecad"/"usr"/"bin"/"freecadcmd")
+
+
+def freecad_home():
+    return env_path("LOFTWRIGHT_FREECAD_HOME", ROOT/".freecad"/"home")
 
 
 def baseline_eval(f, intersection_cache=None):
@@ -144,18 +162,27 @@ def launch(solver, fixtures):
     req = ROOT/"results"/f"request_{solver}.json"
     out = ROOT/"results"/f"raw_{solver}.json"
     log = ROOT/"logs"/f"run_{solver}.log"
-    if out.exists():
-        out.unlink()
-    dump(req, {"items": items})
     env = os.environ.copy()
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     if solver == "navaltoolbox":
-        cmd = [str(NAVAL_PY), str(ROOT/"runners"/"naval_worker.py"), str(req), str(out)]
+        python = naval_python()
+        if not python.exists():
+            raise FileNotFoundError(
+                f"NavalToolbox Python not found at {python}. Set LOFTWRIGHT_NAVAL_PYTHON.")
+        cmd = [str(python), str(ROOT/"runners"/"naval_worker.py"), str(req), str(out)]
     else:
-        home = Path("/tmp/batten-bench-venv/freecad-runtime/home")
+        freecad = freecad_cmd()
+        if not freecad.exists():
+            raise FileNotFoundError(
+                f"FreeCAD command not found at {freecad}. Set LOFTWRIGHT_FREECAD.")
+        home = freecad_home()
         home.mkdir(parents=True, exist_ok=True)
         env.update(HOME=str(home), BATTEN_REQUEST=str(req), BATTEN_OUTPUT=str(out))
-        cmd = [str(FREECAD), str(ROOT/"runners"/"freecad_worker.py")]
+        cmd = [str(freecad), str(ROOT/"runners"/"freecad_worker.py")]
+    if out.exists():
+        out.unlink()
+    dump(req, {"items": items})
+    (ROOT/"logs").mkdir(exist_ok=True)
     fh = log.open("w")
     p = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=fh, stderr=subprocess.STDOUT)
     return p, fh, cmd
@@ -202,6 +229,8 @@ def case_status(f, solver, res, rows, deterministic):
     if res["status"] != "ok":
         return "fail"
     if any(r["status"] == "fail" for r in rows) or deterministic is False:
+        return "fail"
+    if rows and all(r["status"] == "unsupported" for r in rows):
         return "fail"
     return "pass"
 
@@ -265,8 +294,8 @@ def environment():
         "machine": platform.machine(),
         "python": sys.version,
         "cpu_count": os.cpu_count(),
-        "core_packages": freeze(ROOT/".venv-bench"/"bin"/"python"),
-        "navaltoolbox_packages": freeze(NAVAL_PY),
+        "core_packages": freeze(bench_venv()/"bin"/"python"),
+        "navaltoolbox_packages": freeze(naval_python()),
     }
 
 
@@ -466,6 +495,8 @@ def main():
     ap.add_argument("--collect-only", action="store_true")
     ap.add_argument("--reuse", action="store_true", help="reuse raw results for solvers not selected")
     args = ap.parse_args()
+    if set(args.solvers) != set(SOLVERS):
+        args.reuse = True
     fixtures = load_all()
     verify_artifacts(fixtures)
     (ROOT/"results").mkdir(exist_ok=True)
@@ -483,7 +514,7 @@ def main():
                 commands[s] = running[s][2]
         if "baseline" in args.solvers:
             items = [{"fixture_obj": f, "repeats": repeats("baseline", f)} for f in fixtures]
-            commands["baseline"] = [str(ROOT/".venv-bench"/"bin"/"python"), "-m", "runners.run_suite"]
+            commands["baseline"] = [str(bench_venv()/"bin"/"python"), "-m", "runners.run_suite"]
             with (ROOT/"logs"/"run_baseline.log").open("w") as log:
                 old = sys.stdout
                 sys.stdout = log
