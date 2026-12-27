@@ -1,4 +1,9 @@
-"""External NavalToolbox benchmark process. AGPL library is not imported by core code."""
+"""External NavalToolbox benchmark process.
+
+NavalToolbox is AGPL-3.0-or-later. This worker and naval_supplement.py are
+local benchmark comparators only. Do not import them from product code, and
+do not distribute them as part of the Rhino workbench.
+"""
 from __future__ import annotations
 
 import hashlib
@@ -173,13 +178,17 @@ def main():
                     out = Path(td)/"res.json"
                     req.write_text(json.dumps({"single": True, "items": [item], "attempt": attempt}))
                     try:
-                        p = subprocess.run([sys.executable, __file__, str(req), str(out)],
-                                           capture_output=True, text=True, timeout=30)
+                        stdout_path = Path(td)/"stdout.txt"
+                        stderr_path = Path(td)/"stderr.txt"
+                        with stdout_path.open("w") as stdout_fh, stderr_path.open("w") as stderr_fh:
+                            p = subprocess.run([sys.executable, __file__, str(req), str(out)],
+                                               stdout=stdout_fh, stderr=stderr_fh, text=True, timeout=30)
                         if p.returncode == 0 and out.exists():
                             res = json.loads(out.read_text())
                         else:
+                            err = stderr_path.read_text(errors="replace")[-2000:]
                             res = {"status": "crash", "values": {}, "error_code": "CRASH",
-                                   "message": f"process exit {p.returncode}: {p.stderr[-2000:]}",
+                                   "message": f"process exit {p.returncode}: {err}",
                                    "fixture_id": item["fixture"]["id"], "attempt": attempt, "runtime_s": None}
                     except subprocess.TimeoutExpired:
                         res = {"status": "crash", "values": {}, "error_code": "TIMEOUT",

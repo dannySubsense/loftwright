@@ -141,4 +141,9 @@ def constant_volume_mesh(mesh: Mesh, target_volume: float, heel=0.0, trim=0.0,
         if hi-lo < 1e-11*max(1.0, span):
             break
     draft = (lo+hi)/2
-    return draft, solve_mesh(mesh, draft, heel, trim, density, cog, check=False)
+    res = solve_mesh(mesh, draft, heel, trim, density, cog, check=False)
+    if abs(res["volume"]-target_volume) > 1e-6*max(1.0, abs(target_volume)):
+        raise GeometryError(
+            "UNACHIEVABLE_VOLUME",
+            f"target volume {target_volume} m^3 is not achievable; reached {res['volume']} m^3")
+    return draft, res

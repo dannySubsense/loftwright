@@ -1,6 +1,7 @@
 """Supplementary NavalToolbox checks on alternative tessellations.
 
 These runs do not replace the canonical fixture results.
+NavalToolbox is AGPL-3.0-or-later. Keep this script out of any distributed product.
 """
 from __future__ import annotations
 

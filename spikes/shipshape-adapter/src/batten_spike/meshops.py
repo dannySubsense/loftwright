@@ -108,7 +108,7 @@ def analyze(mesh: TriangleMesh, removed_degenerate: int = 0) -> Topology:
                 bad_vertices += 1
         nonmanifold += bad_vertices
 
-    closed = bool(mesh.triangles) and boundary == 0 and nonmanifold == 0 and inconsistent == 0 and degenerate == 0
+    closed = bool(mesh.triangles) and boundary == 0 and nonmanifold == 0 and inconsistent == 0 and degenerate == 0 and components == 1
     signed = integrate(mesh).volume_m3 if closed else None
     outward = bool(closed and signed is not None and signed > 0)
     return Topology(boundary, nonmanifold, inconsistent, components, degenerate, signed, closed, outward)

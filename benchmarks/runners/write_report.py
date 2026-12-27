@@ -49,8 +49,13 @@ def main():
         "freecad_appimage": "FreeCAD_26.3-Linux-x86_64.AppImage",
         "freecad_appimage_sha256": "e2028091b1e4168ce75f62f49e9a6694932f7865911a712efed1368ee96c39b2",
     }
-    pytest_log = (ROOT/"logs"/"pytest.log").read_text().strip().splitlines()
-    d["tests"] = {"command": ".venv-bench/bin/python -m pytest -q tests", "summary": pytest_log[-1]}
+    pytest_log_path = ROOT/"logs"/"pytest.log"
+    if pytest_log_path.exists():
+        pytest_log = pytest_log_path.read_text().strip().splitlines()
+        summary = pytest_log[-1] if pytest_log else "pytest log is empty"
+    else:
+        summary = "pytest log was not generated"
+    d["tests"] = {"command": ".venv-bench/bin/python -m pytest -q tests", "summary": summary}
     dump(path, d)
 
     with (ROOT/"results"/"b01_b05_comparisons.csv").open("w", newline="") as fh:

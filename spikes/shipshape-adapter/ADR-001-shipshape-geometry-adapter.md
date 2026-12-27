@@ -182,6 +182,7 @@ Clean-room boundary:
 
 - `Vec3`: three finite float64 values. `Matrix4`: finite affine 4×4 matrix acting on column vectors.
 - Canonical coordinates: **SI metres**, right-handed, **+X forward toward the bow, +Y to port, +Z up**. Origin is the vessel datum recorded with the design; fixtures use the aft baseline point on the centerplane. Angles are radians. Positive heel lowers starboard (right-handed rotation about +X); positive trim raises the bow (negative right-handed rotation about +Y).
+- Phase 0 hydrostatics benchmarks use a different reporting convention: angles in degrees, and positive trim lowers the bow. Convert at the adapter boundary before comparing Phase 1 results with those benchmarks.
 - Shipshape conversion, confined to the shim: `X_s = -1000 Y_c`, `Y_s = 1000 X_c`, `Z_s = 1000 Z_c`.
 - `GeometryRef`: stable object UUID, design revision, and SHA-256 of the authoritative geometry.
 - `NurbsPatch`: orders, Euclidean control points, positive weights, knot vectors with an explicit knot convention, parameter domains, face orientation, and trim loops.

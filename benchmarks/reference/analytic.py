@@ -321,6 +321,9 @@ def constant_volume(shape, dims, target_volume, heel=0.0, trim=0.0,
             break
     draft = (lo+hi)/2
     res = solve(shape, dims, draft, heel, trim, density, cog)
+    if abs(res["volume"]-target_volume) > 1e-6*max(1.0, abs(target_volume)):
+        raise ValueError(
+            f"target volume {target_volume} m^3 is not achievable; reached {res['volume']} m^3")
     return draft, res
 
 
