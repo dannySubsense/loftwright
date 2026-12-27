@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "id": "B05_empty",
+  "benchmark": "B05",
+  "description": "Empty mesh.",
+  "source": {
+    "origin": "Original analytic geometry created for Danny Clarke's independent Batten Phase 0 program; definitions from handoff-2026-12-28 Part I section 5.",
+    "license": "Original project fixture; no third-party geometry or restricted data.",
+    "rights": "Personally owned independent R&D fixture.",
+    "restricted_data": false
+  },
+  "coordinate_convention": "+x forward, +y port, +z up; origin at horizontal center of bounding box, keel z=0; SI metres, kilograms; angles in degrees; positive heel lowers starboard; positive trim lowers bow",
+  "hull": {
+    "shape": "barge",
+    "parameters": {
+      "length": 10.0,
+      "beam": 3.0,
+      "depth": 2.0
+    },
+    "definition": "Closed box: |x|<=L/2, |y|<=B/2, 0<=z<=D."
+  },
+  "geometry": {
+    "refinement": 1,
+    "vertices": 0,
+    "triangles": 0,
+    "geometry_sha256": "97162dc8125a21a9e11a1a02e58e99f137bcb46a751f95b1aa1262ef1161681a",
+    "files": {
+      "obj": {
+        "path": "fixtures/meshes/B05_empty.obj",
+        "sha256": "481dc0bb83fd9a2cdd9d1cd93b3f7f02e290219b98844206a2f53076c43d2d64"
+      },
+      "stl": {
+        "path": "fixtures/meshes/B05_empty.stl",
+        "sha256": "beeed60d2d66a4755e154ec38ae93948ed09a2aafab64dc0305033344fec7a39"
+      }
+    },
+    "max_vertex_deviation_m": 0.0,
+    "tolerance_note": "Exact planar tessellation."
+  },
+  "waterplane": {
+    "draft_m": 1.0,
+    "heel_deg": 0.0,
+    "trim_deg": 0.0,
+    "definition": "n.p <= n.(0,0,draft); R=Ry(trim)@Rx(heel); n=R^T ez"
+  },
+  "loading": {
+    "density_kg_m3": 1025.0,
+    "cog_m": [
+      0.0,
+      0.0,
+      0.8
+    ],
+    "target_volume_m3": null
+  },
+  "transform": {
+    "linear": [
+      [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "input_unit": "m",
+    "mode": "identity"
+  },
+  "calculation": "fixed_waterplane",
+  "expected": {},
+  "expected_units": {},
+  "expected_rejection": {
+    "code": "EMPTY",
+    "defect": "No geometry."
+  },
+  "tolerance": {
+    "relative": 0.00002,
+    "absolute_scale": 0.00002,
+    "characteristic_length_m": 1.0,
+    "status": "provisional_pending_naval_architect_review"
+  },
+  "reference_method": "Invalid input; expected deterministic rejection without repair.",
+  "base_fixture": null,
+  "compare_metrics": null
+}

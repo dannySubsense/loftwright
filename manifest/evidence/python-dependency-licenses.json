@@ -1,0 +1,438 @@
+{
+ "freecad.ship": [
+  {
+   "name": "array-api-compat",
+   "version": "1.16.0",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "capytaine",
+   "version": "3.1.0",
+   "license": "Apache License",
+   "classifiers": [
+    "License :: OSI Approved :: Apache Software License"
+   ]
+  },
+  {
+   "name": "flake8",
+   "version": "7.5.0",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "iniconfig",
+   "version": "2.3.1",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "markdown-it-py",
+   "version": "4.4.0",
+   "license": "",
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ]
+  },
+  {
+   "name": "mccabe",
+   "version": "0.7.0",
+   "license": "Expat license",
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ]
+  },
+  {
+   "name": "mdurl",
+   "version": "0.1.2",
+   "license": "",
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ]
+  },
+  {
+   "name": "numpy",
+   "version": "2.5.5",
+   "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+   "classifiers": []
+  },
+  {
+   "name": "packaging",
+   "version": "26.4",
+   "license": "Apache-2.0 OR BSD-2-Clause",
+   "classifiers": []
+  },
+  {
+   "name": "pandas",
+   "version": "3.1.2",
+   "license": "BSD-3-Clause",
+   "classifiers": []
+  },
+  {
+   "name": "pluggy",
+   "version": "1.7.0",
+   "license": "MIT",
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ]
+  },
+  {
+   "name": "pycodestyle",
+   "version": "2.15.0",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "pyflakes",
+   "version": "4.1.0",
+   "license": "MIT",
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ]
+  },
+  {
+   "name": "Pygments",
+   "version": "2.21.1",
+   "license": "BSD-2-Clause",
+   "classifiers": []
+  },
+  {
+   "name": "pytest",
+   "version": "9.2.0",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "python-dateutil",
+   "version": "4.0.0",
+   "license": "BSD-3-Clause",
+   "classifiers": []
+  },
+  {
+   "name": "rich",
+   "version": "15.0.0",
+   "license": "MIT",
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ]
+  },
+  {
+   "name": "scipy",
+   "version": "1.18.1",
+   "license": "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.",
+   "classifiers": [
+    "License :: OSI Approved :: BSD License"
+   ]
+  },
+  {
+   "name": "setuptools",
+   "version": "84.2.1",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "tzdata",
+   "version": "2026.6",
+   "license": "Apache-2.0",
+   "classifiers": []
+  },
+  {
+   "name": "xarray",
+   "version": "2026.12.0",
+   "license": "Apache-2.0",
+   "classifiers": []
+  }
+ ],
+ "navaltoolbox-lib": [
+  {
+   "name": "iniconfig",
+   "version": "2.3.1",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "maturin",
+   "version": "1.17.1",
+   "license": "MIT OR Apache-2.0",
+   "classifiers": []
+  },
+  {
+   "name": "narwhals",
+   "version": "2.31.0",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "navaltoolbox",
+   "version": "0.10.0",
+   "license": "AGPL-3.0-or-later",
+   "classifiers": [
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)"
+   ]
+  },
+  {
+   "name": "numpy",
+   "version": "2.5.5",
+   "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+   "classifiers": []
+  },
+  {
+   "name": "packaging",
+   "version": "26.4",
+   "license": "Apache-2.0 OR BSD-2-Clause",
+   "classifiers": []
+  },
+  {
+   "name": "plotly",
+   "version": "7.3.0",
+   "license": "MIT",
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ]
+  },
+  {
+   "name": "pluggy",
+   "version": "1.7.0",
+   "license": "MIT",
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ]
+  },
+  {
+   "name": "Pygments",
+   "version": "2.21.1",
+   "license": "BSD-2-Clause",
+   "classifiers": []
+  },
+  {
+   "name": "pytest",
+   "version": "9.2.0",
+   "license": "MIT",
+   "classifiers": []
+  }
+ ],
+ "shipshape": [
+  {
+   "name": "flake8",
+   "version": "7.5.0",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "hatchling",
+   "version": "1.33.0",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "iniconfig",
+   "version": "2.3.1",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "mccabe",
+   "version": "0.7.0",
+   "license": "Expat license",
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ]
+  },
+  {
+   "name": "numpy",
+   "version": "2.5.5",
+   "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+   "classifiers": []
+  },
+  {
+   "name": "packaging",
+   "version": "26.4",
+   "license": "Apache-2.0 OR BSD-2-Clause",
+   "classifiers": []
+  },
+  {
+   "name": "pathspec",
+   "version": "1.1.1",
+   "license": "",
+   "classifiers": [
+    "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+   ]
+  },
+  {
+   "name": "pluggy",
+   "version": "1.7.0",
+   "license": "MIT",
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ]
+  },
+  {
+   "name": "pycodestyle",
+   "version": "2.15.0",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "pyflakes",
+   "version": "4.1.0",
+   "license": "MIT",
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ]
+  },
+  {
+   "name": "Pygments",
+   "version": "2.21.1",
+   "license": "BSD-2-Clause",
+   "classifiers": []
+  },
+  {
+   "name": "pytest",
+   "version": "9.2.0",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "tomlkit",
+   "version": "0.15.3",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "trove-classifiers",
+   "version": "2026.9.21.13",
+   "license": "",
+   "classifiers": [
+    "License :: OSI Approved :: Apache Software License"
+   ]
+  }
+ ],
+ "solar-proa": [
+  {
+   "name": "contourpy",
+   "version": "1.4.0",
+   "license": "BSD-3-Clause",
+   "classifiers": []
+  },
+  {
+   "name": "cycler",
+   "version": "0.12.1",
+   "license": "Copyright (c) 2015, matplotlib project",
+   "classifiers": [
+    "License :: OSI Approved :: BSD License"
+   ]
+  },
+  {
+   "name": "flake8",
+   "version": "7.5.0",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "fonttools",
+   "version": "4.69.1",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "iniconfig",
+   "version": "2.3.1",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "kiwisolver",
+   "version": "1.5.1",
+   "license": "=========================",
+   "classifiers": [
+    "License :: OSI Approved :: BSD License"
+   ]
+  },
+  {
+   "name": "matplotlib",
+   "version": "3.11.2",
+   "license": "License agreement for matplotlib versions 1.3.0 and later",
+   "classifiers": [
+    "License :: OSI Approved :: Python Software Foundation License"
+   ]
+  },
+  {
+   "name": "mccabe",
+   "version": "0.7.0",
+   "license": "Expat license",
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ]
+  },
+  {
+   "name": "numpy",
+   "version": "2.5.5",
+   "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+   "classifiers": []
+  },
+  {
+   "name": "packaging",
+   "version": "26.4",
+   "license": "Apache-2.0 OR BSD-2-Clause",
+   "classifiers": []
+  },
+  {
+   "name": "pillow",
+   "version": "13.0.0",
+   "license": "MIT-CMU",
+   "classifiers": []
+  },
+  {
+   "name": "pluggy",
+   "version": "1.7.0",
+   "license": "MIT",
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ]
+  },
+  {
+   "name": "pycodestyle",
+   "version": "2.15.0",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "pyflakes",
+   "version": "4.1.0",
+   "license": "MIT",
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ]
+  },
+  {
+   "name": "Pygments",
+   "version": "2.21.1",
+   "license": "BSD-2-Clause",
+   "classifiers": []
+  },
+  {
+   "name": "pyparsing",
+   "version": "3.3.4",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "pytest",
+   "version": "9.2.0",
+   "license": "MIT",
+   "classifiers": []
+  },
+  {
+   "name": "python-dateutil",
+   "version": "4.0.0",
+   "license": "BSD-3-Clause",
+   "classifiers": []
+  },
+  {
+   "name": "tzdata",
+   "version": "2026.6",
+   "license": "Apache-2.0",
+   "classifiers": []
+  }
+ ]
+}

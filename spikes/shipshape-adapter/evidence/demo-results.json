@@ -1,0 +1,264 @@
+{
+  "barge_m.3dm": {
+    "name": "Original barge",
+    "source_units": "Meters",
+    "source_frame": "x_forward_y_port_z_up",
+    "nurbs_patches": 6,
+    "triangles": 768,
+    "bounds_m": [
+      [
+        0.0,
+        -1.5,
+        0.0
+      ],
+      [
+        10.0,
+        1.5,
+        2.0
+      ]
+    ],
+    "source_brep_solid": true,
+    "mesh_topology": {
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "components": 1,
+      "degenerate_triangles": 0,
+      "signed_volume_m3": 60.0,
+      "closed": true,
+      "outward": true,
+      "self_intersection_checked": false
+    },
+    "station_x3_area_m2": 6.0,
+    "waterline_z0_7_area_m2": 30.0,
+    "mass_properties": {
+      "volume_m3": 60.0,
+      "centroid": [
+        5.0,
+        0.0,
+        1.0
+      ]
+    },
+    "submerged_z0_7": {
+      "volume_m3": 20.999999999999993,
+      "centroid_m": [
+        5.0,
+        0.0,
+        0.35
+      ]
+    }
+  },
+  "barge_mesh.3dm": {
+    "name": "Original barge",
+    "source_units": "Meters",
+    "source_frame": "x_forward_y_port_z_up",
+    "nurbs_patches": 0,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        0.0,
+        -1.5,
+        0.0
+      ],
+      [
+        10.0,
+        1.5,
+        2.0
+      ]
+    ],
+    "source_brep_solid": null,
+    "mesh_topology": {
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "components": 1,
+      "degenerate_triangles": 0,
+      "signed_volume_m3": 60.0,
+      "closed": true,
+      "outward": true,
+      "self_intersection_checked": false
+    },
+    "station_x3_area_m2": 5.999999999999999,
+    "waterline_z0_7_area_m2": 30.0,
+    "mass_properties": {
+      "volume_m3": 60.0,
+      "centroid": [
+        5.0,
+        0.0,
+        1.0
+      ]
+    },
+    "submerged_z0_7": {
+      "volume_m3": 21.0,
+      "centroid_m": [
+        4.999999999999999,
+        -2.220446049250313e-16,
+        0.3499999999999999
+      ]
+    }
+  },
+  "barge_mm_shipshape.3dm": {
+    "name": "Original barge",
+    "source_units": "Millimeters",
+    "source_frame": "x_starboard_y_forward_z_up",
+    "nurbs_patches": 6,
+    "triangles": 768,
+    "bounds_m": [
+      [
+        0.0,
+        -1.5,
+        0.0
+      ],
+      [
+        10.0,
+        1.5,
+        2.0
+      ]
+    ],
+    "source_brep_solid": true,
+    "mesh_topology": {
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "components": 1,
+      "degenerate_triangles": 0,
+      "signed_volume_m3": 60.0,
+      "closed": true,
+      "outward": true,
+      "self_intersection_checked": false
+    },
+    "station_x3_area_m2": 6.0,
+    "waterline_z0_7_area_m2": 30.0,
+    "mass_properties": {
+      "volume_m3": 60.0,
+      "centroid": [
+        5.0,
+        0.0,
+        1.0
+      ]
+    },
+    "submerged_z0_7": {
+      "volume_m3": 21.0,
+      "centroid_m": [
+        5.000000000000001,
+        -2.220446049250313e-16,
+        0.35
+      ]
+    }
+  },
+  "open_barge.3dm": {
+    "name": "Open barge",
+    "source_units": "Meters",
+    "source_frame": "x_forward_y_port_z_up",
+    "nurbs_patches": 0,
+    "triangles": 10,
+    "bounds_m": [
+      [
+        0.0,
+        -1.5,
+        0.0
+      ],
+      [
+        10.0,
+        1.5,
+        2.0
+      ]
+    ],
+    "source_brep_solid": null,
+    "mesh_topology": {
+      "boundary_edges": 4,
+      "nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "components": 1,
+      "degenerate_triangles": 0,
+      "signed_volume_m3": null,
+      "closed": false,
+      "outward": false,
+      "self_intersection_checked": false
+    },
+    "station_x3_area_m2": null,
+    "waterline_z0_7_area_m2": null
+  },
+  "parabolic_hull.3dm": {
+    "name": "Original parabolic hull",
+    "source_units": "Meters",
+    "source_frame": "x_forward_y_port_z_up",
+    "nurbs_patches": 4,
+    "triangles": 480,
+    "bounds_m": [
+      [
+        0.0,
+        -2.0,
+        0.0
+      ],
+      [
+        12.0,
+        2.0,
+        2.0
+      ]
+    ],
+    "source_brep_solid": false,
+    "mesh_topology": {
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "components": 1,
+      "degenerate_triangles": 0,
+      "signed_volume_m3": 47.25,
+      "closed": true,
+      "outward": true,
+      "self_intersection_checked": false
+    },
+    "station_x3_area_m2": 4.59375,
+    "waterline_z0_7_area_m2": 20.88000000000001,
+    "mass_properties": {
+      "volume_m3": 47.25,
+      "centroid": [
+        5.333333333333333,
+        -0.0026041666666667407,
+        1.2083333333333335
+      ]
+    },
+    "submerged_z0_7": {
+      "volume_m3": 9.513,
+      "centroid_m": [
+        5.333479154840745,
+        -0.002360773415326367,
+        0.4285477767265847
+      ]
+    }
+  },
+  "rational_surface.3dm": {
+    "name": "Rational quarter cylinder",
+    "source_units": "Meters",
+    "source_frame": "x_forward_y_port_z_up",
+    "nurbs_patches": 1,
+    "triangles": 128,
+    "bounds_m": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        5.0,
+        2.0,
+        2.0
+      ]
+    ],
+    "source_brep_solid": false,
+    "mesh_topology": {
+      "boundary_edges": 32,
+      "nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "components": 1,
+      "degenerate_triangles": 0,
+      "signed_volume_m3": null,
+      "closed": false,
+      "outward": false,
+      "self_intersection_checked": false
+    },
+    "station_x3_area_m2": null,
+    "waterline_z0_7_area_m2": null
+  }
+}

@@ -1,0 +1,485 @@
+{
+  "$defs": {
+    "Artifact": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "title": "Artifact",
+      "type": "object"
+    },
+    "ExpectedRejection": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "defect": {
+          "title": "Defect",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "defect"
+      ],
+      "title": "ExpectedRejection",
+      "type": "object"
+    },
+    "GeometryArtifact": {
+      "additionalProperties": false,
+      "properties": {
+        "refinement": {
+          "minimum": 1,
+          "title": "Refinement",
+          "type": "integer"
+        },
+        "vertices": {
+          "minimum": 0,
+          "title": "Vertices",
+          "type": "integer"
+        },
+        "triangles": {
+          "minimum": 0,
+          "title": "Triangles",
+          "type": "integer"
+        },
+        "geometry_sha256": {
+          "title": "Geometry Sha256",
+          "type": "string"
+        },
+        "files": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Artifact"
+          },
+          "title": "Files",
+          "type": "object"
+        },
+        "max_vertex_deviation_m": {
+          "minimum": 0,
+          "title": "Max Vertex Deviation M",
+          "type": "number"
+        },
+        "tolerance_note": {
+          "title": "Tolerance Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "refinement",
+        "vertices",
+        "triangles",
+        "geometry_sha256",
+        "files",
+        "max_vertex_deviation_m",
+        "tolerance_note"
+      ],
+      "title": "GeometryArtifact",
+      "type": "object"
+    },
+    "HullDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "shape": {
+          "enum": [
+            "barge",
+            "wedge",
+            "vwedge",
+            "ellipsoid"
+          ],
+          "title": "Shape",
+          "type": "string"
+        },
+        "parameters": {
+          "$ref": "#/$defs/HullParameters"
+        },
+        "definition": {
+          "title": "Definition",
+          "type": "string"
+        }
+      },
+      "required": [
+        "shape",
+        "parameters",
+        "definition"
+      ],
+      "title": "HullDefinition",
+      "type": "object"
+    },
+    "HullParameters": {
+      "additionalProperties": false,
+      "properties": {
+        "length": {
+          "exclusiveMinimum": 0,
+          "title": "Length",
+          "type": "number"
+        },
+        "beam": {
+          "exclusiveMinimum": 0,
+          "title": "Beam",
+          "type": "number"
+        },
+        "depth": {
+          "exclusiveMinimum": 0,
+          "title": "Depth",
+          "type": "number"
+        }
+      },
+      "required": [
+        "length",
+        "beam",
+        "depth"
+      ],
+      "title": "HullParameters",
+      "type": "object"
+    },
+    "LoadingCondition": {
+      "additionalProperties": false,
+      "properties": {
+        "density_kg_m3": {
+          "default": 1025.0,
+          "exclusiveMinimum": 0,
+          "title": "Density Kg M3",
+          "type": "number"
+        },
+        "cog_m": {
+          "default": [
+            0.0,
+            0.0,
+            0.8
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Cog M",
+          "type": "array"
+        },
+        "target_volume_m3": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Volume M3"
+        }
+      },
+      "title": "LoadingCondition",
+      "type": "object"
+    },
+    "SourceRights": {
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "title": "Origin",
+          "type": "string"
+        },
+        "license": {
+          "title": "License",
+          "type": "string"
+        },
+        "rights": {
+          "title": "Rights",
+          "type": "string"
+        },
+        "restricted_data": {
+          "const": false,
+          "default": false,
+          "title": "Restricted Data",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "origin",
+        "license",
+        "rights"
+      ],
+      "title": "SourceRights",
+      "type": "object"
+    },
+    "Tolerance": {
+      "additionalProperties": false,
+      "properties": {
+        "relative": {
+          "minimum": 0,
+          "title": "Relative",
+          "type": "number"
+        },
+        "absolute_scale": {
+          "minimum": 0,
+          "title": "Absolute Scale",
+          "type": "number"
+        },
+        "characteristic_length_m": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "title": "Characteristic Length M",
+          "type": "number"
+        },
+        "status": {
+          "const": "provisional_pending_naval_architect_review",
+          "default": "provisional_pending_naval_architect_review",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "relative",
+        "absolute_scale"
+      ],
+      "title": "Tolerance",
+      "type": "object"
+    },
+    "Transform": {
+      "additionalProperties": false,
+      "description": "Stored coordinates = (linear @ canonical_SI + translation_m) / unit_to_m.",
+      "properties": {
+        "linear": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Linear",
+          "type": "array"
+        },
+        "translation_m": {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Translation M",
+          "type": "array"
+        },
+        "input_unit": {
+          "default": "m",
+          "enum": [
+            "m",
+            "mm",
+            "cm",
+            "ft"
+          ],
+          "title": "Input Unit",
+          "type": "string"
+        },
+        "mode": {
+          "default": "identity",
+          "enum": [
+            "identity",
+            "native",
+            "normalize"
+          ],
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "title": "Transform",
+      "type": "object"
+    },
+    "Waterplane": {
+      "additionalProperties": false,
+      "properties": {
+        "draft_m": {
+          "title": "Draft M",
+          "type": "number"
+        },
+        "heel_deg": {
+          "default": 0.0,
+          "title": "Heel Deg",
+          "type": "number"
+        },
+        "trim_deg": {
+          "default": 0.0,
+          "title": "Trim Deg",
+          "type": "number"
+        },
+        "definition": {
+          "default": "n.p <= n.(0,0,draft); R=Ry(trim)@Rx(heel); n=R^T ez",
+          "title": "Definition",
+          "type": "string"
+        }
+      },
+      "required": [
+        "draft_m"
+      ],
+      "title": "Waterplane",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^B0[1-5]_[a-z0-9_]+$",
+      "title": "Id",
+      "type": "string"
+    },
+    "benchmark": {
+      "enum": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05"
+      ],
+      "title": "Benchmark",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/SourceRights"
+    },
+    "coordinate_convention": {
+      "default": "+x forward, +y port, +z up; origin at horizontal center of bounding box, keel z=0; SI metres, kilograms; angles in degrees; positive heel lowers starboard; positive trim lowers bow",
+      "title": "Coordinate Convention",
+      "type": "string"
+    },
+    "hull": {
+      "$ref": "#/$defs/HullDefinition"
+    },
+    "geometry": {
+      "$ref": "#/$defs/GeometryArtifact"
+    },
+    "waterplane": {
+      "$ref": "#/$defs/Waterplane"
+    },
+    "loading": {
+      "$ref": "#/$defs/LoadingCondition"
+    },
+    "transform": {
+      "$ref": "#/$defs/Transform"
+    },
+    "calculation": {
+      "default": "fixed_waterplane",
+      "enum": [
+        "fixed_waterplane",
+        "constant_volume_gz"
+      ],
+      "title": "Calculation",
+      "type": "string"
+    },
+    "expected": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Expected",
+      "type": "object"
+    },
+    "expected_units": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Expected Units",
+      "type": "object"
+    },
+    "expected_rejection": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ExpectedRejection"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "tolerance": {
+      "$ref": "#/$defs/Tolerance"
+    },
+    "reference_method": {
+      "title": "Reference Method",
+      "type": "string"
+    },
+    "base_fixture": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Base Fixture"
+    },
+    "compare_metrics": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Compare Metrics"
+    }
+  },
+  "required": [
+    "id",
+    "benchmark",
+    "description",
+    "source",
+    "hull",
+    "geometry",
+    "waterplane",
+    "loading",
+    "tolerance",
+    "reference_method"
+  ],
+  "title": "Fixture",
+  "type": "object"
+}

@@ -1,0 +1,43 @@
+# Virtual environments
+.venv/
+.venv*/
+venv/
+ENV/
+env/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Secrets and local env files
+.env
+.env.*
+!.env.example
+*.pem
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# Local Phase 0 checkouts, environments, and run logs
+upstream/
+venvs/
+benchmarks/.cache/
+benchmarks/.freecad/
+benchmarks/logs/
+benchmarks/.venv-bench/
+benchmarks/.venv-naval/

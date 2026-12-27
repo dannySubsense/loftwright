@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "id": "B01_barge_deep",
+  "benchmark": "B01",
+  "description": "Deep draft in seawater.",
+  "source": {
+    "origin": "Original analytic geometry created for Danny Clarke's independent Batten Phase 0 program; definitions from handoff-2026-12-28 Part I section 5.",
+    "license": "Original project fixture; no third-party geometry or restricted data.",
+    "rights": "Personally owned independent R&D fixture.",
+    "restricted_data": false
+  },
+  "coordinate_convention": "+x forward, +y port, +z up; origin at horizontal center of bounding box, keel z=0; SI metres, kilograms; angles in degrees; positive heel lowers starboard; positive trim lowers bow",
+  "hull": {
+    "shape": "barge",
+    "parameters": {
+      "length": 10.0,
+      "beam": 3.0,
+      "depth": 2.0
+    },
+    "definition": "Closed box: |x|<=L/2, |y|<=B/2, 0<=z<=D."
+  },
+  "geometry": {
+    "refinement": 2,
+    "vertices": 26,
+    "triangles": 48,
+    "geometry_sha256": "98bd99e7354ab6233fa988afceb3ab307fd85913e3c35acdbcc0f76e4cb2b75b",
+    "files": {
+      "obj": {
+        "path": "fixtures/meshes/B01_barge_deep.obj",
+        "sha256": "229298b8d5f85db71eccbdfa9e8a06e8d5dd38d2ba87bf4e0ceb91a14ccde268"
+      },
+      "stl": {
+        "path": "fixtures/meshes/B01_barge_deep.stl",
+        "sha256": "b8ad9cef7036764d2acdd12d4b00bd73cc9406d861d4a44b2c739654dad309f9"
+      }
+    },
+    "max_vertex_deviation_m": 0.0,
+    "tolerance_note": "Exact planar tessellation."
+  },
+  "waterplane": {
+    "draft_m": 1.6,
+    "heel_deg": 0.0,
+    "trim_deg": 0.0,
+    "definition": "n.p <= n.(0,0,draft); R=Ry(trim)@Rx(heel); n=R^T ez"
+  },
+  "loading": {
+    "density_kg_m3": 1025.0,
+    "cog_m": [
+      0.0,
+      0.0,
+      0.8
+    ],
+    "target_volume_m3": null
+  },
+  "transform": {
+    "linear": [
+      [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "input_unit": "m",
+    "mode": "identity"
+  },
+  "calculation": "fixed_waterplane",
+  "expected": {
+    "volume": 48.0,
+    "displacement": 49200.0,
+    "lcb": 0.0,
+    "tcb": 0.0,
+    "vcb": 0.8,
+    "waterplane_area": 30.0,
+    "lcf": 0.0,
+    "tcf": 0.0,
+    "i_t": 22.5,
+    "i_l": 250.0,
+    "bm_t": 0.46875,
+    "bm_l": 5.208333333333333,
+    "kb": 0.8,
+    "km_t": 1.26875,
+    "km_l": 6.008333333333333,
+    "gm_t": 0.46875,
+    "gm_l": 5.208333333333333,
+    "wetted_surface": 71.6,
+    "gz": 0.0,
+    "longitudinal_arm": 0.0
+  },
+  "expected_units": {
+    "volume": "m^3",
+    "displacement": "kg",
+    "lcb": "m",
+    "tcb": "m",
+    "vcb": "m",
+    "waterplane_area": "m^2",
+    "lcf": "m",
+    "tcf": "m",
+    "i_t": "m^4",
+    "i_l": "m^4",
+    "bm_t": "m",
+    "bm_l": "m",
+    "kb": "m",
+    "km_t": "m",
+    "km_l": "m",
+    "gm_t": "m",
+    "gm_l": "m",
+    "wetted_surface": "m^2",
+    "gz": "m",
+    "longitudinal_arm": "m"
+  },
+  "expected_rejection": null,
+  "tolerance": {
+    "relative": 0.00002,
+    "absolute_scale": 0.00002,
+    "characteristic_length_m": 1.0,
+    "status": "provisional_pending_naval_architect_review"
+  },
+  "reference_method": "Elementary closed-form upright hydrostatics.",
+  "base_fixture": null,
+  "compare_metrics": null
+}

@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "id": "B02_vwedge_upright",
+  "benchmark": "B02",
+  "description": "V-bottom wedge, upright.",
+  "source": {
+    "origin": "Original analytic geometry created for Danny Clarke's independent Batten Phase 0 program; definitions from handoff-2026-12-28 Part I section 5.",
+    "license": "Original project fixture; no third-party geometry or restricted data.",
+    "rights": "Personally owned independent R&D fixture.",
+    "restricted_data": false
+  },
+  "coordinate_convention": "+x forward, +y port, +z up; origin at horizontal center of bounding box, keel z=0; SI metres, kilograms; angles in degrees; positive heel lowers starboard; positive trim lowers bow",
+  "hull": {
+    "shape": "vwedge",
+    "parameters": {
+      "length": 10.0,
+      "beam": 3.0,
+      "depth": 2.0
+    },
+    "definition": "Closed V-bottom prism: |x|<=L/2, 0<=z<=D, |y|<=B/2*z/D."
+  },
+  "geometry": {
+    "refinement": 2,
+    "vertices": 18,
+    "triangles": 32,
+    "geometry_sha256": "600d4e47cadcca94531e9d495d6cd69cc2c81acd972dfcbe49a84a74e50720d0",
+    "files": {
+      "obj": {
+        "path": "fixtures/meshes/B02_vwedge_upright.obj",
+        "sha256": "ad7c2ba219b53ce2743c512676a04a61c92c9e0ee0a968815a063956c3be787e"
+      },
+      "stl": {
+        "path": "fixtures/meshes/B02_vwedge_upright.stl",
+        "sha256": "4d402685af9bb17b9f0652af97774da7db46d03458a3041731feb401f3a1c758"
+      }
+    },
+    "max_vertex_deviation_m": 0.0,
+    "tolerance_note": "Exact planar tessellation."
+  },
+  "waterplane": {
+    "draft_m": 1.0,
+    "heel_deg": 0.0,
+    "trim_deg": 0.0,
+    "definition": "n.p <= n.(0,0,draft); R=Ry(trim)@Rx(heel); n=R^T ez"
+  },
+  "loading": {
+    "density_kg_m3": 1025.0,
+    "cog_m": [
+      0.0,
+      0.0,
+      0.8
+    ],
+    "target_volume_m3": null
+  },
+  "transform": {
+    "linear": [
+      [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "input_unit": "m",
+    "mode": "identity"
+  },
+  "calculation": "fixed_waterplane",
+  "expected": {
+    "volume": 7.5,
+    "displacement": 7687.5,
+    "lcb": 0.0,
+    "tcb": 0.0,
+    "vcb": 0.6666666666666666,
+    "waterplane_area": 15.0,
+    "lcf": 0.0,
+    "tcf": 0.0,
+    "i_t": 2.8125,
+    "i_l": 125.0,
+    "bm_t": 0.375,
+    "bm_l": 16.666666666666668,
+    "kb": 0.6666666666666666,
+    "km_t": 1.0416666666666665,
+    "km_l": 17.333333333333336,
+    "gm_t": 0.24166666666666647,
+    "gm_l": 16.533333333333335,
+    "wetted_surface": 26.5,
+    "gz": 0.0,
+    "longitudinal_arm": 0.0
+  },
+  "expected_units": {
+    "volume": "m^3",
+    "displacement": "kg",
+    "lcb": "m",
+    "tcb": "m",
+    "vcb": "m",
+    "waterplane_area": "m^2",
+    "lcf": "m",
+    "tcf": "m",
+    "i_t": "m^4",
+    "i_l": "m^4",
+    "bm_t": "m",
+    "bm_l": "m",
+    "kb": "m",
+    "km_t": "m",
+    "km_l": "m",
+    "gm_t": "m",
+    "gm_l": "m",
+    "wetted_surface": "m^2",
+    "gz": "m",
+    "longitudinal_arm": "m"
+  },
+  "expected_rejection": null,
+  "tolerance": {
+    "relative": 0.00002,
+    "absolute_scale": 0.00002,
+    "characteristic_length_m": 1.0,
+    "status": "provisional_pending_naval_architect_review"
+  },
+  "reference_method": "Elementary closed-form upright hydrostatics.",
+  "base_fixture": null,
+  "compare_metrics": null
+}

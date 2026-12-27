@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0",
+  "id": "B01_barge_gz_m20",
+  "benchmark": "B01",
+  "description": "Constant-displacement barge righting arm at -20 degrees heel.",
+  "source": {
+    "origin": "Original analytic geometry created for Danny Clarke's independent Batten Phase 0 program; definitions from handoff-2026-12-28 Part I section 5.",
+    "license": "Original project fixture; no third-party geometry or restricted data.",
+    "rights": "Personally owned independent R&D fixture.",
+    "restricted_data": false
+  },
+  "coordinate_convention": "+x forward, +y port, +z up; origin at horizontal center of bounding box, keel z=0; SI metres, kilograms; angles in degrees; positive heel lowers starboard; positive trim lowers bow",
+  "hull": {
+    "shape": "barge",
+    "parameters": {
+      "length": 10.0,
+      "beam": 3.0,
+      "depth": 2.0
+    },
+    "definition": "Closed box: |x|<=L/2, |y|<=B/2, 0<=z<=D."
+  },
+  "geometry": {
+    "refinement": 2,
+    "vertices": 26,
+    "triangles": 48,
+    "geometry_sha256": "98bd99e7354ab6233fa988afceb3ab307fd85913e3c35acdbcc0f76e4cb2b75b",
+    "files": {
+      "obj": {
+        "path": "fixtures/meshes/B01_barge_gz_m20.obj",
+        "sha256": "229298b8d5f85db71eccbdfa9e8a06e8d5dd38d2ba87bf4e0ceb91a14ccde268"
+      },
+      "stl": {
+        "path": "fixtures/meshes/B01_barge_gz_m20.stl",
+        "sha256": "b8ad9cef7036764d2acdd12d4b00bd73cc9406d861d4a44b2c739654dad309f9"
+      }
+    },
+    "max_vertex_deviation_m": 0.0,
+    "tolerance_note": "Exact planar tessellation."
+  },
+  "waterplane": {
+    "draft_m": 0.9999999999999123,
+    "heel_deg": -20.0,
+    "trim_deg": 0.0,
+    "definition": "n.p <= n.(0,0,draft); R=Ry(trim)@Rx(heel); n=R^T ez"
+  },
+  "loading": {
+    "density_kg_m3": 1025.0,
+    "cog_m": [
+      0.0,
+      0.0,
+      0.8
+    ],
+    "target_volume_m3": 30.0
+  },
+  "transform": {
+    "linear": [
+      [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "input_unit": "m",
+    "mode": "identity"
+  },
+  "calculation": "constant_volume_gz",
+  "expected": {
+    "volume": 29.99999999999737,
+    "displacement": 30749.999999997304,
+    "lcb": 5.92118946466802e-17,
+    "tcb": 0.2729776756996756,
+    "vcb": 0.5496778742868834,
+    "waterplane_area": 31.925333174277366,
+    "lcf": 0.0,
+    "tcf": 0.0,
+    "i_t": 27.11596525670778,
+    "i_l": 266.04444311897805,
+    "bm_t": 0.9038655085570052,
+    "bm_l": 8.868148103966712,
+    "kb": 0.5496778742868834,
+    "km_t": 1.4535433828438886,
+    "km_l": 9.417825978253596,
+    "gm_t": 0.6535433828438886,
+    "gm_l": 8.617825978253595,
+    "wetted_surface": 55.99999999999772,
+    "gz": -0.17089989818028775,
+    "longitudinal_arm": 5.92118946466802e-17,
+    "equilibrium_draft": 0.9999999999999123
+  },
+  "expected_units": {
+    "volume": "m^3",
+    "displacement": "kg",
+    "lcb": "m",
+    "tcb": "m",
+    "vcb": "m",
+    "waterplane_area": "m^2",
+    "lcf": "m",
+    "tcf": "m",
+    "i_t": "m^4",
+    "i_l": "m^4",
+    "bm_t": "m",
+    "bm_l": "m",
+    "kb": "m",
+    "km_t": "m",
+    "km_l": "m",
+    "gm_t": "m",
+    "gm_l": "m",
+    "wetted_surface": "m^2",
+    "gz": "m",
+    "longitudinal_arm": "m",
+    "equilibrium_draft": "m"
+  },
+  "expected_rejection": null,
+  "tolerance": {
+    "relative": 0.00002,
+    "absolute_scale": 0.00002,
+    "characteristic_length_m": 1.0,
+    "status": "provisional_pending_naval_architect_review"
+  },
+  "reference_method": "Exact analytic geometry; bisection for constant displaced volume at fixed heel and trim.",
+  "base_fixture": null,
+  "compare_metrics": null
+}

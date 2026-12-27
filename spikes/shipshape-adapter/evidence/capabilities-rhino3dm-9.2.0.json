@@ -1,0 +1,176 @@
+{
+  "python": "3.13.5",
+  "platform": "Linux-6.12.115+-x86_64-with-glibc2.41",
+  "rhino3dm": "9.2.0",
+  "results": {
+    "read_barge_m.3dm": {
+      "ok": true,
+      "result": {
+        "units": "UnitSystem.Meters",
+        "archive_version": 80,
+        "objects": [
+          {
+            "type": "Brep",
+            "valid": true,
+            "faces": 6,
+            "solid": true,
+            "solid_orientation": "BrepSolidOrientation.Unknown",
+            "point": [
+              5.0,
+              -1.5,
+              1.0
+            ],
+            "normal": [
+              0.0,
+              -1.0,
+              0.0
+            ]
+          },
+          {
+            "type": "Point",
+            "valid": true
+          }
+        ]
+      }
+    },
+    "read_barge_mesh.3dm": {
+      "ok": true,
+      "result": {
+        "units": "UnitSystem.Meters",
+        "archive_version": 80,
+        "objects": [
+          {
+            "type": "Mesh",
+            "valid": true,
+            "vertices": 8,
+            "faces": 6,
+            "closed": true
+          },
+          {
+            "type": "Point",
+            "valid": true
+          }
+        ]
+      }
+    },
+    "read_parabolic_hull.3dm": {
+      "ok": true,
+      "result": {
+        "units": "UnitSystem.Meters",
+        "archive_version": 80,
+        "objects": [
+          {
+            "type": "Brep",
+            "valid": true,
+            "faces": 4,
+            "solid": false,
+            "solid_orientation": "BrepSolidOrientation.None",
+            "point": [
+              6.0,
+              0.0,
+              0.0
+            ],
+            "normal": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          }
+        ]
+      }
+    },
+    "read_rational_surface.3dm": {
+      "ok": true,
+      "result": {
+        "units": "UnitSystem.Meters",
+        "archive_version": 80,
+        "objects": [
+          {
+            "type": "NurbsSurface",
+            "valid": true,
+            "rational": true,
+            "point": [
+              2.5,
+              1.414213562373095,
+              1.414213562373095
+            ]
+          }
+        ]
+      }
+    },
+    "line_plane_intersection": {
+      "ok": true,
+      "result": "(True, 0.5)"
+    }
+  },
+  "matching_api_members": {
+    "File3dm": [],
+    "NurbsSurface": [],
+    "Surface": [],
+    "Brep": [
+      "AddTrimCurve",
+      "CreateFromMesh",
+      "CreateTrimmedPlane",
+      "CullUnusedTrims",
+      "SetTrimIsoFlags",
+      "Trims"
+    ],
+    "BrepFace": [
+      "GetMesh",
+      "SetMesh"
+    ],
+    "Mesh": [
+      "DuplicateMesh",
+      "EvaluateMeshGeometry"
+    ],
+    "Intersection": [],
+    "Curve": [
+      "Split",
+      "Trim",
+      "TrimInterval"
+    ],
+    "NurbsCurve": [
+      "Split",
+      "Trim",
+      "TrimInterval"
+    ]
+  },
+  "intersection_members": [
+    "ArcArc",
+    "CircleCircle",
+    "LineBox",
+    "LineCircle",
+    "LineCylinder",
+    "LineLine",
+    "LinePlane",
+    "LineSphere",
+    "PlaneCircle",
+    "PlanePlane",
+    "PlanePlanePlane",
+    "PlaneSphere",
+    "SphereSphere"
+  ],
+  "module_members_matching": [
+    "ArcArcIntersection",
+    "CircleCircleIntersection",
+    "File3dmMeshModifiers",
+    "Intersection",
+    "LineCircleIntersection",
+    "LineCylinderIntersection",
+    "LineSphereIntersection",
+    "Mesh",
+    "MeshFace",
+    "MeshFaceList",
+    "MeshTextureCoordinateList",
+    "MeshTopologyEdgeList",
+    "MeshType",
+    "MeshVertexColorList",
+    "MeshVertexList",
+    "MeshVertexNormalList",
+    "MeshingParameterTextureRange",
+    "MeshingParameters",
+    "PlaneCircleIntersection",
+    "PlaneSphereIntersection",
+    "SphereSphereIntersection"
+  ]
+}

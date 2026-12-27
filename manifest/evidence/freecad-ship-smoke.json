@@ -1,0 +1,492 @@
+{
+  "counts": {
+    "import": {
+      "pass": 67,
+      "fail": 2
+    },
+    "example": {
+      "pass": 4,
+      "fail": 0
+    },
+    "upstream-example-main": {
+      "pass": 4,
+      "fail": 0
+    }
+  },
+  "results": [
+    {
+      "kind": "import",
+      "name": "freecad.ship.Instance",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.Ship",
+      "status": "fail",
+      "detail": "ImportError(\"cannot import name 'moment' from 'freecad.ship.shipHydrostatics.Tools' (/tmp/batten-phase0/work/freecad.ship/freecad/ship/shipHydrostatics/Tools.py)\")"
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.ShipGui",
+      "status": "fail",
+      "detail": "AttributeError(\"module 'FreeCADGui' has no attribute 'addLanguagePath'\")"
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.TankInstance",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.WeightInstance",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceAmadeo.Amadeo",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceAmadeo.PlotAux",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceAmadeo.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceAmadeo",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceBlountFox.BlountFox",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceBlountFox.PlotAux",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceBlountFox.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceBlountFox",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceHoltrop.Holtrop",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceHoltrop.PlotAux",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceHoltrop.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceHoltrop",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceSavitsky.PlotAux",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceSavitsky.Savitsky",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceSavitsky.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.resistanceSavitsky",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.seakeepingRAOs.PlotAux",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.seakeepingRAOs.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.seakeepingRAOs.Tools",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.seakeepingRAOs",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.seakeepingSetMesh.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.seakeepingSetMesh",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipAreasCurve.PlotAux",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipAreasCurve.Preview",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipAreasCurve.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipAreasCurve",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCapacityCurve.PlotAux",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCapacityCurve.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCapacityCurve.Tools",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCapacityCurve",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCreateLoadCondition.Tools",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCreateLoadCondition",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCreateShip.Preview",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCreateShip.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCreateShip.Tools",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCreateShip",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCreateTank.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCreateTank.Tools",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCreateTank",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCreateWeight.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCreateWeight.Tools",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipCreateWeight",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipGZ.PlotAux",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipGZ.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipGZ.Tools",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipGZ",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipHydrostatics.PlotAux",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipHydrostatics.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipHydrostatics.Tools",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipHydrostatics",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipLoadExample.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipLoadExample",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipSinkAndTrim.TaskPanel",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipSinkAndTrim.Tools",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipSinkAndTrim",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipUtils.LoadCondition",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipUtils.Locale",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipUtils.Math",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipUtils.Paths",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipUtils.Selection",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipUtils.Serialize",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.shipUtils",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "import",
+      "name": "freecad.ship.version",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "example",
+      "name": "freecad/ship/resources/examples/s60.fcstd",
+      "status": "pass",
+      "detail": {
+        "objects": 2,
+        "license": "CC-BY 3.0"
+      }
+    },
+    {
+      "kind": "example",
+      "name": "freecad/ship/resources/examples/s60_katamaran.fcstd",
+      "status": "pass",
+      "detail": {
+        "objects": 2,
+        "license": "CC-BY 3.0"
+      }
+    },
+    {
+      "kind": "example",
+      "name": "freecad/ship/resources/examples/wigley.fcstd",
+      "status": "pass",
+      "detail": {
+        "objects": 2,
+        "license": "CC-BY 3.0"
+      }
+    },
+    {
+      "kind": "example",
+      "name": "freecad/ship/resources/examples/wigley_katamaran.fcstd",
+      "status": "pass",
+      "detail": {
+        "objects": 2,
+        "license": "CC-BY 3.0"
+      }
+    },
+    {
+      "kind": "upstream-example-main",
+      "name": "freecad.ship.resistanceAmadeo.Amadeo",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "upstream-example-main",
+      "name": "freecad.ship.resistanceBlountFox.BlountFox",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "upstream-example-main",
+      "name": "freecad.ship.resistanceHoltrop.Holtrop",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "kind": "upstream-example-main",
+      "name": "freecad.ship.resistanceSavitsky.Savitsky",
+      "status": "pass",
+      "detail": null
+    }
+  ]
+}
