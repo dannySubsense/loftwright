@@ -175,7 +175,7 @@ Solvers ran concurrently, so timings are indicative only. Runtime includes input
 
 ## Reproduction
 
-    cd /workspace/batten-phase0/benchmarks
+    cd benchmarks
     .venv-bench/bin/python -m reference.generate_fixtures
     .venv-bench/bin/python -m runners.run_suite
     /tmp/batten-bench-venv/bin/python runners/naval_supplement.py

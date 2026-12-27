@@ -3,6 +3,7 @@ from dataclasses import FrozenInstanceError, replace
 import hashlib
 import inspect
 import math
+import os
 from pathlib import Path
 
 import pytest
@@ -435,8 +436,13 @@ def test_compatibility_wrapper_roundtrip():
     assert apply_point(C_TO_S,(0.,1.,0.)) == pytest.approx((-1000.,0.,0.))
 
 
+def _shipshape_geometry_source():
+    upstream = Path(os.environ.get("LOFTWRIGHT_UPSTREAM_DIR", ROOT.parents[1]/"upstream"))
+    return upstream/"shipshape"/"src"/"shipshape"/"physics"/"geometry.py"
+
+
 def test_compatibility_signatures_against_pinned_source_without_import():
-    source = Path("/workspace/batten-phase0/upstream/shipshape/src/shipshape/physics/geometry.py")
+    source = _shipshape_geometry_source()
     if not source.exists():
         pytest.skip("Pinned Shipshape reference checkout is not present.")
     tree = ast.parse(source.read_text())

@@ -8,7 +8,7 @@
       "name": "FreeCAD/freecad.ship",
       "url": "https://github.com/FreeCAD/freecad.ship",
       "clone_url": "https://github.com/FreeCAD/freecad.ship.git",
-      "path": "/workspace/batten-phase0/upstream/freecad.ship",
+      "path": "upstream/freecad.ship",
       "default_branch": "master",
       "brief_pinned_commit": "8ddc63c726779d339680ad9e42cee2be0bd2e1a9",
       "commit": "8ddc63c726779d339680ad9e42cee2be0bd2e1a9",
@@ -28,7 +28,7 @@
       "license_sha256": "5525fbd0911b8dcbdc6f0c081ac27fd55b75d6d261c62fa05b9bdc0b72b481f6",
       "audit_status": "audited_with_asset_exceptions",
       "permitted_project_use": "reference_and_local_comparator",
-      "python_environment": "/workspace/batten-phase0/venvs/freecad.ship",
+      "python_environment": "venvs/freecad.ship",
       "python_freeze": "evidence/freecad.ship.python-freeze.txt",
       "license_exceptions": [
         {
@@ -46,7 +46,7 @@
       "name": "shipshape-marine/solar-proa",
       "url": "https://github.com/shipshape-marine/solar-proa",
       "clone_url": "https://github.com/shipshape-marine/solar-proa.git",
-      "path": "/workspace/batten-phase0/upstream/solar-proa",
+      "path": "upstream/solar-proa",
       "default_branch": "main",
       "brief_pinned_commit": "72e98b6660767bfa8a43fbd749e1bf95af28b150",
       "commit": "72e98b6660767bfa8a43fbd749e1bf95af28b150",
@@ -66,7 +66,7 @@
       "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "audit_status": "audited_with_asset_exceptions",
       "permitted_project_use": "architecture_reference_and_interoperability",
-      "python_environment": "/workspace/batten-phase0/venvs/solar-proa",
+      "python_environment": "venvs/solar-proa",
       "python_freeze": "evidence/solar-proa.python-freeze.txt",
       "license_exceptions": [
         {
@@ -80,7 +80,7 @@
       "name": "shipshape-marine/shipshape",
       "url": "https://github.com/shipshape-marine/shipshape",
       "clone_url": "https://github.com/shipshape-marine/shipshape.git",
-      "path": "/workspace/batten-phase0/upstream/shipshape",
+      "path": "upstream/shipshape",
       "default_branch": "main",
       "brief_pinned_commit": "aedce8178745debd6534cd16bc01006e6eed82b2",
       "commit": "aedce8178745debd6534cd16bc01006e6eed82b2",
@@ -102,7 +102,7 @@
       "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "audit_status": "blocked_license_conflict",
       "permitted_project_use": "local_evaluation_only_pending_maintainer_clarification",
-      "python_environment": "/workspace/batten-phase0/venvs/shipshape",
+      "python_environment": "venvs/shipshape",
       "python_freeze": "evidence/shipshape.python-freeze.txt",
       "conflicting_license_declarations": [
         {
@@ -127,7 +127,7 @@
       "name": "NavalToolbox/navaltoolbox-lib",
       "url": "https://github.com/NavalToolbox/navaltoolbox-lib",
       "clone_url": "https://github.com/NavalToolbox/navaltoolbox-lib.git",
-      "path": "/workspace/batten-phase0/upstream/navaltoolbox-lib",
+      "path": "upstream/navaltoolbox-lib",
       "default_branch": "main",
       "brief_pinned_commit": "6802d75ae8a977ec6c503c6464b8a1bd2fce858c",
       "commit": "6802d75ae8a977ec6c503c6464b8a1bd2fce858c",
@@ -149,7 +149,7 @@
       "license_sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
       "audit_status": "audited_copyleft",
       "permitted_project_use": "local_benchmark_comparator_only",
-      "python_environment": "/workspace/batten-phase0/venvs/navaltoolbox-lib",
+      "python_environment": "venvs/navaltoolbox-lib",
       "python_freeze": "evidence/navaltoolbox-lib.python-freeze.txt",
       "upstream_dependency_lock": {
         "path": "rust/Cargo.lock",

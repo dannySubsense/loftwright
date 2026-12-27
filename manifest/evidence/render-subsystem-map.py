@@ -1,5 +1,6 @@
 import json, subprocess
-M="/workspace/batten-phase0/manifest"
+from pathlib import Path
+M = str(Path(__file__).resolve().parents[1])
 E=M+"/evidence"
 subprocess.check_call(["python3",E+"/write-lock.py"])
 lock=json.load(open(M+"/repos.lock.json"))

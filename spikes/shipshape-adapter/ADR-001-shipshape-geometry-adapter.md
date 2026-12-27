@@ -18,8 +18,8 @@ Inspected read-only, at the commits pinned in the brief:
 
 | Repository | Commit | Location |
 |---|---|---|
-| shipshape-marine/shipshape | `aedce8178745debd6534cd16bc01006e6eed82b2` (v0.10.0) | `/workspace/batten-phase0/upstream/shipshape` |
-| shipshape-marine/solar-proa | `72e98b6660767bfa8a43fbd749e1bf95af28b150` | `/workspace/batten-phase0/upstream/solar-proa` |
+| shipshape-marine/shipshape | `aedce8178745debd6534cd16bc01006e6eed82b2` (v0.10.0) | `upstream/shipshape` |
+| shipshape-marine/solar-proa | `72e98b6660767bfa8a43fbd749e1bf95af28b150` | `upstream/solar-proa` |
 
 Upstream source was inspected statically. It was not imported, executed, copied into the spike, or modified.
 

@@ -15,7 +15,7 @@ Pytest exit code 5 means no tests were collected. These results do not establish
 
 ## Execution environment
 
-- Four separate Python 3.12.16 virtual environments are under §/workspace/batten-phase0/venvs/§. Installed versions are recorded in §evidence/*.python-freeze.txt§.
+- Four separate Python 3.12.16 virtual environments are under §venvs/§ at the repository root, or under §LOFTWRIGHT_VENV_DIR§ when that variable is set. Installed versions are recorded in §evidence/*.python-freeze.txt§.
 - Upstream code ran in disposable copies under §/tmp/batten-phase0/work/§, inside bubblewrap with no network, a cleared environment, and no access to the user's home directory. The wrapper is §evidence/sandbox.sh§. The original clones remain unchanged.
 - FreeCAD 1.0.0 was used, matching Solar Proa's CI. The official AppImage was extracted into §/tmp/batten-phase0/freecad-runtime/§; its SHA-256 is in the lock file. Its bundled Python is 3.11.9 with NumPy 2.2.0. Additional dependencies were installed in §/tmp/batten-phase0/fc-deps/§.
 - The system initially lacked FreeCAD, GNU Make, and a C++ compiler. GNU Make 4.4.1 was extracted locally from a Debian package, and Zig 0.17.1 from PyPI supplied the C++ compiler. No system-wide packages were installed. Caches were kept in §/tmp/batten-phase0/§.
@@ -27,8 +27,8 @@ Pytest exit code 5 means no tests were collected. These results do not establish
 Most calculation modules have a §Tools.py§ or solver module and a separate GUI §TaskPanel.py§. The upstream §.travis.yml§ runs only Flake8 linting; its test script is §true§ (line 16). No unittest, pytest, or doctest cases were found.
 
 ~~~bash
-S=/workspace/batten-phase0/manifest/evidence/sandbox.sh
-$S freecad.ship-pytest-discovery /tmp/batten-phase0/work/freecad.ship /workspace/batten-phase0/venvs/freecad.ship/bin/python -m pytest -p no:cacheprovider -q
+S=manifest/evidence/sandbox.sh
+$S freecad.ship-pytest-discovery /tmp/batten-phase0/work/freecad.ship venvs/freecad.ship/bin/python -m pytest -p no:cacheprovider -q
 $S freecad-ship-smoke /tmp/batten-phase0/work/freecad.ship freecad-python /tmp/batten-phase0/freecad-ship-smoke.py
 ~~~
 
@@ -47,7 +47,7 @@ Failures and limitations:
 No tests were found in the 23 tracked files. The only workflow, §.github/workflows/publish.yml§, builds and publishes tagged releases. The README says mass, buoyancy, GZ, and physics require FreeCAD; the parameter module does not. According to the brief, Shipshape uses X transverse, Y longitudinal, and millimetre units.
 
 ~~~bash
-$S shipshape-pytest-discovery /tmp/batten-phase0/work/shipshape /workspace/batten-phase0/venvs/shipshape/bin/python -m pytest -p no:cacheprovider -q
+$S shipshape-pytest-discovery /tmp/batten-phase0/work/shipshape venvs/shipshape/bin/python -m pytest -p no:cacheprovider -q
 ~~~
 
 The Solar Proa pipeline used this pinned Shipshape source through §PYTHONPATH§. §src/shipshape/physics/geometry.py§ remains the candidate interface for a Rhino adapter, subject to the license conflict.
@@ -59,11 +59,11 @@ The Solar Proa pipeline used this pinned Shipshape source through §PYTHONPATH§
 No unit-test suite was found. §scripts/test_physics.sh§ is a stale diagnostic: it calls §src.physics§ and §src.buoyancy§, which are absent because those functions moved to Shipshape. It was not run. The main verification path is the Makefile pipeline.
 
 ~~~bash
-$S solar-proa-pytest-discovery /tmp/batten-phase0/work/solar-proa /workspace/batten-phase0/venvs/solar-proa/bin/python -m pytest -p no:cacheprovider -q
+$S solar-proa-pytest-discovery /tmp/batten-phase0/work/solar-proa venvs/solar-proa/bin/python -m pytest -p no:cacheprovider -q
 # In the disposable copy, an empty .deps file prevented the Makefile from running pip.
 # python3 was pointed at the FreeCAD Python wrapper.
 make parameter BOAT=rp2 CONFIGURATION=closehaul
-/workspace/batten-phase0/manifest/evidence/run-solar-pipeline.sh
+manifest/evidence/run-solar-pipeline.sh
 ~~~
 
 The pipeline runner invokes each remaining stage separately as §make <stage> BOAT=rp2 CONFIGURATION=closehaul§. Exact commands are in §evidence/logs/solar-proa-*.log§.
@@ -83,14 +83,14 @@ Portability notes: §Makefile:101§, §112§, and §114§ ignore failures in agg
 Rust tests comprise 82 unit tests in §rust/src/§ and 36 integration tests in §rust/tests/§. Integration coverage includes DTMB 5415, analytic box hydrostatics, density, displacement, tanks, free-surface moments, stability, and waterplane distribution. Python tests in §python/tests/§ are §test_bindings.py§ (28), §test_loading.py§ (18), §test_rhai_scripting.py§ (4), and §test_silhouette_integrity.py§ (8).
 
 ~~~bash
-source /workspace/batten-phase0/manifest/evidence/env.sh
-cd /workspace/batten-phase0/upstream/navaltoolbox-lib/rust
+source manifest/evidence/env.sh
+cd upstream/navaltoolbox-lib/rust
 cargo fetch --locked
 $S navaltoolbox-rust-test /tmp/batten-phase0/work/navaltoolbox-lib/rust cargo test --locked --offline
 
-uv pip install --python /workspace/batten-phase0/venvs/navaltoolbox-lib/bin/python --only-binary navaltoolbox navaltoolbox==0.10.0
-cp /workspace/batten-phase0/venvs/navaltoolbox-lib/lib/python3.12/site-packages/navaltoolbox/navaltoolbox*.so /tmp/batten-phase0/work/navaltoolbox-lib/python/navaltoolbox/
-$S navaltoolbox-python-pypi-test-retry /tmp/batten-phase0/work/navaltoolbox-lib/python /workspace/batten-phase0/venvs/navaltoolbox-lib/bin/python -m pytest tests/ -q -p no:cacheprovider -rs
+uv pip install --python venvs/navaltoolbox-lib/bin/python --only-binary navaltoolbox navaltoolbox==0.10.0
+cp venvs/navaltoolbox-lib/lib/python3.12/site-packages/navaltoolbox/navaltoolbox*.so /tmp/batten-phase0/work/navaltoolbox-lib/python/navaltoolbox/
+$S navaltoolbox-python-pypi-test-retry /tmp/batten-phase0/work/navaltoolbox-lib/python venvs/navaltoolbox-lib/bin/python -m pytest tests/ -q -p no:cacheprovider -rs
 ~~~
 
 Rust 1.85.1 results, final exit code 0:

@@ -1,15 +1,21 @@
 import os, json, subprocess, re, hashlib
 from datetime import datetime, timezone, timedelta
+from pathlib import Path
 
-B="/workspace/batten-phase0"
-M=B+"/manifest"
-E=M+"/evidence"
+HERE = Path(__file__).resolve().parent
+M = str(HERE.parent)
+E = str(HERE)
+B = str(HERE.parents[1])
+UPSTREAM = os.environ.get("LOFTWRIGHT_UPSTREAM_DIR", str(Path(B) / "upstream"))
+VENVS = os.environ.get("LOFTWRIGHT_VENV_DIR", str(Path(B) / "venvs"))
+BATTEN_TMP = os.environ.get("BATTEN_TMP", "/tmp/batten-phase0")
+BRIEF = os.environ.get("LOFTWRIGHT_BRIEF", "")
 L=E+"/logs"
 TZ=timezone(timedelta(hours=8))
 now=datetime.now(TZ).isoformat(timespec="seconds")
 
 def git(n,*a):
- return subprocess.check_output(["git","-C",f"{B}/upstream/{n}",*a],text=True).strip()
+ return subprocess.check_output(["git","-C",f"{UPSTREAM}/{n}",*a],text=True).strip()
 def sha(p):
  return hashlib.sha256(open(p,"rb").read()).hexdigest()
 def log(name):
@@ -48,7 +54,7 @@ os.makedirs(E+"/solar-proa-artifacts",exist_ok=True)
 for stage,suffix in artifacts.items():
  name="solar-proa-"+stage
  txt=log(name)
- p=f"/tmp/batten-phase0/work/solar-proa/artifact/rp2.closehaul.{suffix}"
+ p=f"{BATTEN_TMP}/work/solar-proa/artifact/rp2.closehaul.{suffix}"
  rc=exitcode(name)
  if not txt: status="not_run"
  elif rc is None: status="incomplete_at_snapshot"
@@ -64,8 +70,8 @@ smoke=json.load(open(E+"/freecad-ship-smoke.json"))
 
 lock=dict(
  schema_version=1,generated_at=now,
- source_brief="/workspace/marine-ai-brief/handoff-2026-12-28.md",
- source_brief_sha256=sha("/workspace/marine-ai-brief/handoff-2026-12-28.md"),
+ source_brief=BRIEF or "handoff-2026-12-28.md",
+ source_brief_sha256=sha(BRIEF) if BRIEF else json.load(open(M+"/repos.lock.json")).get("source_brief_sha256"),
  repositories=[],
  bookmarks=[
   dict(name="FreeCAD",url="https://github.com/FreeCAD/FreeCAD",cloned=False,default_branch="main",observed_head="5fdeec487b4be79854696a26c225680e7b4398bd",spdx_license="LGPL-2.1-only",license_note="Root LICENSE is the LGPL 2.1 text. Whether later versions are permitted project-wide was not verified; components may differ.",role="Geometry and architecture reference; external runtime for upstream tests."),
@@ -83,7 +89,7 @@ for n,full,pin,lic,audit,use in repos:
  head=remote[1].split()[0]
  checked=git(n,"rev-parse","HEAD")
  r=dict(name=full,url="https://github.com/"+full,clone_url=git(n,"remote","get-url","origin"),
-  path=f"/workspace/batten-phase0/upstream/{n}",default_branch=branch,brief_pinned_commit=pin,
+  path=f"upstream/{n}",default_branch=branch,brief_pinned_commit=pin,
   commit=checked,tree=git(n,"rev-parse","HEAD^{tree}"),
   commit_date=date(git(n,"show","-s","--format=%cI","HEAD")),
   author_date=date(git(n,"show","-s","--format=%aI","HEAD")),
@@ -93,9 +99,9 @@ for n,full,pin,lic,audit,use in repos:
   tags_at_commit=git(n,"tag","--points-at","HEAD").split(),checkout="detached",
   working_tree_clean=git(n,"status","--porcelain")=="",
   tracked_files=len(git(n,"ls-files").splitlines()),
-  spdx_license=lic,license_file="LICENSE",license_sha256=sha(f"{B}/upstream/{n}/LICENSE"),
+  spdx_license=lic,license_file="LICENSE",license_sha256=sha(f"{UPSTREAM}/{n}/LICENSE"),
   audit_status=audit,permitted_project_use=use,
-  python_environment=f"/workspace/batten-phase0/venvs/{n}",
+  python_environment=f"venvs/{n}",
   python_freeze=f"evidence/{n}.python-freeze.txt")
  if n=="freecad.ship":
   r["license_exceptions"]=[
@@ -110,7 +116,7 @@ for n,full,pin,lic,audit,use in repos:
    dict(location="pyproject.toml:10",spdx_license="MIT"),
    dict(location="pyproject.toml:19",spdx_license="MIT")]
  if n=="navaltoolbox-lib":
-  r["upstream_dependency_lock"]=dict(path="rust/Cargo.lock",sha256=sha(f"{B}/upstream/{n}/rust/Cargo.lock"))
+  r["upstream_dependency_lock"]=dict(path="rust/Cargo.lock",sha256=sha(f"{UPSTREAM}/{n}/rust/Cargo.lock"))
  lock["repositories"].append(r)
 
 def discovery(n):

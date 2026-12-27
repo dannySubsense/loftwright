@@ -1,6 +1,6 @@
 # License and rights manifest
 
-Audited 28 December 2026 (UTC+8) against the pinned commits in `repos.lock.json`. Paths below are relative to each repository under `/workspace/batten-phase0/upstream/`. This is an engineering rights review, not a legal opinion.
+Audited 28 December 2026 (UTC+8) against the pinned commits in `repos.lock.json`. Paths below are relative to each repository under `LOFTWRIGHT_UPSTREAM_DIR`, or under `upstream/` at the repository root when that variable is unset. This is an engineering rights review, not a legal opinion.
 
 All 472 tracked files across the four repositories were scanned for license and copyright statements and recorded with SHA-256 hashes in `evidence/file-license-scan.json`. Each repository has one root `LICENSE`. None contains a `NOTICE`, `COPYING*`, `setup.cfg`, or `package.json` file. Only NavalToolbox contains `Cargo.toml`; Shipshape and NavalToolbox contain `pyproject.toml`. No Git submodules were found.
 

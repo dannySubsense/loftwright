@@ -1,6 +1,9 @@
 import subprocess, os, re, json, hashlib, collections
+from pathlib import Path
 
-root = "/workspace/batten-phase0/upstream"
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parents[1]
+root = os.environ.get("LOFTWRIGHT_UPSTREAM_DIR", str(REPO_ROOT / "upstream"))
 pat = re.compile(r"licen[cs]|copyright|SPDX|\b(?:L?GPL|AGPL|MIT|Apache|BSD|CC[- ]BY|CC0)\b|all rights reserved|creative commons|third[- ]party|permission", re.I)
 result = {}
 for repo in sorted(os.listdir(root)):
@@ -27,5 +30,5 @@ for repo in sorted(os.listdir(root)):
             e["license_mentions"] = hits
         entries.append(e)
     result[repo] = entries
-with open("/workspace/batten-phase0/manifest/evidence/file-license-scan.json", "w") as fh:
+with open(HERE / "file-license-scan.json", "w") as fh:
     json.dump(result, fh, indent=1, ensure_ascii=False)

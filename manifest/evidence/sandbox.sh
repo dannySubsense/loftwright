@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Run reviewed upstream code without network access or access to the user's home.
 set -u
-source /workspace/batten-phase0/manifest/evidence/env.sh
+EVIDENCE_DIR="$(cd "$(dirname "$0")" && pwd)"
+source "$EVIDENCE_DIR/env.sh"
 name="$1"; workdir="$2"; shift 2
-log="/workspace/batten-phase0/manifest/evidence/logs/$name.log"
-mkdir -p /tmp/batten-phase0/home /tmp/batten-phase0/work
+log="$EVIDENCE_DIR/logs/$name.log"
+mkdir -p "$BATTEN_TMP/home" "$BATTEN_TMP/work"
 {
   printf 'workdir: %s\ncommand:' "$workdir"
   printf ' %q' "$@"
@@ -20,19 +21,19 @@ timeout "${BATTEN_TIMEOUT:-900}" bwrap \
   --ro-bind /etc /etc \
   --ro-bind-try /home/box/.local /home/box/.local \
   --proc /proc --dev /dev --tmpfs /tmp \
-  --bind /tmp/batten-phase0 /tmp/batten-phase0 \
-  --bind /workspace/batten-phase0/venvs /workspace/batten-phase0/venvs \
-  --ro-bind /workspace/batten-phase0/upstream /workspace/batten-phase0/upstream \
+  --bind "$BATTEN_TMP" "$BATTEN_TMP" \
+  --bind "$LOFTWRIGHT_VENV_DIR" "$LOFTWRIGHT_VENV_DIR" \
+  --ro-bind "$LOFTWRIGHT_UPSTREAM_DIR" "$LOFTWRIGHT_UPSTREAM_DIR" \
   --clearenv \
-  --setenv HOME /tmp/batten-phase0/home \
-  --setenv PATH /tmp/batten-phase0/toolchain/wrappers:/workspace/batten-phase0/venvs/shipshape/bin:/tmp/batten-phase0/freecad/bin:/usr/local/bin:/usr/bin:/bin \
-  --setenv CARGO_HOME /tmp/batten-phase0/cargo \
-  --setenv CARGO_TARGET_DIR /tmp/batten-phase0/cargo-target \
+  --setenv HOME "$BATTEN_TMP/home" \
+  --setenv PATH "$BATTEN_TMP/toolchain/wrappers:$LOFTWRIGHT_VENV_DIR/shipshape/bin:$BATTEN_TMP/freecad/bin:/usr/local/bin:/usr/bin:/bin" \
+  --setenv CARGO_HOME "$CARGO_HOME" \
+  --setenv CARGO_TARGET_DIR "$CARGO_TARGET_DIR" \
   --setenv CARGO_NET_OFFLINE true \
   --setenv CARGO_TERM_COLOR never \
   --setenv PYTHONDONTWRITEBYTECODE 1 \
-  --setenv MPLCONFIGDIR /tmp/batten-phase0/mpl \
-  --setenv CXX /tmp/batten-phase0/toolchain/wrappers/c++   --setenv ZIG_GLOBAL_CACHE_DIR /tmp/batten-phase0/zig-cache   --setenv ZIG_LOCAL_CACHE_DIR /tmp/batten-phase0/zig-local   --setenv LANG C.UTF-8 \
+  --setenv MPLCONFIGDIR "$MPLCONFIGDIR" \
+  --setenv CXX "$BATTEN_TMP/toolchain/wrappers/c++"   --setenv ZIG_GLOBAL_CACHE_DIR "$BATTEN_TMP/zig-cache"   --setenv ZIG_LOCAL_CACHE_DIR "$BATTEN_TMP/zig-local"   --setenv LANG C.UTF-8 \
   --chdir "$workdir" \
   "$@" >> "$log" 2>&1
 rc=$?

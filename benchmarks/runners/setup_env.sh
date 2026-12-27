@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -u
-ROOT=/workspace/batten-phase0/benchmarks
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 export UV_CACHE_DIR=/tmp/batten-bench-cache/uv
 export CARGO_HOME=/tmp/batten-bench-cache/cargo

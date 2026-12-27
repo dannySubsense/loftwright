@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-S=/workspace/batten-phase0/manifest/evidence/sandbox.sh
-W=/tmp/batten-phase0/work/solar-proa
-P=/tmp/batten-phase0/solar-bin:/tmp/batten-phase0/toolchain/wrappers:/tmp/batten-phase0/freecad/bin:/usr/local/bin:/usr/bin:/bin
+EVIDENCE_DIR="$(cd "$(dirname "$0")" && pwd)"
+source "$EVIDENCE_DIR/env.sh"
+S="$EVIDENCE_DIR/sandbox.sh"
+W="$BATTEN_TMP/work/solar-proa"
+P="$BATTEN_TMP/solar-bin:$BATTEN_TMP/toolchain/wrappers:$BATTEN_TMP/freecad/bin:/usr/local/bin:/usr/bin:/bin"
 for stage in design step mass buoyancy gz validate-structure; do
   BATTEN_TIMEOUT=300 $S solar-proa-$stage $W env PATH=$P make $stage BOAT=rp2 CONFIGURATION=closehaul
   rc=$?

@@ -13,7 +13,7 @@ import traceback
 import types
 from pathlib import Path
 
-ROOT = Path("/workspace/batten-phase0/benchmarks")
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT/"external"/"freecad.ship"))
 

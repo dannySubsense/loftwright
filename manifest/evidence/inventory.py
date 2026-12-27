@@ -1,6 +1,9 @@
 import subprocess, os, json, ast, collections, re
+from pathlib import Path
 
-root="/workspace/batten-phase0/upstream"
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parents[1]
+root = os.environ.get("LOFTWRIGHT_UPSTREAM_DIR", str(REPO_ROOT / "upstream"))
 all_data={}
 for repo in sorted(os.listdir(root)):
  base=os.path.join(root,repo)
@@ -52,4 +55,4 @@ for repo in sorted(os.listdir(root)):
       if m:
        tests.append({"file":f,"line":j+1,"name":m.group(1)});break
  all_data[repo]={"directories":{k:{**v,"imports":dict(v["imports"].most_common())} for k,v in sorted(dirs.items())},"tests":tests}
-json.dump(all_data,open("/workspace/batten-phase0/manifest/evidence/subsystem-inventory.json","w"),indent=1)
+json.dump(all_data,open(HERE / "subsystem-inventory.json","w"),indent=1)
