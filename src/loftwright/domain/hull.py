@@ -62,9 +62,9 @@ class HullParameters(CanonicalRecord):
     freeboard_bow_m: float = 1.38
     freeboard_mid_m: float = 1.08
     freeboard_stern_m: float = 0.98
-    deadrise_mid_deg: float = 16.0
+    deadrise_mid_deg: float = 14.0
     transom_beam_ratio: float = 0.74
-    bow_entry_half_angle_deg: float = 17.5
+    bow_entry_half_angle_deg: float = 21.0
     rocker_bow_m: float = 0.16
     rocker_stern_m: float = 0.07
     prismatic_target: float = 0.55
