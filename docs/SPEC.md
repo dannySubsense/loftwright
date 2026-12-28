@@ -117,8 +117,9 @@ On the current loft, `freeboard_stern_m` and `rocker_bow_m` are stored parameter
 ### 6.2 Geometry artifacts and revisions
 
 ```text
-GeometryArtifact(artifact_id, kind, relative_path, sha256, unit_system="m",
+GeometryArtifact(artifact_id, kind, relative_path, sha256, unit_system,
                  provenance, meshing_tolerance_m=None, source_sha256=None)
+# unit_system is required and must be "m"
 # kind in {exact_nurbs_3dm, exact_step, derived_mesh}
 
 DesignRevision.issue(*, revision_id, name, parent_revision_id, created_at_utc,
@@ -183,7 +184,7 @@ accept_staged_edit(store, staged_proposal, ...)
     -> DesignRevision       # only commit path; parent_revision_id = base
 ```
 
-CLI: `inspect`, `propose`, `accept`. Accept recomputes `proposal_sha256`, `base_content_sha256`, and `after_parameters`. Unknown parameter names are rejected. A rationale is required.
+CLI: `inspect`, `propose`, `accept`. Accept recomputes `proposal_sha256`, `base_content_sha256`, and `after_parameters`. Unknown parameter names are rejected. `propose_staged_edit` requires a non-empty rationale. The CLI `propose --reason` is optional; if omitted or blank, the CLI records `Loftwright staged edit`.
 
 `propose` currently overrides `HullParameters` fields only. It does not move NURBS control points and does not call `fair_hull_surface`.
 
