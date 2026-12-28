@@ -34,6 +34,7 @@ from loftwright.hull.nurbs import (
     interpolate_surface_monotone_u,
     nurbs_surface_from_grid,
     nurbs_surface_from_grid_monotone_u,
+    sample_surface,
     sample_surface_at_params,
 )
 
@@ -120,29 +121,53 @@ def _layout(params: HullParameters) -> dict[str, float]:
     }
 
 
+def _quarter_cosine_rise(t: float) -> float:
+    """Strictly convex rise from 0 at the deepest station to 1 at the ending.
+
+    ``1 - cos(π t / 2)`` has a vanishing slope at the minimum and a
+    non-negative second derivative on ``[0, 1]``. Unlike smootherstep it
+    never changes curvature sign, so the immersed rocker cannot form a
+    midship beer-belly inflection.
+    """
+    x = min(1.0, max(0.0, t))
+    return 1.0 - math.cos(0.5 * math.pi * x)
+
+
+def canoe_body_max_draft_x_m(params: HullParameters) -> float:
+    """Longitudinal station of maximum canoe-body draft, at 46% LWL."""
+    layout = _layout(params)
+    return layout["x_ap"] + 0.46 * params.lwl_m
+
+
 def keel_z(params: HullParameters, x: float) -> float:
     """Sailing-yacht canoe-body keel and stem profile.
 
-    The deepest point sits near ``0.45 * loa`` at ``z = -canoe_body_draft_m``.
-    The rocker sweeps up to a slightly immersed transom and to the design
-    waterline at the forward end of ``lwl_m``, then continues up the stem.
+    The deepest point sits at 46% LWL and ``z = -canoe_body_draft_m``.
+    From the transom through the forefoot the immersed rocker is a pair of
+    quarter-cosine arcs: strictly convex-downward, single-sign
+    ``d²z/dx² >= 0``, and free of midship droop. Forward of the FP the
+    stem continues with a C1 Hermite rise to the stem head.
     """
     layout = _layout(params)
     z_mid = -effective_canoe_body_draft_m(params)
-    x_mid = 0.45 * params.loa_m
-    z_transom = -min(0.05, max(0.02, 0.55 * params.rocker_stern_m))
+    x_mid = canoe_body_max_draft_x_m(params)
+    z_transom = -min(0.04, max(0.018, 0.40 * params.rocker_stern_m))
     z_fp = 0.0
     z_stem = sheer_z(params, layout["x_bow"])
     if x <= x_mid:
-        t = 0.0 if x_mid <= layout["x_stern"] else (x - layout["x_stern"]) / (x_mid - layout["x_stern"])
-        return z_transom + (z_mid - z_transom) * _smootherstep(t)
+        span = max(x_mid - layout["x_stern"], 1e-9)
+        t = (x_mid - x) / span
+        return z_mid + (z_transom - z_mid) * _quarter_cosine_rise(t)
     if x <= layout["x_fp"]:
         span = max(layout["x_fp"] - x_mid, 1e-9)
         t = (x - x_mid) / span
-        return z_mid + (z_fp - z_mid) * _smootherstep(t)
+        return z_mid + (z_fp - z_mid) * _quarter_cosine_rise(t)
     span = max(layout["x_bow"] - layout["x_fp"], 1e-9)
     t = (x - layout["x_fp"]) / span
-    return z_fp + (z_stem - z_fp) * _smootherstep(t)
+    span_fwd = max(layout["x_fp"] - x_mid, 1e-9)
+    slope_fp = (z_fp - z_mid) * (0.5 * math.pi) / span_fwd
+    slope_stem = (z_stem - z_fp) / span * 2.4
+    return _hermite(t, z_fp, z_stem, slope_fp * span, slope_stem * span)
 
 
 def sheer_z(params: HullParameters, x: float) -> float:
@@ -195,16 +220,19 @@ def waterline_half_beam(params: HullParameters, x: float) -> float:
     if x >= layout["x_fp"]:
         return 0.0
     # DWL is narrower than the deck so the midship is not a wide, shallow belly.
-    taper = 0.792 + 0.028 * _cosine_blend((x - layout["x_stern"]) / max(params.loa_m, 1e-9))
+    taper = 0.780 + 0.028 * _cosine_blend((x - layout["x_stern"]) / max(params.loa_m, 1e-9))
     y = deck * taper
     # Couple the stored prismatic target with a C2 envelope that vanishes at
     # AP and FP, so fill cannot step on at the LWL endings.
     envelope = _lwl_fill_envelope(x, layout, params.lwl_m)
     if envelope > 0.0:
         xi = (x - layout["x_ap"]) / max(params.lwl_m, 1e-9)
-        dist = abs(xi - 0.48)
-        fill = (params.prismatic_target - 0.50) * 1.55 * (dist ** 1.05)
-        y = y * (1.0 + envelope * max(min(fill, 0.12), -0.08))
+        # The convex rocker carries more depth through the quarters than the
+        # old smootherstep belly. Fine the LWL endings with a C2 weight that
+        # vanishes at AP/FP, so Cp stays in band and the DWL stays monotone
+        # from the transom run into maximum beam.
+        endness = (2.0 * abs(xi - 0.5)) ** 1.15
+        y = y * (1.0 + envelope * (-0.06 * endness))
     if x < layout["x_fp"]:
         entry = math.tan(math.radians(params.bow_entry_half_angle_deg))
         limit = max(0.0, (layout["x_fp"] - x) * entry)
@@ -874,6 +902,89 @@ def tessellate_surfaces(
                 )
     meshing_tolerance_m = max(max_dev, 1e-6)
     return mesh, meshing_tolerance_m
+
+
+def sample_station_grids_from_surfaces(
+    surfaces: dict[str, rhino.NurbsSurface],
+    n_stations: int,
+    n_points: int,
+) -> dict[str, np.ndarray]:
+    """Resample port, starboard, deck, and transom grids from NURBS surfaces."""
+    port = sample_surface(surfaces["port"], n_stations, n_points)
+    starboard = sample_surface(surfaces["starboard"], n_stations, n_points)
+    deck = sample_surface(surfaces["deck"], n_stations, n_points)
+    transom = sample_surface(surfaces["transom"], max(5, n_points), n_points)
+    port[:, 0, 1] = 0.0
+    starboard[:, 0, 1] = 0.0
+    port[-1, :, 1] = 0.0
+    starboard[-1, :, 1] = 0.0
+    outline = np.vstack([port[0, ::-1], starboard[0, 1:]])
+    return {
+        "port": port,
+        "starboard": starboard,
+        "deck": deck,
+        "transom": transom,
+        "outline": outline,
+    }
+
+
+def generated_hull_from_surfaces(
+    params: HullParameters,
+    surfaces: dict[str, rhino.NurbsSurface],
+    *,
+    n_stations: int,
+    n_points_per_half_station: int,
+    output_dir: str | Path | None = None,
+    stem: str = "hull",
+) -> GeneratedHull:
+    """Tessellate an existing NURBS hull and optionally write artifacts."""
+    grids = sample_station_grids_from_surfaces(surfaces, n_stations, n_points_per_half_station)
+    mesh, tolerance = tessellate_surfaces(surfaces, n_stations, n_points_per_half_station)
+    dwl = []
+    xs = station_abscissae(params, n_stations)
+    layout = _layout(params)
+    port = grids["port"]
+    for i, x in enumerate(xs):
+        if layout["x_ap"] - 1e-9 <= x <= layout["x_fp"] + 1e-9:
+            hits = np.flatnonzero(port[i, :, 2] >= -1e-12)
+            y_wl = float(port[i, int(hits[0]), 1]) if len(hits) else waterline_half_beam(params, float(x))
+            dwl.append((float(x), y_wl, 0.0))
+    dwl_port = np.asarray(dwl, dtype=np.float64)
+    dwl_starboard = dwl_port.copy()
+    if len(dwl_starboard):
+        dwl_starboard[:, 1] *= -1.0
+        dwl_points = np.vstack([dwl_port, dwl_starboard[::-1]])
+    else:
+        dwl_points = np.zeros((0, 3))
+
+    path_3dm = path_json = path_stl = None
+    sha_3dm = sha_json = sha_stl = None
+    if output_dir is not None:
+        directory = Path(output_dir)
+        directory.mkdir(parents=True, exist_ok=True)
+        path_3dm = write_hull_3dm(directory / f"{stem}.3dm", params, surfaces, dwl_points)
+        path_json = write_mesh_json(mesh, directory / f"{stem}.mesh.json")
+        path_stl = write_mesh_stl(mesh, directory / f"{stem}.stl")
+        sha_3dm = file_sha256(path_3dm)
+        sha_json = file_sha256(path_json)
+        sha_stl = file_sha256(path_stl)
+        reload_and_verify_3dm(path_3dm)
+
+    return GeneratedHull(
+        parameters=params,
+        n_stations=n_stations,
+        n_points_per_half_station=n_points_per_half_station,
+        mesh=mesh,
+        meshing_tolerance_m=tolerance,
+        path_3dm=path_3dm,
+        path_mesh_json=path_json,
+        path_mesh_stl=path_stl,
+        sha256_3dm=sha_3dm,
+        sha256_mesh_json=sha_json,
+        sha256_mesh_stl=sha_stl,
+        surfaces=surfaces,
+        station_grids=grids,
+    )
 
 
 def generate_hull(

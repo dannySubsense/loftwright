@@ -314,3 +314,39 @@ def compute_fairness_diagnostics(
     """
     report = compute_fairness_report(sections, diagonals, **kwargs)  # type: ignore[arg-type]
     return report.diagnostics
+
+
+def compute_rabl_diagnostics(
+    sections: SectionSet | Sequence[SectionCurve],
+    diagonals: Sequence[DiagonalSpec] | None = None,
+    **kwargs: object,
+) -> dict[str, object]:
+    """Return JSON-ready Rabl fairness energy and curvature-reversal counts."""
+    report = compute_fairness_report(sections, diagonals, **kwargs)  # type: ignore[arg-type]
+    reversals = {
+        "station": 0,
+        "waterline": 0,
+        "buttock": 0,
+        "diagonal": 0,
+    }
+    stations = _stations_of(sections)
+    for curve in stations:
+        ys = np.array([p[1] for p in curve.points], dtype=np.float64)
+        zs = np.array([p[2] for p in curve.points], dtype=np.float64)
+        if len(zs) >= 3:
+            _, kappa = discrete_curvature(zs, ys)
+            reversals["station"] += _inflection_count(kappa, CURVATURE_NOISE_TOL_1_M)
+    for line in report.lines:
+        if line.kind in reversals:
+            reversals[line.kind] += int(line.inflection_count)
+    return {
+        "fairness_energy": float(report.total_strain_energy),
+        "reversal_count": int(sum(reversals.values())),
+        "reversals": reversals,
+        "max_abs_curvature_1_m": float(report.diagnostics.max_abs_curvature_1_m),
+        "rms_curvature_1_m": float(report.diagnostics.rms_curvature_1_m),
+        "inflection_count": int(report.diagnostics.inflection_count),
+        "max_batten_residual_mm": float(report.max_batten_residual_mm),
+        "consistency_max_error_mm": float(report.consistency_max_error_mm),
+        "worst_batten_line": report.worst_batten_line,
+    }
