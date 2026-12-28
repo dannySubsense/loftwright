@@ -67,6 +67,12 @@ def _cosine_blend(t: float) -> float:
     return 0.5 - 0.5 * math.cos(math.pi * x)
 
 
+def _smootherstep(t: float) -> float:
+    """C2 step with zero first and second derivatives at both ends."""
+    x = min(1.0, max(0.0, t))
+    return x * x * x * (x * (x * 6.0 - 15.0) + 10.0)
+
+
 def _hermite(t: float, p0: float, p1: float, m0: float, m1: float) -> float:
     x = min(1.0, max(0.0, t))
     x2 = x * x
@@ -102,16 +108,28 @@ def _layout(params: HullParameters) -> dict[str, float]:
 
 
 def keel_z(params: HullParameters, x: float) -> float:
+    """Sailing-yacht canoe-body keel and stem profile.
+
+    The deepest point sits near ``0.45 * loa`` at ``z = -canoe_body_draft_m``.
+    The rocker sweeps up to a slightly immersed transom and to the design
+    waterline at the forward end of ``lwl_m``, then continues up the stem.
+    """
     layout = _layout(params)
-    z_mid = -params.draft_m
-    z_stern = -params.draft_m + params.rocker_stern_m
-    z_bow = -params.draft_m + params.rocker_bow_m
-    x_mid = layout["x_beam"]
+    z_mid = -params.canoe_body_draft_m
+    x_mid = 0.45 * params.loa_m
+    z_transom = -min(0.05, max(0.02, 0.55 * params.rocker_stern_m))
+    z_fp = 0.0
+    z_stem = sheer_z(params, layout["x_bow"])
     if x <= x_mid:
         t = 0.0 if x_mid <= layout["x_stern"] else (x - layout["x_stern"]) / (x_mid - layout["x_stern"])
-        return z_stern + (z_mid - z_stern) * _cosine_blend(t)
-    t = (x - x_mid) / (layout["x_bow"] - x_mid)
-    return z_mid + (z_bow - z_mid) * _cosine_blend(t)
+        return z_transom + (z_mid - z_transom) * _smootherstep(t)
+    if x <= layout["x_fp"]:
+        span = max(layout["x_fp"] - x_mid, 1e-9)
+        t = (x - x_mid) / span
+        return z_mid + (z_fp - z_mid) * _smootherstep(t)
+    span = max(layout["x_bow"] - layout["x_fp"], 1e-9)
+    t = (x - layout["x_fp"]) / span
+    return z_fp + (z_stem - z_fp) * _smootherstep(t)
 
 
 def sheer_z(params: HullParameters, x: float) -> float:
@@ -140,24 +158,22 @@ def deck_half_beam(params: HullParameters, x: float) -> float:
         return _hermite(t, transom, half, slope * span, 0.0)
     # Forward of max beam: Hermite to the stem, matching the bow-entry tangent
     # at the forward perpendicular and flattening at max beam.
+    y_fp = deck_half_beam_at_fp(params)
     if x <= x_fp:
         span = max(x_fp - x_beam, 1e-9)
         t = (x - x_beam) / span
         entry = math.tan(math.radians(params.bow_entry_half_angle_deg))
-        return max(0.0, _hermite(t, half, 0.0, 0.0, -entry * span))
-    # Stem rake: collapse remaining deck beam from FP to the stem head.
+        return max(y_fp, _hermite(t, half, y_fp, 0.0, -entry * span))
+    # Stem rake: collapse remaining deck beam from FP to the stem head at LOA.
     span = max(x_bow - x_fp, 1e-9)
     t = (x - x_fp) / span
-    y_fp = deck_half_beam_at_fp(params)
-    return max(0.0, y_fp * (1.0 - _cosine_blend(t)))
+    return max(0.0, y_fp * (1.0 - _smootherstep(t)))
 
 
 def deck_half_beam_at_fp(params: HullParameters) -> float:
-    layout = _layout(params)
-    half = layout["half_beam"]
-    span = max(layout["x_fp"] - layout["x_beam"], 1e-9)
-    entry = math.tan(math.radians(params.bow_entry_half_angle_deg))
-    return max(0.0, _hermite(1.0, half, 0.0, 0.0, -entry * span))
+    # Keep a fine stem breadth at the forward perpendicular; the DWL itself
+    # still closes at the FP.
+    return 0.10
 
 
 def waterline_half_beam(params: HullParameters, x: float) -> float:
@@ -166,7 +182,7 @@ def waterline_half_beam(params: HullParameters, x: float) -> float:
     if x >= layout["x_fp"]:
         return 0.0
     # DWL is slightly narrower than the deck except at the ends.
-    taper = 0.94 + 0.04 * _cosine_blend((x - layout["x_stern"]) / max(params.loa_m, 1e-9))
+    taper = 0.825 + 0.025 * _cosine_blend((x - layout["x_stern"]) / max(params.loa_m, 1e-9))
     y = deck * taper
     if x >= layout["x_ap"] and x <= layout["x_fp"]:
         entry = math.tan(math.radians(params.bow_entry_half_angle_deg))
@@ -189,6 +205,170 @@ def _section_fullness(params: HullParameters) -> float:
     return 0.42 + 0.95 * dead + 0.55 * (1.0 - cm)
 
 
+def _bezier3(p0: np.ndarray, p1: np.ndarray, p2: np.ndarray, p3: np.ndarray, t: float) -> np.ndarray:
+    u = 1.0 - t
+    return (u ** 3) * p0 + 3.0 * (u ** 2) * t * p1 + 3.0 * u * (t ** 2) * p2 + (t ** 3) * p3
+
+
+def _unit(vec: np.ndarray) -> np.ndarray:
+    length = float(np.linalg.norm(vec))
+    if length <= 1e-15:
+        return np.array([0.0, 1.0], dtype=np.float64)
+    return vec / length
+
+
+def _sample_polyline(poly: np.ndarray, n_points: int) -> np.ndarray:
+    dist = np.linalg.norm(np.diff(poly, axis=0), axis=1)
+    arc = np.concatenate([[0.0], np.cumsum(dist)])
+    out = np.zeros((n_points, 2), dtype=np.float64)
+    if arc[-1] <= 1e-15:
+        out[:] = poly[0]
+        return out
+    targets = np.linspace(0.0, arc[-1], n_points)
+    for i, target in enumerate(targets):
+        idx = int(np.searchsorted(arc, target, side="right") - 1)
+        idx = min(max(idx, 0), len(poly) - 2)
+        span = arc[idx + 1] - arc[idx]
+        t = 0.0 if span <= 0.0 else (target - arc[idx]) / span
+        out[i] = (1.0 - t) * poly[idx] + t * poly[idx + 1]
+    out[0] = poly[0]
+    out[-1] = poly[-1]
+    return out
+
+
+def _cubic_spline_yz(points: np.ndarray, n_samples: int) -> np.ndarray:
+    """Interpolate a C2 natural cubic spline through (y, z) points."""
+    pts = np.asarray(points, dtype=np.float64)
+    n = len(pts) - 1
+    if n < 1:
+        return pts.copy()
+    delta = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+    t = np.concatenate([[0.0], np.cumsum(np.maximum(delta, 1e-9))])
+    # Natural cubic spline independently in y(t) and z(t).
+    h = np.diff(t)
+    a_y = pts[:, 0].copy()
+    a_z = pts[:, 1].copy()
+
+    def _second_deriv(values: np.ndarray) -> np.ndarray:
+        m = np.zeros(n + 1, dtype=np.float64)
+        if n < 2:
+            return m
+        alpha = np.zeros(n + 1, dtype=np.float64)
+        for i in range(1, n):
+            alpha[i] = 3.0 * ((values[i + 1] - values[i]) / h[i] - (values[i] - values[i - 1]) / h[i - 1])
+        l = np.ones(n + 1, dtype=np.float64)
+        mu = np.zeros(n + 1, dtype=np.float64)
+        z = np.zeros(n + 1, dtype=np.float64)
+        for i in range(1, n):
+            l[i] = 2.0 * (t[i + 1] - t[i - 1]) - h[i - 1] * mu[i - 1]
+            mu[i] = h[i] / l[i]
+            z[i] = (alpha[i] - h[i - 1] * z[i - 1]) / l[i]
+        for j in range(n - 1, 0, -1):
+            m[j] = z[j] - mu[j] * m[j + 1]
+        return m
+
+    my = _second_deriv(a_y)
+    mz = _second_deriv(a_z)
+    samples = np.zeros((n_samples, 2), dtype=np.float64)
+    targets = np.linspace(t[0], t[-1], n_samples)
+    for k, tv in enumerate(targets):
+        i = int(np.searchsorted(t, tv, side="right") - 1)
+        i = min(max(i, 0), n - 1)
+        hi = h[i]
+        u = 0.0 if hi <= 0.0 else (tv - t[i]) / hi
+        # Cubic Hermite form of the spline on this span.
+        def _eval(a, m):
+            return (
+                (1.0 - u) * a[i]
+                + u * a[i + 1]
+                + ((u ** 3 - u) * m[i + 1] + ((1.0 - u) ** 3 - (1.0 - u)) * m[i]) * (hi ** 2) / 6.0
+            )
+        samples[k, 0] = _eval(a_y, my)
+        samples[k, 1] = _eval(a_z, mz)
+    samples[0] = pts[0]
+    samples[-1] = pts[-1]
+    return samples
+
+
+def _fair_half_section(
+    z_k: float,
+    z_s: float,
+    y_wl: float,
+    y_deck: float,
+    deadrise_deg: float,
+    fullness: float,
+) -> np.ndarray:
+    """Return a dense C2 half-section from keel through a rounded bilge to sheer."""
+    y_deck = max(y_deck, 0.0)
+    y_wl = min(max(y_wl, 0.0), y_deck if y_deck > 0.0 else max(y_wl, 0.0))
+    if y_deck <= 1e-9 and abs(z_s - z_k) <= 1e-9:
+        return np.array([[0.0, z_k], [0.0, z_s]], dtype=np.float64)
+
+    if z_k >= -1e-6 or y_wl <= 1e-6:
+        rise = max(z_s - z_k, 1e-6)
+        pts = np.array(
+            [
+                [0.0, z_k],
+                [0.45 * y_deck, z_k + 0.35 * rise],
+                [0.85 * y_deck, z_k + 0.70 * rise],
+                [y_deck, z_s],
+            ],
+            dtype=np.float64,
+        )
+        return _cubic_spline_yz(pts, 48)
+
+    dead = math.radians(max(deadrise_deg, 1.0))
+    depth = max(-z_k, 1e-4)
+    # Round bilge: an arc that leaves the deadrise ray and arrives at the DWL
+    # already climbing, so the waterline is not a shoulder.
+    radius = min(0.46 * depth + 0.10, 0.38 * y_wl, 0.34)
+    radius = max(radius, 0.12)
+    # Arc centre sits inboard of the DWL half-beam and below z = 0.
+    cy = -0.15 * radius
+    cx = y_wl - radius
+    # Start the arc where its tangent matches the deadrise angle.
+    start_ang = -0.5 * math.pi + dead
+    end_ang = -0.12  # slightly before vertical, continued by the topside flare
+    arc = []
+    for ang in np.linspace(start_ang, end_ang, 18):
+        arc.append([cx + radius * math.cos(ang), cy + radius * math.sin(ang)])
+    arc = np.asarray(arc, dtype=np.float64)
+    # Shift the arc so it ends on the DWL at y = y_wl.
+    arc[:, 0] += y_wl - arc[-1, 0]
+    arc[:, 1] += 0.0 - arc[-1, 1]
+    y_join = float(arc[0, 0])
+    z_join = float(arc[0, 1])
+    # Deadrise ray from the keel to the arc start.
+    ray = []
+    for t in np.linspace(0.0, 1.0, 10):
+        ray.append([t * y_join, z_k + t * (z_join - z_k)])
+    flare = max(y_deck - y_wl, 0.0)
+    top = []
+    for t in np.linspace(0.0, 1.0, 14):
+        # Smooth topside: starts with the arc's arrival slope and eases to the sheer.
+        y = y_wl + flare * _smootherstep(t)
+        z = z_s * t
+        top.append([y, z])
+    # Topside Bezier: leave the DWL on the bilge tangent and ease into the sheer
+    # without an S-hook. Control points stay inside the deck half-beam.
+    arrival = _unit(np.array([0.18, 1.0], dtype=np.float64))
+    q0 = np.array([y_wl, 0.0], dtype=np.float64)
+    q3 = np.array([y_deck, z_s], dtype=np.float64)
+    q1 = q0 + 0.38 * max(z_s, 0.2) * arrival
+    q2 = q3 - np.array([0.10 * max(y_deck - y_wl, 0.02), 0.34 * max(z_s, 0.2)])
+    q1[0] = min(max(q1[0], y_wl), y_deck)
+    q2[0] = min(max(q2[0], q1[0]), y_deck)
+    top = np.vstack([_bezier3(q0, q1, q2, q3, t) for t in np.linspace(0.0, 1.0, 20)])
+    samples = np.vstack([np.asarray(ray[:-1]), arc, top[1:]])
+    samples[:, 0] = np.clip(samples[:, 0], 0.0, max(y_deck, y_wl) + 1e-6)
+    for i in range(1, len(samples)):
+        samples[i, 0] = max(samples[i, 0], samples[i - 1, 0])
+        samples[i, 1] = max(samples[i, 1], samples[i - 1, 1])
+    samples[0] = [0.0, z_k]
+    samples[-1] = [y_deck, z_s]
+    return samples
+
+
 def half_station_points(
     params: HullParameters,
     x: float,
@@ -201,62 +381,30 @@ def half_station_points(
     z_s = sheer_z(params, x)
     y_wl = waterline_half_beam(params, x)
     y_deck = deck_half_beam(params, x)
-    exponent = _section_fullness(params)
-    dead = math.radians(params.deadrise_mid_deg)
-    tan_dead = math.tan(dead)
+    if x >= params.loa_m - 1e-12:
+        z_k = z_s
+        y_wl = 0.0
+        y_deck = 0.0
+    section = _fair_half_section(
+        z_k,
+        z_s,
+        y_wl,
+        y_deck,
+        params.deadrise_mid_deg,
+        _section_fullness(params),
+    )
+    sampled = _sample_polyline(section, n_points)
     points = np.zeros((n_points, 3), dtype=np.float64)
-    # Split samples so the design waterline is hit exactly.
-    n_under = max(3, n_points // 2 + 1)
-    n_above = n_points - n_under + 1
-    under = []
-    for i in range(n_under):
-        u = i / (n_under - 1)
-        # Fuller sections (low exponent) reach beam earlier.
-        y = y_wl * (u ** exponent) if y_wl > 0.0 else 0.0
-        z_dead = z_k + y * tan_dead
-        z_round = z_k + (0.0 - z_k) * _cosine_blend(u)
-        # Blend the deadrise ray into a rounded bilge that still ends at z=0.
-        w = _cosine_blend(u)
-        z = (1.0 - w) * min(z_dead, 0.0) + w * z_round
-        if i == 0:
-            y, z = 0.0, z_k
-        if i == n_under - 1:
-            y, z = y_wl, 0.0
-        under.append((x, y, z))
-    above = []
-    for i in range(n_above):
-        v = i / (n_above - 1)
-        y = y_wl + (y_deck - y_wl) * v
-        z = z_s * v
-        if i == 0:
-            y, z = y_wl, 0.0
-        if i == n_above - 1:
-            y, z = y_deck, z_s
-        above.append((x, y, z))
-    merged = under + above[1:]
-    if len(merged) != n_points:
-        # Resample the polyline to the requested count while keeping ends.
-        poly = np.asarray(merged, dtype=np.float64)
-        dist = np.linalg.norm(np.diff(poly, axis=0), axis=1)
-        s = np.concatenate([[0.0], np.cumsum(dist)])
-        if s[-1] <= 0.0:
-            points[:] = poly[0]
-            return points
-        targets = np.linspace(0.0, s[-1], n_points)
-        for k, target in enumerate(targets):
-            idx = int(np.searchsorted(s, target, side="right") - 1)
-            idx = min(max(idx, 0), len(poly) - 2)
-            span = s[idx + 1] - s[idx]
-            t = 0.0 if span <= 0.0 else (target - s[idx]) / span
-            points[k] = (1.0 - t) * poly[idx] + t * poly[idx + 1]
-        points[0] = (x, 0.0, z_k)
-        points[-1] = (x, y_deck, z_s)
-        # Restore an exact DWL sample at the closest index.
+    points[:, 0] = x
+    points[:, 1] = sampled[:, 0]
+    points[:, 2] = sampled[:, 1]
+    points[0] = (x, 0.0, z_k)
+    points[-1] = (x, y_deck, z_s)
+    if z_k < -1e-6 and y_wl > 1e-6:
         dwl_i = int(np.argmin(np.abs(points[:, 2])))
-        points[dwl_i, 1] = y_wl
-        points[dwl_i, 2] = 0.0
-        return points
-    points[:] = np.asarray(merged, dtype=np.float64)
+        if 0 < dwl_i < n_points - 1:
+            points[dwl_i, 1] = y_wl
+            points[dwl_i, 2] = 0.0
     return points
 
 

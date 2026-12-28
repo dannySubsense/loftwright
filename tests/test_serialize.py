@@ -12,6 +12,14 @@ from loftwright.domain.serialize import canonical_json, compute_sha256
 from tests.helpers import issue_revision, reference_hull, sample_hydrostatics
 
 
+def test_hull_parameters_from_dict_defaults_missing_canoe_body_draft():
+    data = HullParameters.reference_39ft().to_dict()
+    data.pop("canoe_body_draft_m")
+    restored = HullParameters.from_dict(data)
+    assert restored.canoe_body_draft_m == pytest.approx(0.62)
+    assert restored.draft_m == pytest.approx(2.20)
+
+
 def test_hull_parameters_round_trip_and_hash():
     params = HullParameters.reference_39ft()
     encoded = params.canonical_json()

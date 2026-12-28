@@ -31,7 +31,7 @@ def test_b08_increasing_beam_increases_displacement_wpa_and_bmt():
 
 def test_b08_increasing_draft_increases_displacement_and_lowers_vcb():
     base = _hydro(HullParameters.reference_39ft(), **FAST)
-    deeper = _hydro(_mutate(draft_m=2.50), **FAST)
+    deeper = _hydro(_mutate(canoe_body_draft_m=0.78), **FAST)
     assert deeper.displacement_kg > base.displacement_kg
     assert deeper.vcb_m < base.vcb_m
 
@@ -52,9 +52,9 @@ def test_b08_increasing_deadrise_reduces_cm_and_displacement():
 
 def test_b08_mesh_refinement_converges_displacement_and_bmt():
     params = HullParameters.reference_39ft()
-    coarse = _hydro(params, n_stations=11, n_points_per_half_station=9)
-    medium = _hydro(params, n_stations=21, n_points_per_half_station=13)
-    fine = _hydro(params, n_stations=31, n_points_per_half_station=19)
+    coarse = _hydro(params, n_stations=21, n_points_per_half_station=13)
+    medium = _hydro(params, n_stations=31, n_points_per_half_station=19)
+    fine = _hydro(params, n_stations=41, n_points_per_half_station=25)
 
     disp_coarse_medium = abs(coarse.displacement_m3 - medium.displacement_m3)
     disp_medium_fine = abs(medium.displacement_m3 - fine.displacement_m3)

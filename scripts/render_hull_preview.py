@@ -36,6 +36,13 @@ def _sample_curve(surface, u: float, n: int = 80) -> np.ndarray:
     return np.vstack([evaluate_surface(surface, u, float(v)) for v in vs])
 
 
+def _u_for_x(surface, x: float, n: int = 80) -> float:
+    """Invert the NURBS longitudinal parameter so a station is taken at true X."""
+    us = np.linspace(0.0, 1.0, n)
+    xs = np.array([evaluate_surface(surface, float(u), 0.0)[0] for u in us])
+    return float(np.interp(x, xs, us))
+
+
 def _sample_iso_v(surface, v: float, n: int = 120) -> np.ndarray:
     us = np.linspace(0.0, 1.0, n)
     return np.vstack([evaluate_surface(surface, float(u), v) for u in us])
@@ -95,11 +102,11 @@ def render_lines_plan(path: Path, generated, hydro) -> None:
     ax_profile.axhline(0.0, color="#1d6fa5", lw=1.2, ls="--", label="DWL")
     for buttock_y in (0.4, 0.8, 1.2):
         pts = []
-        for u in np.linspace(0.0, 1.0, 100):
-            curve = _sample_curve(port, float(u), 80)
+        for x in np.linspace(0.0, params.loa_m, 100):
+            curve = _sample_curve(port, _u_for_x(port, float(x)), 80)
             z_hit = _section_at_y(curve, buttock_y)
             if z_hit is not None:
-                pts.append((curve[0, 0], z_hit))
+                pts.append((float(x), z_hit))
         if len(pts) >= 2:
             arr = np.asarray(pts)
             ax_profile.plot(arr[:, 0], arr[:, 1], color="#457b9d", lw=1.15, alpha=0.95)
@@ -113,13 +120,13 @@ def render_lines_plan(path: Path, generated, hydro) -> None:
     dwl_y = [waterline_half_beam(params, float(x)) for x in xs]
     ax_half.plot(xs, deck_y, color="#1d3557", lw=1.8, label="Deck edge")
     ax_half.plot(xs, dwl_y, color="#1d6fa5", lw=1.4, label="DWL")
-    for z_wl in (-1.4, -0.8, -0.3):
+    for z_wl in (-0.45, -0.28, -0.12):
         pts = []
-        for u in np.linspace(0.0, 1.0, 110):
-            curve = _sample_curve(port, float(u), 80)
+        for x in np.linspace(0.0, params.loa_m, 110):
+            curve = _sample_curve(port, _u_for_x(port, float(x)), 80)
             y_hit = _section_at_z(curve, z_wl)
             if y_hit is not None:
-                pts.append((curve[0, 0], y_hit))
+                pts.append((float(x), y_hit))
         if len(pts) >= 2:
             arr = np.asarray(pts)
             ax_half.plot(arr[:, 0], arr[:, 1], color="#2a9d8f", lw=0.9)
@@ -134,8 +141,7 @@ def render_lines_plan(path: Path, generated, hydro) -> None:
     mid = 0.5 * params.loa_m
     body_x, body_y = [], []
     for x in stations:
-        u = float(x) / params.loa_m
-        curve = _sample_curve(port, u, 70)
+        curve = _sample_curve(port, _u_for_x(port, float(x)), 90)
         if x < mid - 1e-9:
             ax_body.plot(-curve[:, 1], curve[:, 2], color="#1d3557", lw=1.0)
             body_x.extend((-curve[:, 1]).tolist())
@@ -159,6 +165,7 @@ def render_lines_plan(path: Path, generated, hydro) -> None:
         f"LWL {params.lwl_m:.2f} m\n"
         f"Beam {params.beam_m:.2f} m\n"
         f"Draft {params.draft_m:.2f} m\n"
+        f"Canoe draft {params.canoe_body_draft_m:.2f} m\n"
         f"Disp. {hydro.displacement_kg:.1f} kg\n"
         f"LCB {hydro.lcb_m:.3f} m\n"
         f"VCB {hydro.vcb_m:.3f} m\n"
@@ -190,14 +197,28 @@ def render_lines_plan(path: Path, generated, hydro) -> None:
     plt.close(fig)
 
 
-def _set_equal_3d(ax, vertices: np.ndarray) -> None:
+def _frame_hull_3d(ax, vertices: np.ndarray) -> None:
     lo, hi = vertices.min(axis=0), vertices.max(axis=0)
-    centre = 0.5 * (lo + hi)
-    radius = 0.55 * float(np.max(hi - lo))
-    ax.set_xlim(centre[0] - radius, centre[0] + radius)
-    ax.set_ylim(centre[1] - radius, centre[1] + radius)
-    ax.set_zlim(centre[2] - radius, centre[2] + radius)
-    ax.set_box_aspect((1, 1, 1))
+    pad = 0.04 * (hi - lo)
+    lo = lo - pad
+    hi = hi + pad
+    ax.set_xlim(lo[0], hi[0])
+    ax.set_ylim(lo[1], hi[1])
+    ax.set_zlim(lo[2], hi[2])
+    ax.set_box_aspect((float(hi[0] - lo[0]), float(hi[1] - lo[1]), float(hi[2] - lo[2])))
+
+
+def _face_colors(triangles: np.ndarray) -> list[tuple[float, float, float, float]]:
+    colors = []
+    for tri in triangles:
+        z = float(tri[:, 2].mean())
+        if z < -0.02:
+            colors.append((0.55, 0.38, 0.28, 0.96))
+        elif z < 0.04:
+            colors.append((0.33, 0.48, 0.58, 0.96))
+        else:
+            colors.append((0.22, 0.36, 0.50, 0.96))
+    return colors
 
 
 def _draw_hull(ax, generated, elev: float, azim: float, title: str) -> None:
@@ -205,31 +226,52 @@ def _draw_hull(ax, generated, elev: float, azim: float, title: str) -> None:
     triangles = mesh.vertices[mesh.faces]
     collection = Poly3DCollection(
         triangles,
-        facecolor="#c5d8e6",
-        edgecolor="#6d8494",
-        linewidths=0.04,
-        alpha=0.94,
+        facecolors=_face_colors(triangles),
+        edgecolor="#d7e2ea",
+        linewidths=0.03,
+        alpha=0.97,
     )
     ax.add_collection3d(collection)
     port = generated.surfaces["port"]
-    for u in np.linspace(0.0, 1.0, 13):
-        curve = _sample_curve(port, float(u), 48)
-        ax.plot(curve[:, 0], curve[:, 1], curve[:, 2], color="#1d3557", lw=0.7)
-        ax.plot(curve[:, 0], -curve[:, 1], curve[:, 2], color="#1d3557", lw=0.7)
+    params = generated.parameters
+    for u in np.linspace(0.0, 0.96, 12):
+        curve = _sample_curve(port, float(u), 56)
+        if float(np.max(np.abs(curve[:, 1]))) < 1e-4:
+            continue
+        ax.plot(curve[:, 0], curve[:, 1], curve[:, 2], color="#10263d", lw=0.65)
+        ax.plot(curve[:, 0], -curve[:, 1], curve[:, 2], color="#10263d", lw=0.65)
+    # Sheer, stem, and design waterline.
+    us = np.linspace(0.0, 1.0, 80)
+    sheer = np.vstack([evaluate_surface(port, float(u), 1.0) for u in us])
+    ax.plot(sheer[:, 0], sheer[:, 1], sheer[:, 2], color="#0b1f33", lw=1.15)
+    ax.plot(sheer[:, 0], -sheer[:, 1], sheer[:, 2], color="#0b1f33", lw=1.15)
+    stem = _sample_curve(port, 1.0, 24)
+    ax.plot(stem[:, 0], stem[:, 1], stem[:, 2], color="#0b1f33", lw=1.2)
+    dwl = []
+    for u in us:
+        curve = _sample_curve(port, float(u), 60)
+        y_hit = _section_at_z(curve, 0.0)
+        if y_hit is not None and curve[0, 0] <= params.loa_m:
+            dwl.append((curve[0, 0], y_hit, 0.0))
+    if len(dwl) >= 2:
+        dwl_arr = np.asarray(dwl)
+        ax.plot(dwl_arr[:, 0], dwl_arr[:, 1], dwl_arr[:, 2], color="#1d6fa5", lw=1.0)
+        ax.plot(dwl_arr[:, 0], -dwl_arr[:, 1], dwl_arr[:, 2], color="#1d6fa5", lw=1.0)
     lo, hi = mesh.bounds()
     xx, yy = np.meshgrid(
-        np.linspace(lo[0] - 0.4, hi[0] + 0.4, 2),
-        np.linspace(lo[1] - 0.4, hi[1] + 0.4, 2),
+        np.linspace(lo[0], hi[0], 2),
+        np.linspace(lo[1], hi[1], 2),
     )
     zz = np.zeros_like(xx)
-    ax.plot_surface(xx, yy, zz, color="#4ea8de", alpha=0.28, linewidth=0, shade=False)
-    _set_equal_3d(ax, mesh.vertices)
+    ax.plot_surface(xx, yy, zz, color="#4ea8de", alpha=0.22, linewidth=0, shade=False)
+    _frame_hull_3d(ax, mesh.vertices)
     ax.view_init(elev=elev, azim=azim)
     ax.set_title(title, fontsize=11, color="#1d3557")
     ax.set_xlabel("X bow")
     ax.set_ylabel("Y port")
     ax.set_zlabel("Z up")
     ax.tick_params(labelsize=7)
+    ax.locator_params(nbins=4)
     ax.xaxis.pane.fill = False
     ax.yaxis.pane.fill = False
     ax.zaxis.pane.fill = False

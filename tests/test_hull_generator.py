@@ -36,7 +36,7 @@ def test_default_39ft_generates_reloadable_3dm_and_watertight_mesh(tmp_path: Pat
     lo, hi = generated.mesh.bounds()
     assert hi[0] - lo[0] == pytest.approx(11.90, abs=0.05)
     assert hi[1] - lo[1] == pytest.approx(3.90, abs=0.15)
-    assert lo[2] == pytest.approx(-2.20, abs=0.05)
+    assert lo[2] == pytest.approx(-0.62, abs=0.04)
     assert generated.meshing_tolerance_m > 0.0
 
 
@@ -54,13 +54,14 @@ def test_derived_mesh_is_byte_identical_for_identical_inputs(tmp_path: Path):
 def test_default_hydrostatics_are_physically_plausible_and_symmetric():
     generated = generate_hull(**FAST)
     hydro = compute_hydrostatics(generated.mesh, waterline_z_m=0.0, heel_deg=0.0, trim_deg=0.0)
-    assert hydro.displacement_kg > 1000.0
+    assert 6500.0 <= hydro.displacement_kg <= 10500.0
     assert abs(hydro.tcb_m) < 1e-9
     assert 0.0 < hydro.lcb_m < 11.90
     assert hydro.vcb_m < 0.0
     assert hydro.waterplane_area_m2 > 10.0
-    assert hydro.bmt_m > 0.0
+    assert hydro.bmt_m > 1.4
     assert hydro.bml_m > hydro.bmt_m
+    assert 0.65 <= hydro.cwp <= 0.78
     for coeff in (hydro.cb, hydro.cp, hydro.cm, hydro.cwp):
         assert 0.0 < coeff <= 1.0
 

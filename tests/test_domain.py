@@ -50,6 +50,9 @@ def test_reference_39ft_hull_defaults():
     assert params.loa_m == pytest.approx(11.90)
     assert 11.8 <= params.loa_m <= 12.0
     assert params.lwl_m <= params.loa_m
+    assert params.draft_m == pytest.approx(2.20)
+    assert params.canoe_body_draft_m == pytest.approx(0.62)
+    assert params.canoe_body_draft_m <= params.draft_m
     hull = HullDefinition.reference_39ft()
     assert hull.vessel_type == "offshore_performance_cruiser_monohull"
     assert hull.coordinate_frame == CANONICAL_FRAME
@@ -77,6 +80,8 @@ def test_reference_39ft_hull_defaults():
         ("bow_entry_half_angle_deg", 45.0, "bow_entry_half_angle_deg must be in"),
         ("rocker_bow_m", -0.01, "rocker_bow_m must be non-negative"),
         ("rocker_stern_m", 2.20, "rocker_stern_m .* must be < draft_m"),
+        ("canoe_body_draft_m", 0.0, "canoe_body_draft_m must be positive"),
+        ("canoe_body_draft_m", 2.21, "canoe_body_draft_m .* must be <= draft_m"),
         ("prismatic_target", 0.0, "prismatic_target must be in"),
         ("prismatic_target", 1.0, "prismatic_target must be in"),
         ("midship_coeff_target", 1.2, "midship_coeff_target must be in"),
