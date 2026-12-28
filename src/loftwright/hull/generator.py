@@ -11,11 +11,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 import math
+import struct
+import uuid
+import zlib
 
 import numpy as np
 import rhino3dm as rhino
 
-from loftwright.domain.hull import HullDefinition, HullParameters
+from loftwright.domain.hull import HullDefinition, HullParameters, effective_canoe_body_draft_m
 from loftwright.hull.mesh import (
     MeshBuilder,
     TriangleMesh,
@@ -26,6 +29,7 @@ from loftwright.hull.mesh import (
     write_mesh_stl,
 )
 from loftwright.hull.nurbs import (
+    clamp_control_y,
     evaluate_surface,
     interpolate_surface,
     nurbs_surface_from_grid,
@@ -115,7 +119,7 @@ def keel_z(params: HullParameters, x: float) -> float:
     waterline at the forward end of ``lwl_m``, then continues up the stem.
     """
     layout = _layout(params)
-    z_mid = -params.canoe_body_draft_m
+    z_mid = -effective_canoe_body_draft_m(params)
     x_mid = 0.45 * params.loa_m
     z_transom = -min(0.05, max(0.02, 0.55 * params.rocker_stern_m))
     z_fp = 0.0
@@ -451,11 +455,7 @@ def build_station_grids(
     transom_port = port[0]
     transom_starboard = starboard[0]
     outline = np.vstack([transom_port[::-1], transom_starboard[1:]])
-    n_t = outline.shape[0]
-    transom = np.zeros((2, n_t, 3), dtype=np.float64)
-    transom[0] = outline
-    transom[1] = outline
-    transom[1, :, 0] = 0.0
+    transom = build_transom_grid(transom_port)
     return {
         "port": port,
         "starboard": starboard,
@@ -465,12 +465,84 @@ def build_station_grids(
     }
 
 
+def build_transom_grid(port_station: np.ndarray) -> np.ndarray:
+    """Planar transom grid from starboard to port at each keel-to-sheer height."""
+    n_v = int(port_station.shape[0])
+    n_u = max(5, n_v)
+    grid = np.zeros((n_u, n_v, 3), dtype=np.float64)
+    for j in range(n_v):
+        half = float(port_station[j, 1])
+        z = float(port_station[j, 2])
+        for i, t in enumerate(np.linspace(0.0, 1.0, n_u)):
+            grid[i, j] = (0.0, -half + t * 2.0 * half, z)
+    return grid
+
+
+_THREEDM_NAMESPACE = uuid.UUID("6f0d2c1a-9b47-4e15-8c3a-2d7f91b0a4e6")
+_FIXED_3DM_TIME = (2026, 12, 28, 0, 0, 0)  # year, month, day, hour, minute, second
+
+
+def _stable_uuid(name: str) -> uuid.UUID:
+    return uuid.uuid5(_THREEDM_NAMESPACE, name)
+
+
+def _on_crc32(data: bytes) -> int:
+    return zlib.crc32(data) & 0xFFFFFFFF
+
+
+def canonicalize_3dm_bytes(data: bytes) -> bytes:
+    """Strip path and wall-clock fields so identical geometry writes identical bytes."""
+    raw = bytearray(data)
+    offset = raw.find(struct.pack("<I", 0x20008027))
+    if offset < 0:
+        raise RuntimeError("3dm properties path chunk was not found")
+    length = struct.unpack_from("<I", raw, offset + 4)[0]
+    body = bytearray(raw[offset + 8 : offset + 8 + length])
+    # body: int32 version, int32 wchar count, UTF-16 path including NUL
+    canonical = "hull.3dm".encode("utf-16le") + b"\x00\x00"
+    new_body = bytearray()
+    new_body += body[:4]
+    new_body += struct.pack("<i", len(canonical) // 2)
+    new_body += canonical
+    new_chunk = bytearray()
+    new_chunk += raw[offset : offset + 4]
+    new_chunk += struct.pack("<I", len(new_body))
+    new_chunk += new_body
+    new_chunk += struct.pack("<I", _on_crc32(bytes(new_body[4:])))
+    old_size = 8 + length + 4
+    raw[offset : offset + old_size] = new_chunk
+    delta = len(new_chunk) - old_size
+    if delta:
+        table = raw.rfind(struct.pack("<I", 0x10000014), 0, offset)
+        if table < 0:
+            raise RuntimeError("3dm properties table was not found")
+        table_len = struct.unpack_from("<I", raw, table + 4)[0]
+        struct.pack_into("<I", raw, table + 4, table_len + delta)
+
+    settings = raw.find(struct.pack("<I", 0x20008021))
+    if settings < 0:
+        raise RuntimeError("3dm settings chunk was not found")
+    settings_len = struct.unpack_from("<I", raw, settings + 4)[0]
+    settings_body = bytearray(raw[settings + 8 : settings + 8 + settings_len])
+    # Two ON_Time values follow the 8-byte header inside this chunk body.
+    # Layout observed in rhino3dm 9.2.0: version, then created, then modified.
+    year, month, day, hour, minute, second = _FIXED_3DM_TIME
+    for base in (9, 45):
+        if base + 24 > len(settings_body):
+            raise RuntimeError("3dm settings timestamp layout changed")
+        struct.pack_into("<6i", settings_body, base, second, minute, hour, day, month - 1, year - 1900)
+    raw[settings + 8 : settings + 8 + settings_len] = settings_body
+    struct.pack_into("<I", raw, settings + 8 + settings_len, _on_crc32(bytes(settings_body[4:])))
+    return bytes(raw)
+
+
 def _ensure_layer(model: rhino.File3dm, name: str) -> int:
     for index in range(model.Layers.Count):
         if model.Layers[index].Name == name:
             return index
     layer = rhino.Layer()
     layer.Name = name
+    layer.Id = _stable_uuid(f"layer/{name}")
     model.Layers.Add(layer)
     for index in range(model.Layers.Count):
         if model.Layers[index].Name == name:
@@ -481,6 +553,7 @@ def _ensure_layer(model: rhino.File3dm, name: str) -> int:
 def _add_surface(model: rhino.File3dm, surface: rhino.NurbsSurface, name: str, layer: str) -> None:
     attrs = rhino.ObjectAttributes()
     attrs.Name = name
+    attrs.ObjectId = _stable_uuid(f"object/{name}")
     attrs.LayerIndex = _ensure_layer(model, layer)
     model.Objects.AddSurface(surface, attrs)
 
@@ -508,12 +581,14 @@ def write_hull_3dm(
         polyline.Add(float(dwl_points[0, 0]), float(dwl_points[0, 1]), float(dwl_points[0, 2]))
     attrs = rhino.ObjectAttributes()
     attrs.Name = "Design waterline"
+    attrs.ObjectId = _stable_uuid("object/Design waterline")
     attrs.LayerIndex = _ensure_layer(model, "reference::dwl")
     model.Objects.AddCurve(polyline.ToPolylineCurve(), attrs)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     if not model.Write(str(path), 8):
         raise RuntimeError(f"failed to write {path}")
+    path.write_bytes(canonicalize_3dm_bytes(path.read_bytes()))
     return path
 
 
@@ -690,16 +765,14 @@ def generate_hull(
         raise TypeError("hull must be HullParameters, HullDefinition, or None")
 
     grids = build_station_grids(params, n_stations, n_points_per_half_station)
-    # The transom interpolant needs four U samples for a cubic surface.
-    # Repeat the planar outline so the patch stays planar and cubic.
-    outline = np.vstack([grids["port"][0, ::-1], grids["starboard"][0, 1:]])
-    transom_grid = np.repeat(outline[None, :, :], 4, axis=0)
     surfaces = {
         "port": nurbs_surface_from_grid(grids["port"]),
         "starboard": nurbs_surface_from_grid(grids["starboard"]),
         "deck": nurbs_surface_from_grid(grids["deck"]),
-        "transom": nurbs_surface_from_grid(transom_grid),
+        "transom": nurbs_surface_from_grid(grids["transom"]),
     }
+    clamp_control_y(surfaces["port"], minimum=0.0)
+    clamp_control_y(surfaces["starboard"], maximum=0.0)
 
     _, _, _, u_port, v_port = interpolate_surface(grids["port"])
     _, _, _, u_deck, v_deck = interpolate_surface(grids["deck"])

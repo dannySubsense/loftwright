@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from pathlib import Path
-import shutil
 import tempfile
 
 from loftwright.domain.geometry import GeometryArtifact
@@ -106,15 +105,16 @@ def build_hull_revision(
             artifacts=(exact, derived),
             hydrostatics=hydro,
         )
-        store.save(revision)
-        destination = store.root / safe_id / "geometry"
-        destination.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(generated.path_3dm, destination / "hull.3dm")
-        shutil.copy2(generated.path_mesh_json, destination / "hull.mesh.json")
+        artifact_files: dict[str, Path] = {
+            "geometry/hull.3dm": generated.path_3dm,
+            "geometry/hull.mesh.json": generated.path_mesh_json,
+        }
         if generated.path_mesh_stl is not None:
-            shutil.copy2(generated.path_mesh_stl, destination / "hull.stl")
-        if file_sha256(destination / "hull.3dm") != exact.sha256:
-            raise RuntimeError("copied .3dm hash does not match the revision artifact")
-        if file_sha256(destination / "hull.mesh.json") != derived.sha256:
-            raise RuntimeError("copied mesh hash does not match the revision artifact")
+            artifact_files["geometry/hull.stl"] = generated.path_mesh_stl
+        store.save(revision, artifact_files=artifact_files)
+        destination = store.root / safe_id
+        if file_sha256(destination / "geometry" / "hull.3dm") != exact.sha256:
+            raise RuntimeError("staged .3dm hash does not match the revision artifact")
+        if file_sha256(destination / "geometry" / "hull.mesh.json") != derived.sha256:
+            raise RuntimeError("staged mesh hash does not match the revision artifact")
     return store.load(safe_id)

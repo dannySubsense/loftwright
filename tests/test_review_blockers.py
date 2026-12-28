@@ -1,0 +1,251 @@
+"""Regression tests for the six PR #3 review blockers."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+import rhino3dm
+
+from loftwright.domain.hull import HullDefinition, HullParameters
+from loftwright.domain.revision import DesignRevision, revision_payload_sha256
+from loftwright.domain.serialize import compute_sha256
+from loftwright.hull.generator import generate_hull
+from loftwright.hull.mesh import TriangleMesh
+from loftwright.hull.nurbs import evaluate_surface
+from loftwright.hydrostatics.solver import _section_area, compute_hydrostatics
+from loftwright.pipeline import build_hull_revision
+from loftwright.revisions import RevisionExistsError, RevisionStore
+from tests.helpers import reference_hull
+
+
+FAST = {"n_stations": 15, "n_points_per_half_station": 11}
+
+
+def _legacy_v1_payload(*, draft_m: float, revision_id: str) -> dict[str, object]:
+    hull = reference_hull().to_dict()
+    parameters = dict(hull["parameters"])
+    parameters.pop("canoe_body_draft_m", None)
+    parameters["draft_m"] = draft_m
+    if parameters["rocker_bow_m"] >= draft_m:
+        parameters["rocker_bow_m"] = 0.05
+    if parameters["rocker_stern_m"] >= draft_m:
+        parameters["rocker_stern_m"] = 0.04
+    hull["parameters"] = parameters
+    payload = {
+        "schema_version": "loftwright.revision.v1",
+        "revision_id": revision_id,
+        "name": "legacy",
+        "parent_revision_id": None,
+        "created_at_utc": "2026-12-28T02:00:00Z",
+        "author": "loftwright",
+        "message": "main-era revision",
+        "hull": hull,
+        "artifacts": [],
+        "hydrostatics": None,
+        "fairness": None,
+    }
+    payload["content_sha256"] = compute_sha256(payload)
+    return payload
+
+
+def _write_legacy(store_root: Path, payload: dict[str, object]) -> None:
+    revision_dir = store_root / str(payload["revision_id"])
+    revision_dir.mkdir(parents=True)
+    (revision_dir / "revision.json").write_text(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+    )
+
+
+@pytest.mark.parametrize("draft_m", [2.20, 0.40])
+def test_legacy_v1_revision_without_canoe_body_draft_loads(tmp_path: Path, draft_m: float):
+    payload = _legacy_v1_payload(draft_m=draft_m, revision_id="legacy")
+    _write_legacy(tmp_path, payload)
+    store = RevisionStore(tmp_path)
+    loaded = store.load("legacy")
+    assert loaded.content_sha256 == payload["content_sha256"]
+    assert loaded.hull.parameters.canoe_body_draft_m is None
+    assert loaded.hull.parameters.draft_m == pytest.approx(draft_m)
+    assert "canoe_body_draft_m" not in loaded.hull.parameters.to_dict()
+    assert store.verify("legacy") is True
+    assert store.get_lineage("legacy") == (loaded,)
+    assert revision_payload_sha256(loaded) == payload["content_sha256"]
+
+
+def test_failed_artifact_stage_leaves_revision_id_reusable(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    store = RevisionStore(tmp_path)
+    original = RevisionStore._stage_artifact
+
+    def boom(self, tmp_dir, relative_path, source):
+        if str(relative_path).endswith("hull.mesh.json"):
+            raise OSError("disk full")
+        return original(self, tmp_dir, relative_path, source)
+
+    monkeypatch.setattr(RevisionStore, "_stage_artifact", boom)
+    with pytest.raises(OSError, match="disk full"):
+        build_hull_revision(
+            store,
+            HullDefinition.reference_39ft(),
+            "r1",
+            "n",
+            "a",
+            "m",
+            created_at_utc="2026-12-28T02:00:00Z",
+            **FAST,
+        )
+    assert not (tmp_path / "r1").exists()
+    monkeypatch.setattr(RevisionStore, "_stage_artifact", original)
+    revision = build_hull_revision(
+        store,
+        HullDefinition.reference_39ft(),
+        "r1",
+        "n",
+        "a",
+        "m",
+        created_at_utc="2026-12-28T02:00:00Z",
+        **FAST,
+    )
+    assert revision.revision_id == "r1"
+    assert (tmp_path / "r1" / "geometry" / "hull.mesh.json").is_file()
+    with pytest.raises(RevisionExistsError):
+        build_hull_revision(
+            store,
+            HullDefinition.reference_39ft(),
+            "r1",
+            "n",
+            "a",
+            "m",
+            created_at_utc="2026-12-28T02:00:00Z",
+            **FAST,
+        )
+
+
+def _surface_area(surface: rhino3dm.NurbsSurface, n_u: int = 24, n_v: int = 36) -> float:
+    grid = np.zeros((n_u, n_v, 3), dtype=np.float64)
+    for i in range(n_u):
+        for j in range(n_v):
+            grid[i, j] = evaluate_surface(surface, i / (n_u - 1), j / (n_v - 1))
+    area = 0.0
+    for i in range(n_u - 1):
+        for j in range(n_v - 1):
+            p00, p10 = grid[i, j], grid[i + 1, j]
+            p01, p11 = grid[i, j + 1], grid[i + 1, j + 1]
+            area += 0.5 * float(np.linalg.norm(np.cross(p10 - p00, p11 - p00)))
+            area += 0.5 * float(np.linalg.norm(np.cross(p11 - p00, p01 - p00)))
+    return area
+
+
+def test_exported_transom_surface_has_positive_area(tmp_path: Path):
+    generated = generate_hull(output_dir=tmp_path, **FAST)
+    model = rhino3dm.File3dm.Read(str(generated.path_3dm))
+    assert model is not None
+    transom = None
+    for obj in model.Objects:
+        if obj.Attributes.Name == "Transom":
+            transom = obj.Geometry
+    assert isinstance(transom, rhino3dm.NurbsSurface)
+    samples = [
+        evaluate_surface(transom, u, v)
+        for u in (0.0, 0.5, 1.0)
+        for v in (0.0, 0.25, 0.5, 0.75, 1.0)
+    ]
+    ys = [point[1] for point in samples]
+    assert max(ys) - min(ys) > 0.5
+    nurbs_area = _surface_area(transom)
+    mesh = generated.mesh
+    transom_faces = []
+    for face in mesh.faces:
+        pts = mesh.vertices[face]
+        if np.all(np.abs(pts[:, 0]) <= 1e-8):
+            transom_faces.append(pts)
+    mesh_area = 0.0
+    for pts in transom_faces:
+        mesh_area += 0.5 * float(np.linalg.norm(np.cross(pts[1] - pts[0], pts[2] - pts[0])))
+    assert nurbs_area > 0.5
+    assert mesh_area > 0.5
+    assert abs(nurbs_area - mesh_area) / mesh_area < 0.02
+
+
+def test_reloaded_hull_surfaces_do_not_cross_centerline(tmp_path: Path):
+    generated = generate_hull(output_dir=tmp_path, n_stations=21, n_points_per_half_station=13)
+    model = rhino3dm.File3dm.Read(str(generated.path_3dm))
+    assert model is not None
+    surfaces = {}
+    for obj in model.Objects:
+        if obj.Attributes.Name == "Port hull":
+            surfaces["port"] = obj.Geometry
+        elif obj.Attributes.Name == "Starboard hull":
+            surfaces["starboard"] = obj.Geometry
+    port_y = []
+    starboard_y = []
+    for i in range(101):
+        u = 0.8 + 0.2 * i / 100
+        for j in range(41):
+            v = j / 40
+            port_y.append(evaluate_surface(surfaces["port"], u, v)[1])
+            starboard_y.append(evaluate_surface(surfaces["starboard"], u, v)[1])
+    assert min(port_y) >= -1e-9
+    assert max(starboard_y) <= 1e-9
+
+
+def _trapezoid_prism() -> TriangleMesh:
+    profile = [(-1.0, -1.0), (1.0, -1.0), (3.0, 1.0), (-3.0, 1.0)]
+    vertices = []
+    for x in (0.0, 10.0):
+        for y, z in profile:
+            vertices.append((x, y, z))
+    faces = []
+    # sides
+    for i in range(4):
+        a = i
+        b = (i + 1) % 4
+        faces.append((a, b, b + 4))
+        faces.append((a, b + 4, a + 4))
+    # caps, outward
+    faces.append((0, 2, 1))
+    faces.append((0, 3, 2))
+    faces.append((4, 5, 6))
+    faces.append((4, 6, 7))
+    mesh = TriangleMesh(vertices, faces)
+    # Ensure outward orientation.
+    from loftwright.hull.mesh import orient_generated_mesh_outward, validate_closed_mesh
+
+    mesh = orient_generated_mesh_outward(mesh)
+    validate_closed_mesh(mesh)
+    return mesh
+
+
+def test_section_area_clips_waterline_between_vertices():
+    mesh = _trapezoid_prism()
+    area = _section_area(mesh, 5.0, -0.5)
+    assert area == pytest.approx(1.25, abs=1e-6)
+    hydro = compute_hydrostatics(mesh, waterline_z_m=-0.5)
+    assert hydro.cm == pytest.approx(0.833333333333, abs=1e-6)
+    assert hydro.cp == pytest.approx(1.0, abs=1e-6)
+
+
+def test_identical_revisions_are_byte_identical(tmp_path: Path):
+    kwargs = dict(
+        hull=HullParameters.reference_39ft(),
+        revision_id="r1",
+        name="n",
+        author="a",
+        message="m",
+        created_at_utc="2026-12-28T02:00:00Z",
+        **FAST,
+    )
+    first = build_hull_revision(RevisionStore(tmp_path / "a"), **kwargs)
+    second = build_hull_revision(RevisionStore(tmp_path / "b"), **kwargs)
+    bytes_a = (tmp_path / "a" / "r1" / "geometry" / "hull.3dm").read_bytes()
+    bytes_b = (tmp_path / "b" / "r1" / "geometry" / "hull.3dm").read_bytes()
+    assert bytes_a == bytes_b
+    exact_a = next(item for item in first.artifacts if item.kind == "exact_nurbs_3dm")
+    exact_b = next(item for item in second.artifacts if item.kind == "exact_nurbs_3dm")
+    mesh_a = next(item for item in first.artifacts if item.kind == "derived_mesh")
+    mesh_b = next(item for item in second.artifacts if item.kind == "derived_mesh")
+    assert exact_a.sha256 == exact_b.sha256
+    assert mesh_a.sha256 == mesh_b.sha256
+    assert first.content_sha256 == second.content_sha256

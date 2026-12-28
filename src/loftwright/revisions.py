@@ -17,7 +17,7 @@ import tempfile
 
 from loftwright.domain.revision import DesignRevision, revision_payload_sha256
 from loftwright.domain.serialize import canonical_json
-from loftwright.domain.validate import ID_RE
+from loftwright.domain.validate import ID_RE, require_relative_path
 
 
 class RevisionStoreError(Exception):
@@ -99,8 +99,34 @@ class RevisionStore:
             self._assert_contained(root, revision_file, "revision.json")
         return revision_dir, revision_file
 
-    def save(self, revision: DesignRevision) -> Path:
-        """Persist ``revision``. Refuse to overwrite an existing id."""
+    def _artifact_bytes(self, source: bytes | str | os.PathLike[str]) -> bytes:
+        if isinstance(source, (bytes, bytearray)):
+            return bytes(source)
+        path = Path(source)
+        if path.is_symlink():
+            raise RevisionIntegrityError(f"artifact source must not be a symlink: {path.name!r}.")
+        if not path.is_file():
+            raise RevisionIntegrityError(f"artifact source is not a file: {path}.")
+        return path.read_bytes()
+
+    def _stage_artifact(self, tmp_dir: Path, relative_path: str, source: bytes | str | os.PathLike[str]) -> None:
+        safe = require_relative_path("artifact path", relative_path)
+        destination = tmp_dir / safe
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.parent.is_symlink() or destination.is_symlink():
+            raise RevisionIntegrityError(f"artifact path must not use a symlink: {safe!r}.")
+        self._assert_contained(tmp_dir.resolve(), destination, "artifact")
+        payload = self._artifact_bytes(source)
+        destination.write_bytes(payload)
+        with destination.open("rb") as handle:
+            os.fsync(handle.fileno())
+
+    def save(
+        self,
+        revision: DesignRevision,
+        artifact_files: dict[str, bytes | str | os.PathLike[str]] | None = None,
+    ) -> Path:
+        """Persist ``revision`` and optional artifacts in one atomic rename."""
         if not isinstance(revision, DesignRevision):
             raise TypeError("save expects a DesignRevision.")
         root, revision_dir, revision_file = self._unresolved_paths(revision.revision_id)
@@ -118,6 +144,9 @@ class RevisionStore:
                 f"content_sha256 mismatch for {revision.revision_id!r}: "
                 f"expected {expected}, got {revision.content_sha256}."
             )
+        staged = dict(artifact_files or {})
+        for relative_path in staged:
+            require_relative_path("artifact path", relative_path)
 
         root.mkdir(parents=True, exist_ok=True)
         tmp_dir = Path(tempfile.mkdtemp(prefix=f".tmp-{revision.revision_id}-", dir=root))
@@ -130,6 +159,8 @@ class RevisionStore:
             tmp_file.write_text(payload, encoding="utf-8")
             with tmp_file.open("rb") as handle:
                 os.fsync(handle.fileno())
+            for relative_path, source in staged.items():
+                self._stage_artifact(tmp_dir, relative_path, source)
             dir_fd = os.open(tmp_dir, os.O_RDONLY)
             try:
                 os.fsync(dir_fd)

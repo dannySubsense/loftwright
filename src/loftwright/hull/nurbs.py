@@ -176,6 +176,32 @@ def nurbs_surface_from_grid(grid: np.ndarray) -> rhino.NurbsSurface:
     return surface
 
 
+def clamp_control_y(
+    surface: rhino.NurbsSurface,
+    *,
+    minimum: float | None = None,
+    maximum: float | None = None,
+) -> None:
+    """Clamp control-point Y so a B-spline cannot leave the half-space.
+
+    A non-rational B-spline lies in the convex hull of its control points,
+    so clamping every control Y is sufficient to keep dense samples on the
+    requested side of ``y = 0``.
+    """
+    for i in range(surface.Points.CountU):
+        for j in range(surface.Points.CountV):
+            ok, point = surface.Points.GetPoint(i, j)
+            if not ok:
+                raise RuntimeError(f"failed to read control point ({i}, {j})")
+            y = float(point.Y)
+            if minimum is not None and y < minimum:
+                y = minimum
+            if maximum is not None and y > maximum:
+                y = maximum
+            if y != float(point.Y):
+                surface.Points.SetPoint(i, j, rhino.Point3d(float(point.X), y, float(point.Z)))
+
+
 def evaluate_surface(surface: rhino.NurbsSurface, u: float, v: float) -> np.ndarray:
     domain_u = surface.Domain(0)
     domain_v = surface.Domain(1)

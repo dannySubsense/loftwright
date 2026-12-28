@@ -172,6 +172,28 @@ def _principal_submerged(
     return length, beam, draft, area_mid
 
 
+def _clip_segment_below(
+    a: np.ndarray, b: np.ndarray, waterline_z_m: float
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """Clip a section segment to ``z <= waterline_z_m``."""
+    a = np.asarray(a, dtype=np.float64).copy()
+    b = np.asarray(b, dtype=np.float64).copy()
+    a_in = a[2] <= waterline_z_m + 1e-12
+    b_in = b[2] <= waterline_z_m + 1e-12
+    if a_in and b_in:
+        return a, b
+    if not a_in and not b_in:
+        return None
+    if abs(b[2] - a[2]) <= 1e-15:
+        return None
+    t = (waterline_z_m - a[2]) / (b[2] - a[2])
+    hit = a + t * (b - a)
+    hit[2] = waterline_z_m
+    if a_in:
+        return a, hit
+    return hit, b
+
+
 def _section_area(mesh: TriangleMesh, x: float, waterline_z_m: float) -> float:
     """Area of the submerged hull section at station ``x``, closed by the waterplane."""
     triangles = mesh.vertices[mesh.faces]
@@ -181,22 +203,26 @@ def _section_area(mesh: TriangleMesh, x: float, waterline_z_m: float) -> float:
         for i in range(3):
             a, b = tri[i], tri[(i + 1) % 3]
             da, db = a[0] - x, b[0] - x
-            if da == 0.0:
-                hits.append(a)
+            if abs(da) <= 1e-12 and abs(db) <= 1e-12:
+                continue
+            if abs(da) <= 1e-12:
+                hits.append(a.copy())
+            elif abs(db) <= 1e-12:
+                hits.append(b.copy())
             elif da * db < 0.0:
                 hits.append(a + (b - a) * (da / (da - db)))
         unique: list[np.ndarray] = []
         for point in hits:
-            if point[2] <= waterline_z_m + 1e-9 and not any(
-                float(np.linalg.norm(point - other)) <= 1e-10 for other in unique
-            ):
-                unique.append(point)
-        if len(unique) == 2:
-            segments.append((unique[0], unique[1]))
+            if not any(float(np.linalg.norm(point - other)) <= 1e-10 for other in unique):
+                unique.append(np.asarray(point, dtype=np.float64))
+        if len(unique) < 2:
+            continue
+        clipped = _clip_segment_below(unique[0], unique[1], waterline_z_m)
+        if clipped is not None and float(np.linalg.norm(clipped[1] - clipped[0])) > 1e-12:
+            segments.append(clipped)
     if len(segments) < 2:
         return 0.0
     points = np.vstack([np.vstack(seg) for seg in segments])
-    # Close on the waterplane and compute polygon area in the YZ plane.
     waterline = points[np.abs(points[:, 2] - waterline_z_m) <= 1e-6]
     if len(waterline) >= 2:
         order = np.argsort(waterline[:, 1])
@@ -206,10 +232,9 @@ def _section_area(mesh: TriangleMesh, x: float, waterline_z_m: float) -> float:
         left, right = points[order[0]].copy(), points[order[-1]].copy()
         left[2] = waterline_z_m
         right[2] = waterline_z_m
-    hull_pts = points[points[:, 2] < waterline_z_m - 1e-9]
+    hull_pts = points[points[:, 2] <= waterline_z_m + 1e-9]
     if len(hull_pts) == 0:
         return 0.0
-    # Sort hull points around the section by angle about the section centroid.
     cloud = np.vstack([hull_pts, left, right])
     centre = cloud.mean(axis=0)
     angles = np.arctan2(cloud[:, 2] - centre[2], cloud[:, 1] - centre[1])
