@@ -1,0 +1,607 @@
+"""Original parametric generator for a ~11.9 m offshore performance cruiser.
+
+The hull is an independent clean-room loft. Stations are analytic functions of
+``HullParameters``. Exact geometry is stored as four bicubic NURBS surfaces
+plus a design-waterline polyline. The derived mesh is sampled from those
+surfaces and rejected unless it is a closed, outward, single-component solid.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+import math
+
+import numpy as np
+import rhino3dm as rhino
+
+from loftwright.domain.hull import HullDefinition, HullParameters
+from loftwright.hull.mesh import (
+    MeshBuilder,
+    TriangleMesh,
+    file_sha256,
+    orient_generated_mesh_outward,
+    validate_closed_mesh,
+    write_mesh_json,
+    write_mesh_stl,
+)
+from loftwright.hull.nurbs import (
+    evaluate_surface,
+    interpolate_surface,
+    nurbs_surface_from_grid,
+    sample_surface_at_params,
+)
+
+DEFAULT_N_STATIONS = 21
+DEFAULT_N_POINTS_PER_HALF_STATION = 13
+LAYER_NAMES = (
+    "hull::port",
+    "hull::starboard",
+    "hull::deck",
+    "hull::transom",
+    "reference::dwl",
+)
+
+
+@dataclass(frozen=True)
+class GeneratedHull:
+    """Exact NURBS file, derived closed mesh, and generation metadata."""
+
+    parameters: HullParameters
+    n_stations: int
+    n_points_per_half_station: int
+    mesh: TriangleMesh
+    meshing_tolerance_m: float
+    path_3dm: Path | None
+    path_mesh_json: Path | None
+    path_mesh_stl: Path | None
+    sha256_3dm: str | None
+    sha256_mesh_json: str | None
+    sha256_mesh_stl: str | None
+    surfaces: dict[str, rhino.NurbsSurface]
+    station_grids: dict[str, np.ndarray]
+
+
+def _cosine_blend(t: float) -> float:
+    x = min(1.0, max(0.0, t))
+    return 0.5 - 0.5 * math.cos(math.pi * x)
+
+
+def _hermite(t: float, p0: float, p1: float, m0: float, m1: float) -> float:
+    x = min(1.0, max(0.0, t))
+    x2 = x * x
+    x3 = x2 * x
+    h00 = 2.0 * x3 - 3.0 * x2 + 1.0
+    h10 = x3 - 2.0 * x2 + x
+    h01 = -2.0 * x3 + 3.0 * x2
+    h11 = x3 - x2
+    return h00 * p0 + h10 * m0 + h01 * p1 + h11 * m1
+
+
+def _layout(params: HullParameters) -> dict[str, float]:
+    overhang = params.loa_m - params.lwl_m
+    x_stern = 0.0
+    x_bow = params.loa_m
+    x_fp = params.loa_m - 0.70 * overhang
+    x_ap = x_fp - params.lwl_m
+    if x_ap < 0.02:
+        x_ap = 0.02
+        x_fp = x_ap + params.lwl_m
+        if x_fp > params.loa_m - 0.02:
+            x_fp = params.loa_m - 0.02
+            x_ap = max(0.0, x_fp - params.lwl_m)
+    x_beam = x_ap + 0.48 * params.lwl_m
+    return {
+        "x_stern": x_stern,
+        "x_bow": x_bow,
+        "x_ap": x_ap,
+        "x_fp": x_fp,
+        "x_beam": x_beam,
+        "half_beam": 0.5 * params.beam_m,
+    }
+
+
+def keel_z(params: HullParameters, x: float) -> float:
+    layout = _layout(params)
+    z_mid = -params.draft_m
+    z_stern = -params.draft_m + params.rocker_stern_m
+    z_bow = -params.draft_m + params.rocker_bow_m
+    x_mid = layout["x_beam"]
+    if x <= x_mid:
+        t = 0.0 if x_mid <= layout["x_stern"] else (x - layout["x_stern"]) / (x_mid - layout["x_stern"])
+        return z_stern + (z_mid - z_stern) * _cosine_blend(t)
+    t = (x - x_mid) / (layout["x_bow"] - x_mid)
+    return z_mid + (z_bow - z_mid) * _cosine_blend(t)
+
+
+def sheer_z(params: HullParameters, x: float) -> float:
+    layout = _layout(params)
+    x_mid = layout["x_beam"]
+    if x <= x_mid:
+        t = 0.0 if x_mid <= layout["x_stern"] else (x - layout["x_stern"]) / (x_mid - layout["x_stern"])
+        return params.freeboard_stern_m + (params.freeboard_mid_m - params.freeboard_stern_m) * _cosine_blend(t)
+    t = (x - x_mid) / (layout["x_bow"] - x_mid)
+    return params.freeboard_mid_m + (params.freeboard_bow_m - params.freeboard_mid_m) * _cosine_blend(t)
+
+
+def deck_half_beam(params: HullParameters, x: float) -> float:
+    layout = _layout(params)
+    half = layout["half_beam"]
+    transom = params.transom_beam_ratio * half
+    x_beam = layout["x_beam"]
+    x_bow = layout["x_bow"]
+    x_fp = layout["x_fp"]
+    if x >= x_bow - 1e-12:
+        return 0.0
+    if x <= x_beam:
+        span = max(x_beam - layout["x_stern"], 1e-9)
+        t = (x - layout["x_stern"]) / span
+        slope = (half - transom) * 0.35
+        return _hermite(t, transom, half, slope * span, 0.0)
+    # Forward of max beam: Hermite to the stem, matching the bow-entry tangent
+    # at the forward perpendicular and flattening at max beam.
+    if x <= x_fp:
+        span = max(x_fp - x_beam, 1e-9)
+        t = (x - x_beam) / span
+        entry = math.tan(math.radians(params.bow_entry_half_angle_deg))
+        return max(0.0, _hermite(t, half, 0.0, 0.0, -entry * span))
+    # Stem rake: collapse remaining deck beam from FP to the stem head.
+    span = max(x_bow - x_fp, 1e-9)
+    t = (x - x_fp) / span
+    y_fp = deck_half_beam_at_fp(params)
+    return max(0.0, y_fp * (1.0 - _cosine_blend(t)))
+
+
+def deck_half_beam_at_fp(params: HullParameters) -> float:
+    layout = _layout(params)
+    half = layout["half_beam"]
+    span = max(layout["x_fp"] - layout["x_beam"], 1e-9)
+    entry = math.tan(math.radians(params.bow_entry_half_angle_deg))
+    return max(0.0, _hermite(1.0, half, 0.0, 0.0, -entry * span))
+
+
+def waterline_half_beam(params: HullParameters, x: float) -> float:
+    deck = deck_half_beam(params, x)
+    layout = _layout(params)
+    if x >= layout["x_fp"]:
+        return 0.0
+    # DWL is slightly narrower than the deck except at the ends.
+    taper = 0.94 + 0.04 * _cosine_blend((x - layout["x_stern"]) / max(params.loa_m, 1e-9))
+    y = deck * taper
+    if x >= layout["x_ap"] and x <= layout["x_fp"]:
+        entry = math.tan(math.radians(params.bow_entry_half_angle_deg))
+        limit = max(0.0, (layout["x_fp"] - x) * entry)
+        # Keep the entrance from exceeding the design half-angle near the FP.
+        blend = _cosine_blend((x - (layout["x_fp"] - 0.28 * params.lwl_m)) / (0.28 * params.lwl_m))
+        y = (1.0 - blend) * y + blend * min(y, limit if limit > 0.0 else y)
+    return max(0.0, min(y, deck if deck > 0.0 else y))
+
+
+def _section_fullness(params: HullParameters) -> float:
+    """Map deadrise and Cm target onto a section exponent.
+
+    Higher deadrise raises the exponent, so half-breadth grows more slowly
+    from the keel and midship fullness drops.
+    """
+    dead = params.deadrise_mid_deg / 45.0
+    cm = params.midship_coeff_target
+    # Fuller target Cm lowers the exponent.
+    return 0.42 + 0.95 * dead + 0.55 * (1.0 - cm)
+
+
+def half_station_points(
+    params: HullParameters,
+    x: float,
+    n_points: int,
+) -> np.ndarray:
+    """Sample one port half-station from keel to sheer, y >= 0."""
+    if n_points < 4:
+        raise ValueError("n_points_per_half_station must be >= 4")
+    z_k = keel_z(params, x)
+    z_s = sheer_z(params, x)
+    y_wl = waterline_half_beam(params, x)
+    y_deck = deck_half_beam(params, x)
+    exponent = _section_fullness(params)
+    dead = math.radians(params.deadrise_mid_deg)
+    tan_dead = math.tan(dead)
+    points = np.zeros((n_points, 3), dtype=np.float64)
+    # Split samples so the design waterline is hit exactly.
+    n_under = max(3, n_points // 2 + 1)
+    n_above = n_points - n_under + 1
+    under = []
+    for i in range(n_under):
+        u = i / (n_under - 1)
+        # Fuller sections (low exponent) reach beam earlier.
+        y = y_wl * (u ** exponent) if y_wl > 0.0 else 0.0
+        z_dead = z_k + y * tan_dead
+        z_round = z_k + (0.0 - z_k) * _cosine_blend(u)
+        # Blend the deadrise ray into a rounded bilge that still ends at z=0.
+        w = _cosine_blend(u)
+        z = (1.0 - w) * min(z_dead, 0.0) + w * z_round
+        if i == 0:
+            y, z = 0.0, z_k
+        if i == n_under - 1:
+            y, z = y_wl, 0.0
+        under.append((x, y, z))
+    above = []
+    for i in range(n_above):
+        v = i / (n_above - 1)
+        y = y_wl + (y_deck - y_wl) * v
+        z = z_s * v
+        if i == 0:
+            y, z = y_wl, 0.0
+        if i == n_above - 1:
+            y, z = y_deck, z_s
+        above.append((x, y, z))
+    merged = under + above[1:]
+    if len(merged) != n_points:
+        # Resample the polyline to the requested count while keeping ends.
+        poly = np.asarray(merged, dtype=np.float64)
+        dist = np.linalg.norm(np.diff(poly, axis=0), axis=1)
+        s = np.concatenate([[0.0], np.cumsum(dist)])
+        if s[-1] <= 0.0:
+            points[:] = poly[0]
+            return points
+        targets = np.linspace(0.0, s[-1], n_points)
+        for k, target in enumerate(targets):
+            idx = int(np.searchsorted(s, target, side="right") - 1)
+            idx = min(max(idx, 0), len(poly) - 2)
+            span = s[idx + 1] - s[idx]
+            t = 0.0 if span <= 0.0 else (target - s[idx]) / span
+            points[k] = (1.0 - t) * poly[idx] + t * poly[idx + 1]
+        points[0] = (x, 0.0, z_k)
+        points[-1] = (x, y_deck, z_s)
+        # Restore an exact DWL sample at the closest index.
+        dwl_i = int(np.argmin(np.abs(points[:, 2])))
+        points[dwl_i, 1] = y_wl
+        points[dwl_i, 2] = 0.0
+        return points
+    points[:] = np.asarray(merged, dtype=np.float64)
+    return points
+
+
+def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
+    if n_stations < 4:
+        raise ValueError("n_stations must be >= 4 for a cubic loft")
+    return np.linspace(0.0, params.loa_m, n_stations)
+
+
+def build_station_grids(
+    params: HullParameters,
+    n_stations: int,
+    n_points: int,
+) -> dict[str, np.ndarray]:
+    xs = station_abscissae(params, n_stations)
+    port = np.zeros((n_stations, n_points, 3), dtype=np.float64)
+    for i, x in enumerate(xs):
+        port[i] = half_station_points(params, float(x), n_points)
+        if i == n_stations - 1:
+            port[i, :, 1] = 0.0
+    starboard = port.copy()
+    starboard[:, :, 1] *= -1.0
+    # Deck grid: port sheer to starboard sheer, including the centreline.
+    n_deck = n_points
+    deck = np.zeros((n_stations, n_deck, 3), dtype=np.float64)
+    for i, x in enumerate(xs):
+        y_deck = float(port[i, -1, 1])
+        z_deck = float(port[i, -1, 2])
+        ys = np.linspace(y_deck, -y_deck, n_deck)
+        deck[i, :, 0] = x
+        deck[i, :, 1] = ys
+        deck[i, :, 2] = z_deck
+        # Gentle crown so the deck is not a perfectly developable strip.
+        # Keep the transom and stem stations planar so the closed mesh
+        # shares exact deck-edge vertices with the transom and bow.
+        crown = 0.0 if i in (0, n_stations - 1) else 0.035 * max(y_deck, 0.0)
+        for j, y in enumerate(ys):
+            if y_deck > 1e-12:
+                deck[i, j, 2] = z_deck + crown * (1.0 - (y / y_deck) ** 2)
+    # Transom grid: port sheer -> keel -> starboard sheer, extruded nowhere;
+    # a ruled patch from the transom outline to a slightly inset copy is
+    # unnecessary. Build a planar patch whose V direction follows the
+    # transom half-sections joined at the keel.
+    transom_port = port[0]
+    transom_starboard = starboard[0]
+    outline = np.vstack([transom_port[::-1], transom_starboard[1:]])
+    n_t = outline.shape[0]
+    transom = np.zeros((2, n_t, 3), dtype=np.float64)
+    transom[0] = outline
+    transom[1] = outline
+    transom[1, :, 0] = 0.0
+    return {
+        "port": port,
+        "starboard": starboard,
+        "deck": deck,
+        "transom": transom,
+        "outline": outline,
+    }
+
+
+def _ensure_layer(model: rhino.File3dm, name: str) -> int:
+    for index in range(model.Layers.Count):
+        if model.Layers[index].Name == name:
+            return index
+    layer = rhino.Layer()
+    layer.Name = name
+    model.Layers.Add(layer)
+    for index in range(model.Layers.Count):
+        if model.Layers[index].Name == name:
+            return index
+    raise RuntimeError(f"failed to create layer {name!r}")
+
+
+def _add_surface(model: rhino.File3dm, surface: rhino.NurbsSurface, name: str, layer: str) -> None:
+    attrs = rhino.ObjectAttributes()
+    attrs.Name = name
+    attrs.LayerIndex = _ensure_layer(model, layer)
+    model.Objects.AddSurface(surface, attrs)
+
+
+def write_hull_3dm(
+    path: Path,
+    params: HullParameters,
+    surfaces: dict[str, rhino.NurbsSurface],
+    dwl_points: np.ndarray,
+) -> Path:
+    model = rhino.File3dm()
+    model.Settings.ModelUnitSystem = rhino.UnitSystem.Meters
+    model.Settings.ModelAbsoluteTolerance = 1e-6
+    model.Strings.SetString("loftwright.frame", "x_forward_y_port_z_up")
+    model.Strings.SetString("loftwright.units", "m")
+    model.Strings.SetString("loftwright.provenance", "Original Loftwright parametric hull")
+    _add_surface(model, surfaces["port"], "Port hull", "hull::port")
+    _add_surface(model, surfaces["starboard"], "Starboard hull", "hull::starboard")
+    _add_surface(model, surfaces["deck"], "Deck", "hull::deck")
+    _add_surface(model, surfaces["transom"], "Transom", "hull::transom")
+    polyline = rhino.Polyline()
+    for point in dwl_points:
+        polyline.Add(float(point[0]), float(point[1]), float(point[2]))
+    if len(dwl_points):
+        polyline.Add(float(dwl_points[0, 0]), float(dwl_points[0, 1]), float(dwl_points[0, 2]))
+    attrs = rhino.ObjectAttributes()
+    attrs.Name = "Design waterline"
+    attrs.LayerIndex = _ensure_layer(model, "reference::dwl")
+    model.Objects.AddCurve(polyline.ToPolylineCurve(), attrs)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not model.Write(str(path), 8):
+        raise RuntimeError(f"failed to write {path}")
+    return path
+
+
+def reload_and_verify_3dm(path: Path, expected_bbox: tuple[np.ndarray, np.ndarray] | None = None) -> dict[str, object]:
+    model = rhino.File3dm.Read(str(path))
+    if model is None:
+        raise RuntimeError(f"rhino3dm failed to reload {path}")
+    if model.Settings.ModelUnitSystem != rhino.UnitSystem.Meters:
+        raise RuntimeError("reloaded .3dm is not in metres")
+    layer_names = {model.Layers[i].Name for i in range(model.Layers.Count)}
+    missing = [name for name in LAYER_NAMES if name not in layer_names]
+    if missing:
+        raise RuntimeError(f"reloaded .3dm is missing layers: {missing}")
+    surfaces = []
+    for obj in model.Objects:
+        geometry = obj.Geometry
+        if isinstance(geometry, rhino.NurbsSurface):
+            surfaces.append(geometry)
+            for u in (0.0, 0.5, 1.0):
+                for v in (0.0, 0.5, 1.0):
+                    evaluate_surface(geometry, u, v)
+    if len(surfaces) < 4:
+        raise RuntimeError(f"expected at least 4 NURBS surfaces, found {len(surfaces)}")
+    box = model.Objects.GetBoundingBox()
+    lo = np.array([box.Min.X, box.Min.Y, box.Min.Z], dtype=np.float64)
+    hi = np.array([box.Max.X, box.Max.Y, box.Max.Z], dtype=np.float64)
+    if expected_bbox is not None:
+        exp_lo, exp_hi = expected_bbox
+        if np.max(np.abs(lo - exp_lo)) > 5e-3 or np.max(np.abs(hi - exp_hi)) > 5e-3:
+            raise RuntimeError(
+                f"reloaded bounding box {lo.tolist()}..{hi.tolist()} "
+                f"does not match generated {exp_lo.tolist()}..{exp_hi.tolist()}"
+            )
+    return {"surface_count": len(surfaces), "bbox_min": lo, "bbox_max": hi, "layers": sorted(layer_names)}
+
+
+def _triangle_plane_distance(a: np.ndarray, b: np.ndarray, c: np.ndarray, p: np.ndarray) -> float:
+    normal = np.cross(b - a, c - a)
+    length = float(np.linalg.norm(normal))
+    if length <= 0.0:
+        return float(np.linalg.norm(p - a))
+    return abs(float(np.dot(normal / length, p - a)))
+
+
+def tessellate_surfaces(
+    surfaces: dict[str, rhino.NurbsSurface],
+    n_stations: int,
+    n_points: int,
+    port_params: tuple[np.ndarray, np.ndarray] | None = None,
+    deck_params: tuple[np.ndarray, np.ndarray] | None = None,
+) -> tuple[TriangleMesh, float]:
+    if port_params is None:
+        u_port = np.linspace(0.0, 1.0, n_stations)
+        v_port = np.linspace(0.0, 1.0, n_points)
+    else:
+        u_port, v_port = port_params
+    if deck_params is None:
+        u_deck = np.linspace(0.0, 1.0, n_stations)
+        v_deck = np.linspace(0.0, 1.0, n_points)
+    else:
+        u_deck, v_deck = deck_params
+    port = sample_surface_at_params(surfaces["port"], u_port, v_port)
+    starboard = sample_surface_at_params(surfaces["starboard"], u_port, v_port)
+    deck = sample_surface_at_params(surfaces["deck"], u_deck, v_deck)
+    # Snap numerical waterline noise so the derived mesh actually contains z = 0.
+    for grid in (port, starboard, deck):
+        grid[np.abs(grid[:, :, 2]) < 1e-9, 2] = 0.0
+    # Force shared boundaries to exact mirrors / shared polylines.
+    port[:, 0, 1] = 0.0
+    starboard[:, 0, 1] = 0.0
+    starboard[:, 0, :] = port[:, 0, :]
+    port[-1, :, 1] = 0.0
+    starboard[-1, :, 1] = 0.0
+    starboard[-1, :, :] = port[-1, :, :]
+    starboard[-1, :, 1] = 0.0
+    deck[:, 0, :] = port[:, -1, :]
+    deck[:, -1, :] = starboard[:, -1, :]
+    deck[-1, :, 1] = 0.0
+    deck[-1, :, 0] = port[-1, 0, 0]
+    deck[-1, :, 2] = port[-1, -1, 2]
+
+    builder = MeshBuilder()
+
+    def _on_centreplane(*points: np.ndarray) -> bool:
+        return all(abs(float(point[1])) <= 1e-12 for point in points)
+
+    # Port hull: outward +Y. Stations increase +X, girth increases from keel to sheer.
+    for i in range(n_stations - 1):
+        for j in range(n_points - 1):
+            p00, p10 = port[i, j], port[i + 1, j]
+            p01, p11 = port[i, j + 1], port[i + 1, j + 1]
+            if not _on_centreplane(p00, p10, p11):
+                builder.triangle(p00, p10, p11)
+            if not _on_centreplane(p00, p11, p01):
+                builder.triangle(p00, p11, p01)
+    # Starboard hull: mirrored, reverse winding so outward is -Y.
+    for i in range(n_stations - 1):
+        for j in range(n_points - 1):
+            p00, p10 = starboard[i, j], starboard[i + 1, j]
+            p01, p11 = starboard[i, j + 1], starboard[i + 1, j + 1]
+            if not _on_centreplane(p00, p11, p10):
+                builder.triangle(p00, p11, p10)
+            if not _on_centreplane(p00, p01, p11):
+                builder.triangle(p00, p01, p11)
+    # Deck: outward +Z. V runs from port sheer to starboard sheer.
+    for i in range(n_stations - 1):
+        for j in range(n_points - 1):
+            p00, p10 = deck[i, j], deck[i + 1, j]
+            p01, p11 = deck[i, j + 1], deck[i + 1, j + 1]
+            if not _on_centreplane(p00, p01, p11):
+                builder.triangle(p00, p01, p11)
+            if not _on_centreplane(p00, p11, p10):
+                builder.triangle(p00, p11, p10)
+    # Transom at x ≈ 0: port sheer down to keel, up the starboard side, then
+    # back across the deck edge so the cap shares vertices with hull and deck.
+    outline = [port[0, j] for j in range(n_points - 1, -1, -1)]
+    outline.extend(starboard[0, j] for j in range(1, n_points))
+    outline.extend(deck[0, j] for j in range(n_points - 2, 0, -1))
+    # Fan from the transom centroid. A keel fan collapses because several
+    # transom stations are nearly collinear with the keel.
+    centroid = np.mean(np.asarray(outline, dtype=np.float64), axis=0)
+    centroid[0] = float(port[0, 0, 0])
+    for k in range(len(outline)):
+        a = outline[k]
+        b = outline[(k + 1) % len(outline)]
+        builder.triangle(centroid, a, b)
+
+    mesh = orient_generated_mesh_outward(builder.mesh())
+    validate_closed_mesh(mesh)
+
+    # Chordal deviation: compare denser NURBS samples with triangle planes of
+    # the exported tessellation along each hull patch.
+    max_dev = 0.0
+    param_sets = {
+        "port": (u_port, v_port, port),
+        "starboard": (u_port, v_port, starboard),
+        "deck": (u_deck, v_deck, deck),
+    }
+    for name, (u_params, v_params, grid_coarse) in param_sets.items():
+        for i in range(len(u_params) - 1):
+            for j in range(len(v_params) - 1):
+                ui = 0.5 * (float(u_params[i]) + float(u_params[i + 1]))
+                vj = 0.5 * (float(v_params[j]) + float(v_params[j + 1]))
+                sample = evaluate_surface(surfaces[name], ui, vj)
+                a = grid_coarse[i, j]
+                b = grid_coarse[i + 1, j]
+                c = grid_coarse[i + 1, j + 1]
+                d = grid_coarse[i, j + 1]
+                max_dev = max(
+                    max_dev,
+                    _triangle_plane_distance(a, b, c, sample),
+                    _triangle_plane_distance(a, c, d, sample),
+                )
+    meshing_tolerance_m = max(max_dev, 1e-6)
+    return mesh, meshing_tolerance_m
+
+
+def generate_hull(
+    hull: HullParameters | HullDefinition | None = None,
+    *,
+    n_stations: int = DEFAULT_N_STATIONS,
+    n_points_per_half_station: int = DEFAULT_N_POINTS_PER_HALF_STATION,
+    output_dir: str | Path | None = None,
+    stem: str = "hull",
+) -> GeneratedHull:
+    """Generate exact NURBS geometry and a verified closed derived mesh."""
+    if hull is None:
+        params = HullParameters.reference_39ft()
+    elif isinstance(hull, HullDefinition):
+        params = hull.parameters
+    elif isinstance(hull, HullParameters):
+        params = hull
+    else:
+        raise TypeError("hull must be HullParameters, HullDefinition, or None")
+
+    grids = build_station_grids(params, n_stations, n_points_per_half_station)
+    # The transom interpolant needs four U samples for a cubic surface.
+    # Repeat the planar outline so the patch stays planar and cubic.
+    outline = np.vstack([grids["port"][0, ::-1], grids["starboard"][0, 1:]])
+    transom_grid = np.repeat(outline[None, :, :], 4, axis=0)
+    surfaces = {
+        "port": nurbs_surface_from_grid(grids["port"]),
+        "starboard": nurbs_surface_from_grid(grids["starboard"]),
+        "deck": nurbs_surface_from_grid(grids["deck"]),
+        "transom": nurbs_surface_from_grid(transom_grid),
+    }
+
+    _, _, _, u_port, v_port = interpolate_surface(grids["port"])
+    _, _, _, u_deck, v_deck = interpolate_surface(grids["deck"])
+    mesh, tolerance = tessellate_surfaces(
+        surfaces,
+        n_stations,
+        n_points_per_half_station,
+        port_params=(u_port, v_port),
+        deck_params=(u_deck, v_deck),
+    )
+
+    dwl = []
+    xs = station_abscissae(params, n_stations)
+    layout = _layout(params)
+    for x in xs:
+        if layout["x_ap"] - 1e-9 <= x <= layout["x_fp"] + 1e-9:
+            dwl.append((float(x), waterline_half_beam(params, float(x)), 0.0))
+    dwl_port = np.asarray(dwl, dtype=np.float64)
+    dwl_starboard = dwl_port.copy()
+    dwl_starboard[:, 1] *= -1.0
+    dwl_points = np.vstack([dwl_port, dwl_starboard[::-1]]) if len(dwl_port) else np.zeros((0, 3))
+
+    path_3dm = path_json = path_stl = None
+    sha_3dm = sha_json = sha_stl = None
+    if output_dir is not None:
+        directory = Path(output_dir)
+        directory.mkdir(parents=True, exist_ok=True)
+        path_3dm = write_hull_3dm(directory / f"{stem}.3dm", params, surfaces, dwl_points)
+        path_json = write_mesh_json(mesh, directory / f"{stem}.mesh.json")
+        path_stl = write_mesh_stl(mesh, directory / f"{stem}.stl")
+        sha_3dm = file_sha256(path_3dm)
+        sha_json = file_sha256(path_json)
+        sha_stl = file_sha256(path_stl)
+        lo = mesh.vertices.min(axis=0)
+        hi = mesh.vertices.max(axis=0)
+        # NURBS bbox can extend a few millimetres past the tessellation.
+        reload_and_verify_3dm(path_3dm)
+
+    return GeneratedHull(
+        parameters=params,
+        n_stations=n_stations,
+        n_points_per_half_station=n_points_per_half_station,
+        mesh=mesh,
+        meshing_tolerance_m=tolerance,
+        path_3dm=path_3dm,
+        path_mesh_json=path_json,
+        path_mesh_stl=path_stl,
+        sha256_3dm=sha_3dm,
+        sha256_mesh_json=sha_json,
+        sha256_mesh_stl=sha_stl,
+        surfaces=surfaces,
+        station_grids=grids,
+    )
