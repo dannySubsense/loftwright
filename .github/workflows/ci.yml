@@ -24,3 +24,37 @@ jobs:
         run: PYTHONPATH=benchmarks pytest benchmarks/tests
       - name: Phase 0 adapter tests
         run: pytest spikes/shipshape-adapter/tests
+
+  rhino-dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            7.0.x
+            8.0.x
+      - name: Install loftwright
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Build Loftwright.Core and Loftwright.Rhino
+        run: dotnet build src/rhino/Loftwright.sln --configuration Release
+      - name: Core unit tests
+        env:
+          LOFTWRIGHT_PYTHON: python
+          LOFTWRIGHT_ROOT: ${{ github.workspace }}
+        run: dotnet test src/rhino/Loftwright.Core.Tests --configuration Release --no-build
+      - name: Cross-language Rabl menu contract
+        run: |
+          python -m loftwright export-rabl-menu > /tmp/rabl_menu.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          live = json.loads(Path("/tmp/rabl_menu.json").read_text())
+          fixture = json.loads(Path("src/rhino/Loftwright.Core.Tests/Fixtures/rabl_menu.json").read_text())
+          assert live == fixture, (live, fixture)
+          PY

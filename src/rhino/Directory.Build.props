@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <Company>Loftwright</Company>
+    <Product>Loftwright</Product>
+    <Copyright>Copyright (c) Loftwright contributors</Copyright>
+    <Authors>Danny Clarke</Authors>
+  </PropertyGroup>
+</Project>
