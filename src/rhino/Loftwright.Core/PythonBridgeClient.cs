@@ -114,7 +114,7 @@ public sealed class PythonBridgeClient
         var result = RunPython(arguments);
         if (result.ExitCode != 0)
         {
-            var message = TryReadError(result.Stderr) ?? TryReadError(result.Stdout) ?? result.Stderr;
+            var message = TryReadError(result.Stderr.Trim()) ?? TryReadError(result.Stdout.Trim()) ?? result.Stderr.Trim();
             if (string.IsNullOrWhiteSpace(message))
             {
                 message = $"Python bridge exited with code {result.ExitCode}.";
@@ -130,7 +130,7 @@ public sealed class PythonBridgeClient
 
         try
         {
-            using var parsed = JsonDocument.Parse(result.Stdout);
+            using var parsed = JsonDocument.Parse(result.Stdout.Trim());
         }
         catch (JsonException ex)
         {
@@ -141,7 +141,7 @@ public sealed class PythonBridgeClient
                 result.Stderr);
         }
 
-        return result.Stdout;
+        return result.Stdout.Trim();
     }
 
     public PythonProcessResult RunPython(IReadOnlyList<string> pythonArguments)
@@ -153,55 +153,6 @@ public sealed class PythonBridgeClient
         var bufferLock = new object();
         var stdoutOverflow = false;
         var stderrOverflow = false;
-
-        process.OutputDataReceived += (_, eventArgs) =>
-        {
-            if (eventArgs.Data is null)
-            {
-                return;
-            }
-
-            lock (bufferLock)
-            {
-                if (stdoutOverflow)
-                {
-                    return;
-                }
-
-                if (stdout.Length + eventArgs.Data.Length + Environment.NewLine.Length > MaxStdoutChars)
-                {
-                    stdoutOverflow = true;
-                    TryKill(process);
-                    return;
-                }
-
-                stdout.AppendLine(eventArgs.Data);
-            }
-        };
-        process.ErrorDataReceived += (_, eventArgs) =>
-        {
-            if (eventArgs.Data is null)
-            {
-                return;
-            }
-
-            lock (bufferLock)
-            {
-                if (stderrOverflow)
-                {
-                    return;
-                }
-
-                if (stderr.Length + eventArgs.Data.Length + Environment.NewLine.Length > MaxStderrChars)
-                {
-                    stderrOverflow = true;
-                    TryKill(process);
-                    return;
-                }
-
-                stderr.AppendLine(eventArgs.Data);
-            }
-        };
 
         try
         {
@@ -215,15 +166,14 @@ public sealed class PythonBridgeClient
             throw new PythonBridgeException($"failed to start '{PythonExecutable}': {ex.Message}", -1, "", "");
         }
 
-        process.BeginOutputReadLine();
-        process.BeginErrorReadLine();
+        var stdoutTask = Task.Run(() => ReadCapped(process, process.StandardOutput, stdout, MaxStdoutChars, bufferLock, overflow => stdoutOverflow = overflow || stdoutOverflow));
+        var stderrTask = Task.Run(() => ReadCapped(process, process.StandardError, stderr, MaxStderrChars, bufferLock, overflow => stderrOverflow = overflow || stderrOverflow));
         var timeoutMs = (int)Math.Clamp(Timeout.TotalMilliseconds, 1, int.MaxValue);
         if (!process.WaitForExit(timeoutMs))
         {
             TryKill(process);
             process.WaitForExit(5000);
-            TryCancelReads(process);
-            process.WaitForExit(5000);
+            WaitForReaders(stdoutTask, stderrTask);
             throw new PythonBridgeException(
                 $"Python bridge timed out after {Timeout.TotalSeconds:0} s.",
                 -1,
@@ -232,7 +182,7 @@ public sealed class PythonBridgeClient
         }
 
         process.WaitForExit();
-        TryCancelReads(process);
+        WaitForReaders(stdoutTask, stderrTask);
 
         bool overflowOut;
         bool overflowErr;
@@ -242,8 +192,8 @@ public sealed class PythonBridgeClient
         {
             overflowOut = stdoutOverflow;
             overflowErr = stderrOverflow;
-            outText = stdout.ToString().Trim();
-            errText = stderr.ToString().Trim();
+            outText = stdout.ToString();
+            errText = stderr.ToString();
         }
 
         if (overflowOut || overflowErr)
@@ -258,6 +208,63 @@ public sealed class PythonBridgeClient
         }
 
         return new PythonProcessResult(process.ExitCode, outText, errText);
+    }
+
+    private static void ReadCapped(
+        Process process,
+        StreamReader reader,
+        StringBuilder destination,
+        int cap,
+        object bufferLock,
+        Action<bool> markOverflow)
+    {
+        var buffer = new char[4096];
+        while (true)
+        {
+            int read;
+            try
+            {
+                read = reader.Read(buffer, 0, buffer.Length);
+            }
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+            {
+                return;
+            }
+
+            if (read <= 0)
+            {
+                return;
+            }
+
+            lock (bufferLock)
+            {
+                var remaining = cap - destination.Length;
+                if (read > remaining)
+                {
+                    if (remaining > 0)
+                    {
+                        destination.Append(buffer, 0, remaining);
+                    }
+
+                    markOverflow(true);
+                    TryKill(process);
+                    return;
+                }
+
+                destination.Append(buffer, 0, read);
+            }
+        }
+    }
+
+    private static void WaitForReaders(Task stdoutTask, Task stderrTask)
+    {
+        try
+        {
+            Task.WhenAll(stdoutTask, stderrTask).Wait(TimeSpan.FromSeconds(5));
+        }
+        catch (AggregateException)
+        {
+        }
     }
 
     internal ProcessStartInfo CreateStartInfo(IReadOnlyList<string> pythonArguments)
@@ -328,25 +335,6 @@ public sealed class PythonBridgeClient
         {
         }
         catch (NotSupportedException)
-        {
-        }
-    }
-
-    private static void TryCancelReads(Process process)
-    {
-        try
-        {
-            process.CancelOutputRead();
-        }
-        catch (InvalidOperationException)
-        {
-        }
-
-        try
-        {
-            process.CancelErrorRead();
-        }
-        catch (InvalidOperationException)
         {
         }
     }

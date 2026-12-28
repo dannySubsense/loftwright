@@ -88,6 +88,54 @@ public class PythonBridgeClientTests
     }
 
     [Fact]
+    public void Kills_child_when_newline_free_stdout_exceeds_cap()
+    {
+        var client = new PythonBridgeClient(
+            FixturePaths.PythonExecutable,
+            TimeSpan.FromSeconds(15),
+            FixturePaths.RepoRoot,
+            maxStdoutChars: 1024,
+            maxStderrChars: 1024);
+        var started = DateTime.UtcNow;
+        var ex = Assert.Throws<PythonBridgeException>(
+            () => client.RunPython(new[]
+            {
+                "-c",
+                "import sys,time; sys.stdout.write('A' * 10485760); sys.stdout.flush(); time.sleep(30)",
+            }));
+        var elapsed = DateTime.UtcNow - started;
+        Assert.Contains("stdout exceeded", ex.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("1024", ex.Message);
+        Assert.True(ex.Stdout.Length <= 1024);
+        Assert.DoesNotContain("\n", ex.Stdout);
+        Assert.True(elapsed < TimeSpan.FromSeconds(10), $"cap kill took {elapsed.TotalSeconds:0.00}s");
+    }
+
+    [Fact]
+    public void Kills_child_when_newline_free_stderr_exceeds_cap()
+    {
+        var client = new PythonBridgeClient(
+            FixturePaths.PythonExecutable,
+            TimeSpan.FromSeconds(15),
+            FixturePaths.RepoRoot,
+            maxStdoutChars: 1024,
+            maxStderrChars: 1024);
+        var started = DateTime.UtcNow;
+        var ex = Assert.Throws<PythonBridgeException>(
+            () => client.RunPython(new[]
+            {
+                "-c",
+                "import sys,time; sys.stderr.write('E' * 10485760); sys.stderr.flush(); time.sleep(30)",
+            }));
+        var elapsed = DateTime.UtcNow - started;
+        Assert.Contains("stderr exceeded", ex.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("1024", ex.Message);
+        Assert.True(ex.Stderr.Length <= 1024);
+        Assert.DoesNotContain("\n", ex.Stderr);
+        Assert.True(elapsed < TimeSpan.FromSeconds(10), $"cap kill took {elapsed.TotalSeconds:0.00}s");
+    }
+
+    [Fact]
     public void Timeout_cleanup_returns_bounded_output_without_racing()
     {
         var client = new PythonBridgeClient(
