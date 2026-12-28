@@ -2,12 +2,13 @@
 
 Loftwright is independent ship hull development software for Rhino 3D.
 
-This repository currently holds the Phase 0 foundation and the Phase 1 Unit 1 package scaffold. The Rhino workbench is not in this tree yet.
+This repository currently holds the Phase 0 foundation, the Phase 1 domain contracts, and the Phase 1 Unit 2 parametric hull generator. The Rhino workbench is not in this tree yet.
 
 ## Layout
 
-- `src/loftwright/` is the installable package. `domain/` holds the canonical SI contracts; `revisions.py` stores immutable named design revisions.
-- `tests/` holds Phase 1 unit tests for those contracts and the revision store.
+- `src/loftwright/` is the installable package. `domain/` holds the canonical SI contracts; `revisions.py` stores immutable named design revisions; `hull/` generates the original 39 ft NURBS hull and derived mesh; `hydrostatics/` computes closed-mesh hydrostatics; `pipeline.py` writes a verified revision.
+- `tests/` holds Phase 1 unit tests for the contracts, revision store, hull generator, and B08 parameter variations.
+- `scripts/render_hull_preview.py` writes the default 39 ft lines plan and 3D preview PNGs.
 - `manifest/` pins the upstream repositories inspected in Phase 0. It also records the file-level license review and the subsystem and test map.
 - `benchmarks/` holds 65 original B01 to B05 hydrostatics fixtures, the analytic reference solver, runners, tests, and recorded results.
 - `spikes/shipshape-adapter/` holds ADR-001, a clean-room canonical geometry IR, a `rhino3dm` adapter, original `.3dm` fixtures, and adapter tests.
@@ -36,7 +37,7 @@ Create a virtual environment at the repository root, then install the test depen
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-.venv/bin/pip install numpy pydantic jsonschema trimesh rhino3dm==9.2.0
+.venv/bin/pip install pydantic jsonschema trimesh
 ```
 
 Run the Phase 1 unit tests from the repository root.

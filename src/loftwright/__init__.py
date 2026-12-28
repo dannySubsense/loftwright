@@ -26,6 +26,9 @@ from loftwright.domain import (
     Units,
     Waterplane,
 )
+from loftwright.hull.generator import generate_hull
+from loftwright.hydrostatics.solver import compute_hydrostatics
+from loftwright.pipeline import build_hull_revision
 from loftwright.revisions import (
     RevisionExistsError,
     RevisionIntegrityError,
@@ -56,6 +59,9 @@ __all__ = [
     "Units",
     "UnsafeRevisionIdError",
     "Waterplane",
+    "build_hull_revision",
+    "compute_hydrostatics",
+    "generate_hull",
 ]
 
 __version__ = "0.1.0"

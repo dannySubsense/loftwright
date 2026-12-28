@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
+from typing import Mapping
+
+from loftwright.domain.serialize import from_plain, to_plain
 
 from loftwright.domain.conventions import CANONICAL_FRAME, CoordinateFrame
 from loftwright.domain.license import ORIGINAL_APACHE, SourceLicense
@@ -39,7 +42,17 @@ class HullParameters(CanonicalRecord):
         - ``0 < transom_beam_ratio <= 1``
         - ``0 < bow_entry_half_angle_deg < 45``
         - rocker offsets are >= 0 and strictly less than ``draft_m``
+        - when set, ``canoe_body_draft_m`` is > 0 and <= ``draft_m``
         - form-coefficient targets lie in (0, 1)
+
+    ``draft_m`` is the total vessel draft, including a future fin-keel
+    appendage. ``canoe_body_draft_m`` is the immersed canoe-body depth
+    used by the hull generator. Direct construction defaults it to
+    ``0.62`` m. A ``None`` value means the field was absent from a
+    legacy ``loftwright.revision.v1`` payload; serializers omit it so
+    those revisions keep their original ``content_sha256``. Hull
+    generation refuses a ``None`` canoe-body draft rather than
+    substituting ``draft_m``.
     """
 
     loa_m: float = 11.90
@@ -56,6 +69,7 @@ class HullParameters(CanonicalRecord):
     rocker_stern_m: float = 0.07
     prismatic_target: float = 0.56
     midship_coeff_target: float = 0.67
+    canoe_body_draft_m: float | None = 0.62
 
     def __post_init__(self) -> None:
         loa = require_positive("loa_m", self.loa_m)
@@ -76,6 +90,11 @@ class HullParameters(CanonicalRecord):
         rocker_stern = require_non_negative("rocker_stern_m", self.rocker_stern_m)
         cp = require_open_unit("prismatic_target", self.prismatic_target)
         cm = require_open_unit("midship_coeff_target", self.midship_coeff_target)
+        canoe: float | None
+        if self.canoe_body_draft_m is None:
+            canoe = None
+        else:
+            canoe = require_positive("canoe_body_draft_m", self.canoe_body_draft_m)
 
         if lwl > loa:
             raise ValueError(f"lwl_m ({lwl}) must be <= loa_m ({loa}).")
@@ -83,6 +102,10 @@ class HullParameters(CanonicalRecord):
             raise ValueError(f"beam_m ({beam}) must be < loa_m ({loa}).")
         if draft >= loa:
             raise ValueError(f"draft_m ({draft}) must be < loa_m ({loa}).")
+        if canoe is not None and canoe > draft:
+            raise ValueError(
+                f"canoe_body_draft_m ({canoe}) must be <= draft_m ({draft})."
+            )
         if rocker_bow >= draft:
             raise ValueError(f"rocker_bow_m ({rocker_bow}) must be < draft_m ({draft}).")
         if rocker_stern >= draft:
@@ -102,11 +125,44 @@ class HullParameters(CanonicalRecord):
         object.__setattr__(self, "rocker_stern_m", rocker_stern)
         object.__setattr__(self, "prismatic_target", cp)
         object.__setattr__(self, "midship_coeff_target", cm)
+        object.__setattr__(self, "canoe_body_draft_m", canoe)
+
+    def to_dict(self) -> dict[str, object]:
+        payload = {item.name: to_plain(getattr(self, item.name)) for item in fields(self)}
+        if self.canoe_body_draft_m is None:
+            payload.pop("canoe_body_draft_m", None)
+        return payload
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, object]) -> "HullParameters":
+        """Deserialize parameters, keeping a missing legacy canoe draft as ``None``."""
+        if not isinstance(data, Mapping):
+            raise ValueError("HullParameters expects an object.")
+        payload = dict(data)
+        if "canoe_body_draft_m" not in payload:
+            payload["canoe_body_draft_m"] = None
+        restored = from_plain(cls, payload)
+        if not isinstance(restored, cls):
+            raise TypeError("HullParameters.from_dict did not return HullParameters.")
+        return restored
 
     @classmethod
     def reference_39ft(cls) -> "HullParameters":
         """Return the default ~11.9 m / 39 ft offshore cruiser parameters."""
-        return cls()
+        return cls(canoe_body_draft_m=0.62)
+
+
+CANOE_BODY_DRAFT_REQUIRED = (
+    "canoe_body_draft_m must be set explicitly before hull generation; "
+    "draft_m includes the keel appendage"
+)
+
+
+def effective_canoe_body_draft_m(params: HullParameters) -> float:
+    """Return the immersed canoe-body draft used by the hull generator."""
+    if params.canoe_body_draft_m is None:
+        raise ValueError(CANOE_BODY_DRAFT_REQUIRED)
+    return params.canoe_body_draft_m
 
 
 # Module-level alias for the same original reference hull.

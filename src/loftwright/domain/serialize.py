@@ -33,6 +33,12 @@ def to_plain(value: Any) -> Any:
     if isinstance(value, Enum):
         return to_plain(value.value)
     if is_dataclass(value) and not isinstance(value, type):
+        custom = getattr(type(value), "to_dict", None)
+        if custom is not None and custom is not CanonicalRecord.to_dict:
+            payload = value.to_dict()
+            if not isinstance(payload, dict):
+                raise TypeError(f"{type(value).__name__}.to_dict() did not return an object.")
+            return payload
         return {field.name: to_plain(getattr(value, field.name)) for field in fields(value)}
     if isinstance(value, Mapping):
         return {str(key): to_plain(item) for key, item in value.items()}
@@ -112,6 +118,9 @@ def _coerce(annotation: Any, value: Any, name: str) -> Any:
     if isinstance(annotation, type) and is_dataclass(annotation):
         if not isinstance(value, Mapping):
             raise ValueError(f"{name} must be an object for {annotation.__name__}.")
+        loader = getattr(annotation, "from_dict", None)
+        if callable(loader) and loader is not CanonicalRecord.from_dict:
+            return loader(value)
         return from_plain(annotation, value)
 
     if annotation is float:

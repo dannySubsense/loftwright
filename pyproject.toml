@@ -19,11 +19,15 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Typing :: Typed",
 ]
-dependencies = []
+dependencies = [
+    "numpy>=1.26",
+    "rhino3dm==9.2.0",
+]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8",
+    "matplotlib>=3.8",
 ]
 
 [project.urls]
