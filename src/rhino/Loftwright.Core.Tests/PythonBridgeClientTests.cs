@@ -1,0 +1,90 @@
+using Loftwright.Core;
+using Loftwright.Core.Contracts;
+
+namespace Loftwright.Core.Tests;
+
+public class PythonBridgeClientTests
+{
+    private static PythonBridgeClient Client() =>
+        new(FixturePaths.PythonExecutable, TimeSpan.FromSeconds(120), FixturePaths.RepoRoot);
+
+    [Fact]
+    public void Export_rabl_menu_round_trips()
+    {
+        var items = Client().ExportRablMenu();
+        Assert.Equal(7, items.Count);
+        Assert.Equal("rabl.diagonals_plan", items[0].ActionId);
+    }
+
+    [Fact]
+    public void Inspect_propose_accept_and_rabl_lines_against_python_store()
+    {
+        var store = Path.Combine(Path.GetTempPath(), "loftwright-bridge-" + Guid.NewGuid().ToString("N"));
+        CopyDirectory(FixturePaths.SampleStore, store);
+        try
+        {
+            var client = Client();
+            var inspection = client.Inspect(store, "base");
+            Assert.True(inspection.Ok);
+            Assert.True(inspection.Sha256Verified);
+            Assert.Equal("base", inspection.Revision.RevisionId);
+            Assert.True(inspection.Hydrostatics.DisplacementKg > 0);
+            Assert.Equal("offshore_cruiser", inspection.Envelope.ClassName);
+            Assert.True(inspection.Ratios.DlRatio > 0);
+
+            var proposal = client.Propose(store, "base", "{\"beam_m\": 3.80}", "narrow the midship belly slightly");
+            Assert.Equal(3.80, proposal.AfterParameters.BeamM, 6);
+            Assert.NotEqual(proposal.BeforeHydrostatics.DisplacementKg, proposal.AfterHydrostatics.DisplacementKg);
+
+            var proposalPath = Path.Combine(store, "proposal.json");
+            File.WriteAllText(proposalPath, ContractJson.Serialize(proposal));
+            var accepted = client.Accept(store, proposalPath);
+            Assert.True(accepted.Ok);
+            Assert.Equal("base", accepted.ParentRevisionId);
+            Assert.NotEqual("base", accepted.RevisionId);
+
+            var lines = client.RablLines(store, "base");
+            Assert.True(lines.Ok);
+            Assert.Equal(new[] { "D1", "D2", "D3", "D4" }, lines.DiagonalNames);
+            Assert.NotEmpty(lines.Stations);
+            Assert.NotEmpty(lines.Waterlines);
+            Assert.NotEmpty(lines.Buttocks);
+            Assert.NotEmpty(lines.Diagonals);
+
+            var contracted = client.RablLines(store, "base", contracted: true);
+            Assert.True(contracted.Contracted);
+            Assert.Equal(0.5, contracted.XScale, 6);
+        }
+        finally
+        {
+            if (Directory.Exists(store))
+            {
+                Directory.Delete(store, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void Surfaces_structured_python_errors()
+    {
+        var client = Client();
+        var ex = Assert.Throws<PythonBridgeException>(() => client.Inspect(FixturePaths.SampleStore, "missing"));
+        Assert.Contains("missing", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static void CopyDirectory(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (var directory in Directory.GetDirectories(source, "*", SearchOption.AllDirectories))
+        {
+            Directory.CreateDirectory(Path.Combine(destination, Path.GetRelativePath(source, directory)));
+        }
+
+        foreach (var file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
+        {
+            var target = Path.Combine(destination, Path.GetRelativePath(source, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(file, target, overwrite: true);
+        }
+    }
+}

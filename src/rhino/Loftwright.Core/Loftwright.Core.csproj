@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net7.0</TargetFramework>
+    <RootNamespace>Loftwright.Core</RootNamespace>
+    <AssemblyName>Loftwright.Core</AssemblyName>
+    <Description>Rhino-independent Loftwright contracts, revision verification, and Python CLI bridge.</Description>
+  </PropertyGroup>
+</Project>
