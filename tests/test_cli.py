@@ -261,6 +261,46 @@ def test_dispatch_export_rabl_menu_in_process():
     assert json.loads(payload) == rabl_menu_payload()
 
 
+def test_inspect_and_rabl_lines_reject_symlinked_hull_artifact(tmp_path: Path):
+    _build_store(tmp_path)
+    secret = tmp_path / "secret.txt"
+    secret.write_text("outside-store", encoding="utf-8")
+    artifact = tmp_path / "base" / "geometry" / "hull.3dm"
+    artifact.unlink()
+    artifact.symlink_to(secret)
+    for command in ("inspect", "rabl-lines"):
+        result = _run([command, "--store", str(tmp_path), "--revision", "base"])
+        assert result.returncode != 0
+        assert result.stdout == ""
+        payload = json.loads(result.stderr)
+        assert payload["ok"] is False
+        assert "symlink" in payload["error"] or "regular file" in payload["error"]
+        assert "secret.txt" not in payload["error"]
+
+
+def test_inspect_and_rabl_lines_reject_symlinked_geometry_directory(tmp_path: Path):
+    _build_store(tmp_path)
+    outside = tmp_path / "outside-geometry"
+    outside.mkdir()
+    (outside / "hull.3dm").write_text("not-a-real-3dm", encoding="utf-8")
+    geometry = tmp_path / "base" / "geometry"
+    for child in geometry.iterdir():
+        child.unlink()
+    geometry.rmdir()
+    geometry.symlink_to(outside)
+    for command in ("inspect", "rabl-lines"):
+        result = _run([command, "--store", str(tmp_path), "--revision", "base"])
+        assert result.returncode != 0
+        payload = json.loads(result.stderr)
+        assert payload["ok"] is False
+        assert "symlink" in payload["error"]
+
+
 def test_missing_command_returns_json_error():
     result = _run([])
     assert result.returncode != 0
+    assert result.stdout == ""
+    assert "usage:" not in result.stderr
+    payload = json.loads(result.stderr)
+    assert payload["ok"] is False
+    assert payload["error_type"] == "ArgumentError"

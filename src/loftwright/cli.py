@@ -38,13 +38,20 @@ from loftwright.hull.generator import (
     generate_hull,
 )
 from loftwright.hydrostatics.ratios import YachtRatios
-from loftwright.revisions import RevisionStore, RevisionStoreError
+from loftwright.revisions import RevisionIntegrityError, RevisionStore, RevisionStoreError
 
 
 WATERLINE_LEVELS_M = (-0.45, -0.28, -0.12, 0.0)
 BUTTOCK_LEVELS_M = (0.4, 0.8, 1.2)
 CONTRACTED_X_SCALE = 0.5
 DEFAULT_PROPOSE_REASON = "Loftwright staged edit"
+
+
+class JsonArgumentParser(argparse.ArgumentParser):
+    """Argument parser that raises ``CliError`` instead of printing usage text."""
+
+    def error(self, message: str) -> None:
+        raise CliError(message, error_type="ArgumentError")
 
 
 class CliError(Exception):
@@ -94,13 +101,7 @@ def _store(path: str) -> RevisionStore:
 def inspect_payload(store_dir: str, revision_id: str) -> dict[str, object]:
     inspection = inspect_revision(_store(store_dir), revision_id)
     revision = inspection.revision
-    artifact_3dm = next(
-        (item.relative_path for item in revision.artifacts if item.kind == "exact_nurbs_3dm"),
-        None,
-    )
-    hull_3dm = None
-    if artifact_3dm is not None:
-        hull_3dm = str((Path(store_dir) / revision.revision_id / artifact_3dm).resolve())
+    hull_3dm = _hull_3dm_path(store_dir, revision)
     return {
         "ok": True,
         "revision": revision.to_dict(),
@@ -317,13 +318,7 @@ def rabl_lines_payload(store_dir: str, revision_id: str, *, contracted: bool) ->
     waterlines = extract_waterlines(stations, WATERLINE_LEVELS_M)
     buttocks = extract_buttocks(stations, BUTTOCK_LEVELS_M)
     diagonals = extract_diagonal_curves(stations, DEFAULT_DIAGONALS)
-    artifact_3dm = next(
-        (item.relative_path for item in revision.artifacts if item.kind == "exact_nurbs_3dm"),
-        None,
-    )
-    hull_3dm = None
-    if artifact_3dm is not None:
-        hull_3dm = str((Path(store_dir) / revision.revision_id / artifact_3dm).resolve())
+    hull_3dm = _hull_3dm_path(store_dir, revision)
     return {
         "ok": True,
         "revision_id": revision.revision_id,
@@ -346,8 +341,20 @@ def rabl_lines_payload(store_dir: str, revision_id: str, *, contracted: bool) ->
     }
 
 
-def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+def _hull_3dm_path(store_dir: str, revision: object) -> str | None:
+    artifacts = getattr(revision, "artifacts")
+    revision_id = getattr(revision, "revision_id")
+    artifact_3dm = next(
+        (item.relative_path for item in artifacts if item.kind == "exact_nurbs_3dm"),
+        None,
+    )
+    if artifact_3dm is None:
+        return None
+    return str(_store(store_dir).resolve_artifact(revision_id, artifact_3dm))
+
+
+def _build_parser() -> JsonArgumentParser:
+    parser = JsonArgumentParser(
         prog="loftwright",
         description="JSON CLI bridge for the Loftwright Rhino workbench.",
     )

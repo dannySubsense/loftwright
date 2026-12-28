@@ -214,6 +214,35 @@ class RevisionStore:
         self.verify(revision)
         return revision
 
+    def resolve_artifact(self, revision_id: str, relative_path: str) -> Path:
+        """Return a contained regular artifact file, rejecting every symlink hop."""
+        safe_relative = require_artifact_relative_path(relative_path)
+        revision_dir, _revision_file = self._guard_existing_revision(revision_id)
+        self._reject_symlink(revision_dir, "revision directory")
+        if not revision_dir.is_dir():
+            raise RevisionNotFoundError(f"revision_id {revision_id!r} was not found.")
+        current = revision_dir
+        for part in safe_relative.split("/"):
+            current = current / part
+            self._reject_symlink(current, "artifact path")
+        if current.is_symlink() or not current.is_file():
+            raise RevisionIntegrityError(
+                f"artifact {safe_relative!r} must be a regular file inside the revision directory."
+            )
+        resolved = current.resolve()
+        revision_resolved = revision_dir.resolve()
+        try:
+            resolved.relative_to(revision_resolved)
+        except ValueError as exc:
+            raise RevisionIntegrityError(
+                f"artifact {safe_relative!r} resolves outside the revision directory."
+            ) from exc
+        if resolved == revision_resolved or not resolved.is_file() or resolved.is_symlink():
+            raise RevisionIntegrityError(
+                f"artifact {safe_relative!r} must be a regular file strictly inside the revision directory."
+            )
+        return resolved
+
     def list_revisions(self) -> tuple[str, ...]:
         """Return stored revision ids in sorted order."""
         if not self.root.exists():

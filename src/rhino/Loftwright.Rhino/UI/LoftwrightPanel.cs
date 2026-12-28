@@ -286,14 +286,24 @@ public sealed class LoftwrightPanel : Panel, IPanel
             }
 
             var path = Path.Combine(Path.GetTempPath(), $"loftwright-{session.PendingProposal.ProposalId}.json");
-            File.WriteAllText(path, ContractJson.Serialize(session.PendingProposal));
-            var accepted = session.CreateBridge().Accept(session.StorePath, path);
-            session.PendingProposal = null;
-            session.ActiveRevisionId = accepted.RevisionId;
-            RefreshStore();
-            InspectActive();
-            _proposalArea.Text = $"Accepted {accepted.RevisionId} from {accepted.ParentRevisionId}.";
-            SetStatus($"Accepted staged edit as {accepted.RevisionId}.");
+            try
+            {
+                File.WriteAllText(path, ContractJson.Serialize(session.PendingProposal));
+                var accepted = session.CreateBridge().Accept(session.StorePath, path);
+                session.PendingProposal = null;
+                session.ActiveRevisionId = accepted.RevisionId;
+                RefreshStore();
+                InspectActive();
+                _proposalArea.Text = $"Accepted {accepted.RevisionId} from {accepted.ParentRevisionId}.";
+                SetStatus($"Accepted staged edit as {accepted.RevisionId}.");
+            }
+            finally
+            {
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
         }
         catch (Exception ex)
         {

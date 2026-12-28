@@ -72,6 +72,53 @@ public class PythonBridgeClientTests
         Assert.Contains("missing", ex.Message, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void Kills_child_when_stdout_exceeds_configured_cap()
+    {
+        var client = new PythonBridgeClient(
+            FixturePaths.PythonExecutable,
+            TimeSpan.FromSeconds(30),
+            FixturePaths.RepoRoot,
+            maxStdoutChars: 64,
+            maxStderrChars: 64);
+        var ex = Assert.Throws<PythonBridgeException>(
+            () => client.RunPython(new[] { "-c", "print('x' * 4096)" }));
+        Assert.Contains("stdout exceeded", ex.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.True(ex.Stdout.Length <= 64);
+    }
+
+    [Fact]
+    public void Timeout_cleanup_returns_bounded_output_without_racing()
+    {
+        var client = new PythonBridgeClient(
+            FixturePaths.PythonExecutable,
+            TimeSpan.FromMilliseconds(400),
+            FixturePaths.RepoRoot,
+            maxStdoutChars: 128,
+            maxStderrChars: 128);
+        var ex = Assert.Throws<PythonBridgeException>(
+            () => client.RunPython(new[] { "-c", "import sys,time; sys.stdout.write('partial\\n'); sys.stdout.flush(); time.sleep(30)" }));
+        Assert.Contains("timed out", ex.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.True(ex.Stdout.Length <= 128);
+        Assert.True(ex.Stderr.Length <= 128);
+    }
+
+    [Fact]
+    public void Preserves_caller_supplied_pythonpath()
+    {
+        const string marker = "/tmp/custom-marker-path";
+        var client = new PythonBridgeClient(
+            FixturePaths.PythonExecutable,
+            TimeSpan.FromSeconds(30),
+            FixturePaths.RepoRoot,
+            new Dictionary<string, string> { ["PYTHONPATH"] = marker });
+        var result = client.RunPython(new[] { "-c", "import os; print(os.environ.get('PYTHONPATH',''))" });
+        Assert.Equal(0, result.ExitCode);
+        var src = Path.Combine(FixturePaths.RepoRoot, "src");
+        Assert.Contains(src, result.Stdout);
+        Assert.Contains(marker, result.Stdout);
+    }
+
     private static void CopyDirectory(string source, string destination)
     {
         Directory.CreateDirectory(destination);

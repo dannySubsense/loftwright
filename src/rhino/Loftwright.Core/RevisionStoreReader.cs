@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Loftwright.Core.Contracts;
@@ -30,6 +31,7 @@ public sealed class RevisionStoreReader
         }
 
         StoreRoot = Path.GetFullPath(storeRoot);
+        RejectReparsePoint(StoreRoot, "store root");
     }
 
     public string StoreRoot { get; }
@@ -50,11 +52,33 @@ public sealed class RevisionStoreReader
                 continue;
             }
 
-            var revisionFile = Path.Combine(directory, "revision.json");
-            if (File.Exists(revisionFile))
+            try
             {
-                found.Add(name);
+                RejectReparsePoint(directory, "revision directory");
+                WalkAndReject(StoreRoot, directory);
+                var revisionFile = Path.Combine(directory, "revision.json");
+                if (!File.Exists(revisionFile))
+                {
+                    continue;
+                }
+
+                RejectReparsePoint(revisionFile, "revision.json");
+                WalkAndReject(StoreRoot, revisionFile);
+                if (!IsStrictlyContained(StoreRoot, directory) || !IsStrictlyContained(directory, revisionFile))
+                {
+                    continue;
+                }
             }
+            catch (RevisionStoreException)
+            {
+                continue;
+            }
+            catch (IOException)
+            {
+                continue;
+            }
+
+            found.Add(name);
         }
 
         found.Sort(StringComparer.Ordinal);
@@ -64,14 +88,18 @@ public sealed class RevisionStoreReader
     public RevisionManifest Load(string revisionId)
     {
         ValidateRevisionId(revisionId);
-        var revisionDir = Path.GetFullPath(Path.Combine(StoreRoot, revisionId));
-        if (!IsContained(StoreRoot, revisionDir))
+        var revisionDir = Path.Combine(StoreRoot, revisionId);
+        RejectReparsePoint(revisionDir, "revision directory");
+        WalkAndReject(StoreRoot, revisionDir);
+        if (!Directory.Exists(revisionDir) || !IsStrictlyContained(StoreRoot, revisionDir))
         {
-            throw new RevisionStoreException("revision directory resolves outside the store root.");
+            throw new RevisionStoreException($"revision_id {revisionId} was not found.");
         }
 
         var path = Path.Combine(revisionDir, "revision.json");
-        if (!File.Exists(path))
+        RejectReparsePoint(path, "revision.json");
+        WalkAndReject(StoreRoot, path);
+        if (!File.Exists(path) || !IsRegularFile(path) || !IsStrictlyContained(revisionDir, path))
         {
             throw new RevisionStoreException($"revision_id {revisionId} was not found.");
         }
@@ -161,19 +189,68 @@ public sealed class RevisionStoreReader
 
     public string ResolveArtifactPath(RevisionManifest manifest, string relativePath)
     {
-        if (string.IsNullOrWhiteSpace(relativePath) || relativePath.Contains("..", StringComparison.Ordinal))
+        ValidateRevisionId(manifest.RevisionId);
+        if (!IsSafeArtifactRelativePath(relativePath))
         {
-            throw new RevisionStoreException("artifact path is not a safe relative path.");
+            throw new RevisionStoreException("artifact path is not a safe relative file path.");
         }
 
-        var revisionDir = Path.GetFullPath(Path.Combine(StoreRoot, manifest.RevisionId));
-        var full = Path.GetFullPath(Path.Combine(revisionDir, relativePath.Replace('/', Path.DirectorySeparatorChar)));
-        if (!IsContained(revisionDir, full))
+        var revisionDir = Path.Combine(StoreRoot, manifest.RevisionId);
+        RejectReparsePoint(revisionDir, "revision directory");
+        WalkAndReject(StoreRoot, revisionDir);
+        if (!Directory.Exists(revisionDir) || !IsStrictlyContained(StoreRoot, revisionDir))
+        {
+            throw new RevisionStoreException($"revision_id {manifest.RevisionId} was not found.");
+        }
+
+        var combined = revisionDir;
+        foreach (var part in relativePath.Split('/'))
+        {
+            combined = Path.Combine(combined, part);
+            RejectReparsePoint(combined, "artifact path");
+        }
+
+        WalkAndReject(revisionDir, combined);
+        var full = Path.GetFullPath(combined);
+        if (!IsStrictlyContained(revisionDir, full))
         {
             throw new RevisionStoreException("artifact path resolves outside the revision directory.");
         }
 
+        if (!IsRegularFile(full))
+        {
+            throw new RevisionStoreException("artifact path must be a regular file inside the revision directory.");
+        }
+
         return full;
+    }
+
+    public string VerifyArtifactFile(RevisionManifest manifest, GeometryArtifact artifact)
+    {
+        if (artifact is null)
+        {
+            throw new ArgumentNullException(nameof(artifact));
+        }
+
+        if (!Sha256Pattern.IsMatch(artifact.Sha256))
+        {
+            throw new RevisionStoreException($"artifact {artifact.ArtifactId} has an invalid sha256.");
+        }
+
+        var path = ResolveArtifactPath(manifest, artifact.RelativePath);
+        string digest;
+        using (var stream = File.OpenRead(path))
+        {
+            digest = Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
+        }
+
+        if (!string.Equals(digest, artifact.Sha256, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new RevisionStoreException(
+                $"artifact {artifact.ArtifactId} sha256 mismatch: expected {artifact.Sha256}, got {digest}.");
+        }
+
+        return path;
     }
 
     private static void ValidateManifest(RevisionManifest manifest)
@@ -218,11 +295,115 @@ public sealed class RevisionStoreReader
         }
     }
 
-    private static bool IsContained(string root, string path)
+    private static bool IsSafeArtifactRelativePath(string relativePath)
     {
-        var normalizedRoot = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        if (string.IsNullOrWhiteSpace(relativePath))
+        {
+            return false;
+        }
+
+        if (relativePath.StartsWith("/", StringComparison.Ordinal) ||
+            relativePath.StartsWith("\\", StringComparison.Ordinal) ||
+            relativePath.EndsWith("/", StringComparison.Ordinal) ||
+            relativePath.EndsWith("\\", StringComparison.Ordinal) ||
+            relativePath.Contains('\\', StringComparison.Ordinal) ||
+            relativePath.Contains("..", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var parts = relativePath.Split('/');
+        return parts.Length > 0 && parts.All(part => part.Length > 0 && part != "." && part != "..");
+    }
+
+    private static bool IsStrictlyContained(string root, string path)
+    {
+        var normalizedRoot = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            + Path.DirectorySeparatorChar;
         var normalizedPath = Path.GetFullPath(path);
-        return normalizedPath.StartsWith(normalizedRoot, StringComparison.Ordinal) ||
-               string.Equals(Path.GetFullPath(root), normalizedPath, StringComparison.Ordinal);
+        return normalizedPath.StartsWith(normalizedRoot, StringComparison.Ordinal);
+    }
+
+    private static bool IsRegularFile(string path)
+    {
+        if (!File.Exists(path) || Directory.Exists(path))
+        {
+            return false;
+        }
+
+        try
+        {
+            RejectReparsePoint(path, "artifact path");
+            return true;
+        }
+        catch (RevisionStoreException)
+        {
+            return false;
+        }
+    }
+
+    private static void WalkAndReject(string root, string target)
+    {
+        var rootFull = Path.GetFullPath(root);
+        var targetFull = Path.GetFullPath(target);
+        if (!string.Equals(rootFull, targetFull, StringComparison.Ordinal) && !IsStrictlyContained(rootFull, targetFull))
+        {
+            throw new RevisionStoreException("path resolves outside the allowed root.");
+        }
+
+        RejectReparsePoint(rootFull, "path root");
+        if (string.Equals(rootFull, targetFull, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var relative = Path.GetRelativePath(rootFull, targetFull);
+        var current = rootFull;
+        foreach (var part in relative.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
+        {
+            if (string.IsNullOrEmpty(part) || part == ".")
+            {
+                continue;
+            }
+
+            if (part == "..")
+            {
+                throw new RevisionStoreException("path resolves outside the allowed root.");
+            }
+
+            current = Path.Combine(current, part);
+            RejectReparsePoint(current, "path component");
+        }
+    }
+
+    private static void RejectReparsePoint(string path, string label)
+    {
+        if (!File.Exists(path) && !Directory.Exists(path))
+        {
+            return;
+        }
+
+        FileAttributes attributes;
+        try
+        {
+            attributes = File.GetAttributes(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new RevisionStoreException($"{label} could not be inspected: {path}.");
+        }
+
+        if ((attributes & FileAttributes.ReparsePoint) != 0)
+        {
+            throw new RevisionStoreException($"{label} must not be a symlink or reparse point: {path}.");
+        }
+
+        FileSystemInfo info = (attributes & FileAttributes.Directory) != 0
+            ? new DirectoryInfo(path)
+            : new FileInfo(path);
+        if (info.LinkTarget is not null)
+        {
+            throw new RevisionStoreException($"{label} must not be a symlink or reparse point: {path}.");
+        }
     }
 }

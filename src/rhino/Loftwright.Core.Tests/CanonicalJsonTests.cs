@@ -22,4 +22,11 @@ public class CanonicalJsonTests
         using var document = JsonDocument.Parse("{\"inflection_count\":22,\"cb\":0.3517277446283966}");
         Assert.Equal("{\"cb\":0.3517277446283966,\"inflection_count\":22}", CanonicalJson.Serialize(document.RootElement));
     }
+
+    [Fact]
+    public void Normalizes_signed_zero_tokens()
+    {
+        using var document = JsonDocument.Parse("{\"a\":-0.0,\"b\":-0,\"c\":0.0}");
+        Assert.Equal("{\"a\":0.0,\"b\":0,\"c\":0.0}", CanonicalJson.Serialize(document.RootElement));
+    }
 }

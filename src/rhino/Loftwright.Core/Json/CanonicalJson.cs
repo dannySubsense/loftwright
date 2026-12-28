@@ -120,7 +120,19 @@ public static class CanonicalJson
         // Preserve the original token. Python-written revision.json already
         // uses canonical number spellings, and re-formatting IEEE doubles in
         // C# cannot reliably reproduce CPython's shortest round-trip text.
-        return element.GetRawText();
+        // Python canonical JSON still normalizes signed zero.
+        var raw = element.GetRawText();
+        if (raw == "-0.0")
+        {
+            return "0.0";
+        }
+
+        if (raw == "-0")
+        {
+            return "0";
+        }
+
+        return raw;
     }
 
     private static void WriteString(StringBuilder builder, string value)

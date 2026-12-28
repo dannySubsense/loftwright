@@ -29,13 +29,8 @@ internal static class RevisionImporter
 
         var artifact = manifest.Artifacts.FirstOrDefault(item => item.Kind == "exact_nurbs_3dm")
             ?? throw new InvalidOperationException("revision has no exact_nurbs_3dm artifact.");
-        var path3dm = reader.ResolveArtifactPath(manifest, artifact.RelativePath);
-        if (!File.Exists(path3dm))
-        {
-            throw new FileNotFoundException("revision .3dm artifact is missing.", path3dm);
-        }
-
-        var model = File3dm.Read(path3dm) ?? throw new InvalidOperationException("failed to read revision .3dm.");
+        var path3dm = reader.VerifyArtifactFile(manifest, artifact);
+        using var model = File3dm.Read(path3dm) ?? throw new InvalidOperationException("failed to read revision .3dm.");
         var hullLayer = EnsureLayer(doc, HullLayer);
         foreach (var obj in model.Objects)
         {
