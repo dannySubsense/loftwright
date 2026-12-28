@@ -16,7 +16,7 @@ import numpy as np
 from loftwright.domain.hull import HullParameters
 from loftwright.domain.hydrostatics import HydrostaticState
 from loftwright.hull.mesh import TriangleMesh
-from loftwright.hydrostatics.geometry import clip_polygon, waterplane_normal_offset
+from loftwright.hydrostatics.geometry import clip_polygon, rotation_matrix, waterplane_normal_offset
 from loftwright.hydrostatics.solver import _section_area
 
 METRES_PER_FOOT = 0.3048
@@ -106,7 +106,13 @@ def waterplane_principal_dims(
     heel_deg: float = 0.0,
     trim_deg: float = 0.0,
 ) -> tuple[float, float]:
-    """Return ``(lwl, bwl)`` from exact triangle-waterplane edge intersections."""
+    """Return ``(lwl, bwl)`` in the waterplane frame.
+
+    Intersection points are projected onto the orthonormal waterplane axes
+    ``(rot[0], rot[1])``. At zero heel and trim those axes coincide with
+    hull-frame X and Y, so upright values stay bit-for-bit identical to a
+    hull-frame span.
+    """
     hits = waterplane_intersection_points(
         mesh,
         waterline_z_m=waterline_z_m,
@@ -115,8 +121,11 @@ def waterplane_principal_dims(
     )
     if len(hits) < 2:
         return 0.0, 0.0
-    lwl = float(hits[:, 0].max() - hits[:, 0].min())
-    bwl = float(hits[:, 1].max() - hits[:, 1].min())
+    rot = rotation_matrix(heel_deg, trim_deg)
+    u = hits @ rot[0]
+    v = hits @ rot[1]
+    lwl = float(u.max() - u.min())
+    bwl = float(v.max() - v.min())
     return lwl, bwl
 
 

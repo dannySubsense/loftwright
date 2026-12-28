@@ -19,7 +19,13 @@ from loftwright.hull.generator import (
     generate_hull,
     waterline_half_beam,
 )
-from loftwright.hydrostatics.ratios import compute_yacht_ratios, waterplane_principal_dims
+from loftwright.hull.mesh import TriangleMesh
+from loftwright.hydrostatics.geometry import rotation_matrix
+from loftwright.hydrostatics.ratios import (
+    compute_yacht_ratios,
+    waterplane_intersection_points,
+    waterplane_principal_dims,
+)
 from loftwright.hydrostatics.solver import compute_hydrostatics
 from loftwright.pipeline import build_hull_revision
 from loftwright.revisions import RevisionStore
@@ -117,6 +123,77 @@ def test_bwl_matches_waterplane_edge_intersections(wl_z: float):
         assert ratios.bwl_m == pytest.approx(3.28, abs=0.05)
     if wl_z == -0.15:
         assert ratios.bwl_m == pytest.approx(2.99, abs=0.05)
+
+
+def _barge_mesh() -> TriangleMesh:
+    verts = np.array(
+        [
+            [0.0, -2.0, -2.0],
+            [10.0, -2.0, -2.0],
+            [10.0, 2.0, -2.0],
+            [0.0, 2.0, -2.0],
+            [0.0, -2.0, 2.0],
+            [10.0, -2.0, 2.0],
+            [10.0, 2.0, 2.0],
+            [0.0, 2.0, 2.0],
+        ],
+        dtype=np.float64,
+    )
+    faces = np.array(
+        [
+            [0, 2, 1],
+            [0, 3, 2],
+            [4, 5, 6],
+            [4, 6, 7],
+            [0, 1, 5],
+            [0, 5, 4],
+            [2, 3, 7],
+            [2, 7, 6],
+            [0, 4, 7],
+            [0, 7, 3],
+            [1, 2, 6],
+            [1, 6, 5],
+        ],
+        dtype=np.int64,
+    )
+    return TriangleMesh(verts, faces)
+
+
+def test_upright_waterplane_dims_match_hull_frame_span():
+    generated = generate_hull(HullParameters.reference_39ft(), n_stations=21, n_points_per_half_station=13)
+    hits = waterplane_intersection_points(generated.mesh, waterline_z_m=0.0)
+    lwl, bwl = waterplane_principal_dims(generated.mesh, waterline_z_m=0.0)
+    assert lwl == float(hits[:, 0].max() - hits[:, 0].min())
+    assert bwl == float(hits[:, 1].max() - hits[:, 1].min())
+
+
+def test_heeled_barge_bwl_is_measured_in_the_waterplane_frame():
+    mesh = _barge_mesh()
+    lwl, bwl = waterplane_principal_dims(mesh, heel_deg=30.0)
+    assert bwl == pytest.approx(4.0 / np.cos(np.deg2rad(30.0)), abs=1e-9)
+    assert lwl == pytest.approx(10.0, abs=1e-9)
+    trimmed_lwl, trimmed_bwl = waterplane_principal_dims(mesh, trim_deg=5.0)
+    assert trimmed_lwl == pytest.approx(10.0 / np.cos(np.deg2rad(5.0)), abs=1e-9)
+    assert trimmed_bwl == pytest.approx(4.0, abs=1e-9)
+
+
+def test_heeled_and_trimmed_hull_bwl_matches_waterplane_projection():
+    params = HullParameters.reference_39ft()
+    generated = generate_hull(params, n_stations=21, n_points_per_half_station=13)
+    hydro = compute_hydrostatics(generated.mesh, heel_deg=15.0, trim_deg=2.0)
+    ratios = compute_yacht_ratios(params, hydro, generated.mesh)
+    hits = waterplane_intersection_points(generated.mesh, heel_deg=15.0, trim_deg=2.0)
+    rot = rotation_matrix(15.0, 2.0)
+    expected_bwl = float((hits @ rot[1]).max() - (hits @ rot[1]).min())
+    expected_lwl = float((hits @ rot[0]).max() - (hits @ rot[0]).min())
+    measured_lwl, measured_bwl = waterplane_principal_dims(
+        generated.mesh, heel_deg=15.0, trim_deg=2.0
+    )
+    assert ratios.bwl_m == pytest.approx(expected_bwl, abs=1e-12)
+    assert measured_bwl == pytest.approx(expected_bwl, abs=1e-12)
+    assert measured_lwl == pytest.approx(expected_lwl, abs=1e-12)
+    hull_frame_bwl = float(hits[:, 1].max() - hits[:, 1].min())
+    assert measured_bwl > hull_frame_bwl + 0.05
 
 
 def test_diagonal_endings_distinguish_transom_and_closed_curves():
