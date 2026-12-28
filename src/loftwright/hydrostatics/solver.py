@@ -47,13 +47,25 @@ def _require_solid(mesh: TriangleMesh) -> None:
         raise HydrostaticsError(exc.code, exc.args[0].split(": ", 1)[-1]) from exc
 
 
-def _clip_submerged(
+def clip_submerged_plane(
     mesh: TriangleMesh,
-    waterline_z_m: float,
+    normal: np.ndarray,
+    offset: float,
     heel_deg: float,
     trim_deg: float,
+    *,
+    moments: bool = True,
 ) -> dict[str, np.ndarray | float]:
-    normal, offset = waterplane_normal_offset(waterline_z_m, heel_deg, trim_deg)
+    """Clip a closed mesh to the half-space ``n·p <= offset``.
+
+    ``normal`` and the heel/trim pose must come from the ADR-001 rotation
+    used by ``waterplane_normal_offset``. The signed offset is the plane
+    constant in that same convention, so a Z-intercept waterline is
+    recovered by ``offset = n_z * waterline_z_m``.
+
+    When ``moments`` is false, only submerged volume and centre of buoyancy
+    are returned. Stability equilibrium solves use that cheaper path.
+    """
     vertices = mesh.vertices
     scale = max(1.0, float(np.max(vertices.max(axis=0) - vertices.min(axis=0))))
     eps = 1e-12 * scale
@@ -106,6 +118,14 @@ def _clip_submerged(
     volume, cob = tetra_integrals(np.concatenate([wet_tris, cap], axis=0), origin)
     if volume <= 0.0:
         raise HydrostaticsError("NONPOSITIVE_VOLUME", f"submerged signed volume is {volume}")
+    if not moments:
+        return {
+            "volume": volume,
+            "cob": cob,
+            "contour": np.vstack(contour),
+            "normal": normal,
+            "offset": float(offset),
+        }
 
     signed_area = 0.5 * (np.cross(cap[:, 1] - cap[:, 0], cap[:, 2] - cap[:, 0]) @ normal)
     summed = cap.sum(axis=1)
@@ -133,7 +153,18 @@ def _clip_submerged(
         "bml": i_l / volume,
         "contour": np.vstack(contour),
         "normal": normal,
+        "offset": float(offset),
     }
+
+
+def _clip_submerged(
+    mesh: TriangleMesh,
+    waterline_z_m: float,
+    heel_deg: float,
+    trim_deg: float,
+) -> dict[str, np.ndarray | float]:
+    normal, offset = waterplane_normal_offset(waterline_z_m, heel_deg, trim_deg)
+    return clip_submerged_plane(mesh, normal, offset, heel_deg, trim_deg)
 
 
 def _coeff(value: float, name: str) -> float:
