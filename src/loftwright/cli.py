@@ -38,6 +38,12 @@ from loftwright.hull.generator import (
     generate_hull,
 )
 from loftwright.hydrostatics.ratios import YachtRatios
+from loftwright.hydrostatics.solver import SEAWATER_RHO_KG_M3, compute_hydrostatics
+from loftwright.hydrostatics.stability import (
+    MassProperties,
+    StabilityError,
+    compute_stability_curve,
+)
 from loftwright.precedents import (
     ParametricStudyFilter,
     PrecedentsError,
@@ -347,6 +353,57 @@ def rabl_lines_payload(store_dir: str, revision_id: str, *, contracted: bool) ->
     }
 
 
+def _stability_mesh(args: argparse.Namespace):
+    if args.default_hull:
+        if args.store or args.revision:
+            raise CliError("use either --default-hull or --store/--revision, not both.")
+        generated = generate_hull(
+            n_stations=DEFAULT_N_STATIONS,
+            n_points_per_half_station=DEFAULT_N_POINTS_PER_HALF_STATION,
+        )
+        return generated.mesh, None
+    if not args.store or not args.revision:
+        raise CliError("stability requires --default-hull or both --store and --revision.")
+    revision = _store(args.store).load(args.revision)
+    generated = generate_hull(
+        revision.hull.parameters,
+        n_stations=DEFAULT_N_STATIONS,
+        n_points_per_half_station=DEFAULT_N_POINTS_PER_HALF_STATION,
+    )
+    return generated.mesh, revision
+
+
+def stability_payload(args: argparse.Namespace) -> dict[str, object]:
+    mesh, revision = _stability_mesh(args)
+    hydro = compute_hydrostatics(mesh, waterline_z_m=0.0, rho_kg_m3=SEAWATER_RHO_KG_M3)
+    lcg = hydro.lcb_m if args.lcg_m is None else args.lcg_m
+    mass = MassProperties(
+        displacement_kg=hydro.displacement_kg,
+        lcg_m=lcg,
+        vcg_m=args.vcg_m,
+        tcg_m=args.tcg_m,
+    )
+    curve = compute_stability_curve(
+        mesh,
+        mass,
+        rho_kg_m3=SEAWATER_RHO_KG_M3,
+        free_to_trim=not args.fixed_trim,
+        heel_max_deg=args.heel_max_deg,
+        heel_step_deg=args.heel_step_deg,
+        downflooding_deg=args.downflooding_deg,
+    )
+    payload = curve.to_dict()
+    payload["ok"] = True
+    payload["command"] = "stability"
+    payload["upright_hydrostatics"] = hydro.to_dict()
+    if revision is not None:
+        payload["revision_id"] = revision.revision_id
+        payload["content_sha256"] = revision.content_sha256
+    else:
+        payload["hull"] = "default_39ft"
+    return payload
+
+
 def precedents_payload(args: argparse.Namespace) -> dict[str, object]:
     vessels = load_precedents(args.dataset)
     study = run_parametric_study(
@@ -425,6 +482,18 @@ def _build_parser() -> JsonArgumentParser:
     precedents.add_argument("--query", default=None)
     precedents.add_argument("--dataset", default=None)
     precedents.add_argument("--summary-only", action="store_true")
+
+    stability = sub.add_parser("stability", help="Compute a free-to-trim GZ curve and AVS.")
+    stability.add_argument("--store", default=None)
+    stability.add_argument("--revision", default=None)
+    stability.add_argument("--default-hull", action="store_true")
+    stability.add_argument("--vcg-m", dest="vcg_m", type=float, required=True)
+    stability.add_argument("--lcg-m", dest="lcg_m", type=float, default=None)
+    stability.add_argument("--tcg-m", dest="tcg_m", type=float, default=0.0)
+    stability.add_argument("--heel-max-deg", dest="heel_max_deg", type=float, default=150.0)
+    stability.add_argument("--heel-step-deg", dest="heel_step_deg", type=float, default=10.0)
+    stability.add_argument("--fixed-trim", action="store_true")
+    stability.add_argument("--downflooding-deg", dest="downflooding_deg", type=float, default=None)
     return parser
 
 
@@ -444,6 +513,8 @@ def dispatch(argv: list[str] | None = None) -> tuple[int, str]:
             return 0, _dump(rabl_lines_payload(args.store, args.revision, contracted=args.contracted))
         if args.command == "precedents":
             return 0, _dump(precedents_payload(args))
+        if args.command == "stability":
+            return 0, _dump(stability_payload(args))
         raise CliError(f"unknown command {args.command!r}.")
     except SystemExit as exc:
         code = int(exc.code) if isinstance(exc.code, int) else 1
@@ -455,6 +526,8 @@ def dispatch(argv: list[str] | None = None) -> tuple[int, str]:
     except RevisionStoreError as exc:
         return 1, _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
     except PrecedentsError as exc:
+        return 1, _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
+    except StabilityError as exc:
         return 1, _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
     except (TypeError, ValueError, KeyError, OSError) as exc:
         return 1, _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
