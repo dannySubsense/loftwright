@@ -62,13 +62,13 @@ class HullParameters(CanonicalRecord):
     freeboard_bow_m: float = 1.38
     freeboard_mid_m: float = 1.08
     freeboard_stern_m: float = 0.98
-    deadrise_mid_deg: float = 14.0
+    deadrise_mid_deg: float = 16.0
     transom_beam_ratio: float = 0.74
     bow_entry_half_angle_deg: float = 17.5
     rocker_bow_m: float = 0.16
     rocker_stern_m: float = 0.07
-    prismatic_target: float = 0.56
-    midship_coeff_target: float = 0.67
+    prismatic_target: float = 0.55
+    midship_coeff_target: float = 0.68
     canoe_body_draft_m: float | None = 0.62
 
     def __post_init__(self) -> None:

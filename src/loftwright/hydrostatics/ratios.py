@@ -1,0 +1,162 @@
+"""Classic yacht design ratios derived from a hydrostatic solution.
+
+``dl_ratio`` uses the customary imperial definition
+``Disp_long_tons / (0.01 * LWL_ft)^3``. ``volume_over_lwl_cubed`` is the
+SI volumetric counterpart ``volume_m3 / lwl_m^3``. Longitudinal centres
+are reported as percentages of LWL measured from the bow forward
+perpendicular, matching the usual yacht-design convention.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from loftwright.domain.hull import HullParameters
+from loftwright.domain.hydrostatics import HydrostaticState
+from loftwright.hull.mesh import TriangleMesh
+from loftwright.hydrostatics.geometry import clip_polygon, waterplane_normal_offset
+from loftwright.hydrostatics.solver import _section_area
+
+METRES_PER_FOOT = 0.3048
+KG_PER_LONG_TON = 1016.0469088
+
+
+@dataclass(frozen=True)
+class YachtRatios:
+    """Dimensionless yacht ratios and the sectional-area curve."""
+
+    dl_ratio: float
+    volume_over_lwl_cubed: float
+    lwl_to_bwl: float
+    bwl_to_canoe_draft: float
+    lcb_pct_lwl: float
+    lcf_pct_lwl: float
+    lcb_minus_lcf_pct_lwl: float
+    wetted_surface_m2: float
+    wetted_surface_ratio: float
+    sectional_area_x_m: tuple[float, ...]
+    sectional_area_m2: tuple[float, ...]
+    sectional_area_x_norm: tuple[float, ...]
+    cb: float
+    cp: float
+    cm: float
+    cwp: float
+    lwl_m: float
+    bwl_m: float
+    canoe_draft_m: float
+
+
+def _layout_fp_ap(params: HullParameters) -> tuple[float, float]:
+    overhang = params.loa_m - params.lwl_m
+    x_fp = params.loa_m - 0.70 * overhang
+    x_ap = x_fp - params.lwl_m
+    if x_ap < 0.02:
+        x_ap = 0.02
+        x_fp = x_ap + params.lwl_m
+        if x_fp > params.loa_m - 0.02:
+            x_fp = params.loa_m - 0.02
+            x_ap = max(0.0, x_fp - params.lwl_m)
+    return x_fp, x_ap
+
+
+def wetted_surface_m2(
+    mesh: TriangleMesh,
+    *,
+    waterline_z_m: float = 0.0,
+    heel_deg: float = 0.0,
+    trim_deg: float = 0.0,
+) -> float:
+    """Area of the hull surface on the submerged side of the waterplane."""
+    normal, offset = waterplane_normal_offset(waterline_z_m, heel_deg, trim_deg)
+    vertices = mesh.vertices
+    scale = max(1.0, float(np.max(vertices.max(axis=0) - vertices.min(axis=0))))
+    eps = 1e-12 * scale
+    triangles = vertices[mesh.faces]
+    dist = triangles @ normal - offset
+    area = 0.0
+    for index, tri in enumerate(triangles):
+        below = dist[index] <= eps
+        if np.all(below):
+            area += 0.5 * float(np.linalg.norm(np.cross(tri[1] - tri[0], tri[2] - tri[0])))
+            continue
+        if not np.any(below):
+            continue
+        clipped = clip_polygon(list(tri), normal, offset, eps)
+        if len(clipped) < 3:
+            continue
+        origin = clipped[0]
+        for i in range(1, len(clipped) - 1):
+            area += 0.5 * float(np.linalg.norm(np.cross(clipped[i] - origin, clipped[i + 1] - origin)))
+    return area
+
+
+def sectional_area_curve(
+    mesh: TriangleMesh,
+    params: HullParameters,
+    *,
+    waterline_z_m: float = 0.0,
+    n_stations: int = 21,
+) -> tuple[tuple[float, ...], tuple[float, ...], tuple[float, ...]]:
+    """Return station X, submerged area, and X normalized on [0, 1] from AP to FP."""
+    x_fp, x_ap = _layout_fp_ap(params)
+    xs = np.linspace(x_ap, x_fp, n_stations)
+    areas = tuple(float(_section_area(mesh, float(x), waterline_z_m)) for x in xs)
+    span = max(x_fp - x_ap, 1e-12)
+    x_norm = tuple(float((x - x_ap) / span) for x in xs)
+    return tuple(float(x) for x in xs), areas, x_norm
+
+
+def compute_yacht_ratios(
+    params: HullParameters,
+    hydro: HydrostaticState,
+    mesh: TriangleMesh,
+    *,
+    waterline_z_m: float = 0.0,
+    n_sac_stations: int = 21,
+) -> YachtRatios:
+    """Compute classic yacht ratios for one upright hydrostatic solution."""
+    if params.canoe_body_draft_m is None:
+        raise ValueError("canoe_body_draft_m is required to compute yacht ratios.")
+    lwl = float(params.lwl_m)
+    near_wl = mesh.vertices[np.abs(mesh.vertices[:, 2] - waterline_z_m) <= 0.02]
+    if len(near_wl) >= 2:
+        bwl = float(near_wl[:, 1].max() - near_wl[:, 1].min())
+    else:
+        bwl = float(params.beam_m)
+    if bwl <= 0.0:
+        bwl = float(params.beam_m)
+    canoe = float(params.canoe_body_draft_m)
+    x_fp, _x_ap = _layout_fp_ap(params)
+    lcb_pct = 100.0 * (x_fp - hydro.lcb_m) / lwl
+    lcf_pct = 100.0 * (x_fp - hydro.lcf_m) / lwl
+    disp_long_tons = hydro.displacement_kg / KG_PER_LONG_TON
+    lwl_ft = lwl / METRES_PER_FOOT
+    dl = disp_long_tons / (0.01 * lwl_ft) ** 3
+    sw = wetted_surface_m2(mesh, waterline_z_m=waterline_z_m, heel_deg=hydro.heel_deg, trim_deg=hydro.trim_deg)
+    vol = hydro.displacement_m3
+    sac_x, sac_a, sac_n = sectional_area_curve(
+        mesh, params, waterline_z_m=waterline_z_m, n_stations=n_sac_stations
+    )
+    return YachtRatios(
+        dl_ratio=float(dl),
+        volume_over_lwl_cubed=float(vol / (lwl ** 3)),
+        lwl_to_bwl=float(lwl / bwl),
+        bwl_to_canoe_draft=float(bwl / canoe),
+        lcb_pct_lwl=float(lcb_pct),
+        lcf_pct_lwl=float(lcf_pct),
+        lcb_minus_lcf_pct_lwl=float(lcb_pct - lcf_pct),
+        wetted_surface_m2=float(sw),
+        wetted_surface_ratio=float(sw / (vol ** (2.0 / 3.0))),
+        sectional_area_x_m=sac_x,
+        sectional_area_m2=sac_a,
+        sectional_area_x_norm=sac_n,
+        cb=float(hydro.cb),
+        cp=float(hydro.cp),
+        cm=float(hydro.cm),
+        cwp=float(hydro.cwp),
+        lwl_m=lwl,
+        bwl_m=float(bwl),
+        canoe_draft_m=canoe,
+    )

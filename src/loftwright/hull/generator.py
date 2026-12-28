@@ -39,6 +39,11 @@ from loftwright.hull.nurbs import (
 
 DEFAULT_N_STATIONS = 21
 DEFAULT_N_POINTS_PER_HALF_STATION = 13
+# Shared DWL / dry-station threshold. A station is wet only when the keel
+# lies strictly below this height. `_fair_half_section` and the DWL-join
+# split in `half_station_points` both use this constant so a station cannot
+# be drawn as dry and then split at the waterline.
+DWL_Z_M = 0.0
 LAYER_NAMES = (
     "hull::port",
     "hull::starboard",
@@ -186,9 +191,16 @@ def waterline_half_beam(params: HullParameters, x: float) -> float:
     layout = _layout(params)
     if x >= layout["x_fp"]:
         return 0.0
-    # DWL is slightly narrower than the deck except at the ends.
-    taper = 0.825 + 0.025 * _cosine_blend((x - layout["x_stern"]) / max(params.loa_m, 1e-9))
+    # DWL is narrower than the deck so the midship is not a wide, shallow belly.
+    taper = 0.792 + 0.028 * _cosine_blend((x - layout["x_stern"]) / max(params.loa_m, 1e-9))
     y = deck * taper
+    # Couple the stored prismatic target: a higher Cp fills the ends relative
+    # to midship without moving the DWL endings at AP/FP.
+    if layout["x_ap"] <= x <= layout["x_fp"]:
+        xi = (x - layout["x_ap"]) / max(params.lwl_m, 1e-9)
+        dist = abs(xi - 0.48)
+        fill = (params.prismatic_target - 0.50) * 1.55 * (dist ** 1.05)
+        y = y * (1.0 + max(min(fill, 0.12), -0.08))
     if x >= layout["x_ap"] and x <= layout["x_fp"]:
         entry = math.tan(math.radians(params.bow_entry_half_angle_deg))
         limit = max(0.0, (layout["x_fp"] - x) * entry)
@@ -309,7 +321,7 @@ def _fair_half_section(
     if y_deck <= 1e-9 and abs(z_s - z_k) <= 1e-9:
         return np.array([[0.0, z_k], [0.0, z_s]], dtype=np.float64)
 
-    if z_k >= -1e-6 or y_wl <= 1e-6:
+    if z_k >= DWL_Z_M or y_wl <= 1e-6:
         rise = max(z_s - z_k, 1e-6)
         pts = np.array(
             [
@@ -324,18 +336,21 @@ def _fair_half_section(
 
     dead = math.radians(max(deadrise_deg, 1.0))
     depth = max(-z_k, 1e-4)
-    # Round bilge: an arc that leaves the deadrise ray and arrives at the DWL
-    # already climbing, so the waterline is not a shoulder.
-    radius = min(0.46 * depth + 0.10, 0.38 * y_wl, 0.34)
-    radius = max(radius, 0.12)
+    # Round bilge: a larger, fairer arc that leaves the deadrise ray and
+    # arrives at the DWL already climbing. Fullness from Cm / deadrise
+    # tightens the turn when the midship target is slack.
+    radius = min(0.52 * depth + 0.12, 0.42 * y_wl, 0.38)
+    radius = max(radius, 0.14)
+    radius *= 1.08 - 0.18 * min(max(fullness, 0.0), 1.4)
+    radius = min(max(radius, 0.13), 0.40 * y_wl, 0.38)
     # Arc centre sits inboard of the DWL half-beam and below z = 0.
-    cy = -0.15 * radius
+    cy = -0.12 * radius
     cx = y_wl - radius
     # Start the arc where its tangent matches the deadrise angle.
     start_ang = -0.5 * math.pi + dead
-    end_ang = -0.12  # slightly before vertical, continued by the topside flare
+    end_ang = -0.08  # slightly before vertical, continued by the topside flare
     arc = []
-    for ang in np.linspace(start_ang, end_ang, 18):
+    for ang in np.linspace(start_ang, end_ang, 22):
         arc.append([cx + radius * math.cos(ang), cy + radius * math.sin(ang)])
     arc = np.asarray(arc, dtype=np.float64)
     # Shift the arc so it ends on the DWL at y = y_wl.
@@ -434,7 +449,7 @@ def half_station_points(
         _section_fullness(params),
     )
     join = None
-    if z_k < 0.0 and y_wl > 1e-6:
+    if z_k < DWL_Z_M and y_wl > 1e-6:
         join = _dwl_join_index(section, y_wl)
     if join is None:
         sampled = _sample_polyline(section, n_points)

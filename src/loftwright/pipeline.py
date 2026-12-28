@@ -15,7 +15,10 @@ from loftwright.hull.generator import (
     DEFAULT_N_STATIONS,
     generate_hull,
 )
+from loftwright.fairing.diagnostics import compute_fairness_diagnostics
+from loftwright.fairing.rabl import default_diagonals, stations_from_generated
 from loftwright.hull.mesh import file_sha256
+from loftwright.hydrostatics.ratios import compute_yacht_ratios
 from loftwright.hydrostatics.solver import SEAWATER_RHO_KG_M3, compute_hydrostatics
 from loftwright.revisions import RevisionStore, validate_revision_id
 
@@ -77,6 +80,18 @@ def build_hull_revision(
             trim_deg=0.0,
             rho_kg_m3=rho_kg_m3,
         )
+        ratios = compute_yacht_ratios(
+            definition.parameters,
+            hydro,
+            generated.mesh,
+            waterline_z_m=waterline_z_m,
+        )
+        fairness = compute_fairness_diagnostics(
+            stations_from_generated(generated),
+            default_diagonals(),
+            sectional_area_x_m=ratios.sectional_area_x_m,
+            sectional_area_m2=ratios.sectional_area_m2,
+        )
         exact = GeometryArtifact(
             artifact_id="hull-3dm",
             kind="exact_nurbs_3dm",
@@ -105,6 +120,7 @@ def build_hull_revision(
             hull=definition,
             artifacts=(exact, derived),
             hydrostatics=hydro,
+            fairness=fairness,
         )
         artifact_files: dict[str, Path] = {
             "geometry/hull.3dm": generated.path_3dm,

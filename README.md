@@ -2,13 +2,14 @@
 
 Loftwright is independent ship hull development software for Rhino 3D.
 
-This repository currently holds the Phase 0 foundation, the Phase 1 domain contracts, and the Phase 1 Unit 2 parametric hull generator. The Rhino workbench is not in this tree yet.
+This repository currently holds the Phase 0 foundation, the Phase 1 domain contracts, the Phase 1 Unit 2 parametric hull generator, and the Phase 1 Unit 3 fairing, yacht-ratio, and staged-edit tools. The Rhino workbench is not in this tree yet.
 
 ## Layout
 
-- `src/loftwright/` is the installable package. `domain/` holds the canonical SI contracts; `revisions.py` stores immutable named design revisions; `hull/` generates the original 39 ft NURBS hull and derived mesh; `hydrostatics/` computes closed-mesh hydrostatics; `pipeline.py` writes a verified revision.
-- `tests/` holds Phase 1 unit tests for the contracts, revision store, hull generator, and B08 parameter variations.
-- `scripts/render_hull_preview.py` writes the default 39 ft lines plan and 3D preview PNGs.
+- `src/loftwright/` is the installable package. `domain/` holds the canonical SI contracts; `revisions.py` stores immutable named design revisions; `hull/` generates the original 39 ft NURBS hull and derived mesh; `hydrostatics/` computes closed-mesh hydrostatics and yacht ratios; `fairing/` implements S. S. Rabl diagonals and mathematical fairness diagnostics; `envelopes/` holds curated hull-class coefficient bands; `agent/` exposes the inspect / propose / accept tool boundary; `pipeline.py` writes a verified revision.
+- `docs/adr/002-agentic-fairing-loop.md` records the three-layer fairing architecture and the ORC exclusion.
+- `tests/` holds Phase 1 unit tests for the contracts, revision store, hull generator, B08 parameter variations, Rabl fairing, yacht ratios, and staged edits.
+- `scripts/render_hull_preview.py` writes the default 39 ft lines plan with Rabl diagonals, a contracted 2x fairing view, and 3D preview PNGs. Pass `--contracted` to redraw the primary lines plan in the compressed view.
 - `manifest/` pins the upstream repositories inspected in Phase 0. It also records the file-level license review and the subsystem and test map.
 - `benchmarks/` holds 65 original B01 to B05 hydrostatics fixtures, the analytic reference solver, runners, tests, and recorded results.
 - `spikes/shipshape-adapter/` holds ADR-001, a clean-room canonical geometry IR, a `rhino3dm` adapter, original `.3dm` fixtures, and adapter tests.
