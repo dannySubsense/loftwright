@@ -199,6 +199,75 @@ def test_initial_gm_matches_small_angle_gz_slope_when_trimmed(
     assert curve.initial_gm_m == pytest.approx(slope, abs=1e-4)
 
 
+def _gz_slope_at_upright(mesh, mass, *, free_to_trim: bool, trim_deg: float) -> float:
+    delta_deg = 0.5
+    plus = solve_equilibrium(
+        mesh, mass, delta_deg, free_to_trim=free_to_trim, trim_deg=trim_deg
+    )
+    minus = solve_equilibrium(
+        mesh, mass, -delta_deg, free_to_trim=free_to_trim, trim_deg=trim_deg
+    )
+    return (plus.gz_m - minus.gz_m) / (2.0 * math.radians(delta_deg))
+
+
+def test_trimmed_39ft_curve_survives_zwl_below_keel():
+    generated = generate_hull(n_stations=21, n_points_per_half_station=13)
+    hydro = compute_hydrostatics(generated.mesh, waterline_z_m=0.0)
+    keel_z = float(generated.mesh.bounds()[0][2])
+
+    free_mass = MassProperties(hydro.displacement_kg, 7.12, -0.35)
+    free_curve = compute_stability_curve(
+        generated.mesh,
+        free_mass,
+        heel_max_deg=30.0,
+        heel_step_deg=30.0,
+    )
+    assert free_curve.all_converged
+    assert free_curve.points[0].z_wl_m < keel_z
+    assert free_curve.initial_gm_m == pytest.approx(
+        _gz_slope_at_upright(generated.mesh, free_mass, free_to_trim=True, trim_deg=0.0),
+        abs=1e-3,
+    )
+
+    fixed_mass = MassProperties(hydro.displacement_kg, hydro.lcb_m, -0.35)
+    fixed_curve = compute_stability_curve(
+        generated.mesh,
+        fixed_mass,
+        free_to_trim=False,
+        trim_deg=-10.0,
+        heel_max_deg=30.0,
+        heel_step_deg=30.0,
+    )
+    assert fixed_curve.all_converged
+    assert fixed_curve.points[0].z_wl_m < keel_z
+    assert fixed_curve.initial_gm_m == pytest.approx(
+        _gz_slope_at_upright(generated.mesh, fixed_mass, free_to_trim=False, trim_deg=-10.0),
+        abs=1e-3,
+    )
+
+
+def test_cli_stability_accepts_steep_negative_trim_lcg():
+    result = _run(
+        [
+            "stability",
+            "--default-hull",
+            "--vcg-m",
+            "-0.35",
+            "--lcg-m",
+            "7.12",
+            "--heel-step-deg",
+            "30",
+        ]
+    )
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["command"] == "stability"
+    assert payload["all_converged"] is True
+    assert payload["points"][0]["z_wl_m"] < -0.62
+    assert payload["initial_gm_m"] > 0.0
+
+
 def test_curve_rejects_overdisplacement_and_invalid_heel_grid():
     mesh = rectangular_box_mesh(BOX_L, BOX_B, BOX_D)
     too_heavy = MassProperties(BOX_L * BOX_B * BOX_D * SEAWATER_RHO_KG_M3, 0.0, BOX_KG)

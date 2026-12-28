@@ -48,7 +48,6 @@ from loftwright.hydrostatics.solver import (
     _as_mesh,
     _require_solid,
     clip_submerged_plane,
-    compute_hydrostatics,
 )
 
 STANDARD_GRAVITY_M_S2 = 9.80665
@@ -835,21 +834,25 @@ def compute_stability_curve(
     curve = tuple(points)
 
     upright = curve[0]
-    hydro = compute_hydrostatics(
-        solid,
-        waterline_z_m=upright.z_wl_m if abs(upright.heel_deg) < 1e-12 else 0.0,
-        heel_deg=0.0,
-        trim_deg=upright.trim_deg if free_to_trim else trim,
-        rho_kg_m3=rho,
-    )
     # Under R(phi, theta) = Ry(theta) @ Rx(phi), n_y = cos(theta) * sin(phi),
     # so an infinitesimal heel at phi = 0 tilts the waterplane by cos(theta) dphi.
     # The upright transverse metacentric slope is therefore
     #   GM = (vcb - vcg) + bmt * cos(trim).
+    # Read vcb and bmt from the upright equilibrium plane itself. The
+    # hydrostatics principal-dimension path treats z_wl as a horizontal
+    # draft and fails when a trimmed Z-intercept lies below the keel.
     upright_trim_deg = upright.trim_deg if free_to_trim else trim
-    initial_gm = float(
-        hydro.vcb_m + hydro.bmt_m * math.cos(math.radians(upright_trim_deg)) - mass.vcg_m
-    )
+    normal = rotation_matrix(0.0, upright_trim_deg)[2].copy()
+    offset = float(normal[2] * upright.z_wl_m)
+    try:
+        clipped = clip_submerged_plane(
+            solid, normal, offset, 0.0, upright_trim_deg, moments=True
+        )
+    except HydrostaticsError as exc:
+        raise StabilityError(exc.code, str(exc).split(": ", 1)[-1]) from exc
+    vcb_m = float(np.asarray(clipped["cob"], dtype=np.float64)[2])
+    bmt_m = float(clipped["bmt"])
+    initial_gm = float(vcb_m + bmt_m * math.cos(math.radians(upright_trim_deg)) - mass.vcg_m)
 
     max_point = max(curve, key=lambda item: item.gz_m)
     avs = _find_avs(
