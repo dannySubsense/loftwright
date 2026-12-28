@@ -26,7 +26,7 @@ from loftwright.fairing.optimizer import (
 )
 from loftwright.hull.generator import canoe_body_max_draft_x_m, generate_hull, keel_z
 from loftwright.hull.mesh import validate_closed_mesh
-from loftwright.hull.nurbs import control_net_from_surface
+from loftwright.hull.nurbs import control_net_from_surface, surface_from_control_net
 from loftwright.hydrostatics.ratios import compute_yacht_ratios
 from loftwright.hydrostatics.solver import compute_hydrostatics
 from loftwright.pipeline import build_hull_revision
@@ -227,3 +227,52 @@ def test_cli_fair_store_revision_and_symlink_output(tmp_path: Path):
     error = json.loads(blocked.stderr)
     assert error["ok"] is False
     assert "symlink" in error["error"]
+
+
+@pytest.mark.parametrize(
+    "n_stations, n_points, expected_vertices",
+    [
+        (21, 13, 722),
+        (31, 19, 1622),
+    ],
+)
+def test_fair_hull_surface_accepts_bumped_nurbs_surface_inputs(
+    n_stations: int, n_points: int, expected_vertices: int
+):
+    generated = generate_hull(n_stations=n_stations, n_points_per_half_station=n_points)
+    native = control_net_from_surface(generated.surfaces["port"])
+    bumped = perturb_interior_controls(native, amplitude_m=0.020)
+    bumped_surface = surface_from_control_net(generated.surfaces["port"], bumped)
+    result = fair_hull_surface(
+        bumped_surface,
+        FairingOptimizerConfig(iterations=15, max_delta_m=0.025),
+    )
+    assert result.accepted_steps > 0
+    assert result.energy_reduction_pct > 0.0
+    assert result.after_fairness["control_net_energy"] < result.before_fairness["control_net_energy"]
+    assert result.faired_control_points.shape == bumped.shape
+    assert result.faired_surface.Points.CountU == bumped.shape[0]
+    assert result.faired_surface.Points.CountV == bumped.shape[1]
+    assert len(result.faired_hull.mesh.vertices) == expected_vertices
+    assert result.faired_hull.n_stations == n_stations
+    assert result.faired_hull.n_points_per_half_station == n_points
+    validate_closed_mesh(result.faired_hull.mesh)
+
+
+def test_cli_fair_rejects_output_3dm_directory(tmp_path: Path):
+    blocked = _run(
+        [
+            "fair",
+            "--default-hull",
+            "--iterations",
+            "0",
+            "--output-3dm",
+            str(tmp_path),
+        ]
+    )
+    assert blocked.returncode != 0
+    assert blocked.stdout == ""
+    assert "Traceback" not in blocked.stderr
+    error = json.loads(blocked.stderr)
+    assert error["ok"] is False
+    assert "directory" in error["error"]

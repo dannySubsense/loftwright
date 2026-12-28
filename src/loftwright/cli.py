@@ -470,8 +470,14 @@ def fair_payload(args: argparse.Namespace) -> dict[str, object]:
     if args.output_3dm:
         target = Path(args.output_3dm)
         _reject_symlink_output(target)
+        if target.exists() and target.is_dir():
+            raise CliError(f"--output-3dm must be a file path, not a directory: {target}")
+        if target.parent.exists() and not target.parent.is_dir():
+            raise CliError(f"--output-3dm parent must be a directory: {target.parent}")
         target.parent.mkdir(parents=True, exist_ok=True)
         _reject_symlink_output(target)
+        if target.exists() and target.is_dir():
+            raise CliError(f"--output-3dm must be a file path, not a directory: {target}")
         dwl_port: list[tuple[float, float, float]] = []
         port = result.faired_hull.station_grids["port"]
         for row in port:
@@ -626,7 +632,7 @@ def dispatch(argv: list[str] | None = None) -> tuple[int, str]:
         return 1, _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
     except FairingOptimizerError as exc:
         return 1, _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
-    except (TypeError, ValueError, KeyError, OSError) as exc:
+    except (TypeError, ValueError, KeyError, OSError, RuntimeError) as exc:
         return 1, _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
 
 

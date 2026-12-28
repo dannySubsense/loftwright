@@ -303,6 +303,80 @@ def _station_grids_from_port_surface(
     }
 
 
+def _grid_shape_from_surface(surface: rhino.NurbsSurface) -> tuple[int, int]:
+    """Infer the station tessellation that matches a generated hull surface."""
+    nu = int(surface.Points.CountU)
+    nv = int(surface.Points.CountV)
+    if nv < 4:
+        raise FairingOptimizerError(f"port surface V count must be >= 4, got {nv}.")
+    if (nu - 1) % 3 == 0:
+        n_stations = (nu - 1) // 3 + 1
+    else:
+        n_stations = nu
+    if n_stations < 4:
+        raise FairingOptimizerError(f"port surface U count {nu} cannot form a cubic station grid.")
+    return n_stations, nv
+
+
+def _parameters_from_surface(surface: rhino.NurbsSurface) -> HullParameters:
+    controls = control_net_from_surface(surface)
+    loa = float(np.max(controls[:, :, 0]) - min(float(np.min(controls[:, :, 0])), 0.0))
+    if not math.isfinite(loa) or loa <= 0.0:
+        raise FairingOptimizerError("port surface control net has no usable length.")
+    reference = HullParameters.reference_39ft()
+    if abs(loa - reference.loa_m) <= 1e-6:
+        return reference
+    lwl = min(reference.lwl_m * (loa / reference.loa_m), loa)
+    beam = max(2.0 * float(np.max(np.abs(controls[:, :, 1]))), 0.5)
+    draft = max(reference.draft_m, abs(float(np.min(controls[:, :, 2]))) + 0.2)
+    canoe = min(reference.canoe_body_draft_m or 0.62, draft)
+    return HullParameters(
+        loa_m=loa,
+        lwl_m=lwl,
+        beam_m=beam,
+        draft_m=draft,
+        canoe_body_draft_m=canoe,
+    )
+
+
+def _generated_hull_from_port_surface(port: rhino.NurbsSurface) -> GeneratedHull:
+    """Build a closed hull from one port NURBS surface and its mirrored starboard."""
+    n_stations, n_points = _grid_shape_from_surface(port)
+    params = _parameters_from_surface(port)
+    controls = control_net_from_surface(port)
+    starboard_controls = controls.copy()
+    starboard_controls[:, :, 1] *= -1.0
+    starboard = surface_from_control_net(port, starboard_controls)
+    grids = _station_grids_from_port_surface(port, params, n_stations, n_points)
+    surfaces = {
+        "port": port,
+        "starboard": starboard,
+        "deck": nurbs_surface_from_grid(grids["deck"]),
+        "transom": nurbs_surface_from_grid(grids["transom"]),
+    }
+    rebuilt = generated_hull_from_surfaces(
+        params,
+        surfaces,
+        n_stations=n_stations,
+        n_points_per_half_station=n_points,
+    )
+    return GeneratedHull(
+        parameters=rebuilt.parameters,
+        n_stations=rebuilt.n_stations,
+        n_points_per_half_station=rebuilt.n_points_per_half_station,
+        mesh=rebuilt.mesh,
+        meshing_tolerance_m=rebuilt.meshing_tolerance_m,
+        path_3dm=None,
+        path_mesh_json=None,
+        path_mesh_stl=None,
+        sha256_3dm=None,
+        sha256_mesh_json=None,
+        sha256_mesh_stl=None,
+        surfaces=rebuilt.surfaces,
+        station_grids=grids,
+    )
+
+
 def _rebuild_surfaces(
     generated: GeneratedHull,
     port_controls: np.ndarray,
@@ -310,7 +384,9 @@ def _rebuild_surfaces(
     port_surface = surface_from_control_net(generated.surfaces["port"], port_controls)
     starboard_controls = np.asarray(port_controls, dtype=np.float64).copy()
     starboard_controls[:, :, 1] *= -1.0
-    starboard_surface = surface_from_control_net(generated.surfaces["starboard"], starboard_controls)
+    # Mirror onto the port template so a lone NurbsSurface input does not
+    # depend on a default-hull starboard net of a different (nu, nv).
+    starboard_surface = surface_from_control_net(port_surface, starboard_controls)
     grids = _station_grids_from_port_surface(
         port_surface,
         generated.parameters,
@@ -415,28 +491,13 @@ def fair_hull_surface(
     if not isinstance(cfg, FairingOptimizerConfig):
         raise FairingOptimizerError("config must be a FairingOptimizerConfig.")
 
-    if isinstance(hull, rhino.NurbsSurface):
-        generated = generate_hull()
-        original_surface_net = control_net_from_surface(hull)
-        generated = GeneratedHull(
-            parameters=generated.parameters,
-            n_stations=generated.n_stations,
-            n_points_per_half_station=generated.n_points_per_half_station,
-            mesh=generated.mesh,
-            meshing_tolerance_m=generated.meshing_tolerance_m,
-            path_3dm=None,
-            path_mesh_json=None,
-            path_mesh_stl=None,
-            sha256_3dm=None,
-            sha256_mesh_json=None,
-            sha256_mesh_stl=None,
-            surfaces={**generated.surfaces, "port": hull},
-            station_grids=generated.station_grids,
-        )
+    from_surface = isinstance(hull, rhino.NurbsSurface)
+    if from_surface:
+        generated = _generated_hull_from_port_surface(hull)
         original = (
             np.asarray(control_points, dtype=np.float64)
             if control_points is not None
-            else original_surface_net
+            else control_net_from_surface(hull)
         )
     else:
         generated = _as_generated(hull)
@@ -457,17 +518,17 @@ def fair_hull_surface(
             f"control_points shape {original.shape} does not match port surface {native.shape}."
         )
 
-    if control_points is None or _controls_unchanged(original, native):
+    if from_surface or not (control_points is None or _controls_unchanged(original, native)):
+        assembled = _assemble_from_controls(generated, original)
+        if assembled is None:
+            raise FairingOptimizerError("input control net does not rebuild a watertight hull.")
+        current_hull = assembled
+    else:
         current_hull = generated
         try:
             validate_closed_mesh(current_hull.mesh)
         except MeshError as exc:
             raise FairingOptimizerError(f"input hull is not watertight: {exc}") from exc
-    else:
-        assembled = _assemble_from_controls(generated, original)
-        if assembled is None:
-            raise FairingOptimizerError("perturbed control net does not rebuild a watertight hull.")
-        current_hull = assembled
 
     before_fairness = _rabl_from_hull(current_hull, original, cfg)
     before_hydro = _hydro_snapshot(current_hull, cfg.vcg_m)
