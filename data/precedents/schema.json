@@ -1,0 +1,611 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loftwright:vessel-precedents:1.0",
+  "title": "Vessel precedents dataset",
+  "description": "Version 1.0. SI units except speeds (knots) and range (nautical miles). Unknown or unverified values are null. Additional properties are permitted for backward-compatible growth; prefer namespaced entries in extensions.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "vessels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vessel"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "vessels"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "vessel": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "designer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Naval architect or design team."
+        },
+        "builder": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Builder."
+        },
+        "year_introduced": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1800,
+          "maximum": 2100
+        },
+        "category": {
+          "enum": [
+            "racing_sail",
+            "racer_cruiser",
+            "cruising_sail",
+            "powerboat"
+          ]
+        },
+        "subcategory": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hull_material": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Normalized hull material, for example fiberglass_composite, carbon_composite, aluminum, steel, wood_cold_molded."
+        },
+        "dimensions": {
+          "type": "object",
+          "properties": {
+            "loa_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "description": "Published length overall, metres. Null if the source gives only hull length."
+            },
+            "lwl_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "description": "Waterline length, metres."
+            },
+            "beam_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "description": "Maximum beam, metres."
+            },
+            "bwl_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "description": "Waterline beam, metres."
+            },
+            "draft_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "description": "Draft of the selected configuration, metres. For lifting keels and centerboards, the lowered position."
+            },
+            "canoe_body_draft_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "description": "Canoe-body draft excluding appendages, metres."
+            },
+            "freeboard_mid_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "description": "Midship freeboard, metres."
+            },
+            "hull_length_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "description": "Optional published hull length, metres."
+            }
+          },
+          "required": [
+            "loa_m",
+            "lwl_m",
+            "beam_m",
+            "bwl_m",
+            "draft_m",
+            "canoe_body_draft_m",
+            "freeboard_mid_m"
+          ],
+          "additionalProperties": true
+        },
+        "mass": {
+          "type": "object",
+          "properties": {
+            "displacement_kg": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "description": "Displacement mass, kilograms."
+            },
+            "displacement_basis": {
+              "enum": [
+                "lightship",
+                "dry",
+                "half_load",
+                "full_load",
+                "builder_stated",
+                null
+              ]
+            },
+            "ballast_kg": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Fixed ballast, kilograms. Zero only when the source explicitly states ballast-free."
+            }
+          },
+          "required": [
+            "displacement_kg",
+            "displacement_basis",
+            "ballast_kg"
+          ],
+          "additionalProperties": true
+        },
+        "coefficients": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Published hull coefficients only; null or omitted when not published.",
+          "properties": {
+            "cb": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "Block coefficient."
+            },
+            "cp": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "Prismatic coefficient."
+            },
+            "cm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "Midship section coefficient."
+            },
+            "cwp": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "Waterplane coefficient."
+            },
+            "lcb_pct_lwl": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": -100,
+              "maximum": 100,
+              "description": "Longitudinal centre of buoyancy as a percentage of LWL; record the reference datum in provenance notes."
+            }
+          },
+          "additionalProperties": true
+        },
+        "sail": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "sail_area_m2": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "description": "Sail area, square metres."
+                },
+                "sail_area_basis": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "description": "upwind_main_jib, ijpe_100pct, builder_stated, or another documented basis."
+                },
+                "i_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "description": "Foretriangle height I, metres."
+                },
+                "j_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "description": "Foretriangle base J, metres."
+                },
+                "p_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "description": "Mainsail luff P, metres."
+                },
+                "e_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "description": "Mainsail foot E, metres."
+                },
+                "keel_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "description": "Keel or centerboard type."
+                },
+                "rudder_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "description": "Rudder type."
+                }
+              },
+              "required": [
+                "sail_area_m2",
+                "sail_area_basis",
+                "i_m",
+                "j_m",
+                "p_m",
+                "e_m",
+                "keel_type",
+                "rudder_type"
+              ],
+              "additionalProperties": true
+            }
+          ]
+        },
+        "power": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "hull_regime": {
+                  "enum": [
+                    "displacement",
+                    "semi_displacement",
+                    "planing"
+                  ]
+                },
+                "deadrise_transom_deg": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "deadrise_mid_deg": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "power_kw": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "description": "Total installed propulsion power for the selected configuration, kilowatts."
+                },
+                "cruise_speed_kts": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "description": "Cruising speed, knots."
+                },
+                "max_speed_kts": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "description": "Maximum speed, knots."
+                },
+                "fuel_l": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "description": "Fuel capacity, litres."
+                },
+                "range_nm": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "description": "Range, nautical miles; conditions recorded in notes."
+                }
+              },
+              "required": [
+                "hull_regime",
+                "deadrise_transom_deg",
+                "deadrise_mid_deg",
+                "power_kw",
+                "cruise_speed_kts",
+                "max_speed_kts",
+                "fuel_l",
+                "range_nm"
+              ],
+              "additionalProperties": true
+            }
+          ]
+        },
+        "provenance": {
+          "type": "object",
+          "properties": {
+            "source_url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://"
+            },
+            "source_name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_type": {
+              "enum": [
+                "builder_spec",
+                "designer_spec",
+                "class_rule",
+                "open_dataset"
+              ]
+            },
+            "retrieved_date": {
+              "type": "string",
+              "format": "date"
+            },
+            "confidence": {
+              "enum": [
+                "high",
+                "medium"
+              ]
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "additional_sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "source_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https?://"
+                  },
+                  "source_name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source_type": {
+                    "enum": [
+                      "builder_spec",
+                      "designer_spec",
+                      "class_rule",
+                      "open_dataset"
+                    ]
+                  },
+                  "retrieved_date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Dotted paths of fields supported by this source."
+                  }
+                },
+                "required": [
+                  "source_url",
+                  "source_name",
+                  "source_type",
+                  "retrieved_date"
+                ],
+                "additionalProperties": true
+              }
+            },
+            "original_values": {
+              "type": "object",
+              "description": "Source values before unit conversion, keyed by dotted field path.",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": [
+                      "number",
+                      "string"
+                    ]
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "source_label": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ],
+                "additionalProperties": true
+              }
+            }
+          },
+          "required": [
+            "source_url",
+            "source_name",
+            "source_type",
+            "retrieved_date",
+            "confidence",
+            "notes"
+          ],
+          "additionalProperties": true
+        },
+        "extensions": {
+          "type": "object",
+          "description": "Freeform namespaced data for future vessel types and additional attributes.",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "designer",
+        "builder",
+        "year_introduced",
+        "category",
+        "subcategory",
+        "hull_material",
+        "dimensions",
+        "mass",
+        "sail",
+        "power",
+        "provenance",
+        "extensions"
+      ],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "const": "powerboat"
+              }
+            },
+            "required": [
+              "category"
+            ]
+          },
+          "then": {
+            "properties": {
+              "power": {
+                "type": "object"
+              },
+              "sail": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "enum": [
+                  "racing_sail",
+                  "racer_cruiser",
+                  "cruising_sail"
+                ]
+              }
+            },
+            "required": [
+              "category"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sail": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

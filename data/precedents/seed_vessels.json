@@ -1,0 +1,4525 @@
+{
+  "schema_version": "1.0",
+  "vessels": [
+    {
+      "id": "j-70",
+      "name": "J/70",
+      "designer": null,
+      "builder": "J/Boats",
+      "year_introduced": null,
+      "category": "racing_sail",
+      "subcategory": "one_design",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 6.9342,
+        "lwl_m": 6.2393,
+        "beam_m": 2.2494,
+        "bwl_m": null,
+        "draft_m": 1.4478,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 793.7866,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 285.7632
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 20.9961,
+        "sail_area_basis": "ijpe_100pct",
+        "i_m": 8.1595,
+        "j_m": 2.3409,
+        "p_m": 7.9736,
+        "e_m": 2.8773,
+        "keel_type": "lifting_keel",
+        "rudder_type": "transom_hung"
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://jboats.com/j70-tech-specs",
+        "source_name": "J/Boats J/70 technical specifications",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from the imperial column of the J/Boats table; standard keel. Displacement loading condition is not stated. Draft is with the lifting keel down.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 22.75,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 20.47,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 7.38,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 4.75,
+            "unit": "ft",
+            "source_label": "Standard Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 1750,
+            "unit": "lb",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 630,
+            "unit": "lb",
+            "source_label": "Ballast"
+          },
+          "sail.sail_area_m2": {
+            "value": 226,
+            "unit": "ft2",
+            "source_label": "100% SA"
+          },
+          "sail.i_m": {
+            "value": 26.77,
+            "unit": "ft",
+            "source_label": "I"
+          },
+          "sail.j_m": {
+            "value": 7.68,
+            "unit": "ft",
+            "source_label": "J"
+          },
+          "sail.p_m": {
+            "value": 26.16,
+            "unit": "ft",
+            "source_label": "P"
+          },
+          "sail.e_m": {
+            "value": 9.44,
+            "unit": "ft",
+            "source_label": "E"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "j-111",
+      "name": "J/111",
+      "designer": null,
+      "builder": "J/Boats",
+      "year_introduced": null,
+      "category": "racing_sail",
+      "subcategory": "offshore_racer",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 11.1252,
+        "lwl_m": 9.967,
+        "beam_m": 3.2918,
+        "bwl_m": null,
+        "draft_m": 2.1946,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 4218.409,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 1594.3772
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 61.5947,
+        "sail_area_basis": "ijpe_100pct",
+        "i_m": 14.7432,
+        "j_m": 4.2215,
+        "p_m": 13.7678,
+        "e_m": 4.4196,
+        "keel_type": "bulb_keel",
+        "rudder_type": "spade"
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://jboats.com/j111-tech-specs",
+        "source_name": "J/Boats J/111 technical specifications",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from the imperial column of the J/Boats table; standard keel. Displacement loading condition is not stated.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 36.5,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 32.7,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 10.8,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 7.2,
+            "unit": "ft",
+            "source_label": "Standard Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 9300,
+            "unit": "lb",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 3515,
+            "unit": "lb",
+            "source_label": "Ballast"
+          },
+          "sail.sail_area_m2": {
+            "value": 663,
+            "unit": "ft2",
+            "source_label": "100% SA"
+          },
+          "sail.i_m": {
+            "value": 48.37,
+            "unit": "ft",
+            "source_label": "I"
+          },
+          "sail.j_m": {
+            "value": 13.85,
+            "unit": "ft",
+            "source_label": "J"
+          },
+          "sail.p_m": {
+            "value": 45.17,
+            "unit": "ft",
+            "source_label": "P"
+          },
+          "sail.e_m": {
+            "value": 14.5,
+            "unit": "ft",
+            "source_label": "E"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "j-80",
+      "name": "J/80",
+      "designer": null,
+      "builder": "J/Boats",
+      "year_introduced": null,
+      "category": "racing_sail",
+      "subcategory": "one_design",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 8.0162,
+        "lwl_m": 6.7056,
+        "beam_m": 2.5298,
+        "bwl_m": null,
+        "draft_m": 1.4935,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 1315.4179,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 635.0293
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 31.4012,
+        "sail_area_basis": "ijpe_100pct",
+        "i_m": 9.6012,
+        "j_m": 2.8956,
+        "p_m": 9.144,
+        "e_m": 3.81,
+        "keel_type": null,
+        "rudder_type": "transom_hung"
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://jboats.com/j80-tech-specs",
+        "source_name": "J/Boats J/80 technical specifications",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from the imperial column of the J/Boats table; standard keel. Displacement loading condition is not stated.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 26.3,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 22.0,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 8.3,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 4.9,
+            "unit": "ft",
+            "source_label": "Standard Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 2900,
+            "unit": "lb",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 1400,
+            "unit": "lb",
+            "source_label": "Ballast"
+          },
+          "sail.sail_area_m2": {
+            "value": 338,
+            "unit": "ft2",
+            "source_label": "100% SA"
+          },
+          "sail.i_m": {
+            "value": 31.5,
+            "unit": "ft",
+            "source_label": "I"
+          },
+          "sail.j_m": {
+            "value": 9.5,
+            "unit": "ft",
+            "source_label": "J"
+          },
+          "sail.p_m": {
+            "value": 30.0,
+            "unit": "ft",
+            "source_label": "P"
+          },
+          "sail.e_m": {
+            "value": 12.5,
+            "unit": "ft",
+            "source_label": "E"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "j-24",
+      "name": "J/24",
+      "designer": null,
+      "builder": "J/Boats",
+      "year_introduced": null,
+      "category": "racing_sail",
+      "subcategory": "one_design",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 7.3152,
+        "lwl_m": 6.096,
+        "beam_m": 2.7127,
+        "bwl_m": null,
+        "draft_m": 1.2192,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 1406.1363,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 430.9128
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 24.2477,
+        "sail_area_basis": "ijpe_100pct",
+        "i_m": 8.001,
+        "j_m": 2.8956,
+        "p_m": 8.5344,
+        "e_m": 2.9718,
+        "keel_type": "fin",
+        "rudder_type": "transom_hung"
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://jboats.com/j24-tech-specs",
+        "source_name": "J/Boats J/24 technical specifications",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from the imperial column of the J/Boats table; standard keel. Displacement loading condition is not stated.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 24.0,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 20.0,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 8.9,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 4.0,
+            "unit": "ft",
+            "source_label": "Standard Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 3100,
+            "unit": "lb",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 950,
+            "unit": "lb",
+            "source_label": "Ballast"
+          },
+          "sail.sail_area_m2": {
+            "value": 261,
+            "unit": "ft2",
+            "source_label": "100% SA"
+          },
+          "sail.i_m": {
+            "value": 26.25,
+            "unit": "ft",
+            "source_label": "I"
+          },
+          "sail.j_m": {
+            "value": 9.5,
+            "unit": "ft",
+            "source_label": "J"
+          },
+          "sail.p_m": {
+            "value": 28.0,
+            "unit": "ft",
+            "source_label": "P"
+          },
+          "sail.e_m": {
+            "value": 9.75,
+            "unit": "ft",
+            "source_label": "E"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "j-105",
+      "name": "J/105",
+      "designer": null,
+      "builder": "J/Boats",
+      "year_introduced": null,
+      "category": "racing_sail",
+      "subcategory": "one_design",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 10.5156,
+        "lwl_m": 8.9916,
+        "beam_m": 3.3528,
+        "bwl_m": null,
+        "draft_m": 1.9812,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 3515.3409,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 1542.2141
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 53.6051,
+        "sail_area_basis": "ijpe_100pct",
+        "i_m": 12.3749,
+        "j_m": 4.1148,
+        "p_m": 12.6492,
+        "e_m": 4.4501,
+        "keel_type": "bulb_keel",
+        "rudder_type": "spade"
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://jboats.com/j105-tech-specs",
+        "source_name": "J/Boats J/105 technical specifications",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from the imperial column of the J/Boats table; standard keel. Displacement loading condition is not stated.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 34.5,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 29.5,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 11.0,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 6.5,
+            "unit": "ft",
+            "source_label": "Standard Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 7750,
+            "unit": "lb",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 3400,
+            "unit": "lb",
+            "source_label": "Ballast"
+          },
+          "sail.sail_area_m2": {
+            "value": 577,
+            "unit": "ft2",
+            "source_label": "100% SA"
+          },
+          "sail.i_m": {
+            "value": 40.6,
+            "unit": "ft",
+            "source_label": "I"
+          },
+          "sail.j_m": {
+            "value": 13.5,
+            "unit": "ft",
+            "source_label": "J"
+          },
+          "sail.p_m": {
+            "value": 41.5,
+            "unit": "ft",
+            "source_label": "P"
+          },
+          "sail.e_m": {
+            "value": 14.6,
+            "unit": "ft",
+            "source_label": "E"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "figaro-beneteau-3",
+      "name": "Figaro Beneteau 3",
+      "designer": "Van Peteghem Lauriot-Prévost (VPLP)",
+      "builder": "Beneteau",
+      "year_introduced": null,
+      "category": "racing_sail",
+      "subcategory": "offshore_one_design",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 10.89,
+        "lwl_m": null,
+        "beam_m": 3.48,
+        "bwl_m": null,
+        "draft_m": 2.5,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 3175,
+        "displacement_basis": "lightship",
+        "ballast_kg": 0
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 70.0,
+        "sail_area_basis": "upwind_main_jib",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": "deep_straight_fin",
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.beneteau.com/figaro/figaro-beneteau-3",
+        "source_name": "Beneteau Figaro Beneteau 3",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Sail area is the sum of the published mainsail and jib areas. Ballast is zero because Beneteau describes a ballast-free hull. Fitted with foils.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 10.89,
+            "unit": "m",
+            "source_label": "Length Overall"
+          },
+          "dimensions.beam_m": {
+            "value": 3.48,
+            "unit": "m",
+            "source_label": "Beam overall"
+          },
+          "dimensions.draft_m": {
+            "value": 2.5,
+            "unit": "m",
+            "source_label": "Draught Max"
+          },
+          "mass.displacement_kg": {
+            "value": 3175,
+            "unit": "kg",
+            "source_label": "Lightship Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 0,
+            "unit": "kg",
+            "source_label": "ballast-free hull"
+          },
+          "sail.sail_area_m2": {
+            "value": "39.5 + 30.5",
+            "unit": "m2",
+            "source_label": "Mainsail area + jib area"
+          }
+        }
+      },
+      "extensions": {
+        "foils": true
+      }
+    },
+    {
+      "id": "clubswan-36",
+      "name": "ClubSwan 36",
+      "designer": "Juan Kouyoumdijan",
+      "builder": "Nautor Swan",
+      "year_introduced": null,
+      "category": "racing_sail",
+      "subcategory": "one_design",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 10.99,
+        "lwl_m": 10.64,
+        "beam_m": 3.6,
+        "bwl_m": null,
+        "draft_m": 2.75,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 2720,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 92.5,
+        "sail_area_basis": "upwind_main_jib",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.nautorswan.com/yachts/models/clubswan36/",
+        "source_name": "Nautor Swan ClubSwan 36",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Displacement is the published measurement displacement; sailing displacement is 3,390 kg. Ballast is given as a range, 1,104 to 1,111 kg, so the scalar ballast field is null. Sail area sums the mainsail and maximum jib. Hull is infused E-glass epoxy with carbon reinforcement.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 10.99,
+            "unit": "m",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 10.64,
+            "unit": "m",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 3.6,
+            "unit": "m",
+            "source_label": "Beam max"
+          },
+          "dimensions.draft_m": {
+            "value": 2.75,
+            "unit": "m",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 2720,
+            "unit": "kg",
+            "source_label": "Displacement Measurement"
+          },
+          "sail.sail_area_m2": {
+            "value": "59 + 33.5",
+            "unit": "m2",
+            "source_label": "Main sail + Jib Max"
+          }
+        }
+      },
+      "extensions": {
+        "sailing_displacement_kg": 3390,
+        "ballast_range_kg": [
+          1104,
+          1111
+        ]
+      }
+    },
+    {
+      "id": "cape-31",
+      "name": "Cape 31",
+      "designer": "Mark Mills",
+      "builder": "Cape Performance Sailing",
+      "year_introduced": null,
+      "category": "racing_sail",
+      "subcategory": "one_design",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 9.56,
+        "lwl_m": 8.83,
+        "beam_m": 3.1,
+        "bwl_m": null,
+        "draft_m": 2.45,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 1792,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 710
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": null,
+        "sail_area_basis": null,
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": "fixed_fin_bulb",
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.capeperformancesailing.com/cape-31/",
+        "source_name": "Cape Performance Sailing Cape 31",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "medium",
+        "notes": "Builder measurement-certificate figures. The Cape 31 Class Association page lists different figures: LOA 9.55 m, LWL 8.75 m, beam 3.05 m, displacement 1,800 kg. Class figures were not mixed into this record.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 9.56,
+            "unit": "m",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 8.83,
+            "unit": "m",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 3.1,
+            "unit": "m",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 2.45,
+            "unit": "m",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 1792,
+            "unit": "kg",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 710,
+            "unit": "kg",
+            "source_label": "Ballast"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "farr-40",
+      "name": "Farr 40",
+      "designer": "Farr Yacht Design",
+      "builder": "Carroll Marine",
+      "year_introduced": 2003,
+      "category": "racing_sail",
+      "subcategory": "one_design",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": null,
+        "lwl_m": 11.28,
+        "beam_m": 3.68,
+        "bwl_m": null,
+        "draft_m": 2.59,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 12.19
+      },
+      "mass": {
+        "displacement_kg": 4309,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 2495
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 93.6,
+        "sail_area_basis": "builder_stated",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.farrdesign.com/farr-40.html",
+        "source_name": "Farr Yacht Design Farr 40, Design #727",
+        "source_type": "designer_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Designer publishes hull length rather than LOA. Year is the design year listed by Farr Yacht Design. Sail area is published as upwind area without further definition.",
+        "original_values": {
+          "dimensions.hull_length_m": {
+            "value": 12.19,
+            "unit": "m",
+            "source_label": "Hull Length"
+          },
+          "dimensions.lwl_m": {
+            "value": 11.28,
+            "unit": "m",
+            "source_label": "Length Waterline"
+          },
+          "dimensions.beam_m": {
+            "value": 3.68,
+            "unit": "m",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 2.59,
+            "unit": "m",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 4309,
+            "unit": "kg",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 2495,
+            "unit": "kg",
+            "source_label": "Ballast"
+          },
+          "sail.sail_area_m2": {
+            "value": 93.6,
+            "unit": "m2",
+            "source_label": "Sail Area (Upwind)"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "farr-30",
+      "name": "Farr 30",
+      "designer": "Farr Yacht Design",
+      "builder": "Carroll Marine (USA), DK YACHTS, OVINGTON",
+      "year_introduced": 1995,
+      "category": "racing_sail",
+      "subcategory": "one_design",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 9.43,
+        "lwl_m": 8.41,
+        "beam_m": 3.08,
+        "bwl_m": null,
+        "draft_m": 2.1,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 2069,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 906
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": null,
+        "sail_area_basis": null,
+        "i_m": 11.67,
+        "j_m": 3.32,
+        "p_m": 13.77,
+        "e_m": 4.44,
+        "keel_type": "fixed",
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://farrdesign.com/yacht/338.html",
+        "source_name": "Farr Yacht Design Farr 30",
+        "source_type": "designer_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Formerly Mumm 30. Year is the design year listed by Farr Yacht Design. No total sail area is published.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 9.43,
+            "unit": "m",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 8.41,
+            "unit": "m",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 3.08,
+            "unit": "m",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 2.1,
+            "unit": "m",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 2069,
+            "unit": "kg",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 906,
+            "unit": "kg",
+            "source_label": "Ballast"
+          },
+          "sail.i_m": {
+            "value": 11.67,
+            "unit": "m",
+            "source_label": "I"
+          },
+          "sail.j_m": {
+            "value": 3.32,
+            "unit": "m",
+            "source_label": "J"
+          },
+          "sail.p_m": {
+            "value": 13.77,
+            "unit": "m",
+            "source_label": "P"
+          },
+          "sail.e_m": {
+            "value": 4.44,
+            "unit": "m",
+            "source_label": "E"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "melges-32",
+      "name": "Melges 32",
+      "designer": null,
+      "builder": "Melges Performance Sailboats",
+      "year_introduced": null,
+      "category": "racing_sail",
+      "subcategory": "one_design",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 9.7028,
+        "lwl_m": null,
+        "beam_m": 2.9972,
+        "bwl_m": null,
+        "draft_m": 2.1336,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 1712.3112,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 64.9392,
+        "sail_area_basis": "upwind_main_jib",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://melges.com/pages/melges-32",
+        "source_name": "Melges Performance Sailboats Melges 32",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "medium",
+        "notes": "Converted from imperial values. The builder page prints the draft as 7 ft / 3 m; 7 ft (2.134 m) was used. Sail area sums the mainsail and 105% jib.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 31.833333333333332,
+            "unit": "ft",
+            "source_label": "Length"
+          },
+          "dimensions.beam_m": {
+            "value": 9.833333333333334,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 7,
+            "unit": "ft",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 3775,
+            "unit": "lb",
+            "source_label": "Weight"
+          },
+          "sail.sail_area_m2": {
+            "value": "445 + 254",
+            "unit": "ft2",
+            "source_label": "Main + Jib (105%)"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "jpk-1180",
+      "name": "JPK 1180",
+      "designer": "Jacques Valer",
+      "builder": "JPK Composites",
+      "year_introduced": null,
+      "category": "racing_sail",
+      "subcategory": "offshore_racer",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 11.78,
+        "lwl_m": 10.39,
+        "beam_m": 3.95,
+        "bwl_m": null,
+        "draft_m": 2.34,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 5900.0,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 2650.0
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 89,
+        "sail_area_basis": "upwind_main_jib",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.jpk.fr/en/yachts/jpk-1180/",
+        "source_name": "JPK Composites JPK 1180",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "JPK describes this model as a pure racing boat, so it is classified as racing sail. The builder says production ended and the JPK 1150 replaces it. Sail area sums mainsail and genoa.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 11.78,
+            "unit": "m",
+            "source_label": "Length"
+          },
+          "dimensions.lwl_m": {
+            "value": 10.39,
+            "unit": "m",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 3.95,
+            "unit": "m",
+            "source_label": "BOA"
+          },
+          "dimensions.draft_m": {
+            "value": 2.34,
+            "unit": "m",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 5.9,
+            "unit": "t",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 2.65,
+            "unit": "t",
+            "source_label": "Keel ballast"
+          },
+          "sail.sail_area_m2": {
+            "value": "49 + 40",
+            "unit": "m2",
+            "source_label": "Mainsail + Genoa"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "j-109",
+      "name": "J/109",
+      "designer": null,
+      "builder": "J/Boats",
+      "year_introduced": null,
+      "category": "racer_cruiser",
+      "subcategory": "offshore_racer_cruiser",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 10.7442,
+        "lwl_m": 9.2964,
+        "beam_m": 3.5052,
+        "bwl_m": null,
+        "draft_m": 2.1336,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 4944.1568,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 1769.0102
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 59.8296,
+        "sail_area_basis": "ijpe_100pct",
+        "i_m": 14.1732,
+        "j_m": 4.0538,
+        "p_m": 13.1826,
+        "e_m": 4.7244,
+        "keel_type": null,
+        "rudder_type": "spade"
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://jboats.com/j109-tech-specs",
+        "source_name": "J/Boats J/109 technical specifications",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from the imperial column of the J/Boats table; standard keel. Displacement loading condition is not stated.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 35.25,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 30.5,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 11.5,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 7.0,
+            "unit": "ft",
+            "source_label": "Standard Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 10900,
+            "unit": "lb",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 3900,
+            "unit": "lb",
+            "source_label": "Ballast"
+          },
+          "sail.sail_area_m2": {
+            "value": 644,
+            "unit": "ft2",
+            "source_label": "100% SA"
+          },
+          "sail.i_m": {
+            "value": 46.5,
+            "unit": "ft",
+            "source_label": "I"
+          },
+          "sail.j_m": {
+            "value": 13.3,
+            "unit": "ft",
+            "source_label": "J"
+          },
+          "sail.p_m": {
+            "value": 43.25,
+            "unit": "ft",
+            "source_label": "P"
+          },
+          "sail.e_m": {
+            "value": 15.5,
+            "unit": "ft",
+            "source_label": "E"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "j-121",
+      "name": "J/121",
+      "designer": null,
+      "builder": "J/Boats",
+      "year_introduced": null,
+      "category": "racer_cruiser",
+      "subcategory": "offshore_racer_cruiser",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 12.192,
+        "lwl_m": 11.0642,
+        "beam_m": 3.749,
+        "bwl_m": null,
+        "draft_m": 2.3622,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 5851.3416,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 2177.2434
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 75.1586,
+        "sail_area_basis": "ijpe_100pct",
+        "i_m": 15.6698,
+        "j_m": 4.6634,
+        "p_m": 15.24,
+        "e_m": 5.0719,
+        "keel_type": "l_keel",
+        "rudder_type": "spade"
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://jboats.com/j121-tech-specs",
+        "source_name": "J/Boats J/121 technical specifications",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from the imperial column of the J/Boats table; standard keel. Displacement loading condition is not stated.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 40.0,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 36.3,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 12.3,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 7.75,
+            "unit": "ft",
+            "source_label": "Standard Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 12900,
+            "unit": "lb",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 4800,
+            "unit": "lb",
+            "source_label": "Ballast"
+          },
+          "sail.sail_area_m2": {
+            "value": 809,
+            "unit": "ft2",
+            "source_label": "100% SA"
+          },
+          "sail.i_m": {
+            "value": 51.41,
+            "unit": "ft",
+            "source_label": "I"
+          },
+          "sail.j_m": {
+            "value": 15.3,
+            "unit": "ft",
+            "source_label": "J"
+          },
+          "sail.p_m": {
+            "value": 50.0,
+            "unit": "ft",
+            "source_label": "P"
+          },
+          "sail.e_m": {
+            "value": 16.64,
+            "unit": "ft",
+            "source_label": "E"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "j-112e",
+      "name": "J/112E",
+      "designer": null,
+      "builder": "J/Boats",
+      "year_introduced": null,
+      "category": "racer_cruiser",
+      "subcategory": "offshore_racer_cruiser",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 10.9728,
+        "lwl_m": 9.6804,
+        "beam_m": 3.5997,
+        "bwl_m": null,
+        "draft_m": 2.1031,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 5125.5938,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 64.9392,
+        "sail_area_basis": "ijpe_100pct",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": "fin_bulb",
+        "rudder_type": "spade"
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://jboats.com/j112e-tech-specs",
+        "source_name": "J/Boats J/112E technical specifications",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from the imperial column of the J/Boats table; standard keel. Displacement loading condition is not stated.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 36.0,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 31.76,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 11.81,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 6.9,
+            "unit": "ft",
+            "source_label": "Standard Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 11300,
+            "unit": "lb",
+            "source_label": "Displacement"
+          },
+          "sail.sail_area_m2": {
+            "value": 699,
+            "unit": "ft2",
+            "source_label": "100% SA"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "j-133",
+      "name": "J/133",
+      "designer": null,
+      "builder": "J/Boats",
+      "year_introduced": null,
+      "category": "racer_cruiser",
+      "subcategory": "offshore_racer_cruiser",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 13.1064,
+        "lwl_m": 11.5214,
+        "beam_m": 3.8953,
+        "bwl_m": null,
+        "draft_m": 2.286,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 8119.3034,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 3311.2243
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 89.5585,
+        "sail_area_basis": "ijpe_100pct",
+        "i_m": 17.3736,
+        "j_m": 5.2578,
+        "p_m": 16.4592,
+        "e_m": 5.6693,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://jboats.com/j133-tech-specs",
+        "source_name": "J/Boats J/133 technical specifications",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from the imperial column of the J/Boats table; standard keel. Displacement loading condition is not stated.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 43.0,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 37.8,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 12.78,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 7.5,
+            "unit": "ft",
+            "source_label": "Standard Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 17900,
+            "unit": "lb",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 7300,
+            "unit": "lb",
+            "source_label": "Ballast"
+          },
+          "sail.sail_area_m2": {
+            "value": 964,
+            "unit": "ft2",
+            "source_label": "100% SA"
+          },
+          "sail.i_m": {
+            "value": 57.0,
+            "unit": "ft",
+            "source_label": "I"
+          },
+          "sail.j_m": {
+            "value": 17.25,
+            "unit": "ft",
+            "source_label": "J"
+          },
+          "sail.p_m": {
+            "value": 54.0,
+            "unit": "ft",
+            "source_label": "P"
+          },
+          "sail.e_m": {
+            "value": 18.6,
+            "unit": "ft",
+            "source_label": "E"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "jpk-1030",
+      "name": "JPK 1030",
+      "designer": "Jacques Valer",
+      "builder": "JPK Composites",
+      "year_introduced": null,
+      "category": "racer_cruiser",
+      "subcategory": "offshore_racer_cruiser",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 10.34,
+        "lwl_m": 9.06,
+        "beam_m": 3.24,
+        "bwl_m": null,
+        "draft_m": 1.98,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 3700.0,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 1500.0
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 61,
+        "sail_area_basis": "upwind_main_jib",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": "flat_fin",
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.jpk.fr/en/yachts/jpk-1030/",
+        "source_name": "JPK Composites JPK 1030",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Sail area sums main and genoa. The boat also has 300 litre water ballast tanks, excluded from fixed ballast.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 10.34,
+            "unit": "m",
+            "source_label": "Length"
+          },
+          "dimensions.lwl_m": {
+            "value": 9.06,
+            "unit": "m",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 3.24,
+            "unit": "m",
+            "source_label": "BOA"
+          },
+          "dimensions.draft_m": {
+            "value": 1.98,
+            "unit": "m",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 3.7,
+            "unit": "t",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 1.5,
+            "unit": "t",
+            "source_label": "Keel ballast"
+          },
+          "sail.sail_area_m2": {
+            "value": "35 + 26",
+            "unit": "m2",
+            "source_label": "Main + Genoa"
+          }
+        }
+      },
+      "extensions": {
+        "water_ballast_l": 300
+      }
+    },
+    {
+      "id": "pogo-36",
+      "name": "Pogo 36",
+      "designer": "Finot-Conq",
+      "builder": "Pogo Structures",
+      "year_introduced": null,
+      "category": "racer_cruiser",
+      "subcategory": "fast_cruiser",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 10.86,
+        "lwl_m": null,
+        "beam_m": 4,
+        "bwl_m": null,
+        "draft_m": 2.95,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 3800.0,
+        "displacement_basis": "lightship",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 84,
+        "sail_area_basis": "upwind_main_jib",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": "swing_keel",
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.pogostructures.com/fiche-bateau/pogo-36/?lang=en",
+        "source_name": "Pogo Structures Pogo 36",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Draft is with the swing keel down; raised draft is 1.18 m.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 10.86,
+            "unit": "m",
+            "source_label": "Length overall"
+          },
+          "dimensions.beam_m": {
+            "value": 4,
+            "unit": "m",
+            "source_label": "Max beam"
+          },
+          "dimensions.draft_m": {
+            "value": 2.95,
+            "unit": "m",
+            "source_label": "Swing keel down"
+          },
+          "mass.displacement_kg": {
+            "value": 3.8,
+            "unit": "t",
+            "source_label": "Light displacement"
+          },
+          "sail.sail_area_m2": {
+            "value": 84,
+            "unit": "m2",
+            "source_label": "Upwind sail surface area"
+          }
+        }
+      },
+      "extensions": {
+        "draft_keel_up_m": 1.18
+      }
+    },
+    {
+      "id": "pogo-44",
+      "name": "Pogo 44",
+      "designer": "Finot-Conq",
+      "builder": "Pogo Structures",
+      "year_introduced": null,
+      "category": "racer_cruiser",
+      "subcategory": "fast_cruiser",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 13.55,
+        "lwl_m": null,
+        "beam_m": 4.5,
+        "bwl_m": null,
+        "draft_m": 3.1,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 12.8
+      },
+      "mass": {
+        "displacement_kg": 6300.0,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 101,
+        "sail_area_basis": "upwind_main_jib",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.pogostructures.com/fiche-bateau/pogo-44/?lang=en",
+        "source_name": "Pogo Structures Pogo 44",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Maximum draft of the published 1.38/3.10 m range. Sail area sums the first listed mainsail (51 m²; alternative 63 m²) and the 50 m² Solent/jib.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 13.55,
+            "unit": "m",
+            "source_label": "Length overall"
+          },
+          "dimensions.hull_length_m": {
+            "value": 12.8,
+            "unit": "m",
+            "source_label": "Hull length"
+          },
+          "dimensions.beam_m": {
+            "value": 4.5,
+            "unit": "m",
+            "source_label": "Max Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 3.1,
+            "unit": "m",
+            "source_label": "Draft maximum"
+          },
+          "mass.displacement_kg": {
+            "value": 6.3,
+            "unit": "t",
+            "source_label": "Displacement"
+          },
+          "sail.sail_area_m2": {
+            "value": "51 + 50",
+            "unit": "m2",
+            "source_label": "Standard mainsail + Solent/Jib"
+          }
+        }
+      },
+      "extensions": {
+        "draft_min_m": 1.38
+      }
+    },
+    {
+      "id": "x-yachts-x4-3",
+      "name": "X-Yachts X4³ MkII",
+      "designer": "X-Yachts Design Team",
+      "builder": "X-Yachts",
+      "year_introduced": null,
+      "category": "racer_cruiser",
+      "subcategory": "performance_cruiser",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 13.24,
+        "lwl_m": 11.33,
+        "beam_m": 3.99,
+        "bwl_m": null,
+        "draft_m": 2.2,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 12.67
+      },
+      "mass": {
+        "displacement_kg": 9400,
+        "displacement_basis": "lightship",
+        "ballast_kg": 3700
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": null,
+        "sail_area_basis": null,
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.x-yachts.com/en/yachts/x/x4-3/",
+        "source_name": "X-Yachts X4³ MkII",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Standard keel. LOA includes bowsprit. Builder describes vacuum infused epoxy sandwich lamination without naming the reinforcement fibre in that statement.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 13.24,
+            "unit": "m",
+            "source_label": "LOA (including bowsprit)"
+          },
+          "dimensions.hull_length_m": {
+            "value": 12.67,
+            "unit": "m",
+            "source_label": "Hull Length"
+          },
+          "dimensions.lwl_m": {
+            "value": 11.33,
+            "unit": "m",
+            "source_label": "Waterline Length"
+          },
+          "dimensions.beam_m": {
+            "value": 3.99,
+            "unit": "m",
+            "source_label": "Beam (max)"
+          },
+          "dimensions.draft_m": {
+            "value": 2.2,
+            "unit": "m",
+            "source_label": "Draft - Std"
+          },
+          "mass.displacement_kg": {
+            "value": 9400,
+            "unit": "kg",
+            "source_label": "Displacement - Light"
+          },
+          "mass.ballast_kg": {
+            "value": 3700,
+            "unit": "kg",
+            "source_label": "Ballast - Std"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "x-yachts-x4-0",
+      "name": "X-Yachts X4⁰",
+      "designer": "X-Yachts Design Team",
+      "builder": "X-Yachts",
+      "year_introduced": null,
+      "category": "racer_cruiser",
+      "subcategory": "performance_cruiser",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 12.09,
+        "lwl_m": 10.4,
+        "beam_m": 3.81,
+        "bwl_m": null,
+        "draft_m": 2.1,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 11.5
+      },
+      "mass": {
+        "displacement_kg": 8100,
+        "displacement_basis": "lightship",
+        "ballast_kg": 3050
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": null,
+        "sail_area_basis": null,
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.x-yachts.com/en/yachts/x/x4-0/",
+        "source_name": "X-Yachts X4⁰",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Standard keel. LOA includes bowsprit.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 12.09,
+            "unit": "m",
+            "source_label": "LOA (including bowsprit)"
+          },
+          "dimensions.hull_length_m": {
+            "value": 11.5,
+            "unit": "m",
+            "source_label": "Hull Length"
+          },
+          "dimensions.lwl_m": {
+            "value": 10.4,
+            "unit": "m",
+            "source_label": "Waterline Length"
+          },
+          "dimensions.beam_m": {
+            "value": 3.81,
+            "unit": "m",
+            "source_label": "Beam (max)"
+          },
+          "dimensions.draft_m": {
+            "value": 2.1,
+            "unit": "m",
+            "source_label": "Draft - Std"
+          },
+          "mass.displacement_kg": {
+            "value": 8100,
+            "unit": "kg",
+            "source_label": "Displacement - Light"
+          },
+          "mass.ballast_kg": {
+            "value": 3050,
+            "unit": "kg",
+            "source_label": "Ballast - Std"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "solaris-40",
+      "name": "Solaris 40",
+      "designer": "Javier Soto Acebal",
+      "builder": "Solaris Yachts",
+      "year_introduced": null,
+      "category": "racer_cruiser",
+      "subcategory": "performance_cruiser",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 12.36,
+        "lwl_m": 11.7,
+        "beam_m": 4.1,
+        "bwl_m": null,
+        "draft_m": 2.4,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 9400,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 3050
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 100,
+        "sail_area_basis": "upwind_main_jib",
+        "i_m": 16.8,
+        "j_m": 4.7,
+        "p_m": 16.4,
+        "e_m": 5.75,
+        "keel_type": null,
+        "rudder_type": "twin"
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.solarisyachts.com/en/yachts/40/",
+        "source_name": "Solaris Yachts Solaris 40",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Standard draft; optional 2.00 m draft. Standard sail area equals the published mainsail (57 m²) plus genoa (43 m²).",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 12.36,
+            "unit": "m",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 11.7,
+            "unit": "m",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 4.1,
+            "unit": "m",
+            "source_label": "BEAM"
+          },
+          "dimensions.draft_m": {
+            "value": 2.4,
+            "unit": "m",
+            "source_label": "DRAFT"
+          },
+          "mass.displacement_kg": {
+            "value": 9400,
+            "unit": "kg",
+            "source_label": "DISPLACEMENT"
+          },
+          "mass.ballast_kg": {
+            "value": 3050,
+            "unit": "kg",
+            "source_label": "BALLAST"
+          },
+          "sail.sail_area_m2": {
+            "value": 100,
+            "unit": "m2",
+            "source_label": "SAIL AREA std"
+          },
+          "sail.i_m": {
+            "value": 16.8,
+            "unit": "m",
+            "source_label": "I"
+          },
+          "sail.j_m": {
+            "value": 4.7,
+            "unit": "m",
+            "source_label": "J"
+          },
+          "sail.p_m": {
+            "value": 16.4,
+            "unit": "m",
+            "source_label": "P"
+          },
+          "sail.e_m": {
+            "value": 5.75,
+            "unit": "m",
+            "source_label": "E"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "arcona-385",
+      "name": "Arcona 385",
+      "designer": "Stefan Qviberg",
+      "builder": "Arcona Yachts",
+      "year_introduced": null,
+      "category": "racer_cruiser",
+      "subcategory": "performance_cruiser",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 11.3,
+        "lwl_m": 10.6,
+        "beam_m": 3.8,
+        "bwl_m": null,
+        "draft_m": 2.1,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 6850,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 88,
+        "sail_area_basis": "upwind_main_jib",
+        "i_m": null,
+        "j_m": 4.2,
+        "p_m": 16,
+        "e_m": 5.4,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://arconayachts.se/boats/arcona-385/",
+        "source_name": "Arcona Yachts Arcona 385",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Standard keel. Length overall with bowsprit is 12.03 m. Sail area sums mainsail and 107% jib. The displacement table omits the unit; the page summary gives 6850 kg.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 11.3,
+            "unit": "m",
+            "source_label": "Length Overall"
+          },
+          "dimensions.lwl_m": {
+            "value": 10.6,
+            "unit": "m",
+            "source_label": "Length Waterline"
+          },
+          "dimensions.beam_m": {
+            "value": 3.8,
+            "unit": "m",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 2.1,
+            "unit": "m",
+            "source_label": "Standard draft"
+          },
+          "mass.displacement_kg": {
+            "value": 6850,
+            "unit": "kg",
+            "source_label": "Displacement"
+          },
+          "sail.sail_area_m2": {
+            "value": "52 + 36",
+            "unit": "m2",
+            "source_label": "Main + Jib 107%"
+          },
+          "sail.j_m": {
+            "value": 4.2,
+            "unit": "m",
+            "source_label": "J"
+          },
+          "sail.p_m": {
+            "value": 16,
+            "unit": "m",
+            "source_label": "P"
+          },
+          "sail.e_m": {
+            "value": 5.4,
+            "unit": "m",
+            "source_label": "E"
+          }
+        }
+      },
+      "extensions": {
+        "loa_with_bowsprit_m": 12.03
+      }
+    },
+    {
+      "id": "arcona-415",
+      "name": "Arcona 415",
+      "designer": "Stefan Qviberg",
+      "builder": "Arcona Yachts",
+      "year_introduced": null,
+      "category": "racer_cruiser",
+      "subcategory": "performance_cruiser",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 12.2,
+        "lwl_m": 11.2,
+        "beam_m": null,
+        "bwl_m": null,
+        "draft_m": 2.2,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 8370,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 102,
+        "sail_area_basis": "upwind_main_jib",
+        "i_m": 16.6,
+        "j_m": 4.55,
+        "p_m": 16.2,
+        "e_m": 5.85,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://arconayachts.se/boats/arcona-415/",
+        "source_name": "Arcona Yachts Arcona 415",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Standard keel. Length overall with bowsprit is 12.91 m. Beam is omitted because the page summary is ambiguous and the detailed specification table does not list it. Sail area sums mainsail and 107% jib.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 12.2,
+            "unit": "m",
+            "source_label": "Length Overal"
+          },
+          "dimensions.lwl_m": {
+            "value": 11.2,
+            "unit": "m",
+            "source_label": "Length Waterline"
+          },
+          "dimensions.draft_m": {
+            "value": 2.2,
+            "unit": "m",
+            "source_label": "Standard draft"
+          },
+          "mass.displacement_kg": {
+            "value": 8370,
+            "unit": "kg",
+            "source_label": "Displacement"
+          },
+          "sail.sail_area_m2": {
+            "value": "57 + 45",
+            "unit": "m2",
+            "source_label": "Main + Jib 107%"
+          },
+          "sail.i_m": {
+            "value": 16.6,
+            "unit": "m",
+            "source_label": "I"
+          },
+          "sail.j_m": {
+            "value": 4.55,
+            "unit": "m",
+            "source_label": "J"
+          },
+          "sail.p_m": {
+            "value": 16.2,
+            "unit": "m",
+            "source_label": "P"
+          },
+          "sail.e_m": {
+            "value": 5.85,
+            "unit": "m",
+            "source_label": "E"
+          }
+        }
+      },
+      "extensions": {
+        "loa_with_bowsprit_m": 12.91
+      }
+    },
+    {
+      "id": "hallberg-rassy-340",
+      "name": "Hallberg-Rassy 340",
+      "designer": "Frers Naval Architecture and Engineering",
+      "builder": "Hallberg-Rassy",
+      "year_introduced": null,
+      "category": "cruising_sail",
+      "subcategory": "offshore_cruiser",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 10.95,
+        "lwl_m": 10.1,
+        "beam_m": 3.47,
+        "bwl_m": null,
+        "draft_m": 1.9,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 10.36
+      },
+      "mass": {
+        "displacement_kg": 5980.0,
+        "displacement_basis": "lightship",
+        "ballast_kg": 2300.0
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 64.2,
+        "sail_area_basis": "builder_stated",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": "bulb_keel",
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-340",
+        "source_name": "Hallberg-Rassy 340 data sheet",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "LOA is the builder's maximum length, including bowsprit where stated; hull length is stored separately. Displacement is for the empty standard boat. Ballast is the published keel weight.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 10.95,
+            "unit": "m",
+            "source_label": "Maximum length"
+          },
+          "dimensions.hull_length_m": {
+            "value": 10.36,
+            "unit": "m",
+            "source_label": "Hull length"
+          },
+          "dimensions.lwl_m": {
+            "value": 10.1,
+            "unit": "m",
+            "source_label": "Waterline at rest"
+          },
+          "dimensions.beam_m": {
+            "value": 3.47,
+            "unit": "m",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 1.9,
+            "unit": "m",
+            "source_label": "Draught, empty standard boat"
+          },
+          "mass.displacement_kg": {
+            "value": 5.98,
+            "unit": "t",
+            "source_label": "Displacement, empty standard boat"
+          },
+          "mass.ballast_kg": {
+            "value": 2.3,
+            "unit": "t",
+            "source_label": "Keel weight"
+          },
+          "sail.sail_area_m2": {
+            "value": 64.2,
+            "unit": "m2",
+            "source_label": "Standard sail area"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "hallberg-rassy-40c",
+      "name": "Hallberg-Rassy 40C",
+      "designer": "Germán Frers Naval Architecture & Engineering",
+      "builder": "Hallberg-Rassy",
+      "year_introduced": null,
+      "category": "cruising_sail",
+      "subcategory": "offshore_cruiser",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 13.06,
+        "lwl_m": 11.74,
+        "beam_m": 4.18,
+        "bwl_m": null,
+        "draft_m": 1.92,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 12.3
+      },
+      "mass": {
+        "displacement_kg": 11000,
+        "displacement_basis": "lightship",
+        "ballast_kg": 3650.0
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 90.1,
+        "sail_area_basis": "builder_stated",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": "lead_on_deep_bilge",
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-40c",
+        "source_name": "Hallberg-Rassy 40C data sheet",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "LOA is the builder's maximum length, including bowsprit where stated; hull length is stored separately. Displacement is for the empty standard boat. Ballast is the published keel weight.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 13.06,
+            "unit": "m",
+            "source_label": "Maximum length"
+          },
+          "dimensions.hull_length_m": {
+            "value": 12.3,
+            "unit": "m",
+            "source_label": "Hull length"
+          },
+          "dimensions.lwl_m": {
+            "value": 11.74,
+            "unit": "m",
+            "source_label": "Waterline at rest"
+          },
+          "dimensions.beam_m": {
+            "value": 4.18,
+            "unit": "m",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 1.92,
+            "unit": "m",
+            "source_label": "Draught, empty standard boat"
+          },
+          "mass.displacement_kg": {
+            "value": 11,
+            "unit": "t",
+            "source_label": "Displacement, empty standard boat"
+          },
+          "mass.ballast_kg": {
+            "value": 3.65,
+            "unit": "t",
+            "source_label": "Keel weight"
+          },
+          "sail.sail_area_m2": {
+            "value": 90.1,
+            "unit": "m2",
+            "source_label": "Sail area with genoajib, standard boat"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "hallberg-rassy-44",
+      "name": "Hallberg-Rassy 44",
+      "designer": "Germán Frers",
+      "builder": "Hallberg-Rassy",
+      "year_introduced": null,
+      "category": "cruising_sail",
+      "subcategory": "offshore_cruiser",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 14.45,
+        "lwl_m": 12.88,
+        "beam_m": 4.2,
+        "bwl_m": null,
+        "draft_m": 2.1,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 13.68
+      },
+      "mass": {
+        "displacement_kg": 13300.0,
+        "displacement_basis": "lightship",
+        "ballast_kg": 5300.0
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 106.5,
+        "sail_area_basis": "builder_stated",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": "lead_on_deep_bilge",
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-44",
+        "source_name": "Hallberg-Rassy 44 data sheet",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "LOA is the builder's maximum length, including bowsprit where stated; hull length is stored separately. Displacement is for the empty standard boat. Ballast is the published keel weight.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 14.45,
+            "unit": "m",
+            "source_label": "Maximum length"
+          },
+          "dimensions.hull_length_m": {
+            "value": 13.68,
+            "unit": "m",
+            "source_label": "Hull length"
+          },
+          "dimensions.lwl_m": {
+            "value": 12.88,
+            "unit": "m",
+            "source_label": "Waterline at rest"
+          },
+          "dimensions.beam_m": {
+            "value": 4.2,
+            "unit": "m",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 2.1,
+            "unit": "m",
+            "source_label": "Draught, empty standard boat"
+          },
+          "mass.displacement_kg": {
+            "value": 13.3,
+            "unit": "t",
+            "source_label": "Displacement, empty standard boat"
+          },
+          "mass.ballast_kg": {
+            "value": 5.3,
+            "unit": "t",
+            "source_label": "Keel weight"
+          },
+          "sail.sail_area_m2": {
+            "value": 106.5,
+            "unit": "m2",
+            "source_label": "Sail area with genoajib, standard boat"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "hallberg-rassy-370",
+      "name": "Hallberg-Rassy 370",
+      "designer": "Germán Frers Naval Architecture & Engineering",
+      "builder": "Hallberg-Rassy",
+      "year_introduced": null,
+      "category": "cruising_sail",
+      "subcategory": "offshore_cruiser",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 12.13,
+        "lwl_m": 10.59,
+        "beam_m": 3.75,
+        "bwl_m": null,
+        "draft_m": 2.0,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 11.32
+      },
+      "mass": {
+        "displacement_kg": 8000.0,
+        "displacement_basis": "lightship",
+        "ballast_kg": 2730.0
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 77,
+        "sail_area_basis": "builder_stated",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": "bulb_keel",
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370",
+        "source_name": "Hallberg-Rassy 370 data sheet",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "LOA is the builder's maximum length, including bowsprit where stated; hull length is stored separately. Displacement is for the empty standard boat. Ballast is the published keel weight.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 12.13,
+            "unit": "m",
+            "source_label": "Maximum length"
+          },
+          "dimensions.hull_length_m": {
+            "value": 11.32,
+            "unit": "m",
+            "source_label": "Hull length"
+          },
+          "dimensions.lwl_m": {
+            "value": 10.59,
+            "unit": "m",
+            "source_label": "Waterline at rest"
+          },
+          "dimensions.beam_m": {
+            "value": 3.75,
+            "unit": "m",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 2.0,
+            "unit": "m",
+            "source_label": "Draught, empty standard boat"
+          },
+          "mass.displacement_kg": {
+            "value": 8.0,
+            "unit": "t",
+            "source_label": "Displacement, empty standard boat"
+          },
+          "mass.ballast_kg": {
+            "value": 2.73,
+            "unit": "t",
+            "source_label": "Keel weight"
+          },
+          "sail.sail_area_m2": {
+            "value": 77,
+            "unit": "m2",
+            "source_label": "Sail area with genoajib, standard boat"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "garcia-exploration-45",
+      "name": "Garcia Exploration 45",
+      "designer": "Berret-Racoupeau",
+      "builder": "Garcia Yachts",
+      "year_introduced": null,
+      "category": "cruising_sail",
+      "subcategory": "expedition_cruiser",
+      "hull_material": "aluminum",
+      "dimensions": {
+        "loa_m": null,
+        "lwl_m": null,
+        "beam_m": 4.44,
+        "bwl_m": null,
+        "draft_m": 2.9,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 13.49
+      },
+      "mass": {
+        "displacement_kg": 14610.0,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 4540.0
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 91,
+        "sail_area_basis": "builder_stated",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": "centerboard",
+        "rudder_type": "twin"
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.garciayachts.com/en/sailsboats/exploration-45",
+        "source_name": "Garcia Yachts Exploration 45",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "medium",
+        "notes": "Metric values used. The page's imperial weight figures are erroneous, and some comparison tables label the same 13.49 m value as overall length; recorded as hull length. Designer is stated in the text as Berret-Racoupeau. Draft is with centerboard down; raised draft is 1.14 m.",
+        "original_values": {
+          "dimensions.hull_length_m": {
+            "value": 13.49,
+            "unit": "m",
+            "source_label": "Hull length"
+          },
+          "dimensions.beam_m": {
+            "value": 4.44,
+            "unit": "m",
+            "source_label": "Hull beam"
+          },
+          "dimensions.draft_m": {
+            "value": 2.9,
+            "unit": "m",
+            "source_label": "Draft (centerboard down)"
+          },
+          "mass.displacement_kg": {
+            "value": 14.61,
+            "unit": "t",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 4.54,
+            "unit": "t",
+            "source_label": "Lest"
+          },
+          "sail.sail_area_m2": {
+            "value": 91,
+            "unit": "m2",
+            "source_label": "Upwind sail - aluminum mast"
+          }
+        }
+      },
+      "extensions": {
+        "draft_keel_up_m": 1.14
+      }
+    },
+    {
+      "id": "allures-45-9",
+      "name": "Allures 45.9",
+      "designer": "Berret-Racoupeau",
+      "builder": "Allures Yachting",
+      "year_introduced": null,
+      "category": "cruising_sail",
+      "subcategory": "expedition_cruiser",
+      "hull_material": "aluminum",
+      "dimensions": {
+        "loa_m": null,
+        "lwl_m": null,
+        "beam_m": 4.43,
+        "bwl_m": null,
+        "draft_m": 2.9,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 13.7
+      },
+      "mass": {
+        "displacement_kg": 12660,
+        "displacement_basis": "lightship",
+        "ballast_kg": 4500
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 94,
+        "sail_area_basis": "builder_stated",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": "centerboard",
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.allures.com/en/allures-45-9-sailboats",
+        "source_name": "Allures Yachting Allures 45.9",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Centerboarder version with aluminium hull and composite deck. Metric values used; some imperial weight figures on the page are erroneous. Draft is with centerboard down; raised draft is 1.12 m.",
+        "original_values": {
+          "dimensions.hull_length_m": {
+            "value": 13.7,
+            "unit": "m",
+            "source_label": "Hull Length"
+          },
+          "dimensions.beam_m": {
+            "value": 4.43,
+            "unit": "m",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 2.9,
+            "unit": "m",
+            "source_label": "Draft (centerboard down)"
+          },
+          "mass.displacement_kg": {
+            "value": 12660,
+            "unit": "kg",
+            "source_label": "Light displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 4500,
+            "unit": "kg",
+            "source_label": "Ballast"
+          },
+          "sail.sail_area_m2": {
+            "value": 94,
+            "unit": "m2",
+            "source_label": "Upwind sail area (aluminium mast)"
+          }
+        }
+      },
+      "extensions": {
+        "draft_keel_up_m": 1.12
+      }
+    },
+    {
+      "id": "amel-50",
+      "name": "Amel 50",
+      "designer": null,
+      "builder": "Amel",
+      "year_introduced": null,
+      "category": "cruising_sail",
+      "subcategory": "offshore_cruiser",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 16.5,
+        "lwl_m": 14.5,
+        "beam_m": 4.79,
+        "bwl_m": 4.06,
+        "draft_m": 2.15,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 15.5
+      },
+      "mass": {
+        "displacement_kg": 20750.0,
+        "displacement_basis": "lightship",
+        "ballast_kg": 5360.0
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 121.0,
+        "sail_area_basis": "upwind_main_jib",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://amel.fr/wp-content/uploads/2025/03/Brochure-AMEL-50.pdf",
+        "source_name": "Amel 50 brochure (2025)",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Unloaded weight used. Builder also lists 24 t as displacement with average maximum load. Sail area sums main sail and genoa.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 16.5,
+            "unit": "m",
+            "source_label": "Length overall"
+          },
+          "dimensions.hull_length_m": {
+            "value": 15.5,
+            "unit": "m",
+            "source_label": "Hull length"
+          },
+          "dimensions.lwl_m": {
+            "value": 14.5,
+            "unit": "m",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 4.79,
+            "unit": "m",
+            "source_label": "Beam"
+          },
+          "dimensions.bwl_m": {
+            "value": 4.06,
+            "unit": "m",
+            "source_label": "Width at water line"
+          },
+          "dimensions.draft_m": {
+            "value": 2.15,
+            "unit": "m",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 20.75,
+            "unit": "t",
+            "source_label": "Weight unloaded (without options)"
+          },
+          "mass.ballast_kg": {
+            "value": 5.36,
+            "unit": "t",
+            "source_label": "Ballast"
+          },
+          "sail.sail_area_m2": {
+            "value": "63.5 + 57.5",
+            "unit": "m2",
+            "source_label": "Main sail + Genoa"
+          }
+        }
+      },
+      "extensions": {
+        "loaded_displacement_kg": 24000
+      }
+    },
+    {
+      "id": "outbound-46",
+      "name": "Outbound 46",
+      "designer": "Carl Schumacher",
+      "builder": "Outbound Yachts",
+      "year_introduced": null,
+      "category": "cruising_sail",
+      "subcategory": "offshore_cruiser",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 14.1224,
+        "lwl_m": 12.2682,
+        "beam_m": 4.1148,
+        "bwl_m": null,
+        "draft_m": 1.9812,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 12700.5864,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 4535.9237
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 100.614,
+        "sail_area_basis": "builder_stated",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://outboundyachts.com/outbound-46",
+        "source_name": "Outbound Yachts Outbound 46",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Deeper of the two published drafts (6 ft 6 in and 5 ft 6 in).",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 46.333333333333336,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 40.25,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 13.5,
+            "unit": "ft",
+            "source_label": "BEAM"
+          },
+          "dimensions.draft_m": {
+            "value": 6.5,
+            "unit": "ft",
+            "source_label": "DRAFT"
+          },
+          "mass.displacement_kg": {
+            "value": 28000,
+            "unit": "lb",
+            "source_label": "DISPLACEMENT"
+          },
+          "mass.ballast_kg": {
+            "value": 10000,
+            "unit": "lb",
+            "source_label": "BALLAST"
+          },
+          "sail.sail_area_m2": {
+            "value": 1083,
+            "unit": "ft2",
+            "source_label": "SAIL AREA"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "oyster-495",
+      "name": "Oyster 495",
+      "designer": null,
+      "builder": "Oyster Yachts",
+      "year_introduced": null,
+      "category": "cruising_sail",
+      "subcategory": "offshore_cruiser",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 16.1,
+        "lwl_m": 14.27,
+        "beam_m": 4.77,
+        "bwl_m": null,
+        "draft_m": 2.28,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 21000,
+        "displacement_basis": "lightship",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": null,
+        "sail_area_basis": null,
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://oysteryachts.com/heritage-yachts/oyster-495/",
+        "source_name": "Oyster Yachts Oyster 495",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Standard keel; optional shoal keel draft is 1.83 m.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 16.1,
+            "unit": "m",
+            "source_label": "LENGTH OVERALL"
+          },
+          "dimensions.lwl_m": {
+            "value": 14.27,
+            "unit": "m",
+            "source_label": "LENGTH OF WATERLINE"
+          },
+          "dimensions.beam_m": {
+            "value": 4.77,
+            "unit": "m",
+            "source_label": "BEAM"
+          },
+          "dimensions.draft_m": {
+            "value": 2.28,
+            "unit": "m",
+            "source_label": "DRAFT - STANDARD KEEL"
+          },
+          "mass.displacement_kg": {
+            "value": 21000,
+            "unit": "kg",
+            "source_label": "DISPLACEMENT (LIGHTSHIP)"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "hylas-h48",
+      "name": "Hylas H48",
+      "designer": "Bill Dixon",
+      "builder": "Hylas Yachts",
+      "year_introduced": null,
+      "category": "cruising_sail",
+      "subcategory": "offshore_cruiser",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 14.63,
+        "lwl_m": 12.8,
+        "beam_m": 4.42,
+        "bwl_m": null,
+        "draft_m": 1.98,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 16039,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": null,
+        "sail_area_basis": null,
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.hylasyachts.com/sailing-yachts/h48/",
+        "source_name": "Hylas Yachts H48",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": null,
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 14.63,
+            "unit": "m",
+            "source_label": "LENGTH OVERALL"
+          },
+          "dimensions.lwl_m": {
+            "value": 12.8,
+            "unit": "m",
+            "source_label": "LENGTH OF WATERLINE"
+          },
+          "dimensions.beam_m": {
+            "value": 4.42,
+            "unit": "m",
+            "source_label": "BEAM"
+          },
+          "dimensions.draft_m": {
+            "value": 1.98,
+            "unit": "m",
+            "source_label": "DRAFT"
+          },
+          "mass.displacement_kg": {
+            "value": 16039,
+            "unit": "kg",
+            "source_label": "DISPLACEMENT"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "beneteau-oceanis-40-1",
+      "name": "Beneteau Oceanis 40.1",
+      "designer": "Marc Lombard",
+      "builder": "Beneteau",
+      "year_introduced": null,
+      "category": "cruising_sail",
+      "subcategory": "coastal_and_offshore_cruiser",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 12.87,
+        "lwl_m": null,
+        "beam_m": 4.18,
+        "bwl_m": null,
+        "draft_m": 2.27,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 7985,
+        "displacement_basis": "dry",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": null,
+        "sail_area_basis": null,
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://www.beneteau.com/en-us/oceanis-2015-2022/oceanis-401",
+        "source_name": "Beneteau Oceanis 40.1",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Maximum published draft; minimum draft option is 1.68 m. Dry weight as labeled by the builder.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 12.87,
+            "unit": "m",
+            "source_label": "Length Overall"
+          },
+          "dimensions.beam_m": {
+            "value": 4.18,
+            "unit": "m",
+            "source_label": "Beam overall"
+          },
+          "dimensions.draft_m": {
+            "value": 2.27,
+            "unit": "m",
+            "source_label": "Draft Max"
+          },
+          "mass.displacement_kg": {
+            "value": 7985,
+            "unit": "kg",
+            "source_label": "Dry Weight"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "island-packet-439",
+      "name": "Island Packet 439",
+      "designer": "The Island Packet Design Team",
+      "builder": "Island Packet Yachts",
+      "year_introduced": null,
+      "category": "cruising_sail",
+      "subcategory": "offshore_cruiser",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 14.3256,
+        "lwl_m": 11.6078,
+        "beam_m": 4.3688,
+        "bwl_m": null,
+        "draft_m": 1.524,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 14514.9558,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 5443.1084
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": {
+        "sail_area_m2": 105.0733,
+        "sail_area_basis": "builder_stated",
+        "i_m": null,
+        "j_m": null,
+        "p_m": null,
+        "e_m": null,
+        "keel_type": null,
+        "rudder_type": null
+      },
+      "power": null,
+      "provenance": {
+        "source_url": "https://ipy.com/yachts/ip-439/439-specifications/",
+        "source_name": "Island Packet Yachts IP 439 specifications",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": null,
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 47,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 38.083333333333336,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 14.333333333333334,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 5,
+            "unit": "ft",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 32000,
+            "unit": "lb",
+            "source_label": "Displacement"
+          },
+          "mass.ballast_kg": {
+            "value": 12000,
+            "unit": "lb",
+            "source_label": "Ballast"
+          },
+          "sail.sail_area_m2": {
+            "value": 1131,
+            "unit": "ft2",
+            "source_label": "Sail Area"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "nordhavn-41",
+      "name": "Nordhavn 41",
+      "designer": null,
+      "builder": "Nordhavn",
+      "year_introduced": null,
+      "category": "powerboat",
+      "subcategory": "passagemaker",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 12.6047,
+        "lwl_m": 12.192,
+        "beam_m": 4.2418,
+        "bwl_m": 4.0767,
+        "draft_m": 1.4224,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 19640.5496,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 1814.3695
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": null,
+      "power": {
+        "hull_regime": "displacement",
+        "deadrise_transom_deg": null,
+        "deadrise_mid_deg": null,
+        "power_kw": 171.511,
+        "cruise_speed_kts": null,
+        "max_speed_kts": null,
+        "fuel_l": 3406.8706,
+        "range_nm": null
+      },
+      "provenance": {
+        "source_url": "https://nordhavn.com/nordhavn-yacht-models/n41/",
+        "source_name": "Nordhavn Yachts Nordhavn 41",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from imperial figures. Builder metric/imperial discrepancies: (1) Displacement is printed as 43,300 LBS / 19.33 MT, whereas 43,300 lb = 19.64 MT (19.33 matches long tons, not metric tonnes); (2) Overview lists Twin Beta 75 hp diesels while the detailed machinery spec lists Twin Nanni Diesel 115 BHP (used here). Displacement loading basis is not stated.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 41.354166666666664,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 40.0,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 13.916666666666666,
+            "unit": "ft",
+            "source_label": "BEAM"
+          },
+          "dimensions.bwl_m": {
+            "value": 13.375,
+            "unit": "ft",
+            "source_label": "BEAM W/L"
+          },
+          "dimensions.draft_m": {
+            "value": 4.666666666666667,
+            "unit": "ft",
+            "source_label": "DRAFT"
+          },
+          "mass.displacement_kg": {
+            "value": 43300,
+            "unit": "lb",
+            "source_label": "DISPL."
+          },
+          "mass.ballast_kg": {
+            "value": 4000,
+            "unit": "lb",
+            "source_label": "Ballast: internal weight"
+          },
+          "power.power_kw": {
+            "value": "115 + 115",
+            "unit": "hp",
+            "source_label": "Twin Nanni Diesel 115 BPH"
+          },
+          "power.fuel_l": {
+            "value": 900,
+            "unit": "gal",
+            "source_label": "FUEL CAPACITY"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "nordhavn-47",
+      "name": "Nordhavn 47",
+      "designer": null,
+      "builder": "Nordhavn",
+      "year_introduced": null,
+      "category": "powerboat",
+      "subcategory": "passagemaker",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 14.5288,
+        "lwl_m": 13.208,
+        "beam_m": 4.9022,
+        "bwl_m": null,
+        "draft_m": 1.8034,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 38555.3515,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 3356.5835
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": null,
+      "power": {
+        "hull_regime": "displacement",
+        "deadrise_transom_deg": null,
+        "deadrise_mid_deg": null,
+        "power_kw": 123.0405,
+        "cruise_speed_kts": null,
+        "max_speed_kts": null,
+        "fuel_l": 5564.5553,
+        "range_nm": null
+      },
+      "provenance": {
+        "source_url": "https://nordhavn.com/nordhavn-yacht-models/retired-models/n47/",
+        "source_name": "Nordhavn Yachts Nordhavn 47",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from imperial figures on the Nordhavn retired-model specification page. Displacement loading basis is not stated.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 47.666666666666664,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 43.333333333333336,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 16.083333333333332,
+            "unit": "ft",
+            "source_label": "BEAM"
+          },
+          "dimensions.draft_m": {
+            "value": 5.916666666666667,
+            "unit": "ft",
+            "source_label": "DRAFT"
+          },
+          "mass.displacement_kg": {
+            "value": 85000,
+            "unit": "lb",
+            "source_label": "DISPL."
+          },
+          "mass.ballast_kg": {
+            "value": 7400,
+            "unit": "lb",
+            "source_label": "Ballast: Lead approx."
+          },
+          "power.power_kw": {
+            "value": 165,
+            "unit": "hp",
+            "source_label": "Lugger L1066T.2 Diesel 165 HP"
+          },
+          "power.fuel_l": {
+            "value": 1470,
+            "unit": "gal",
+            "source_label": "FUEL CAPACITY"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "nordhavn-60",
+      "name": "Nordhavn 60",
+      "designer": null,
+      "builder": "Nordhavn",
+      "year_introduced": null,
+      "category": "powerboat",
+      "subcategory": "passagemaker",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 19.05,
+        "lwl_m": 17.4498,
+        "beam_m": 5.4864,
+        "bwl_m": null,
+        "draft_m": 2.032,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 62595.7471,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 3855.5351
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": null,
+      "power": {
+        "hull_regime": "displacement",
+        "deadrise_transom_deg": null,
+        "deadrise_mid_deg": null,
+        "power_kw": 242.3525,
+        "cruise_speed_kts": null,
+        "max_speed_kts": null,
+        "fuel_l": 8517.1765,
+        "range_nm": null
+      },
+      "provenance": {
+        "source_url": "https://nordhavn.com/nordhavn-yacht-models/n60/",
+        "source_name": "Nordhavn Yachts Nordhavn 60",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from imperial figures. Builder metric/imperial discrepancies: (1) Lead ballast is printed as approx. 8,500 lbs (3.17 metric tons), whereas 8,500 lb = 3.856 t; (2) Draft is printed as 6' 8\" / 2.02 M, whereas 6' 8\" = 2.032 m. Single-engine standard configuration shown; displacement loading basis is not stated.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 62.5,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.lwl_m": {
+            "value": 57.25,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 18.0,
+            "unit": "ft",
+            "source_label": "BEAM"
+          },
+          "dimensions.draft_m": {
+            "value": 6.666666666666667,
+            "unit": "ft",
+            "source_label": "DRAFT"
+          },
+          "mass.displacement_kg": {
+            "value": 138000,
+            "unit": "lb",
+            "source_label": "DISPL."
+          },
+          "mass.ballast_kg": {
+            "value": 8500,
+            "unit": "lb",
+            "source_label": "Ballast: Lead approx."
+          },
+          "power.power_kw": {
+            "value": 325,
+            "unit": "hp",
+            "source_label": "John Deere #6090AFM85 325 hp (single)"
+          },
+          "power.fuel_l": {
+            "value": 2250,
+            "unit": "gal",
+            "source_label": "FUEL CAPACITY"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "kadey-krogen-44-ae",
+      "name": "Kadey-Krogen 44 AE",
+      "designer": "Jim Krogen",
+      "builder": "Kadey-Krogen Yachts",
+      "year_introduced": null,
+      "category": "powerboat",
+      "subcategory": "passagemaker",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 14.9352,
+        "lwl_m": null,
+        "beam_m": 4.9784,
+        "bwl_m": null,
+        "draft_m": 1.3716,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 13.5128
+      },
+      "mass": {
+        "displacement_kg": 19567.9748,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": 1133.9809
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": null,
+      "power": {
+        "hull_regime": "displacement",
+        "deadrise_transom_deg": null,
+        "deadrise_mid_deg": null,
+        "power_kw": null,
+        "cruise_speed_kts": null,
+        "max_speed_kts": null,
+        "fuel_l": 3217.6,
+        "range_nm": 3000
+      },
+      "provenance": {
+        "source_url": "https://www.kadeykrogen.com/wp-content/uploads/sites/3/2024/11/KKY-44-Brochure-Redesign.SINGLES.REV_.pdf",
+        "source_name": "Kadey-Krogen Yachts Krogen 44 AE Brochure",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from imperial figures. Builder describes a Pure Full Displacement hullform. Builder metric/imperial discrepancy: LOD is printed as 44' 4\" (13.41 M), whereas 44' 4\" = 13.513 m. Published range table (with 10% reserve): 4,450 nm @ 6 kts, 3,000 nm @ 7 kts, 1,900 nm @ 8 kts, 1,250 nm @ 9 kts. LWL and engine horsepower are not stated in this brochure.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 49.0,
+            "unit": "ft",
+            "source_label": "LOA"
+          },
+          "dimensions.hull_length_m": {
+            "value": 44.333333333333336,
+            "unit": "ft",
+            "source_label": "LOD"
+          },
+          "dimensions.beam_m": {
+            "value": 16.333333333333332,
+            "unit": "ft",
+            "source_label": "BEAM"
+          },
+          "dimensions.draft_m": {
+            "value": 4.5,
+            "unit": "ft",
+            "source_label": "DRAFT"
+          },
+          "mass.displacement_kg": {
+            "value": 43140,
+            "unit": "lb",
+            "source_label": "DISPL."
+          },
+          "mass.ballast_kg": {
+            "value": 2500,
+            "unit": "lb",
+            "source_label": "BALLAST (ENCAPSULATED LEAD)"
+          },
+          "power.fuel_l": {
+            "value": 850,
+            "unit": "gal",
+            "source_label": "FUEL"
+          },
+          "power.range_nm": {
+            "value": 3000,
+            "unit": "nm",
+            "source_label": "RANGE at 7 KNOTS (10% reserve)"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "fleming-55",
+      "name": "Fleming 55",
+      "designer": null,
+      "builder": "Fleming Yachts",
+      "year_introduced": null,
+      "category": "powerboat",
+      "subcategory": "pilothouse_motoryacht",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 18.5166,
+        "lwl_m": 15.494,
+        "beam_m": 4.8768,
+        "bwl_m": null,
+        "draft_m": 1.524,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 16.9926
+      },
+      "mass": {
+        "displacement_kg": 36368.129,
+        "displacement_basis": "full_load",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": null,
+      "power": {
+        "hull_regime": "semi_displacement",
+        "deadrise_transom_deg": null,
+        "deadrise_mid_deg": null,
+        "power_kw": 745.6999,
+        "cruise_speed_kts": null,
+        "max_speed_kts": null,
+        "fuel_l": 3785.4118,
+        "range_nm": null
+      },
+      "provenance": {
+        "source_url": "https://flemingyachts.com/wp-content/uploads/2025/11/fleming-model-55-specifications.pdf",
+        "source_name": "Fleming Yachts Fleming 55 Specifications PDF",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from imperial figures. Model page explicitly describes a semi-displacement hull. Displacement is Loaded Condition (80,178 lbs / 36,368 kg); spec sheet also lists Minimum Operating Condition at 67,801 lbs (30,754 kg). LOA including swim step and anchor platform is printed as 60' 9\" (18.50 m; 60' 9\" = 18.517 m).",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 60.75,
+            "unit": "ft",
+            "source_label": "LOA (including swim step and anchor platform)"
+          },
+          "dimensions.hull_length_m": {
+            "value": 55.75,
+            "unit": "ft",
+            "source_label": "LOA (hull)"
+          },
+          "dimensions.lwl_m": {
+            "value": 50.833333333333336,
+            "unit": "ft",
+            "source_label": "LWL"
+          },
+          "dimensions.beam_m": {
+            "value": 16.0,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 5.0,
+            "unit": "ft",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 80178,
+            "unit": "lb",
+            "source_label": "Loaded Condition"
+          },
+          "power.power_kw": {
+            "value": "500 + 500",
+            "unit": "hp",
+            "source_label": "Twin Cummins QSC 8.3 500 hp"
+          },
+          "power.fuel_l": {
+            "value": 1000,
+            "unit": "gal",
+            "source_label": "Fuel Tanks"
+          }
+        },
+        "additional_sources": [
+          {
+            "source_url": "https://www.flemingyachts.com/model/fleming-55/",
+            "source_name": "Fleming Yachts Fleming 55 Model Page",
+            "source_type": "builder_spec",
+            "retrieved_date": "2026-12-28",
+            "fields": [
+              "power.hull_regime"
+            ]
+          }
+        ]
+      },
+      "extensions": {
+        "min_operating_displacement_kg": 30754
+      }
+    },
+    {
+      "id": "beneteau-swift-trawler-41-fly",
+      "name": "Beneteau Swift Trawler 41 Fly",
+      "designer": "Andreani Design",
+      "builder": "Beneteau",
+      "year_introduced": null,
+      "category": "powerboat",
+      "subcategory": "trawler",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 13.43,
+        "lwl_m": null,
+        "beam_m": 4.25,
+        "bwl_m": null,
+        "draft_m": 1.15,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 11040,
+        "displacement_basis": "lightship",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": null,
+      "power": {
+        "hull_regime": "semi_displacement",
+        "deadrise_transom_deg": null,
+        "deadrise_mid_deg": null,
+        "power_kw": 470,
+        "cruise_speed_kts": null,
+        "max_speed_kts": null,
+        "fuel_l": 1170,
+        "range_nm": null
+      },
+      "provenance": {
+        "source_url": "https://www.beneteau.com/swift-trawler/swift-trawler-41-fly",
+        "source_name": "Beneteau Swift Trawler 41 Fly",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Metric primary figures from Beneteau. Range overview explicitly states the Swift Trawler line uses a semi-displacement hull. Builder also prints 2 x 320 HP (477.2 kW mechanical hp) alongside 2 x 235 kW (470 kW).",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 13.43,
+            "unit": "m",
+            "source_label": "Length Overall"
+          },
+          "dimensions.beam_m": {
+            "value": 4.25,
+            "unit": "m",
+            "source_label": "Beam overall"
+          },
+          "dimensions.draft_m": {
+            "value": 1.15,
+            "unit": "m",
+            "source_label": "Draught Max"
+          },
+          "mass.displacement_kg": {
+            "value": 11040,
+            "unit": "kg",
+            "source_label": "Lightship Displacement"
+          },
+          "power.power_kw": {
+            "value": "235 + 235",
+            "unit": "kW",
+            "source_label": "2x Yanmar 8LV320 320hp (235KW) engines"
+          },
+          "power.fuel_l": {
+            "value": 1170,
+            "unit": "L",
+            "source_label": "Fuel Capacity"
+          }
+        },
+        "additional_sources": [
+          {
+            "source_url": "https://www.beneteau.com/motor-yachts/swift-trawler",
+            "source_name": "Beneteau Swift Trawler Range Page",
+            "source_type": "builder_spec",
+            "retrieved_date": "2026-12-28",
+            "fields": [
+              "power.hull_regime"
+            ]
+          }
+        ]
+      },
+      "extensions": {}
+    },
+    {
+      "id": "sabre-38-salon-express",
+      "name": "Sabre 38 Salon Express",
+      "designer": null,
+      "builder": "Sabre Yachts",
+      "year_introduced": null,
+      "category": "powerboat",
+      "subcategory": "downeast_express",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 12.7254,
+        "lwl_m": null,
+        "beam_m": 4.064,
+        "bwl_m": null,
+        "draft_m": 1.0668,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 10024.3914,
+        "displacement_basis": "half_load",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": null,
+      "power": {
+        "hull_regime": "planing",
+        "deadrise_transom_deg": 17,
+        "deadrise_mid_deg": 24,
+        "power_kw": 477.2479,
+        "cruise_speed_kts": null,
+        "max_speed_kts": null,
+        "fuel_l": 1135.6235,
+        "range_nm": null
+      },
+      "provenance": {
+        "source_url": "https://sabreyachts25.s3.us-east-2.amazonaws.com/sabreyachts/wp-content/uploads/2026/11/30172619/2027-Standard-Equipment-DD-38SE30.pdf",
+        "source_name": "Sabre Yachts 2027 38 Salon Express Standard Equipment PDF",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from imperial figures. Builder explicitly specifies a Modified 'V' planing hull with 24 deg deadrise amidships and 17 deg at the transom. Draft is with drives down (drives up: 2' 5\" / 0.74 m). Minor builder rounding discrepancies: 41' 9\" = 12.725 m (printed 12.74 m); 22,100 lb = 10,024 kg (printed 9,980 kg); 300 usg = 1,135.6 L (printed 1,125 L).",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 41.75,
+            "unit": "ft",
+            "source_label": "Length Overall"
+          },
+          "dimensions.beam_m": {
+            "value": 13.333333333333334,
+            "unit": "ft",
+            "source_label": "Beam (overall)"
+          },
+          "dimensions.draft_m": {
+            "value": 3.5,
+            "unit": "ft",
+            "source_label": "Draft (drives down)"
+          },
+          "mass.displacement_kg": {
+            "value": 22100,
+            "unit": "lb",
+            "source_label": "Displacement (half load)"
+          },
+          "power.deadrise_transom_deg": {
+            "value": 17,
+            "unit": "deg",
+            "source_label": "Deadrise (at transom)"
+          },
+          "power.deadrise_mid_deg": {
+            "value": 24,
+            "unit": "deg",
+            "source_label": "deadrise amidships"
+          },
+          "power.power_kw": {
+            "value": "320 + 320",
+            "unit": "hp",
+            "source_label": "Twin Volvo Penta D4 320 DPI"
+          },
+          "power.fuel_l": {
+            "value": 300,
+            "unit": "gal",
+            "source_label": "Fuel capacity"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "sabre-43-salon-express",
+      "name": "Sabre 43 Salon Express",
+      "designer": null,
+      "builder": "Sabre Yachts",
+      "year_introduced": null,
+      "category": "powerboat",
+      "subcategory": "downeast_express",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 14.2558,
+        "lwl_m": null,
+        "beam_m": 4.318,
+        "bwl_m": null,
+        "draft_m": 1.0224,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 13970.645,
+        "displacement_basis": "half_load",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": null,
+      "power": {
+        "hull_regime": "planing",
+        "deadrise_transom_deg": 15,
+        "deadrise_mid_deg": 21,
+        "power_kw": 566.7319,
+        "cruise_speed_kts": null,
+        "max_speed_kts": null,
+        "fuel_l": 1635.2979,
+        "range_nm": null
+      },
+      "provenance": {
+        "source_url": "https://sabreyachts25.s3.us-east-2.amazonaws.com/sabreyachts/wp-content/uploads/2026/11/30172351/2027-Standard-Equipment-HH-43SE.pdf",
+        "source_name": "Sabre Yachts 2027 43 Salon Express Standard Equipment PDF",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from imperial figures. Builder explicitly specifies a Modified 'V' planing hull (15 deg transom, 21 deg amidships) with VIP resin-infused biaxial E-glass / Corecell SAN foam core.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 46.770833333333336,
+            "unit": "ft",
+            "source_label": "Length Overall"
+          },
+          "dimensions.beam_m": {
+            "value": 14.166666666666666,
+            "unit": "ft",
+            "source_label": "Beam Overall"
+          },
+          "dimensions.draft_m": {
+            "value": 3.3541666666666665,
+            "unit": "ft",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 30800,
+            "unit": "lb",
+            "source_label": "Displacement (half load)"
+          },
+          "power.deadrise_transom_deg": {
+            "value": 15,
+            "unit": "deg",
+            "source_label": "Deadrise (at transom)"
+          },
+          "power.deadrise_mid_deg": {
+            "value": 21,
+            "unit": "deg",
+            "source_label": "deadrise amidships"
+          },
+          "power.power_kw": {
+            "value": "380 + 380",
+            "unit": "hp",
+            "source_label": "Twin Volvo-Penta IPS-500 with D6 380 hp"
+          },
+          "power.fuel_l": {
+            "value": 432,
+            "unit": "gal",
+            "source_label": "Fuel capacity"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "sabre-51-salon-express",
+      "name": "Sabre 51 Salon Express",
+      "designer": null,
+      "builder": "Sabre Yachts",
+      "year_introduced": null,
+      "category": "powerboat",
+      "subcategory": "downeast_express",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 17.653,
+        "lwl_m": null,
+        "beam_m": 4.8514,
+        "bwl_m": null,
+        "draft_m": 1.1684,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 21273.4822,
+        "displacement_basis": "half_load",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": null,
+      "power": {
+        "hull_regime": "planing",
+        "deadrise_transom_deg": 16,
+        "deadrise_mid_deg": 23,
+        "power_kw": 882.5985,
+        "cruise_speed_kts": null,
+        "max_speed_kts": null,
+        "fuel_l": 2271.2471,
+        "range_nm": null
+      },
+      "provenance": {
+        "source_url": "https://sabreyachts25.s3.us-east-2.amazonaws.com/sabreyachts/wp-content/uploads/2026/11/30172252/2027-Standard-Equipment-II-51SE.pdf",
+        "source_name": "Sabre Yachts 2027 51 Salon Express Standard Equipment PDF",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from imperial figures. Builder explicitly specifies a Modified 'V' planing hull (16 deg transom, 23 deg amidships). Builder metric/imperial discrepancies: (1) Displacement is printed as 46,900 LBS / 21.3 KG (unit typo for 21.3 MT; 46,900 lb = 21,273.5 kg); (2) Draft is printed as 3' 10\" / 1.22 M, whereas 3' 10\" = 1.168 m (1.22 m = 4' 0\").",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 57.916666666666664,
+            "unit": "ft",
+            "source_label": "Length Overall"
+          },
+          "dimensions.beam_m": {
+            "value": 15.916666666666666,
+            "unit": "ft",
+            "source_label": "Beam Overall"
+          },
+          "dimensions.draft_m": {
+            "value": 3.8333333333333335,
+            "unit": "ft",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 46900,
+            "unit": "lb",
+            "source_label": "Displacement (half load)"
+          },
+          "power.deadrise_transom_deg": {
+            "value": 16,
+            "unit": "deg",
+            "source_label": "Deadrise (at transom)"
+          },
+          "power.deadrise_mid_deg": {
+            "value": 23,
+            "unit": "deg",
+            "source_label": "deadrise amidships"
+          },
+          "power.power_kw": {
+            "value": "600 + 600",
+            "unit": "mhp",
+            "source_label": "Twin VP D8, 600mhp @ 3000rpm"
+          },
+          "power.fuel_l": {
+            "value": 600,
+            "unit": "gal",
+            "source_label": "Fuel capacity"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "hinckley-picnic-boat-40",
+      "name": "Hinckley Picnic Boat 40",
+      "designer": null,
+      "builder": "The Hinckley Company",
+      "year_introduced": null,
+      "category": "powerboat",
+      "subcategory": "downeast_jetboat",
+      "hull_material": "carbon_composite",
+      "dimensions": {
+        "loa_m": 12.8016,
+        "lwl_m": 11.049,
+        "beam_m": 3.9116,
+        "bwl_m": null,
+        "draft_m": 0.6604,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 12.1412
+      },
+      "mass": {
+        "displacement_kg": 11339.8093,
+        "displacement_basis": "builder_stated",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": null,
+      "power": {
+        "hull_regime": "planing",
+        "deadrise_transom_deg": 19,
+        "deadrise_mid_deg": null,
+        "power_kw": 715.8719,
+        "cruise_speed_kts": 35,
+        "max_speed_kts": 38,
+        "fuel_l": 1419.5294,
+        "range_nm": null
+      },
+      "provenance": {
+        "source_url": "https://www.hinckleyyachts.com/yachts/picnic-boat-40/",
+        "source_name": "Hinckley Yachts Picnic Boat 40",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from imperial figures. DualGuard SCRIMP carbon/E-glass epoxy composite hull with twin Hamilton HTx waterjets. Published cruising displacement is 25,000 lbs. Cruise (35 kts) and top (38 kts) speeds are explicitly noted by Hinckley as with optional power.",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 42.0,
+            "unit": "ft",
+            "source_label": "Length, Overall"
+          },
+          "dimensions.hull_length_m": {
+            "value": 39.833333333333336,
+            "unit": "ft",
+            "source_label": "Length, Hull"
+          },
+          "dimensions.lwl_m": {
+            "value": 36.25,
+            "unit": "ft",
+            "source_label": "Length, Waterline"
+          },
+          "dimensions.beam_m": {
+            "value": 12.833333333333334,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 2.1666666666666665,
+            "unit": "ft",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 25000,
+            "unit": "lb",
+            "source_label": "Displacement (cruising)"
+          },
+          "power.deadrise_transom_deg": {
+            "value": 19,
+            "unit": "deg",
+            "source_label": "TRANSOM DEADRISE"
+          },
+          "power.power_kw": {
+            "value": "480 + 480",
+            "unit": "hp",
+            "source_label": "Twin Cummins QSB 6.7 480hp diesel"
+          },
+          "power.cruise_speed_kts": {
+            "value": 35,
+            "unit": "kts",
+            "source_label": "CRUISING SPEED (with optional power)"
+          },
+          "power.max_speed_kts": {
+            "value": 38,
+            "unit": "kts",
+            "source_label": "TOP SPEED (with optional power)"
+          },
+          "power.fuel_l": {
+            "value": 375,
+            "unit": "gal",
+            "source_label": "Fuel Capacity"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "eastbay-44",
+      "name": "Eastbay 44",
+      "designer": "C. Raymond Hunt Associates",
+      "builder": "Grand Banks Yachts",
+      "year_introduced": null,
+      "category": "powerboat",
+      "subcategory": "downeast_express",
+      "hull_material": null,
+      "dimensions": {
+        "loa_m": 14.8844,
+        "lwl_m": null,
+        "beam_m": 4.445,
+        "bwl_m": null,
+        "draft_m": 1.0414,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null,
+        "hull_length_m": 13.2842
+      },
+      "mass": {
+        "displacement_kg": 18099.6963,
+        "displacement_basis": "half_load",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": null,
+      "power": {
+        "hull_regime": "planing",
+        "deadrise_transom_deg": null,
+        "deadrise_mid_deg": null,
+        "power_kw": 715.8719,
+        "cruise_speed_kts": 28,
+        "max_speed_kts": 33,
+        "fuel_l": 2199.3242,
+        "range_nm": 449
+      },
+      "provenance": {
+        "source_url": "https://www.grandbanks.com/models/eb44",
+        "source_name": "Grand Banks Yachts Eastbay 44",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from imperial figures (spec table states all figures are standard configuration at half-load). C. Raymond Hunt deep-V planing hull. Page discrepancy: the highlights and spec table list Cruising Speed as 28 knots, while the Design paragraph states a cruising speed of 23 knots. Minor metric rounding: 14' 7\" = 4.445 m (printed 4.43 m); 3' 5\" = 1.041 m (printed 1.03 m).",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 48.833333333333336,
+            "unit": "ft",
+            "source_label": "Length Overall"
+          },
+          "dimensions.hull_length_m": {
+            "value": 43.583333333333336,
+            "unit": "ft",
+            "source_label": "Length On Deck"
+          },
+          "dimensions.beam_m": {
+            "value": 14.583333333333334,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 3.4166666666666665,
+            "unit": "ft",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 39903,
+            "unit": "lb",
+            "source_label": "Displacement (half-load)"
+          },
+          "power.power_kw": {
+            "value": "480 + 480",
+            "unit": "hp",
+            "source_label": "2 X Volvo IPS 650S @ 480hp"
+          },
+          "power.cruise_speed_kts": {
+            "value": 28,
+            "unit": "kts",
+            "source_label": "Cruising Speed (spec table)"
+          },
+          "power.max_speed_kts": {
+            "value": 33,
+            "unit": "kts",
+            "source_label": "Top Speed"
+          },
+          "power.fuel_l": {
+            "value": 581,
+            "unit": "gal",
+            "source_label": "Fuel Capacity"
+          },
+          "power.range_nm": {
+            "value": 449,
+            "unit": "nm",
+            "source_label": "Range at 21 kts / 27 GPH"
+          }
+        }
+      },
+      "extensions": {}
+    },
+    {
+      "id": "boston-whaler-280-outrage",
+      "name": "Boston Whaler 280 Outrage",
+      "designer": null,
+      "builder": "Boston Whaler",
+      "year_introduced": null,
+      "category": "powerboat",
+      "subcategory": "center_console",
+      "hull_material": "fiberglass_composite",
+      "dimensions": {
+        "loa_m": 8.5344,
+        "lwl_m": null,
+        "beam_m": 2.8448,
+        "bwl_m": null,
+        "draft_m": 0.5588,
+        "canoe_body_draft_m": null,
+        "freeboard_mid_m": null
+      },
+      "mass": {
+        "displacement_kg": 2812.2727,
+        "displacement_basis": "dry",
+        "ballast_kg": null
+      },
+      "coefficients": {
+        "cb": null,
+        "cp": null,
+        "cm": null,
+        "cwp": null,
+        "lcb_pct_lwl": null
+      },
+      "sail": null,
+      "power": {
+        "hull_regime": "planing",
+        "deadrise_transom_deg": 23,
+        "deadrise_mid_deg": null,
+        "power_kw": 372.8499,
+        "cruise_speed_kts": null,
+        "max_speed_kts": null,
+        "fuel_l": 704.0866,
+        "range_nm": null
+      },
+      "provenance": {
+        "source_url": "https://www.bostonwhaler.com/content/dam/bostonwhaler/products/outrage/280-outrage/spec-sheets/bw_280outrage_my26_specsheet.pdf",
+        "source_name": "Boston Whaler MY26 280 Outrage Spec Sheet PDF",
+        "source_type": "builder_spec",
+        "retrieved_date": "2026-12-28",
+        "confidence": "high",
+        "notes": "Converted from imperial figures. Deep-V planing hull (23 deg transom deadrise). Displacement is dry weight without engines (6,200 lbs / 2,812 kg); spec sheet also lists loaded weight with engines, fuel, and water at 8,961 lbs (4,065 kg). Power is standard dual 250 hp Mercury Verado (500 hp min; 800 hp / 597 kW max).",
+        "original_values": {
+          "dimensions.loa_m": {
+            "value": 28.0,
+            "unit": "ft",
+            "source_label": "L.O.A."
+          },
+          "dimensions.beam_m": {
+            "value": 9.333333333333334,
+            "unit": "ft",
+            "source_label": "Beam"
+          },
+          "dimensions.draft_m": {
+            "value": 22,
+            "unit": "in",
+            "source_label": "Draft"
+          },
+          "mass.displacement_kg": {
+            "value": 6200,
+            "unit": "lb",
+            "source_label": "Weight (dry, no engine)"
+          },
+          "power.deadrise_transom_deg": {
+            "value": 23,
+            "unit": "deg",
+            "source_label": "Deadrise at Transom"
+          },
+          "power.power_kw": {
+            "value": 500,
+            "unit": "hp",
+            "source_label": "Minimum Horsepower (Dual 250 hp standard)"
+          },
+          "power.fuel_l": {
+            "value": 186,
+            "unit": "gal",
+            "source_label": "Fuel Capacity"
+          }
+        }
+      },
+      "extensions": {
+        "loaded_displacement_kg": 4065,
+        "max_power_kw": 597
+      }
+    }
+  ]
+}
