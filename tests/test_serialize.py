@@ -42,6 +42,8 @@ def test_design_revision_round_trip_preserves_hash():
     revision = issue_revision()
     restored = DesignRevision.from_dict(revision.to_dict())
     assert restored == revision
+    assert restored.schema_version == "loftwright.revision.v1"
+    assert "schema_version" in revision.to_dict()
     assert restored.canonical_json() == revision.canonical_json()
     assert restored.compute_sha256() == revision.content_sha256
     assert restored.hull == reference_hull()

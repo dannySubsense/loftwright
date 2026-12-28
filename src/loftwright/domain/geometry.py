@@ -25,8 +25,9 @@ class GeometryArtifact(CanonicalRecord):
 
     Exact CAD (`exact_nurbs_3dm`, `exact_step`) is authoritative. A
     `derived_mesh` is a tessellation of that exact source and must record
-    ``meshing_tolerance_m``. Exact artifacts must leave that field unset.
-    Derived meshes never replace the exact file.
+    ``meshing_tolerance_m`` and ``source_sha256``, the SHA-256 of the exact
+    geometry it was generated from. Exact artifacts must leave both of
+    those fields unset. Derived meshes never replace the exact file.
 
     ``relative_path`` is a POSIX path relative to the revision directory.
     ``unit_system`` is canonical SI metres (``m``).
@@ -39,6 +40,7 @@ class GeometryArtifact(CanonicalRecord):
     unit_system: str
     provenance: SourceLicense
     meshing_tolerance_m: float | None = None
+    source_sha256: str | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "artifact_id", require_id("artifact_id", self.artifact_id))
@@ -58,6 +60,10 @@ class GeometryArtifact(CanonicalRecord):
                 raise ValueError(
                     f"{self.kind} is exact CAD and must not carry meshing_tolerance_m."
                 )
+            if self.source_sha256 is not None:
+                raise ValueError(
+                    f"{self.kind} is exact CAD and must not carry source_sha256."
+                )
         elif self.kind == "derived_mesh":
             if self.meshing_tolerance_m is None:
                 raise ValueError("derived_mesh requires meshing_tolerance_m.")
@@ -65,4 +71,9 @@ class GeometryArtifact(CanonicalRecord):
                 self,
                 "meshing_tolerance_m",
                 require_positive("meshing_tolerance_m", self.meshing_tolerance_m),
+            )
+            if self.source_sha256 is None:
+                raise ValueError("derived_mesh requires source_sha256 of the exact source geometry.")
+            object.__setattr__(
+                self, "source_sha256", require_sha256("source_sha256", self.source_sha256)
             )

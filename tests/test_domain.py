@@ -141,6 +141,10 @@ def test_exact_and_derived_artifacts_are_distinct():
         ({"sha256": "g" * 64}, "SHA-256"),
         ({"unit_system": "mm"}, "unit_system"),
         ({"artifact_id": "bad/id"}, "artifact_id"),
+        ({"kind": "derived_mesh", "source_sha256": None, "relative_path": "geometry/hull.stl"}, "source_sha256"),
+        ({"kind": "derived_mesh", "source_sha256": "ABC", "relative_path": "geometry/hull.stl"}, "source_sha256"),
+        ({"kind": "exact_nurbs_3dm", "source_sha256": "a" * 64}, "must not carry source_sha256"),
+        ({"kind": "exact_step", "source_sha256": "a" * 64, "relative_path": "geometry/hull.step"}, "must not carry source_sha256"),
     ],
 )
 def test_geometry_artifact_rejects_illegal_combinations(kwargs, match):

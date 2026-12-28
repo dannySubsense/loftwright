@@ -25,6 +25,7 @@ def exact_artifact(**overrides: object) -> GeometryArtifact:
         "unit_system": "m",
         "provenance": ORIGINAL_APACHE,
         "meshing_tolerance_m": None,
+        "source_sha256": None,
     }
     payload.update(overrides)
     return GeometryArtifact(**payload)  # type: ignore[arg-type]
@@ -39,6 +40,7 @@ def mesh_artifact(**overrides: object) -> GeometryArtifact:
         "unit_system": "m",
         "provenance": ORIGINAL_APACHE,
         "meshing_tolerance_m": 0.002,
+        "source_sha256": SHA_A,
     }
     payload.update(overrides)
     return GeometryArtifact(**payload)  # type: ignore[arg-type]
