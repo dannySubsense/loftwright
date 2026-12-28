@@ -13,6 +13,8 @@ import argparse
 import json
 import sys
 
+import numpy as np
+
 from loftwright.agent.tools import (
     StagedProposal,
     accept_staged_edit,
@@ -23,6 +25,11 @@ from loftwright.domain.hull import HullParameters
 from loftwright.domain.hydrostatics import FairnessDiagnostics, HydrostaticState, SectionCurve
 from loftwright.domain.serialize import to_plain
 from loftwright.envelopes.classes import EnvelopeComparison, MetricComparison
+from loftwright.fairing.optimizer import (
+    FairingOptimizerConfig,
+    FairingOptimizerError,
+    fair_hull_surface,
+)
 from loftwright.fairing.rabl import (
     DEFAULT_DIAGONALS,
     RABL_MENU_ITEMS,
@@ -36,6 +43,7 @@ from loftwright.hull.generator import (
     DEFAULT_N_POINTS_PER_HALF_STATION,
     DEFAULT_N_STATIONS,
     generate_hull,
+    write_hull_3dm,
 )
 from loftwright.hydrostatics.ratios import YachtRatios
 from loftwright.hydrostatics.solver import SEAWATER_RHO_KG_M3, compute_hydrostatics
@@ -404,6 +412,87 @@ def stability_payload(args: argparse.Namespace) -> dict[str, object]:
     return payload
 
 
+def _reject_symlink_output(path: Path) -> None:
+    current = path
+    seen: set[Path] = set()
+    while True:
+        if current in seen:
+            break
+        seen.add(current)
+        if current.exists() or current.is_symlink():
+            if current.is_symlink():
+                raise CliError(f"output path must not use a symlink: {path}")
+        if current.parent == current:
+            break
+        current = current.parent
+
+
+def _fair_generated(args: argparse.Namespace):
+    if args.default_hull:
+        if args.store or args.revision:
+            raise CliError("use either --default-hull or --store/--revision, not both.")
+        return generate_hull(
+            n_stations=DEFAULT_N_STATIONS,
+            n_points_per_half_station=DEFAULT_N_POINTS_PER_HALF_STATION,
+        ), None
+    if not args.store or not args.revision:
+        raise CliError("fair requires --default-hull or both --store and --revision.")
+    revision = _store(args.store).load(args.revision)
+    generated = generate_hull(
+        revision.hull.parameters,
+        n_stations=DEFAULT_N_STATIONS,
+        n_points_per_half_station=DEFAULT_N_POINTS_PER_HALF_STATION,
+    )
+    return generated, revision
+
+
+def fair_payload(args: argparse.Namespace) -> dict[str, object]:
+    generated, revision = _fair_generated(args)
+    config = FairingOptimizerConfig(
+        iterations=args.iterations,
+        max_delta_m=args.max_delta_m,
+        weight_u=args.weight_u,
+        weight_v=args.weight_v,
+    )
+    result = fair_hull_surface(generated, config)
+    payload = result.to_dict()
+    payload["ok"] = True
+    payload["command"] = "fair"
+    payload["iterations_requested"] = int(config.iterations)
+    payload["max_delta_m"] = float(config.max_delta_m)
+    payload["weight_u"] = float(config.weight_u)
+    payload["weight_v"] = float(config.weight_v)
+    if revision is not None:
+        payload["revision_id"] = revision.revision_id
+        payload["content_sha256"] = revision.content_sha256
+    else:
+        payload["hull"] = "default_39ft"
+    if args.output_3dm:
+        target = Path(args.output_3dm)
+        _reject_symlink_output(target)
+        if target.exists() and target.is_dir():
+            raise CliError(f"--output-3dm must be a file path, not a directory: {target}")
+        if target.parent.exists() and not target.parent.is_dir():
+            raise CliError(f"--output-3dm parent must be a directory: {target.parent}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        _reject_symlink_output(target)
+        if target.exists() and target.is_dir():
+            raise CliError(f"--output-3dm must be a file path, not a directory: {target}")
+        dwl_port: list[tuple[float, float, float]] = []
+        port = result.faired_hull.station_grids["port"]
+        for row in port:
+            hit = next((point for point in row if float(point[2]) >= -1e-12), None)
+            if hit is not None:
+                dwl_port.append((float(row[0, 0]), float(hit[1]), 0.0))
+        dwl_points = np.asarray(
+            dwl_port + [(x, -y, z) for x, y, z in reversed(dwl_port)],
+            dtype=np.float64,
+        )
+        write_hull_3dm(target, result.faired_hull.parameters, result.faired_hull.surfaces, dwl_points)
+        payload["output_3dm"] = str(target)
+    return payload
+
+
 def precedents_payload(args: argparse.Namespace) -> dict[str, object]:
     vessels = load_precedents(args.dataset)
     study = run_parametric_study(
@@ -494,6 +583,16 @@ def _build_parser() -> JsonArgumentParser:
     stability.add_argument("--heel-step-deg", dest="heel_step_deg", type=float, default=10.0)
     stability.add_argument("--fixed-trim", action="store_true")
     stability.add_argument("--downflooding-deg", dest="downflooding_deg", type=float, default=None)
+
+    fair = sub.add_parser("fair", help="Fair a hull NURBS control net and report before/after diagnostics.")
+    fair.add_argument("--store", default=None)
+    fair.add_argument("--revision", default=None)
+    fair.add_argument("--default-hull", action="store_true")
+    fair.add_argument("--iterations", type=int, default=25)
+    fair.add_argument("--max-delta-m", dest="max_delta_m", type=float, default=0.025)
+    fair.add_argument("--weight-u", dest="weight_u", type=float, default=1.0)
+    fair.add_argument("--weight-v", dest="weight_v", type=float, default=1.0)
+    fair.add_argument("--output-3dm", dest="output_3dm", default=None)
     return parser
 
 
@@ -515,6 +614,8 @@ def dispatch(argv: list[str] | None = None) -> tuple[int, str]:
             return 0, _dump(precedents_payload(args))
         if args.command == "stability":
             return 0, _dump(stability_payload(args))
+        if args.command == "fair":
+            return 0, _dump(fair_payload(args))
         raise CliError(f"unknown command {args.command!r}.")
     except SystemExit as exc:
         code = int(exc.code) if isinstance(exc.code, int) else 1
@@ -529,7 +630,9 @@ def dispatch(argv: list[str] | None = None) -> tuple[int, str]:
         return 1, _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
     except StabilityError as exc:
         return 1, _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
-    except (TypeError, ValueError, KeyError, OSError) as exc:
+    except FairingOptimizerError as exc:
+        return 1, _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
+    except (TypeError, ValueError, KeyError, OSError, RuntimeError) as exc:
         return 1, _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
 
 

@@ -292,6 +292,53 @@ def nurbs_surface_from_grid_monotone_u(grid: np.ndarray) -> rhino.NurbsSurface:
     return _nurbs_surface_from_controls(controls, u_knots, v_knots)
 
 
+def control_net_from_surface(surface: rhino.NurbsSurface) -> np.ndarray:
+    """Return the Euclidean control net with shape ``(nu, nv, 3)``."""
+    nu = int(surface.Points.CountU)
+    nv = int(surface.Points.CountV)
+    controls = np.zeros((nu, nv, 3), dtype=np.float64)
+    for i in range(nu):
+        for j in range(nv):
+            ok, point = surface.Points.GetPoint(i, j)
+            if not ok:
+                raise RuntimeError(f"failed to read NURBS control point ({i}, {j})")
+            controls[i, j] = (float(point.X), float(point.Y), float(point.Z))
+    if not np.all(np.isfinite(controls)):
+        raise RuntimeError("NURBS control net contains non-finite coordinates")
+    return controls
+
+
+def _full_knots_from_surface(surface: rhino.NurbsSurface, direction: int) -> np.ndarray:
+    knots = surface.KnotsU if direction == 0 else surface.KnotsV
+    domain = surface.Domain(direction)
+    values = [float(domain.T0)]
+    values.extend(float(knots[i]) for i in range(knots.Count))
+    values.append(float(domain.T1))
+    return np.asarray(values, dtype=np.float64)
+
+
+def surface_from_control_net(
+    template: rhino.NurbsSurface,
+    controls: np.ndarray,
+) -> rhino.NurbsSurface:
+    """Rebuild a non-rational bicubic surface from ``template`` knots and a new net."""
+    net = np.asarray(controls, dtype=np.float64)
+    if net.ndim != 3 or net.shape[2] != 3:
+        raise ValueError("control net must have shape (nu, nv, 3)")
+    if net.shape[0] != int(template.Points.CountU) or net.shape[1] != int(template.Points.CountV):
+        raise ValueError(
+            "control net shape "
+            f"{net.shape[:2]} does not match surface {(template.Points.CountU, template.Points.CountV)}"
+        )
+    if not np.all(np.isfinite(net)):
+        raise ValueError("control net coordinates must be finite")
+    return _nurbs_surface_from_controls(
+        net,
+        _full_knots_from_surface(template, 0),
+        _full_knots_from_surface(template, 1),
+    )
+
+
 def evaluate_surface(surface: rhino.NurbsSurface, u: float, v: float) -> np.ndarray:
     domain_u = surface.Domain(0)
     domain_v = surface.Domain(1)

@@ -6,6 +6,14 @@ from loftwright.fairing.diagnostics import (
     LineFairness,
     compute_fairness_diagnostics,
     compute_fairness_report,
+    compute_rabl_diagnostics,
+)
+from loftwright.fairing.optimizer import (
+    FairingOptimizationResult,
+    FairingOptimizerConfig,
+    FairingOptimizerError,
+    fair_hull_surface,
+    perturb_interior_controls,
 )
 from loftwright.fairing.rabl import (
     DEFAULT_DIAGONALS,
@@ -49,6 +57,12 @@ __all__ = [
     "batten_residual_test",
     "compute_fairness_diagnostics",
     "compute_fairness_report",
+    "compute_rabl_diagnostics",
+    "FairingOptimizationResult",
+    "FairingOptimizerConfig",
+    "FairingOptimizerError",
+    "fair_hull_surface",
+    "perturb_interior_controls",
     "conic_projection_sections",
     "default_diagonals",
     "extract_buttocks",
