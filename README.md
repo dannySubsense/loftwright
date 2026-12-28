@@ -2,14 +2,15 @@
 
 Loftwright is independent ship hull development software for Rhino 3D.
 
-This repository currently holds the Phase 0 foundation, the Phase 1 domain contracts, the parametric hull generator, Rabl fairing, staged agent edits, and the Rhino 8 workbench scaffold.
+This repository currently holds the Phase 0 foundation, the Phase 1 domain contracts, the parametric hull generator, Rabl fairing, staged agent edits, the Rhino 8 workbench scaffold, and the Stage 0 Parametric Study precedents dataset.
 
 ## Layout
 
-- `src/loftwright/` is the installable package. `domain/` holds the canonical SI contracts; `revisions.py` stores immutable named design revisions; `hull/` generates the original 39 ft NURBS hull and derived mesh; `hydrostatics/` computes closed-mesh hydrostatics and yacht ratios; `fairing/` implements S. S. Rabl diagonals and mathematical fairness diagnostics; `envelopes/` holds curated hull-class coefficient bands; `agent/` exposes the inspect / propose / accept tool boundary; `pipeline.py` writes a verified revision; `cli.py` is the JSON bridge used by Rhino (`python -m loftwright`).
+- `src/loftwright/` is the installable package. `domain/` holds the canonical SI contracts; `revisions.py` stores immutable named design revisions; `hull/` generates the original 39 ft NURBS hull and derived mesh; `hydrostatics/` computes closed-mesh hydrostatics and yacht ratios; `fairing/` implements S. S. Rabl diagonals and mathematical fairness diagnostics; `envelopes/` holds curated hull-class coefficient bands; `precedents/` loads the built-vessel seed and runs the Stage 0 Parametric Study; `agent/` exposes the inspect / propose / accept tool boundary; `pipeline.py` writes a verified revision; `cli.py` is the JSON bridge used by Rhino (`python -m loftwright`), including `precedents`.
+- `data/precedents/` holds `schema.json`, the 48-vessel `seed_vessels.json` seed, and the provenance policy for Stage 0 research.
 - `src/rhino/` holds the Rhino 8 C# plug-in, the Rhino-independent Core library, and xUnit tests. See `src/rhino/README.md`.
 - `docs/adr/002-agentic-fairing-loop.md` records the three-layer fairing architecture and the ORC exclusion.
-- `tests/` holds Phase 1 unit tests for the contracts, revision store, hull generator, B08 parameter variations, Rabl fairing, yacht ratios, and staged edits.
+- `tests/` holds Phase 1 unit tests for the contracts, revision store, hull generator, B08 parameter variations, Rabl fairing, yacht ratios, staged edits, and the Stage 0 precedents study.
 - `scripts/render_hull_preview.py` writes the default 39 ft lines plan with Rabl diagonals, a contracted 2x fairing view, and 3D preview PNGs. Pass `--contracted` to redraw the primary lines plan in the compressed view.
 - `manifest/` pins the upstream repositories inspected in Phase 0. It also records the file-level license review and the subsystem and test map.
 - `benchmarks/` holds 65 original B01 to B05 hydrostatics fixtures, the analytic reference solver, runners, tests, and recorded results.
