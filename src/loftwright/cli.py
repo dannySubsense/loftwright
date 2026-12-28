@@ -38,6 +38,12 @@ from loftwright.hull.generator import (
     generate_hull,
 )
 from loftwright.hydrostatics.ratios import YachtRatios
+from loftwright.precedents import (
+    ParametricStudyFilter,
+    PrecedentDatasetError,
+    load_precedents,
+    run_parametric_study,
+)
 from loftwright.revisions import RevisionIntegrityError, RevisionStore, RevisionStoreError
 
 
@@ -341,6 +347,38 @@ def rabl_lines_payload(store_dir: str, revision_id: str, *, contracted: bool) ->
     }
 
 
+def precedents_payload(args: argparse.Namespace) -> dict[str, object]:
+    vessels = load_precedents(args.dataset)
+    study_filter = ParametricStudyFilter(
+        vessel_class=args.vessel_class,
+        powerboat_hull_type=args.hull_type,
+        loa_min_m=args.loa_min,
+        loa_max_m=args.loa_max,
+        lwl_min_m=args.lwl_min,
+        lwl_max_m=args.lwl_max,
+        displacement_min_kg=args.disp_min,
+        displacement_max_kg=args.disp_max,
+        draft_max_m=args.draft_max,
+        year_min=args.year_min,
+        year_max=args.year_max,
+        designer=args.designer,
+        builder=args.builder,
+        query=args.query,
+    )
+    study = run_parametric_study(vessels, study_filter)
+    payload: dict[str, object] = {
+        "ok": True,
+        "command": "precedents",
+        "count": study.count,
+        "summary": {name: item.to_dict() for name, item in study.summary.items()},
+    }
+    if args.include_vessels:
+        payload["vessels"] = [vessel.to_dict() for vessel in study.vessels]
+    else:
+        payload["vessels"] = []
+    return payload
+
+
 def _hull_3dm_path(store_dir: str, revision: object) -> str | None:
     artifacts = getattr(revision, "artifacts")
     revision_id = getattr(revision, "revision_id")
@@ -380,6 +418,25 @@ def _build_parser() -> JsonArgumentParser:
     lines.add_argument("--store", required=True)
     lines.add_argument("--revision", required=True)
     lines.add_argument("--contracted", action="store_true")
+
+    precedents = sub.add_parser("precedents", help="Run a Stage 0 Parametric Study over built-vessel peers.")
+    precedents.add_argument("--class", dest="vessel_class", default=None)
+    precedents.add_argument("--hull-type", dest="hull_type", default=None)
+    precedents.add_argument("--loa-min", dest="loa_min", type=float, default=None)
+    precedents.add_argument("--loa-max", dest="loa_max", type=float, default=None)
+    precedents.add_argument("--lwl-min", dest="lwl_min", type=float, default=None)
+    precedents.add_argument("--lwl-max", dest="lwl_max", type=float, default=None)
+    precedents.add_argument("--draft-max", dest="draft_max", type=float, default=None)
+    precedents.add_argument("--disp-min", dest="disp_min", type=float, default=None)
+    precedents.add_argument("--disp-max", dest="disp_max", type=float, default=None)
+    precedents.add_argument("--year-min", dest="year_min", type=int, default=None)
+    precedents.add_argument("--year-max", dest="year_max", type=int, default=None)
+    precedents.add_argument("--designer", default=None)
+    precedents.add_argument("--builder", default=None)
+    precedents.add_argument("--query", default=None)
+    precedents.add_argument("--dataset", default=None)
+    precedents.add_argument("--include-vessels", dest="include_vessels", action="store_true", default=True)
+    precedents.add_argument("--summary-only", dest="include_vessels", action="store_false")
     return parser
 
 
@@ -397,6 +454,8 @@ def dispatch(argv: list[str] | None = None) -> tuple[int, str]:
             return 0, _dump(accept_payload(args.store, args.proposal_file))
         if args.command == "rabl-lines":
             return 0, _dump(rabl_lines_payload(args.store, args.revision, contracted=args.contracted))
+        if args.command == "precedents":
+            return 0, _dump(precedents_payload(args))
         raise CliError(f"unknown command {args.command!r}.")
     except SystemExit as exc:
         code = int(exc.code) if isinstance(exc.code, int) else 1
@@ -406,6 +465,8 @@ def dispatch(argv: list[str] | None = None) -> tuple[int, str]:
     except CliError as exc:
         return 1, _dump({"ok": False, "error": str(exc), "error_type": exc.error_type})
     except RevisionStoreError as exc:
+        return 1, _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
+    except PrecedentDatasetError as exc:
         return 1, _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
     except (TypeError, ValueError, KeyError, OSError) as exc:
         return 1, _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
