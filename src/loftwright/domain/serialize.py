@@ -118,6 +118,9 @@ def _coerce(annotation: Any, value: Any, name: str) -> Any:
     if isinstance(annotation, type) and is_dataclass(annotation):
         if not isinstance(value, Mapping):
             raise ValueError(f"{name} must be an object for {annotation.__name__}.")
+        loader = getattr(annotation, "from_dict", None)
+        if callable(loader) and loader is not CanonicalRecord.from_dict:
+            return loader(value)
         return from_plain(annotation, value)
 
     if annotation is float:

@@ -9,12 +9,12 @@ import numpy as np
 import pytest
 import rhino3dm
 
-from loftwright.domain.hull import HullDefinition, HullParameters
+from loftwright.domain.hull import HullDefinition, HullParameters, effective_canoe_body_draft_m
 from loftwright.domain.revision import DesignRevision, revision_payload_sha256
 from loftwright.domain.serialize import compute_sha256
 from loftwright.hull.generator import generate_hull
 from loftwright.hull.mesh import TriangleMesh
-from loftwright.hull.nurbs import evaluate_surface
+from loftwright.hull.nurbs import evaluate_surface, interpolate_surface_monotone_u
 from loftwright.hydrostatics.solver import _section_area, compute_hydrostatics
 from loftwright.pipeline import build_hull_revision
 from loftwright.revisions import RevisionExistsError, RevisionStore
@@ -249,3 +249,124 @@ def test_identical_revisions_are_byte_identical(tmp_path: Path):
     assert exact_a.sha256 == exact_b.sha256
     assert mesh_a.sha256 == mesh_b.sha256
     assert first.content_sha256 == second.content_sha256
+
+
+def test_direct_hull_parameters_default_canoe_body_draft(tmp_path: Path):
+    default = HullParameters()
+    wider = HullParameters(beam_m=4.0)
+    assert default.canoe_body_draft_m == pytest.approx(0.62)
+    assert wider.canoe_body_draft_m == pytest.approx(0.62)
+    assert default.to_dict()["canoe_body_draft_m"] == pytest.approx(0.62)
+    for index, params in enumerate((default, wider)):
+        revision = build_hull_revision(
+            RevisionStore(tmp_path / f"draft-{index}"),
+            params,
+            "r1",
+            "n",
+            "a",
+            "m",
+            created_at_utc="2026-12-28T02:00:00Z",
+            **FAST,
+        )
+        assert revision.hull.parameters.canoe_body_draft_m == pytest.approx(0.62)
+        assert revision.hydrostatics is not None
+        assert 7.0 <= revision.hydrostatics.displacement_m3 <= 8.5
+        assert 7000.0 <= revision.hydrostatics.displacement_kg <= 8500.0
+
+
+def test_legacy_v1_json_keeps_missing_canoe_body_draft_and_hash():
+    data = HullParameters.reference_39ft().to_dict()
+    data.pop("canoe_body_draft_m")
+    restored = HullParameters.from_dict(data)
+    assert restored.canoe_body_draft_m is None
+    assert "canoe_body_draft_m" not in restored.to_dict()
+    payload = _legacy_v1_payload(draft_m=2.20, revision_id="legacy-hash")
+    loaded = DesignRevision.from_dict(payload)
+    assert loaded.hull.parameters.canoe_body_draft_m is None
+    assert loaded.content_sha256 == payload["content_sha256"]
+    assert revision_payload_sha256(loaded) == payload["content_sha256"]
+
+
+def test_generation_refuses_missing_canoe_body_draft(tmp_path: Path):
+    data = HullParameters.reference_39ft().to_dict()
+    data.pop("canoe_body_draft_m")
+    legacy = HullParameters.from_dict(data)
+    assert legacy.canoe_body_draft_m is None
+    with pytest.raises(ValueError, match="canoe_body_draft_m must be set explicitly"):
+        effective_canoe_body_draft_m(legacy)
+    with pytest.raises(ValueError, match="canoe_body_draft_m must be set explicitly"):
+        generate_hull(legacy, **FAST)
+    with pytest.raises(ValueError, match="canoe_body_draft_m must be set explicitly"):
+        build_hull_revision(
+            RevisionStore(tmp_path),
+            legacy,
+            "r1",
+            "n",
+            "a",
+            "m",
+            created_at_utc="2026-12-28T02:00:00Z",
+            **FAST,
+        )
+    assert not (tmp_path / "r1").exists()
+
+
+def _bow_entry_parameters(angle_deg: float) -> HullParameters:
+    payload = HullParameters.reference_39ft().to_dict()
+    payload["bow_entry_half_angle_deg"] = angle_deg
+    return HullParameters.from_dict(payload)
+
+
+@pytest.mark.parametrize("angle_deg", [17.5, 20.0, 40.0])
+def test_bow_nurbs_interpolates_stations_without_centerline_crossing(angle_deg: float):
+    params = _bow_entry_parameters(angle_deg)
+    generated = generate_hull(params, n_stations=21, n_points_per_half_station=13)
+    _, _, _, u_port, v_port = interpolate_surface_monotone_u(generated.station_grids["port"])
+    port = generated.surfaces["port"]
+    starboard = generated.surfaces["starboard"]
+    intended = generated.station_grids["port"][19, :, 1]
+    evaluated = np.array(
+        [evaluate_surface(port, float(u_port[19]), float(v_port[j]))[1] for j in range(len(v_port))]
+    )
+    assert np.max(np.abs(evaluated - intended)) < 1e-3
+    for i in range(generated.n_stations):
+        for j in range(generated.n_points_per_half_station):
+            port_point = evaluate_surface(port, float(u_port[i]), float(v_port[j]))
+            starboard_point = evaluate_surface(starboard, float(u_port[i]), float(v_port[j]))
+            assert np.linalg.norm(port_point - generated.station_grids["port"][i, j]) < 1e-3
+            assert np.linalg.norm(starboard_point - generated.station_grids["starboard"][i, j]) < 1e-3
+    port_y = []
+    starboard_y = []
+    for i in range(81):
+        u = 0.75 + 0.25 * i / 80
+        for j in range(61):
+            v = j / 60
+            port_y.append(evaluate_surface(port, u, v)[1])
+            starboard_y.append(evaluate_surface(starboard, u, v)[1])
+    assert min(port_y) >= -1e-9
+    assert max(starboard_y) <= 1e-9
+
+
+@pytest.mark.parametrize(
+    "artifact_path",
+    ["revision.json", "REVISION.JSON", "revision.json/sub.txt"],
+)
+def test_artifact_cannot_overwrite_revision_json(tmp_path: Path, artifact_path: str):
+    revision = build_hull_revision(
+        RevisionStore(tmp_path / "src"),
+        HullParameters.reference_39ft(),
+        "r1",
+        "n",
+        "a",
+        "m",
+        created_at_utc="2026-12-28T02:00:00Z",
+        **FAST,
+    )
+    store = RevisionStore(tmp_path / "dst")
+    with pytest.raises(ValueError, match="revision.json"):
+        store.save(revision, artifact_files={artifact_path: b"evil"})
+    leftovers = [path for path in (tmp_path / "dst").rglob("*") if path.is_file() or path.is_dir()]
+    assert leftovers == []
+    assert store.list_revisions() == ()
+    saved = store.save(revision, artifact_files={"geometry/note.txt": b"ok"})
+    assert saved.is_file()
+    assert store.load("r1").revision_id == "r1"

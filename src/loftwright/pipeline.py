@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 
 from loftwright.domain.geometry import GeometryArtifact
-from loftwright.domain.hull import HullDefinition, HullParameters
+from loftwright.domain.hull import HullDefinition, HullParameters, effective_canoe_body_draft_m
 from loftwright.domain.license import ORIGINAL_APACHE
 from loftwright.domain.revision import DesignRevision
 from loftwright.hull.generator import (
@@ -57,6 +57,7 @@ def build_hull_revision(
         raise TypeError("store must be a RevisionStore")
     safe_id = validate_revision_id(revision_id)
     definition = _as_definition(hull)
+    effective_canoe_body_draft_m(definition.parameters)
     store.root.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory(prefix=f"loftwright-{safe_id}-") as tmp:

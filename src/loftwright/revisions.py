@@ -40,6 +40,15 @@ class UnsafeRevisionIdError(RevisionStoreError, ValueError):
     """Raised when a revision id is empty, reserved, or path-like."""
 
 
+def require_artifact_relative_path(relative_path: object) -> str:
+    """Return a store-safe artifact path that cannot overwrite ``revision.json``."""
+    safe = require_relative_path("artifact path", relative_path)
+    first = safe.split("/", 1)[0]
+    if first.lower() == "revision.json":
+        raise ValueError("artifact path must not overwrite revision.json")
+    return safe
+
+
 def validate_revision_id(revision_id: object) -> str:
     """Return a store-safe revision id or raise ``UnsafeRevisionIdError``."""
     if not isinstance(revision_id, str) or not revision_id:
@@ -110,7 +119,7 @@ class RevisionStore:
         return path.read_bytes()
 
     def _stage_artifact(self, tmp_dir: Path, relative_path: str, source: bytes | str | os.PathLike[str]) -> None:
-        safe = require_relative_path("artifact path", relative_path)
+        safe = require_artifact_relative_path(relative_path)
         destination = tmp_dir / safe
         destination.parent.mkdir(parents=True, exist_ok=True)
         if destination.parent.is_symlink() or destination.is_symlink():
@@ -146,7 +155,7 @@ class RevisionStore:
             )
         staged = dict(artifact_files or {})
         for relative_path in staged:
-            require_relative_path("artifact path", relative_path)
+            require_artifact_relative_path(relative_path)
 
         root.mkdir(parents=True, exist_ok=True)
         tmp_dir = Path(tempfile.mkdtemp(prefix=f".tmp-{revision.revision_id}-", dir=root))

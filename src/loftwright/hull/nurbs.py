@@ -4,6 +4,8 @@ rhino3dm 9.2.0 does not expose ``NurbsSurface.CreateThroughPoints``, so this
 module builds a clamped bicubic interpolant from an original tensor-product
 global interpolation (Piegl and Tiller, *The NURBS Book*, algorithms A9.1
 and A9.4) and writes the resulting control net into ``NurbsSurface.Create``.
+Hull sides replace the longitudinal interpolant with Fritsch-Carlson
+monotone cubics so the stem can close on the centreplane without crossing it.
 """
 
 from __future__ import annotations
@@ -118,6 +120,13 @@ def interpolate_curve(points: np.ndarray, params: np.ndarray | None = None) -> t
     return control, knots
 
 
+def _surface_parameters(samples: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    nu, nv, _ = samples.shape
+    u_rows = [chord_length_parameters(samples[:, j, :]) for j in range(nv)]
+    v_rows = [chord_length_parameters(samples[i, :, :]) for i in range(nu)]
+    return averaged_parameters(u_rows), averaged_parameters(v_rows)
+
+
 def interpolate_surface(grid: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Interpolate a (nu, nv, 3) sample grid with a bicubic NURBS surface.
 
@@ -130,10 +139,7 @@ def interpolate_surface(grid: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.nd
     if nu < ORDER or nv < ORDER:
         raise ValueError(f"surface grid must be at least {ORDER} x {ORDER}")
 
-    u_rows = [chord_length_parameters(samples[:, j, :]) for j in range(nv)]
-    v_rows = [chord_length_parameters(samples[i, :, :]) for i in range(nu)]
-    u_params = averaged_parameters(u_rows)
-    v_params = averaged_parameters(v_rows)
+    u_params, v_params = _surface_parameters(samples)
 
     row_controls = np.zeros_like(samples)
     v_knots = averaged_knots(v_params)
@@ -149,15 +155,113 @@ def interpolate_surface(grid: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.nd
     return controls, u_knots, v_knots, u_params, v_params
 
 
-def nurbs_surface_from_grid(grid: np.ndarray) -> rhino.NurbsSurface:
-    """Build a valid non-rational bicubic interpolating ``NurbsSurface``."""
-    controls, u_knots, v_knots, _, _ = interpolate_surface(grid)
+def pchip_slopes(parameters: np.ndarray, values: np.ndarray) -> np.ndarray:
+    """Fritsch-Carlson monotone cubic slopes for one scalar sample sequence."""
+    u = np.asarray(parameters, dtype=np.float64)
+    y = np.asarray(values, dtype=np.float64)
+    if len(u) != len(y):
+        raise ValueError("PCHIP parameter count must match value count")
+    n = len(u) - 1
+    if n < 1:
+        raise ValueError("PCHIP needs at least two samples")
+    h = np.diff(u)
+    if np.any(h <= 0.0):
+        raise ValueError("PCHIP parameters must be strictly increasing")
+    delta = np.diff(y) / h
+    slopes = np.zeros(n + 1, dtype=np.float64)
+    if n == 1:
+        slopes[:] = delta[0]
+        return slopes
+    for i in range(1, n):
+        if delta[i - 1] == 0.0 or delta[i] == 0.0 or np.sign(delta[i - 1]) != np.sign(delta[i]):
+            slopes[i] = 0.0
+        else:
+            w1 = 2.0 * h[i] + h[i - 1]
+            w2 = h[i] + 2.0 * h[i - 1]
+            slopes[i] = (w1 + w2) / (w1 / delta[i - 1] + w2 / delta[i])
+
+    def _edge(h0: float, h1: float, m0: float, m1: float) -> float:
+        slope = ((2.0 * h0 + h1) * m0 - h0 * m1) / (h0 + h1)
+        if np.sign(slope) != np.sign(m0):
+            return 0.0
+        if np.sign(m0) != np.sign(m1) and abs(slope) > 3.0 * abs(m0):
+            return 3.0 * m0
+        return float(slope)
+
+    slopes[0] = _edge(float(h[0]), float(h[1]), float(delta[0]), float(delta[1]))
+    slopes[-1] = _edge(float(h[-1]), float(h[-2]), float(delta[-1]), float(delta[-2]))
+    return slopes
+
+
+def monotone_bezier_chain(points: np.ndarray, parameters: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Convert a Fritsch-Carlson interpolant into a cubic Bezier-chain B-spline."""
+    samples = _as_points(points)
+    u = np.asarray(parameters, dtype=np.float64)
+    if len(u) != len(samples):
+        raise ValueError("parameter count must match point count")
+    slopes = np.zeros_like(samples)
+    for dim in range(3):
+        slopes[:, dim] = pchip_slopes(u, samples[:, dim])
+    controls = [samples[0]]
+    knots = [float(u[0])] * ORDER
+    last = len(samples) - 1
+    for i in range(last):
+        span = float(u[i + 1] - u[i])
+        controls.append(samples[i] + (span / 3.0) * slopes[i])
+        controls.append(samples[i + 1] - (span / 3.0) * slopes[i + 1])
+        controls.append(samples[i + 1])
+        if i < last - 1:
+            knots.extend([float(u[i + 1])] * DEGREE)
+    knots.extend([float(u[-1])] * ORDER)
+    return np.asarray(controls, dtype=np.float64), np.asarray(knots, dtype=np.float64)
+
+
+def interpolate_surface_monotone_u(
+    grid: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Interpolate a station grid with C2 sections and monotone longitudinal Y.
+
+    Each station is still a C2 cubic interpolant. Longitudinal curves use
+    Fritsch-Carlson slopes so a bow that closes on ``y = 0`` cannot overshoot
+    across the centreplane, and the surface still interpolates every station.
+    """
+    samples = np.asarray(grid, dtype=np.float64)
+    if samples.ndim != 3 or samples.shape[2] != 3:
+        raise ValueError("surface grid must have shape (nu, nv, 3)")
+    nu, nv, _ = samples.shape
+    if nu < ORDER or nv < ORDER:
+        raise ValueError(f"surface grid must be at least {ORDER} x {ORDER}")
+
+    u_params, v_params = _surface_parameters(samples)
+    row_controls = np.zeros_like(samples)
+    v_knots = averaged_knots(v_params)
+    for i in range(nu):
+        control, _ = interpolate_curve(samples[i], v_params)
+        row_controls[i] = control
+
+    columns = []
+    u_knots = None
+    for j in range(nv):
+        control, knots = monotone_bezier_chain(row_controls[:, j, :], u_params)
+        columns.append(control)
+        u_knots = knots
+    if u_knots is None:
+        raise RuntimeError("monotone surface interpolation produced no U knots")
+    controls = np.stack(columns, axis=1)
+    return controls, u_knots, v_knots, u_params, v_params
+
+
+def _nurbs_surface_from_controls(
+    controls: np.ndarray,
+    u_knots: np.ndarray,
+    v_knots: np.ndarray,
+) -> rhino.NurbsSurface:
     nu, nv, _ = controls.shape
     surface = rhino.NurbsSurface.Create(3, False, ORDER, ORDER, nu, nv)
     if surface is None:
         raise RuntimeError("rhino3dm failed to allocate a NurbsSurface")
     # rhino3dm stores the knot vector without the duplicated first and last knots.
-    if surface.KnotsU.Count != nu + 2 or surface.KnotsV.Count != nv + 2:
+    if surface.KnotsU.Count != len(u_knots) - 2 or surface.KnotsV.Count != len(v_knots) - 2:
         raise RuntimeError(
             "unexpected rhino3dm knot counts: "
             f"U {surface.KnotsU.Count} V {surface.KnotsV.Count} for {nu}x{nv} control points"
@@ -176,30 +280,16 @@ def nurbs_surface_from_grid(grid: np.ndarray) -> rhino.NurbsSurface:
     return surface
 
 
-def clamp_control_y(
-    surface: rhino.NurbsSurface,
-    *,
-    minimum: float | None = None,
-    maximum: float | None = None,
-) -> None:
-    """Clamp control-point Y so a B-spline cannot leave the half-space.
+def nurbs_surface_from_grid(grid: np.ndarray) -> rhino.NurbsSurface:
+    """Build a valid non-rational bicubic interpolating ``NurbsSurface``."""
+    controls, u_knots, v_knots, _, _ = interpolate_surface(grid)
+    return _nurbs_surface_from_controls(controls, u_knots, v_knots)
 
-    A non-rational B-spline lies in the convex hull of its control points,
-    so clamping every control Y is sufficient to keep dense samples on the
-    requested side of ``y = 0``.
-    """
-    for i in range(surface.Points.CountU):
-        for j in range(surface.Points.CountV):
-            ok, point = surface.Points.GetPoint(i, j)
-            if not ok:
-                raise RuntimeError(f"failed to read control point ({i}, {j})")
-            y = float(point.Y)
-            if minimum is not None and y < minimum:
-                y = minimum
-            if maximum is not None and y > maximum:
-                y = maximum
-            if y != float(point.Y):
-                surface.Points.SetPoint(i, j, rhino.Point3d(float(point.X), y, float(point.Z)))
+
+def nurbs_surface_from_grid_monotone_u(grid: np.ndarray) -> rhino.NurbsSurface:
+    """Build a station-interpolating hull surface that preserves the Y half-space."""
+    controls, u_knots, v_knots, _, _ = interpolate_surface_monotone_u(grid)
+    return _nurbs_surface_from_controls(controls, u_knots, v_knots)
 
 
 def evaluate_surface(surface: rhino.NurbsSurface, u: float, v: float) -> np.ndarray:

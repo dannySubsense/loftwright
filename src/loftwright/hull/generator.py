@@ -29,10 +29,11 @@ from loftwright.hull.mesh import (
     write_mesh_stl,
 )
 from loftwright.hull.nurbs import (
-    clamp_control_y,
     evaluate_surface,
     interpolate_surface,
+    interpolate_surface_monotone_u,
     nurbs_surface_from_grid,
+    nurbs_surface_from_grid_monotone_u,
     sample_surface_at_params,
 )
 
@@ -764,17 +765,16 @@ def generate_hull(
     else:
         raise TypeError("hull must be HullParameters, HullDefinition, or None")
 
+    effective_canoe_body_draft_m(params)
     grids = build_station_grids(params, n_stations, n_points_per_half_station)
     surfaces = {
-        "port": nurbs_surface_from_grid(grids["port"]),
-        "starboard": nurbs_surface_from_grid(grids["starboard"]),
+        "port": nurbs_surface_from_grid_monotone_u(grids["port"]),
+        "starboard": nurbs_surface_from_grid_monotone_u(grids["starboard"]),
         "deck": nurbs_surface_from_grid(grids["deck"]),
         "transom": nurbs_surface_from_grid(grids["transom"]),
     }
-    clamp_control_y(surfaces["port"], minimum=0.0)
-    clamp_control_y(surfaces["starboard"], maximum=0.0)
 
-    _, _, _, u_port, v_port = interpolate_surface(grids["port"])
+    _, _, _, u_port, v_port = interpolate_surface_monotone_u(grids["port"])
     _, _, _, u_deck, v_deck = interpolate_surface(grids["deck"])
     mesh, tolerance = tessellate_surfaces(
         surfaces,
