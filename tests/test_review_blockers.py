@@ -12,9 +12,15 @@ import rhino3dm
 from loftwright.domain.hull import HullDefinition, HullParameters, effective_canoe_body_draft_m
 from loftwright.domain.revision import DesignRevision, revision_payload_sha256
 from loftwright.domain.serialize import compute_sha256
-from loftwright.hull.generator import generate_hull
+from loftwright.hull.generator import (
+    build_station_grids,
+    generate_hull,
+    keel_z,
+    station_abscissae,
+    waterline_half_beam,
+)
 from loftwright.hull.mesh import TriangleMesh
-from loftwright.hull.nurbs import evaluate_surface, interpolate_surface_monotone_u
+from loftwright.hull.nurbs import evaluate_surface, interpolate_surface_monotone_u, sample_surface_at_params
 from loftwright.hydrostatics.solver import _section_area, compute_hydrostatics
 from loftwright.pipeline import build_hull_revision
 from loftwright.revisions import RevisionExistsError, RevisionStore
@@ -370,3 +376,83 @@ def test_artifact_cannot_overwrite_revision_json(tmp_path: Path, artifact_path: 
     saved = store.save(revision, artifact_files={"geometry/note.txt": b"ok"})
     assert saved.is_file()
     assert store.load("r1").revision_id == "r1"
+
+
+def _assert_half_stations_are_monotone(params: HullParameters, n_stations: int, n_points: int) -> None:
+    grids = build_station_grids(params, n_stations, n_points)
+    port = grids["port"]
+    assert float(np.diff(port[:, :, 1], axis=1).min()) >= -1e-9
+    assert float(np.diff(port[:, :, 2], axis=1).min()) >= -1e-12
+    xs = station_abscissae(params, n_stations)
+    for i, x in enumerate(xs):
+        z_k = keel_z(params, float(x))
+        y_wl = waterline_half_beam(params, float(x))
+        if z_k >= 0.0 or y_wl <= 1e-6 or float(x) >= params.loa_m - 1e-12:
+            continue
+        hits = np.flatnonzero(
+            (np.abs(port[i, :, 1] - y_wl) <= 1e-9) & (np.abs(port[i, :, 2]) <= 1e-9)
+        )
+        assert len(hits) == 1
+        join = int(hits[0])
+        assert 0 < join < n_points - 1
+        assert np.all(np.diff(port[i, : join + 1, 1]) >= -1e-12)
+        assert np.all(port[i, : join + 1, 2] <= 1e-12)
+        assert np.all(port[i, join:, 2] >= -1e-12)
+
+
+def _assert_exported_sides_stay_on_half_spaces(params: HullParameters, tmp_path: Path) -> None:
+    generated = generate_hull(params, output_dir=tmp_path, n_stations=21, n_points_per_half_station=13)
+    model = rhino3dm.File3dm.Read(str(generated.path_3dm))
+    assert model is not None
+    surfaces = {obj.Attributes.Name: obj.Geometry for obj in model.Objects}
+    u = np.linspace(0.0, 1.0, 80)
+    v = np.linspace(0.0, 1.0, 50)
+    port = sample_surface_at_params(surfaces["Port hull"], u, v)
+    starboard = sample_surface_at_params(surfaces["Starboard hull"], u, v)
+    assert float(port[:, :, 1].min()) >= -1e-9
+    assert float(starboard[:, :, 1].max()) <= 1e-9
+
+
+@pytest.mark.parametrize("n_points", [9, 13])
+def test_default_half_stations_keep_dwl_join_without_z_fold(n_points: int):
+    _assert_half_stations_are_monotone(HullParameters(), 21, n_points)
+    _assert_half_stations_are_monotone(HullParameters.reference_39ft(), 21, n_points)
+
+
+def test_shallow_high_deadrise_stations_and_nurbs_do_not_cross_centerline(tmp_path: Path):
+    params = HullParameters(
+        canoe_body_draft_m=0.25,
+        beam_m=2.5,
+        deadrise_mid_deg=45.0,
+        rocker_bow_m=0.10,
+        rocker_stern_m=0.05,
+    )
+    _assert_half_stations_are_monotone(params, 21, 13)
+    _assert_exported_sides_stay_on_half_spaces(params, tmp_path)
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"beam_m": 4.0},
+        {"canoe_body_draft_m": 0.40, "beam_m": 3.2, "deadrise_mid_deg": 30.0},
+        {"canoe_body_draft_m": 0.78, "beam_m": 4.3, "deadrise_mid_deg": 8.0},
+        {"lwl_m": 11.2, "bow_entry_half_angle_deg": 40.0},
+        {"transom_beam_ratio": 0.55, "deadrise_mid_deg": 22.0},
+        {
+            "canoe_body_draft_m": 0.30,
+            "beam_m": 2.8,
+            "deadrise_mid_deg": 40.0,
+            "rocker_stern_m": 0.02,
+        },
+    ],
+)
+def test_parameter_sweep_has_no_station_fold_or_nurbs_centerline_crossing(
+    tmp_path: Path, overrides: dict[str, float]
+):
+    payload = HullParameters.reference_39ft().to_dict()
+    payload.update(overrides)
+    params = HullParameters.from_dict(payload)
+    _assert_half_stations_are_monotone(params, 21, 9)
+    _assert_half_stations_are_monotone(params, 21, 13)
+    _assert_exported_sides_stay_on_half_spaces(params, tmp_path)

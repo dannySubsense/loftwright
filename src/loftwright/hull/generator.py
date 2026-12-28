@@ -374,6 +374,41 @@ def _fair_half_section(
     return samples
 
 
+def _polyline_length(poly: np.ndarray) -> float:
+    if len(poly) < 2:
+        return 0.0
+    return float(np.linalg.norm(np.diff(poly, axis=0), axis=1).sum())
+
+
+def _dwl_join_index(section: np.ndarray, y_wl: float) -> int | None:
+    """Return the fair-section index of ``(y_wl, 0)``, if that join exists."""
+    if len(section) < 3:
+        return None
+    dist = np.hypot(section[:, 0] - y_wl, section[:, 1])
+    index = int(np.argmin(dist))
+    if dist[index] <= 1e-8 and 0 < index < len(section) - 1:
+        return index
+    hits = np.flatnonzero(section[:, 1] >= -1e-12)
+    if len(hits) == 0:
+        return None
+    index = int(hits[0])
+    if 0 < index < len(section) - 1:
+        return index
+    return None
+
+
+def _split_sample_counts(n_points: int, submerged_length: float, topside_length: float) -> tuple[int, int]:
+    """Allocate samples so both sides of the DWL join keep at least two points."""
+    total = submerged_length + topside_length
+    if total <= 1e-15:
+        n_sub = max(2, n_points // 2)
+    else:
+        n_sub = int(round(1.0 + (n_points - 1) * (submerged_length / total)))
+    n_sub = min(max(n_sub, 2), n_points - 1)
+    n_top = n_points - n_sub + 1
+    return n_sub, n_top
+
+
 def half_station_points(
     params: HullParameters,
     x: float,
@@ -398,18 +433,38 @@ def half_station_points(
         params.deadrise_mid_deg,
         _section_fullness(params),
     )
-    sampled = _sample_polyline(section, n_points)
+    join = None
+    if z_k < 0.0 and y_wl > 1e-6:
+        join = _dwl_join_index(section, y_wl)
+    if join is None:
+        sampled = _sample_polyline(section, n_points)
+        sampled[0] = (0.0, z_k)
+        sampled[-1] = (y_deck, z_s)
+    else:
+        submerged = section[: join + 1].copy()
+        topside = section[join:].copy()
+        submerged[0] = (0.0, z_k)
+        submerged[-1] = (y_wl, 0.0)
+        topside[0] = (y_wl, 0.0)
+        topside[-1] = (y_deck, z_s)
+        n_sub, n_top = _split_sample_counts(
+            n_points,
+            _polyline_length(submerged),
+            _polyline_length(topside),
+        )
+        sampled_sub = _sample_polyline(submerged, n_sub)
+        sampled_top = _sample_polyline(topside, n_top)
+        sampled_sub[0] = (0.0, z_k)
+        sampled_sub[-1] = (y_wl, 0.0)
+        sampled_top[0] = (y_wl, 0.0)
+        sampled_top[-1] = (y_deck, z_s)
+        sampled = np.vstack([sampled_sub, sampled_top[1:]])
     points = np.zeros((n_points, 3), dtype=np.float64)
     points[:, 0] = x
     points[:, 1] = sampled[:, 0]
     points[:, 2] = sampled[:, 1]
     points[0] = (x, 0.0, z_k)
     points[-1] = (x, y_deck, z_s)
-    if z_k < -1e-6 and y_wl > 1e-6:
-        dwl_i = int(np.argmin(np.abs(points[:, 2])))
-        if 0 < dwl_i < n_points - 1:
-            points[dwl_i, 1] = y_wl
-            points[dwl_i, 2] = 0.0
     return points
 
 
