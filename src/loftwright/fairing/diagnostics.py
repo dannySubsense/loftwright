@@ -72,6 +72,8 @@ class FairnessReport:
     worst_batten_station_x_m: float | None
     consistency_max_error_mm: float
     notes: str
+    sac: LineFairness | None = None
+    sac_max_batten_residual_m2: float = 0.0
 
 
 def _as_xy(curve_x: np.ndarray, curve_v: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -86,8 +88,7 @@ def _as_xy(curve_x: np.ndarray, curve_v: np.ndarray) -> tuple[np.ndarray, np.nda
 def discrete_curvature(x: np.ndarray, v: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Return interior abscissae and signed discrete curvature (1/m).
 
-    Curvature uses the three-point formula on the polyline ``(x, v)``:
-    ``kappa = 2 * ((x1-x0)*(v2-v0) wait standard Menger in the plane.
+    Curvature uses the three-point Menger formula on the polyline ``(x, v)``.
     """
     xs, vs = _as_xy(x, v)
     if len(xs) < 3:
@@ -222,15 +223,14 @@ def compute_fairness_report(
         xs = np.array([hit.station_x_m for hit in curve.points], dtype=np.float64)
         ss = np.array([hit.s_m for hit in curve.points], dtype=np.float64)
         lines.append(_line_metrics(curve.spec.name, "diagonal", xs, ss))
+    sac_line: LineFairness | None = None
+    sac_residual_m2 = 0.0
     if sectional_area_x_m is not None and sectional_area_m2 is not None:
-        lines.append(
-            _line_metrics(
-                "SAC",
-                "sectional_area",
-                np.asarray(sectional_area_x_m, dtype=np.float64),
-                np.asarray(sectional_area_m2, dtype=np.float64),
-            )
-        )
+        sac_x = np.asarray(sectional_area_x_m, dtype=np.float64)
+        sac_a = np.asarray(sectional_area_m2, dtype=np.float64)
+        if len(sac_x) >= 4:
+            sac_line = _line_metrics("SAC", "sectional_area", sac_x, sac_a)
+            sac_residual_m2 = sac_line.max_batten_residual_mm / 1000.0
 
     if not lines:
         raise ValueError("no fairable lines could be extracted from the sections.")
@@ -255,6 +255,14 @@ def compute_fairness_report(
         "worst_batten_line": worst_line.name,
         "worst_batten_station_x_m": worst_line.worst_station_x_m,
         "consistency_max_error_mm": consistency.max_error_mm,
+        "sac_max_batten_residual_m2": sac_residual_m2,
+        "sac": None
+        if sac_line is None
+        else {
+            "max_batten_residual_m2": sac_residual_m2,
+            "worst_station_x_m": sac_line.worst_station_x_m,
+            "max_abs_curvature": sac_line.max_abs_curvature_1_m,
+        },
         "tolerances": FAIRNESS_TOLERANCE_NOTES,
         "lines": [
             {
@@ -290,6 +298,8 @@ def compute_fairness_report(
         worst_batten_station_x_m=worst_line.worst_station_x_m,
         consistency_max_error_mm=consistency.max_error_mm,
         notes=FAIRNESS_TOLERANCE_NOTES,
+        sac=sac_line,
+        sac_max_batten_residual_m2=sac_residual_m2,
     )
 
 

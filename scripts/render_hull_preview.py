@@ -233,7 +233,8 @@ def render_lines_plan(path: Path, generated, hydro, *, contracted: bool = False)
         f"BMT {hydro.bmt_m:.3f} m\n"
         f"BML {hydro.bml_m:.3f} m\n"
         f"Cb {hydro.cb:.3f}   Cp {hydro.cp:.3f}\n"
-        f"Cm {hydro.cm:.3f}   Cwp {hydro.cwp:.3f}"
+        f"Cm {hydro.cm:.3f}   Cwp {hydro.cwp:.3f}\n"
+        f"Grid {generated.n_stations}x{generated.n_points_per_half_station}"
     )
     title = "Loftwright 39 ft offshore performance cruiser  ·  lines plan with S. S. Rabl diagonals"
     if contracted:

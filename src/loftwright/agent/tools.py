@@ -18,7 +18,11 @@ from loftwright.domain.serialize import compute_sha256
 from loftwright.envelopes.classes import EnvelopeComparison, compare_to_envelope
 from loftwright.fairing.diagnostics import FairnessReport, compute_fairness_report
 from loftwright.fairing.rabl import default_diagonals, stations_from_generated
-from loftwright.hull.generator import generate_hull
+from loftwright.hull.generator import (
+    DEFAULT_N_POINTS_PER_HALF_STATION,
+    DEFAULT_N_STATIONS,
+    generate_hull,
+)
 from loftwright.hydrostatics.ratios import YachtRatios, compute_yacht_ratios
 from loftwright.hydrostatics.solver import compute_hydrostatics
 from loftwright.pipeline import build_hull_revision
@@ -60,12 +64,17 @@ class StagedProposal:
     before_envelope: EnvelopeComparison
     after_envelope: EnvelopeComparison
     proposal_sha256: str
+    base_content_sha256: str
 
 
 def _analyse(parameters: HullParameters, class_name: str) -> tuple[
     HydrostaticState, YachtRatios, FairnessReport, EnvelopeComparison
 ]:
-    generated = generate_hull(parameters, n_stations=15, n_points_per_half_station=11)
+    generated = generate_hull(
+        parameters,
+        n_stations=DEFAULT_N_STATIONS,
+        n_points_per_half_station=DEFAULT_N_POINTS_PER_HALF_STATION,
+    )
     hydro = compute_hydrostatics(generated.mesh)
     ratios = compute_yacht_ratios(parameters, hydro, generated.mesh)
     stations = stations_from_generated(generated)
@@ -91,11 +100,10 @@ def inspect_revision(
     revision = store.load(revision_id)
     parameters = revision.hull.parameters
     hydro, ratios, fairness, envelope = _analyse(parameters, class_name)
-    stored_hydro = revision.hydrostatics if revision.hydrostatics is not None else hydro
     return RevisionInspection(
         revision=revision,
         parameters=parameters,
-        hydrostatics=stored_hydro,
+        hydrostatics=hydro,
         ratios=ratios,
         fairness=fairness.diagnostics,
         fairness_report=fairness,
@@ -135,13 +143,13 @@ def propose_staged_edit(
     after_params = _apply_overrides(before_params, param_overrides)
     before_hydro, before_ratios, before_fair, before_env = _analyse(before_params, class_name)
     after_hydro, after_ratios, after_fair, after_env = _analyse(after_params, class_name)
-    payload = {
-        "base_revision_id": base_revision_id,
-        "base_content_sha256": base.content_sha256,
-        "param_overrides": dict(param_overrides),
-        "rationale": rationale.strip(),
-        "after_parameters": after_params.to_dict(),
-    }
+    payload = _proposal_payload(
+        base_revision_id=base_revision_id,
+        base_content_sha256=base.content_sha256,
+        param_overrides=dict(param_overrides),
+        rationale=rationale.strip(),
+        after_parameters=after_params,
+    )
     digest = compute_sha256(payload)
     proposal = StagedProposal(
         proposal_id=f"staged-{digest[:16]}",
@@ -159,6 +167,7 @@ def propose_staged_edit(
         before_envelope=before_env,
         after_envelope=after_env,
         proposal_sha256=digest,
+        base_content_sha256=base.content_sha256,
     )
     if store.list_revisions() != before_ids:
         raise RuntimeError("propose_staged_edit mutated the revision store.")
@@ -166,6 +175,23 @@ def propose_staged_edit(
     if reloaded.content_sha256 != base.content_sha256:
         raise RuntimeError("propose_staged_edit mutated the base revision.")
     return proposal
+
+
+def _proposal_payload(
+    *,
+    base_revision_id: str,
+    base_content_sha256: str,
+    param_overrides: dict[str, object],
+    rationale: str,
+    after_parameters: HullParameters,
+) -> dict[str, object]:
+    return {
+        "base_revision_id": base_revision_id,
+        "base_content_sha256": base_content_sha256,
+        "param_overrides": dict(param_overrides),
+        "rationale": rationale,
+        "after_parameters": after_parameters.to_dict(),
+    }
 
 
 def accept_staged_edit(
@@ -184,12 +210,32 @@ def accept_staged_edit(
     if not isinstance(staged_proposal, StagedProposal):
         raise TypeError("staged_proposal must be a StagedProposal")
     base = store.load(staged_proposal.base_revision_id)
+    if staged_proposal.base_content_sha256 != base.content_sha256:
+        raise ValueError(
+            "staged proposal base_content_sha256 does not match the stored base revision."
+        )
+    expected_after = _apply_overrides(base.hull.parameters, staged_proposal.param_overrides)
+    if expected_after != staged_proposal.after_parameters:
+        raise ValueError(
+            "staged proposal after_parameters do not match param_overrides applied to the base revision."
+        )
+    expected_digest = compute_sha256(
+        _proposal_payload(
+            base_revision_id=base.revision_id,
+            base_content_sha256=base.content_sha256,
+            param_overrides=dict(staged_proposal.param_overrides),
+            rationale=staged_proposal.rationale,
+            after_parameters=expected_after,
+        )
+    )
+    if staged_proposal.proposal_sha256 != expected_digest:
+        raise ValueError("staged proposal_sha256 does not match the recomputed proposal digest.")
     new_id = revision_id or f"{staged_proposal.base_revision_id}-{staged_proposal.proposal_sha256[:10]}"
     hull = HullDefinition(
         hull_id=base.hull.hull_id,
         name=base.hull.name,
         vessel_type=base.hull.vessel_type,
-        parameters=staged_proposal.after_parameters,
+        parameters=expected_after,
         notes=base.hull.notes,
     )
     revision = build_hull_revision(
@@ -201,8 +247,8 @@ def accept_staged_edit(
         staged_proposal.rationale,
         parent_revision_id=base.revision_id,
         created_at_utc=created_at_utc,
-        n_stations=15,
-        n_points_per_half_station=11,
+        n_stations=DEFAULT_N_STATIONS,
+        n_points_per_half_station=DEFAULT_N_POINTS_PER_HALF_STATION,
     )
     # class_name is accepted so callers can keep inspect/propose/accept aligned;
     # the committed revision stores hydrostatics and fairness from the pipeline.

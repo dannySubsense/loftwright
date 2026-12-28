@@ -12,9 +12,6 @@ from loftwright.pipeline import build_hull_revision
 from loftwright.revisions import RevisionStore
 
 
-FAST = {"n_stations": 15, "n_points_per_half_station": 11}
-
-
 def test_inspect_revision_returns_analysis_bundle(tmp_path: Path):
     store = RevisionStore(tmp_path)
     build_hull_revision(
@@ -25,7 +22,6 @@ def test_inspect_revision_returns_analysis_bundle(tmp_path: Path):
         "danny",
         "unit 3 inspect",
         created_at_utc="2026-12-28T05:00:00Z",
-        **FAST,
     )
     inspection = inspect_revision(store, "base")
     assert inspection.revision.revision_id == "base"
@@ -45,7 +41,6 @@ def test_propose_does_not_mutate_store_and_accept_creates_child(tmp_path: Path):
         "danny",
         "unit 3 staged edit",
         created_at_utc="2026-12-28T05:00:00Z",
-        **FAST,
     )
     before_ids = store.list_revisions()
     before_hash = store.load("base").content_sha256
@@ -82,7 +77,6 @@ def test_propose_does_not_mutate_store_and_accept_creates_child(tmp_path: Path):
         "danny",
         "unit 3 staged edit",
         created_at_utc="2026-12-28T05:00:00Z",
-        **FAST,
     )
     proposal_b = propose_staged_edit(
         store_b,

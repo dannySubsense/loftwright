@@ -61,6 +61,65 @@ def _layout_fp_ap(params: HullParameters) -> tuple[float, float]:
     return x_fp, x_ap
 
 
+def waterplane_intersection_points(
+    mesh: TriangleMesh,
+    *,
+    waterline_z_m: float = 0.0,
+    heel_deg: float = 0.0,
+    trim_deg: float = 0.0,
+) -> np.ndarray:
+    """Intersect mesh edges with the waterplane and return the hit points."""
+    normal, offset = waterplane_normal_offset(waterline_z_m, heel_deg, trim_deg)
+    vertices = mesh.vertices
+    scale = max(1.0, float(np.max(vertices.max(axis=0) - vertices.min(axis=0))))
+    eps = 1e-12 * scale
+    hits: list[np.ndarray] = []
+    seen: set[tuple[int, int]] = set()
+    for face in mesh.faces:
+        for i in range(3):
+            a_idx = int(face[i])
+            b_idx = int(face[(i + 1) % 3])
+            edge = (a_idx, b_idx) if a_idx < b_idx else (b_idx, a_idx)
+            if edge in seen:
+                continue
+            seen.add(edge)
+            a = vertices[a_idx]
+            b = vertices[b_idx]
+            da = float(np.dot(normal, a) - offset)
+            db = float(np.dot(normal, b) - offset)
+            if abs(da) <= eps:
+                hits.append(a.copy())
+            if abs(db) <= eps:
+                hits.append(b.copy())
+            if da * db < 0.0:
+                t = da / (da - db)
+                hits.append(a + t * (b - a))
+    if not hits:
+        return np.zeros((0, 3), dtype=np.float64)
+    return np.vstack(hits)
+
+
+def waterplane_principal_dims(
+    mesh: TriangleMesh,
+    *,
+    waterline_z_m: float = 0.0,
+    heel_deg: float = 0.0,
+    trim_deg: float = 0.0,
+) -> tuple[float, float]:
+    """Return ``(lwl, bwl)`` from exact triangle-waterplane edge intersections."""
+    hits = waterplane_intersection_points(
+        mesh,
+        waterline_z_m=waterline_z_m,
+        heel_deg=heel_deg,
+        trim_deg=trim_deg,
+    )
+    if len(hits) < 2:
+        return 0.0, 0.0
+    lwl = float(hits[:, 0].max() - hits[:, 0].min())
+    bwl = float(hits[:, 1].max() - hits[:, 1].min())
+    return lwl, bwl
+
+
 def wetted_surface_m2(
     mesh: TriangleMesh,
     *,
@@ -120,11 +179,12 @@ def compute_yacht_ratios(
     if params.canoe_body_draft_m is None:
         raise ValueError("canoe_body_draft_m is required to compute yacht ratios.")
     lwl = float(params.lwl_m)
-    near_wl = mesh.vertices[np.abs(mesh.vertices[:, 2] - waterline_z_m) <= 0.02]
-    if len(near_wl) >= 2:
-        bwl = float(near_wl[:, 1].max() - near_wl[:, 1].min())
-    else:
-        bwl = float(params.beam_m)
+    _measured_lwl, bwl = waterplane_principal_dims(
+        mesh,
+        waterline_z_m=waterline_z_m,
+        heel_deg=hydro.heel_deg,
+        trim_deg=hydro.trim_deg,
+    )
     if bwl <= 0.0:
         bwl = float(params.beam_m)
     canoe = float(params.canoe_body_draft_m)

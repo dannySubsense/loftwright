@@ -44,6 +44,9 @@ DEFAULT_N_POINTS_PER_HALF_STATION = 13
 # split in `half_station_points` both use this constant so a station cannot
 # be drawn as dry and then split at the waterline.
 DWL_Z_M = 0.0
+# Blend wet bilge-arc sections into the dry topside branch while the keel
+# is this far below the DWL, so waterlines do not kink as z_keel crosses 0.
+WET_DRY_BLEND_Z_M = 0.012
 LAYER_NAMES = (
     "hull::port",
     "hull::starboard",
@@ -194,20 +197,33 @@ def waterline_half_beam(params: HullParameters, x: float) -> float:
     # DWL is narrower than the deck so the midship is not a wide, shallow belly.
     taper = 0.792 + 0.028 * _cosine_blend((x - layout["x_stern"]) / max(params.loa_m, 1e-9))
     y = deck * taper
-    # Couple the stored prismatic target: a higher Cp fills the ends relative
-    # to midship without moving the DWL endings at AP/FP.
-    if layout["x_ap"] <= x <= layout["x_fp"]:
+    # Couple the stored prismatic target with a C2 envelope that vanishes at
+    # AP and FP, so fill cannot step on at the LWL endings.
+    envelope = _lwl_fill_envelope(x, layout, params.lwl_m)
+    if envelope > 0.0:
         xi = (x - layout["x_ap"]) / max(params.lwl_m, 1e-9)
         dist = abs(xi - 0.48)
         fill = (params.prismatic_target - 0.50) * 1.55 * (dist ** 1.05)
-        y = y * (1.0 + max(min(fill, 0.12), -0.08))
-    if x >= layout["x_ap"] and x <= layout["x_fp"]:
+        y = y * (1.0 + envelope * max(min(fill, 0.12), -0.08))
+    if x < layout["x_fp"]:
         entry = math.tan(math.radians(params.bow_entry_half_angle_deg))
         limit = max(0.0, (layout["x_fp"] - x) * entry)
         # Keep the entrance from exceeding the design half-angle near the FP.
         blend = _cosine_blend((x - (layout["x_fp"] - 0.28 * params.lwl_m)) / (0.28 * params.lwl_m))
         y = (1.0 - blend) * y + blend * min(y, limit if limit > 0.0 else y)
     return max(0.0, min(y, deck if deck > 0.0 else y))
+
+
+def _lwl_fill_envelope(x: float, layout: dict[str, float], lwl_m: float) -> float:
+    """C2 weight that is 0 at and outside AP/FP and 1 through mid-LWL."""
+    x_ap = layout["x_ap"]
+    x_fp = layout["x_fp"]
+    if x <= x_ap or x >= x_fp:
+        return 0.0
+    blend = max(0.10 * lwl_m, 0.40)
+    rise = _smootherstep((x - x_ap) / blend)
+    fall = _smootherstep((x_fp - x) / blend)
+    return min(rise, fall)
 
 
 def _section_fullness(params: HullParameters) -> float:
@@ -307,7 +323,21 @@ def _cubic_spline_yz(points: np.ndarray, n_samples: int) -> np.ndarray:
     return samples
 
 
-def _fair_half_section(
+def _dry_half_section(z_k: float, z_s: float, y_deck: float) -> np.ndarray:
+    rise = max(z_s - z_k, 1e-6)
+    pts = np.array(
+        [
+            [0.0, z_k],
+            [0.45 * y_deck, z_k + 0.35 * rise],
+            [0.85 * y_deck, z_k + 0.70 * rise],
+            [y_deck, z_s],
+        ],
+        dtype=np.float64,
+    )
+    return _cubic_spline_yz(pts, 48)
+
+
+def _wet_half_section(
     z_k: float,
     z_s: float,
     y_wl: float,
@@ -315,25 +345,6 @@ def _fair_half_section(
     deadrise_deg: float,
     fullness: float,
 ) -> np.ndarray:
-    """Return a dense C2 half-section from keel through a rounded bilge to sheer."""
-    y_deck = max(y_deck, 0.0)
-    y_wl = min(max(y_wl, 0.0), y_deck if y_deck > 0.0 else max(y_wl, 0.0))
-    if y_deck <= 1e-9 and abs(z_s - z_k) <= 1e-9:
-        return np.array([[0.0, z_k], [0.0, z_s]], dtype=np.float64)
-
-    if z_k >= DWL_Z_M or y_wl <= 1e-6:
-        rise = max(z_s - z_k, 1e-6)
-        pts = np.array(
-            [
-                [0.0, z_k],
-                [0.45 * y_deck, z_k + 0.35 * rise],
-                [0.85 * y_deck, z_k + 0.70 * rise],
-                [y_deck, z_s],
-            ],
-            dtype=np.float64,
-        )
-        return _cubic_spline_yz(pts, 48)
-
     dead = math.radians(max(deadrise_deg, 1.0))
     depth = max(-z_k, 1e-4)
     # Round bilge: a larger, fairer arc that leaves the deadrise ray and
@@ -387,6 +398,54 @@ def _fair_half_section(
     samples[0] = [0.0, z_k]
     samples[-1] = [y_deck, z_s]
     return samples
+
+
+def _fair_half_section(
+    z_k: float,
+    z_s: float,
+    y_wl: float,
+    y_deck: float,
+    deadrise_deg: float,
+    fullness: float,
+) -> np.ndarray:
+    """Return a dense C2 half-section from keel through a rounded bilge to sheer."""
+    y_deck = max(y_deck, 0.0)
+    y_wl = min(max(y_wl, 0.0), y_deck if y_deck > 0.0 else max(y_wl, 0.0))
+    if y_deck <= 1e-9 and abs(z_s - z_k) <= 1e-9:
+        return np.array([[0.0, z_k], [0.0, z_s]], dtype=np.float64)
+
+    dry = z_k >= DWL_Z_M or y_wl <= 1e-6
+    if dry:
+        return _dry_half_section(z_k, z_s, y_deck)
+
+    wet = _wet_half_section(z_k, z_s, y_wl, y_deck, deadrise_deg, fullness)
+    blend_start = DWL_Z_M - WET_DRY_BLEND_Z_M
+    if z_k <= blend_start:
+        return wet
+    dry_section = _dry_half_section(z_k, z_s, y_deck)
+    wet_rs = _sample_polyline(wet, 48)
+    dry_rs = _sample_polyline(dry_section, 48)
+    t = _smootherstep((z_k - blend_start) / WET_DRY_BLEND_Z_M)
+    blended = (1.0 - t) * wet_rs + t * dry_rs
+    blended[0] = [0.0, z_k]
+    blended[-1] = [y_deck, z_s]
+    for i in range(1, len(blended)):
+        blended[i, 0] = max(float(blended[i, 0]), float(blended[i - 1, 0]))
+        blended[i, 1] = max(float(blended[i, 1]), float(blended[i - 1, 1]))
+    blended[:, 0] = np.clip(blended[:, 0], 0.0, max(y_deck, y_wl))
+    blended[0] = [0.0, z_k]
+    blended[-1] = [y_deck, z_s]
+    if y_wl > 1e-6:
+        hits = np.flatnonzero(blended[:, 1] >= DWL_Z_M - 1e-12)
+        if len(hits):
+            join = int(hits[0])
+            blended[join] = [y_wl, DWL_Z_M]
+            for i in range(1, len(blended)):
+                blended[i, 0] = max(float(blended[i, 0]), float(blended[i - 1, 0]))
+                blended[i, 1] = max(float(blended[i, 1]), float(blended[i - 1, 1]))
+            blended[0] = [0.0, z_k]
+            blended[-1] = [y_deck, z_s]
+    return blended
 
 
 def _polyline_length(poly: np.ndarray) -> float:

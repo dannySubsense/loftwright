@@ -367,6 +367,42 @@ def _profile_crossings(xs: np.ndarray, zs: np.ndarray, z0: float) -> list[float]
     return _unique_sorted(hits, sep=1e-9)
 
 
+def _classify_diagonal_endings(
+    points: Sequence[DiagonalIntersection],
+    crossings: Sequence[float],
+    station_x: np.ndarray,
+) -> tuple[float | None, float | None]:
+    """Assign aft and forward endings from the wetted span and keel crossings.
+
+    A diagonal that still has breadth at the aft-most station exits the
+    transom: the aft ending is that station (typically ``x = 0``) unless a
+    keel crossing lies further aft. A closed diagonal uses the keel
+    crossing aft of the wetted span. The forward ending is the keel
+    crossing on the bow side of the span.
+    """
+    if not points:
+        if not crossings:
+            return None, None
+        if len(crossings) == 1:
+            return None, float(crossings[0])
+        return float(crossings[0]), float(crossings[-1])
+    span_aft = float(points[0].station_x_m)
+    span_fwd = float(points[-1].station_x_m)
+    aft_limit = float(station_x[0]) if len(station_x) else span_aft
+    aft_crossings = [float(x) for x in crossings if x <= span_aft + 1e-9]
+    fwd_crossings = [float(x) for x in crossings if x >= span_fwd - 1e-9]
+    if aft_crossings:
+        ending_aft = aft_crossings[-1]
+    elif span_aft <= aft_limit + 1e-6:
+        ending_aft = aft_limit
+    else:
+        ending_aft = None
+    ending_fwd = fwd_crossings[0] if fwd_crossings else None
+    if ending_fwd is None and span_fwd >= float(station_x[-1]) - 1e-6:
+        ending_fwd = float(station_x[-1])
+    return ending_aft, ending_fwd
+
+
 def extract_diagonal_curves(
     sections: SectionSet | Sequence[SectionCurve],
     diagonals: Sequence[DiagonalSpec] | None = None,
@@ -406,8 +442,7 @@ def extract_diagonal_curves(
                 )
             )
         crossings = _profile_crossings(xs, keel_z, spec.z0_m)
-        ending_aft = crossings[0] if crossings else None
-        ending_fwd = crossings[-1] if crossings else None
+        ending_aft, ending_fwd = _classify_diagonal_endings(points, crossings, xs)
         curves.append(
             DiagonalCurve(
                 spec=spec,
