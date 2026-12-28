@@ -253,6 +253,18 @@ def _project_controls(
         if pin_ends:
             out[0] = original[0]
             out[-1] = original[-1]
+    # Half-space and end constraints can push a scaled point back over the cap.
+    # Apply the cap last so the reported shift cannot exceed max_delta_m.
+    delta = out - original
+    shift = np.linalg.norm(delta, axis=2)
+    overflow = shift > max_delta_m
+    if np.any(overflow):
+        scale = np.ones_like(shift)
+        scale[overflow] = max_delta_m / np.maximum(shift[overflow], 1e-15)
+        out = original + delta * scale[:, :, None]
+        if pin_ends:
+            out[0] = original[0]
+            out[-1] = original[-1]
     return out
 
 

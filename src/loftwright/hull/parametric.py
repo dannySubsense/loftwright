@@ -1,0 +1,908 @@
+"""Classical yacht-design construction for the 39 ft offshore monohull.
+
+The loft follows the traditional sequence:
+
+1. Primary targets: LWL, displacement volume, Cp, Cm, LCB, BWL, canoe draft.
+2. Master max-area section ``Ax = volume / (LWL * Cp)`` with
+   ``Cm = Ax / (BWL * Tc)``.
+3. A smooth unimodal sectional-area curve on the ten LWL stations.
+4. Fair boundary curves: convex canoe-body rocker, single-concave sheer,
+   convex deck edge, and convex DWL with a modern half-entry angle.
+5. Round-bilge C2 stations whose immersed areas follow the SAC, then a
+   NURBS loft through those stations.
+
+All lengths are SI metres in the ADR-001 frame: +X bow, +Y port, +Z up.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from functools import lru_cache
+import math
+
+import numpy as np
+
+from loftwright.domain.hull import HullParameters, effective_canoe_body_draft_m
+
+N_SAC_STATIONS = 11  # stations 0..10 along LWL
+DESIGN_HALF_ENTRY_DEG = 21.0
+DESIGN_BWL_OVER_BEAM = 0.795
+DESIGN_LCB_PCT_LWL = 55.4
+SHEER_LOW_FRACTION_LOA = 0.40
+DWL_Z_M = 0.0
+BILGE_ARRIVAL_DEG = 72.0
+TOPSIDE_ARRIVAL_DEG = 86.0
+
+
+@dataclass(frozen=True)
+class HullLayout:
+    """Longitudinal landmarks for one parameter set."""
+
+    x_stern: float
+    x_bow: float
+    x_ap: float
+    x_fp: float
+    x_beam: float
+    half_beam: float
+    lwl_m: float
+    loa_m: float
+
+
+@dataclass(frozen=True)
+class PrimaryTargets:
+    """Classical displacement and form-coefficient targets."""
+
+    lwl_m: float
+    bwl_m: float
+    canoe_draft_m: float
+    cp: float
+    cm: float
+    lcb_pct_lwl: float
+    volume_m3: float
+    ax_m2: float
+    displacement_kg: float
+
+
+@dataclass(frozen=True)
+class SectionalAreaCurve:
+    """Unimodal SAC matching target Cp and LCB on stations 0..10."""
+
+    x_m: tuple[float, ...]
+    x_norm: tuple[float, ...]
+    area_m2: tuple[float, ...]
+    ax_m2: float
+    cp: float
+    lcb_pct_lwl: float
+    alpha: float
+    beta: float
+    volume_m3: float
+
+
+@dataclass(frozen=True)
+class SacEvaluation:
+    """Target SAC versus immersed station areas from a generated hull."""
+
+    target: SectionalAreaCurve
+    actual_x_m: tuple[float, ...]
+    actual_area_m2: tuple[float, ...]
+    max_abs_area_error_m2: float
+    rms_area_error_m2: float
+    actual_cp: float
+    actual_cm: float
+    actual_lcb_pct_lwl: float
+    ax_m2: float
+
+
+@dataclass(frozen=True)
+class CurveFairness:
+    """Second-difference and inflection diagnostics for one design curve."""
+
+    name: str
+    min_second_derivative: float
+    max_second_derivative: float
+    inflection_count: int
+    sample_count: int
+
+
+@dataclass(frozen=True)
+class ClassicalDesign:
+    """Resolved classical targets and SAC for one hull."""
+
+    parameters: HullParameters
+    layout: HullLayout
+    targets: PrimaryTargets
+    sac: SectionalAreaCurve
+
+
+@lru_cache(maxsize=64)
+def hull_layout(params: HullParameters) -> HullLayout:
+    """Return AP, FP, max-beam station, and half-beam landmarks."""
+    overhang = params.loa_m - params.lwl_m
+    x_stern = 0.0
+    x_bow = params.loa_m
+    x_fp = params.loa_m - 0.70 * overhang
+    x_ap = x_fp - params.lwl_m
+    if x_ap < 0.02:
+        x_ap = 0.02
+        x_fp = x_ap + params.lwl_m
+        if x_fp > params.loa_m - 0.02:
+            x_fp = params.loa_m - 0.02
+            x_ap = max(0.0, x_fp - params.lwl_m)
+    x_beam = x_ap + 0.46 * params.lwl_m
+    return HullLayout(
+        x_stern=x_stern,
+        x_bow=x_bow,
+        x_ap=x_ap,
+        x_fp=x_fp,
+        x_beam=x_beam,
+        half_beam=0.5 * params.beam_m,
+        lwl_m=params.lwl_m,
+        loa_m=params.loa_m,
+    )
+
+
+def _layout_dict(params: HullParameters) -> dict[str, float]:
+    layout = hull_layout(params)
+    return {
+        "x_stern": layout.x_stern,
+        "x_bow": layout.x_bow,
+        "x_ap": layout.x_ap,
+        "x_fp": layout.x_fp,
+        "x_beam": layout.x_beam,
+        "half_beam": layout.half_beam,
+    }
+
+
+def design_bwl_m(params: HullParameters) -> float:
+    """Design waterline beam, kept inside the offshore L/B and B/T bands."""
+    raw = DESIGN_BWL_OVER_BEAM * params.beam_m
+    lo = params.lwl_m / 3.50
+    hi = min(params.lwl_m / 2.70, 6.40 * effective_canoe_body_draft_m(params), 0.92 * params.beam_m)
+    return float(min(max(raw, lo), hi))
+
+
+@lru_cache(maxsize=64)
+def primary_targets(params: HullParameters) -> PrimaryTargets:
+    """Return Ax, volume, and coefficient targets for the classical loft."""
+    canoe = effective_canoe_body_draft_m(params)
+    bwl = design_bwl_m(params)
+    cp = float(params.prismatic_target)
+    cm = float(params.midship_coeff_target)
+    ax = cm * bwl * canoe
+    volume = cp * ax * params.lwl_m
+    return PrimaryTargets(
+        lwl_m=params.lwl_m,
+        bwl_m=bwl,
+        canoe_draft_m=canoe,
+        cp=cp,
+        cm=cm,
+        lcb_pct_lwl=DESIGN_LCB_PCT_LWL,
+        volume_m3=volume,
+        ax_m2=ax,
+        displacement_kg=volume * 1025.0,
+    )
+
+
+def _trapz(y: np.ndarray, x: np.ndarray) -> float:
+    integrate = getattr(np, "trapezoid", None)
+    if integrate is None:
+        integrate = np.trapz
+    return float(integrate(y, x))
+
+
+def _beta_peak(alpha: float, beta: float) -> float:
+    xi_m = alpha / max(alpha + beta, 1e-9)
+    xi_m = min(max(xi_m, 1e-6), 1.0 - 1e-6)
+    return float((xi_m ** alpha) * ((1.0 - xi_m) ** beta))
+
+
+def _beta_shape(xi: np.ndarray, alpha: float, beta: float) -> np.ndarray:
+    x = np.clip(np.asarray(xi, dtype=np.float64), 0.0, 1.0)
+    raw = np.zeros_like(x)
+    interior = (x > 0.0) & (x < 1.0)
+    raw[interior] = np.power(x[interior], alpha) * np.power(1.0 - x[interior], beta)
+    peak = _beta_peak(alpha, beta)
+    if peak <= 0.0:
+        return raw
+    return raw / peak
+
+
+def _sac_integrals(alpha: float, beta: float, n: int = 2001) -> tuple[float, float, float]:
+    xi = np.linspace(0.0, 1.0, n)
+    shape = _beta_shape(xi, alpha, beta)
+    area = _trapz(shape, xi)
+    moment = _trapz(xi * shape, xi)
+    lcb_from_ap = 0.5 if area <= 0.0 else moment / area
+    imax = int(np.argmax(shape))
+    return area, lcb_from_ap, float(xi[imax])
+
+
+@lru_cache(maxsize=64)
+def _solve_sac_exponents(cp: float, lcb_pct_lwl: float) -> tuple[float, float]:
+    """Fit beta-family exponents so the SAC matches Cp and LCB."""
+    target_lcb_ap = 1.0 - lcb_pct_lwl / 100.0
+    best = (1.0e9, 1.55, 2.05)
+    for alpha in np.linspace(1.15, 2.70, 32):
+        for beta in np.linspace(1.25, 3.10, 38):
+            got_cp, got_lcb, _ = _sac_integrals(float(alpha), float(beta), 801)
+            err = (got_cp - cp) ** 2 + (got_lcb - target_lcb_ap) ** 2
+            if err < best[0]:
+                best = (err, float(alpha), float(beta))
+    # Local refinement.
+    alpha0, beta0 = best[1], best[2]
+    for alpha in np.linspace(alpha0 - 0.08, alpha0 + 0.08, 17):
+        for beta in np.linspace(beta0 - 0.08, beta0 + 0.08, 17):
+            if alpha <= 1.05 or beta <= 1.05:
+                continue
+            got_cp, got_lcb, _ = _sac_integrals(float(alpha), float(beta), 1201)
+            err = (got_cp - cp) ** 2 + (got_lcb - target_lcb_ap) ** 2
+            if err < best[0]:
+                best = (err, float(alpha), float(beta))
+    return best[1], best[2]
+
+
+@lru_cache(maxsize=64)
+def build_sectional_area_curve(params: HullParameters) -> SectionalAreaCurve:
+    """Build the ten-station SAC from Cp, LCB, and the master section Ax."""
+    layout = hull_layout(params)
+    targets = primary_targets(params)
+    alpha, beta = _solve_sac_exponents(targets.cp, targets.lcb_pct_lwl)
+    xi = np.linspace(0.0, 1.0, N_SAC_STATIONS)
+    shape = _beta_shape(xi, alpha, beta)
+    areas = targets.ax_m2 * shape
+    xs = layout.x_ap + xi * params.lwl_m
+    got_cp, got_lcb_ap, _ = _sac_integrals(alpha, beta)
+    return SectionalAreaCurve(
+        x_m=tuple(float(x) for x in xs),
+        x_norm=tuple(float(v) for v in xi),
+        area_m2=tuple(float(a) for a in areas),
+        ax_m2=targets.ax_m2,
+        cp=float(got_cp),
+        lcb_pct_lwl=float(100.0 * (1.0 - got_lcb_ap)),
+        alpha=alpha,
+        beta=beta,
+        volume_m3=float(got_cp * targets.ax_m2 * params.lwl_m),
+    )
+
+
+def classical_design(params: HullParameters) -> ClassicalDesign:
+    """Resolve layout, primary targets, and the SAC for one hull."""
+    return ClassicalDesign(
+        parameters=params,
+        layout=hull_layout(params),
+        targets=primary_targets(params),
+        sac=build_sectional_area_curve(params),
+    )
+
+
+def sac_area_at(params: HullParameters, x: float) -> float:
+    """Evaluate the continuous target SAC at longitudinal station ``x``."""
+    layout = hull_layout(params)
+    if x <= layout.x_ap or x >= layout.x_fp:
+        if layout.x_stern < x < layout.x_ap:
+            # Short immersed transom run: taper from the AP station area.
+            sac = build_sectional_area_curve(params)
+            t = (x - layout.x_stern) / max(layout.x_ap - layout.x_stern, 1e-9)
+            return float(sac.area_m2[0] * _smootherstep(t) * 0.35 + sac.area_m2[1] * 0.15 * t)
+        return 0.0
+    targets = primary_targets(params)
+    alpha, beta = _solve_sac_exponents(targets.cp, targets.lcb_pct_lwl)
+    xi = (x - layout.x_ap) / max(params.lwl_m, 1e-9)
+    shape = float(_beta_shape(np.array([xi]), alpha, beta)[0])
+    return targets.ax_m2 * shape
+
+
+def _smootherstep(t: float) -> float:
+    x = min(1.0, max(0.0, t))
+    return x * x * x * (x * (x * 6.0 - 15.0) + 10.0)
+
+
+def _quarter_cosine_rise(t: float) -> float:
+    x = min(1.0, max(0.0, t))
+    return 1.0 - math.cos(0.5 * math.pi * x)
+
+
+def _hermite(t: float, p0: float, p1: float, m0: float, m1: float) -> float:
+    x = min(1.0, max(0.0, t))
+    x2 = x * x
+    x3 = x2 * x
+    h00 = 2.0 * x3 - 3.0 * x2 + 1.0
+    h10 = x3 - 2.0 * x2 + x
+    h01 = -2.0 * x3 + 3.0 * x2
+    h11 = x3 - x2
+    return h00 * p0 + h10 * m0 + h01 * p1 + h11 * m1
+
+
+def canoe_body_max_draft_x_m(params: HullParameters) -> float:
+    """Longitudinal station of maximum canoe-body draft, at 46% LWL."""
+    layout = hull_layout(params)
+    return layout.x_ap + 0.46 * params.lwl_m
+
+
+def sheer_low_x_m(params: HullParameters) -> float:
+    """Sheer minimum, 40% of LOA forward of the transom."""
+    return SHEER_LOW_FRACTION_LOA * params.loa_m
+
+
+def sheer_z(params: HullParameters, x: float) -> float:
+    """Single concave sheer: ``d²z/dx² > 0`` from transom to stem.
+
+    The low point sits at 40% LOA with height ``freeboard_mid_m``. The stem
+    uses ``freeboard_bow_m``. One parabolic curvature carries the profile
+    through both ends, so the transom rises gently aft of the minimum and
+    the sheer cannot form a midship flat or an S-wave.
+    """
+    x_low = sheer_low_x_m(params)
+    z_low = params.freeboard_mid_m
+    z_bow = max(params.freeboard_bow_m, z_low + 0.08)
+    span_fwd = max(params.loa_m - x_low, 1e-9)
+    curvature = (z_bow - z_low) / (span_fwd * span_fwd)
+    dx = float(x) - x_low
+    return z_low + curvature * dx * dx
+
+
+def keel_z(params: HullParameters, x: float) -> float:
+    """Sailing-yacht canoe-body keel and stem profile.
+
+    The deepest point sits at 46% LWL and ``z = -canoe_body_draft_m``.
+    From the transom through the forefoot the immersed rocker is a pair of
+    quarter-cosine arcs: strictly convex-downward, single-sign
+    ``d²z/dx² >= 0``, and free of midship droop. Forward of the FP the
+    stem continues with a C1 Hermite rise to the stem head.
+    """
+    layout = hull_layout(params)
+    z_mid = -effective_canoe_body_draft_m(params)
+    x_mid = canoe_body_max_draft_x_m(params)
+    z_transom = -min(0.04, max(0.018, 0.40 * params.rocker_stern_m))
+    z_fp = 0.0
+    z_stem = sheer_z(params, layout.x_bow)
+    if x <= x_mid:
+        span = max(x_mid - layout.x_stern, 1e-9)
+        t = (x_mid - x) / span
+        return z_mid + (z_transom - z_mid) * _quarter_cosine_rise(t)
+    if x <= layout.x_fp:
+        span = max(layout.x_fp - x_mid, 1e-9)
+        t = (x - x_mid) / span
+        return z_mid + (z_fp - z_mid) * _quarter_cosine_rise(t)
+    span = max(layout.x_bow - layout.x_fp, 1e-9)
+    t = (x - layout.x_fp) / span
+    span_fwd = max(layout.x_fp - x_mid, 1e-9)
+    slope_fp = (z_fp - z_mid) * (0.5 * math.pi) / span_fwd
+    slope_stem = (z_stem - z_fp) / span * 2.4
+    return _hermite(t, z_fp, z_stem, slope_fp * span, slope_stem * span)
+
+
+def _quintic_eval(
+    t: float,
+    y0: float,
+    dy0: float,
+    d2y0: float,
+    y1: float,
+    dy1: float,
+    d2y1: float,
+) -> float:
+    a0 = y0
+    a1 = dy0
+    a2 = 0.5 * d2y0
+    matrix = np.array([[1.0, 1.0, 1.0], [3.0, 4.0, 5.0], [6.0, 12.0, 20.0]], dtype=np.float64)
+    rhs = np.array(
+        [y1 - (a0 + a1 + a2), dy1 - (a1 + 2.0 * a2), d2y1 - (2.0 * a2)],
+        dtype=np.float64,
+    )
+    a3, a4, a5 = np.linalg.solve(matrix, rhs)
+    tt = min(1.0, max(0.0, t))
+    return float(a0 + a1 * tt + a2 * tt**2 + a3 * tt**3 + a4 * tt**4 + a5 * tt**5)
+
+
+def _sample_quintic(
+    n: int,
+    y0: float,
+    dy0: float,
+    d2y0: float,
+    y1: float,
+    dy1: float,
+    d2y1: float,
+) -> np.ndarray:
+    ts = np.linspace(0.0, 1.0, n)
+    return np.array(
+        [_quintic_eval(float(t), y0, dy0, d2y0, y1, dy1, d2y1) for t in ts],
+        dtype=np.float64,
+    )
+
+
+def _choose_beam_curvature(
+    span: float,
+    y_max: float,
+    y_end: float,
+    dy_end_dx: float,
+    *,
+    increasing: bool,
+    y_start: float | None = None,
+    dy_start_dx: float = 0.0,
+) -> float:
+    """Pick ``d²y/dx²`` at max beam so the quintic stays convex and monotone."""
+    dy_end_dt = dy_end_dx * span
+    y0 = y_max if y_start is None else y_start
+    dy0_dt = dy_start_dx * span
+    fallback = -0.85 * y_max / max(span * span, 1e-9)
+    best_d2 = fallback
+    best_score = 1.0e9
+    xs = np.linspace(0.0, span, 121)
+    for scale in np.linspace(0.05, 6.0, 80):
+        d2_beam = -scale * max(y_max, 0.2) / max(span * span, 1e-9)
+        d2_t = d2_beam * span * span
+        for d2_end_scale in (0.0, -0.15, -0.35):
+            d2_end_t = d2_end_scale * max(y_max, 0.2)
+            if increasing:
+                ys = _sample_quintic(121, y0, dy0_dt, 0.0, y_max, 0.0, d2_t)
+            else:
+                ys = _sample_quintic(121, y_max, 0.0, d2_t, y_end, dy_end_dt, d2_end_t)
+            d2 = np.gradient(np.gradient(ys, xs), xs)
+            monotone = np.all(np.diff(ys) >= -1e-6) if increasing else np.all(np.diff(ys) <= 1e-6)
+            if ys.min() < -1e-6 or ys.max() > max(y_max, y0) + 1e-4 or not monotone:
+                continue
+            hollow = float(np.max(d2[3:-3]))
+            score = max(0.0, hollow) * 80.0 + 0.02 * abs(d2_beam)
+            if hollow <= 2e-4 and score < best_score:
+                best_score = score
+                best_d2 = d2_beam
+    return float(best_d2)
+
+
+@dataclass(frozen=True)
+class _Planform:
+    y_max: float
+    y_transom: float
+    y_fp: float
+    x_beam: float
+    d2_fwd: float
+    d2_aft: float
+    entry_deg: float
+
+
+@lru_cache(maxsize=64)
+def _dwl_planform(params: HullParameters) -> _Planform:
+    layout = hull_layout(params)
+    y_max = 0.5 * design_bwl_m(params)
+    y_transom = min(y_max * 0.78, params.transom_beam_ratio * y_max)
+    y_fp = 0.0
+    entry = float(params.bow_entry_half_angle_deg)
+    span_fwd = max(layout.x_fp - layout.x_beam, 1e-9)
+    span_aft = max(layout.x_beam - layout.x_stern, 1e-9)
+    dy_fp = -math.tan(math.radians(entry))
+    d2_fwd = _choose_beam_curvature(span_fwd, y_max, y_fp, dy_fp, increasing=False)
+    d2_aft = _choose_beam_curvature(
+        span_aft,
+        y_max,
+        y_max,
+        0.0,
+        increasing=True,
+        y_start=y_transom,
+        dy_start_dx=0.18 * (y_max - y_transom) / span_aft,
+    )
+    return _Planform(y_max, y_transom, y_fp, layout.x_beam, d2_fwd, d2_aft, entry)
+
+
+@lru_cache(maxsize=64)
+def _deck_planform(params: HullParameters) -> _Planform:
+    layout = hull_layout(params)
+    y_max = layout.half_beam
+    y_transom = params.transom_beam_ratio * y_max
+    y_fp = 0.12
+    # Deck entrance is slightly fuller than the DWL.
+    entry = min(params.bow_entry_half_angle_deg + 3.0, 32.0)
+    span_fwd = max(layout.x_bow - layout.x_beam, 1e-9)
+    span_aft = max(layout.x_beam - layout.x_stern, 1e-9)
+    dy_bow = -math.tan(math.radians(entry)) * 0.35
+    d2_fwd = _choose_beam_curvature(span_fwd, y_max, 0.0, dy_bow, increasing=False)
+    d2_aft = _choose_beam_curvature(
+        span_aft,
+        y_max,
+        y_max,
+        0.0,
+        increasing=True,
+        y_start=y_transom,
+        dy_start_dx=0.18 * (y_max - y_transom) / span_aft,
+    )
+    return _Planform(y_max, y_transom, y_fp, layout.x_beam, d2_fwd, d2_aft, entry)
+
+
+def _eval_planform(plan: _Planform, layout: HullLayout, x: float, x_end: float) -> float:
+    if x >= x_end - 1e-12:
+        return 0.0
+    if x <= layout.x_stern + 1e-12:
+        return plan.y_transom
+    if x <= plan.x_beam:
+        span = max(plan.x_beam - layout.x_stern, 1e-9)
+        t = (x - layout.x_stern) / span
+        # Aft quintic: transom -> max beam, zero slope at max beam.
+        dy_transom_dt = 0.18 * (plan.y_max - plan.y_transom)
+        return max(
+            0.0,
+            _quintic_eval(
+                t,
+                plan.y_transom,
+                dy_transom_dt,
+                0.0,
+                plan.y_max,
+                0.0,
+                plan.d2_aft * span * span,
+            ),
+        )
+    span = max(x_end - plan.x_beam, 1e-9)
+    t = (x - plan.x_beam) / span
+    dy_end_dt = -math.tan(math.radians(plan.entry_deg)) * span
+    if x_end > layout.x_fp + 1e-9:
+        # Deck continues past the FP; use a milder stem tangent.
+        dy_end_dt = -math.tan(math.radians(plan.entry_deg)) * span * 0.35
+        y_end = 0.0
+    else:
+        y_end = plan.y_fp
+    y = _quintic_eval(t, plan.y_max, 0.0, plan.d2_fwd * span * span, y_end, dy_end_dt, 0.0)
+    return max(0.0, y)
+
+
+def _dwl_forward_exponent(params: HullParameters) -> float:
+    """Cosine-power exponent for a convex DWL entrance.
+
+    ``p >= 1`` keeps ``d²y/dx² <= 0``. The geometric half-entry is then
+    ``atan(y_max * π p / (2 span))``, which sits in 18°–24° for the
+    reference 39 ft cruiser.
+    """
+    layout = hull_layout(params)
+    y_max = 0.5 * design_bwl_m(params)
+    span = max(layout.x_fp - layout.x_beam, 1e-9)
+    target = math.tan(math.radians(params.bow_entry_half_angle_deg))
+    p = target * span / max(y_max * 0.5 * math.pi, 1e-9)
+    return float(max(p, 1.0))
+
+
+def waterline_half_beam(params: HullParameters, x: float) -> float:
+    """DWL half-breadth: convex forward of max beam, closed at the FP."""
+    layout = hull_layout(params)
+    if x >= layout.x_fp:
+        return 0.0
+    y_max = 0.5 * design_bwl_m(params)
+    y_transom = min(y_max * 0.78, params.transom_beam_ratio * y_max)
+    if x <= layout.x_stern:
+        return y_transom
+    if x <= layout.x_beam:
+        span = max(layout.x_beam - layout.x_stern, 1e-9)
+        t = min(1.0, max(0.0, (float(x) - layout.x_stern) / span))
+        return y_transom + (y_max - y_transom) * math.sin(0.5 * math.pi * t)
+    span = max(layout.x_fp - layout.x_beam, 1e-9)
+    t = min(1.0, max(0.0, (float(x) - layout.x_beam) / span))
+    p = _dwl_forward_exponent(params)
+    return max(0.0, y_max * math.cos(0.5 * math.pi * (t ** p)))
+
+
+def deck_half_beam_at_fp(params: HullParameters) -> float:
+    return 0.12
+
+
+def deck_half_beam(params: HullParameters, x: float) -> float:
+    """Deck-edge half-breadth, convex forward of maximum beam."""
+    layout = hull_layout(params)
+    if x >= layout.x_bow - 1e-12:
+        return 0.0
+    y_max = layout.half_beam
+    y_transom = params.transom_beam_ratio * y_max
+    if x <= layout.x_beam:
+        span = max(layout.x_beam - layout.x_stern, 1e-9)
+        t = min(1.0, max(0.0, (float(x) - layout.x_stern) / span))
+        y = y_transom + (y_max - y_transom) * math.sin(0.5 * math.pi * t)
+    else:
+        span = max(layout.x_bow - layout.x_beam, 1e-9)
+        t = min(1.0, max(0.0, (float(x) - layout.x_beam) / span))
+        y = y_max * math.cos(0.5 * math.pi * t)
+    return max(y, waterline_half_beam(params, float(x)), 0.0)
+
+
+def waterline_half_entry_angle_deg(params: HullParameters, dx_m: float = 0.04) -> float:
+    """DWL half-entry angle at the forward perpendicular, in degrees."""
+    layout = hull_layout(params)
+    dx = max(float(dx_m), 1e-4)
+    y = waterline_half_beam(params, layout.x_fp - dx)
+    return float(math.degrees(math.atan2(y, dx)))
+
+
+def _curve_fairness(name: str, xs: np.ndarray, vs: np.ndarray) -> CurveFairness:
+    from loftwright.fairing.diagnostics import (
+        CURVATURE_NOISE_TOL_1_M,
+        _inflection_count,
+        discrete_curvature,
+    )
+
+    d2 = np.gradient(np.gradient(vs, xs), xs)
+    _, kappa = discrete_curvature(xs, vs)
+    return CurveFairness(
+        name=name,
+        min_second_derivative=float(np.min(d2[2:-2])) if len(d2) > 4 else float(np.min(d2)),
+        max_second_derivative=float(np.max(d2[2:-2])) if len(d2) > 4 else float(np.max(d2)),
+        inflection_count=int(_inflection_count(kappa, CURVATURE_NOISE_TOL_1_M)),
+        sample_count=int(len(xs)),
+    )
+
+
+def sheer_fairness(params: HullParameters, n: int = 481) -> CurveFairness:
+    xs = np.linspace(0.0, params.loa_m, n)
+    zs = np.array([sheer_z(params, float(x)) for x in xs], dtype=np.float64)
+    return _curve_fairness("sheer", xs, zs)
+
+
+def keel_fairness(params: HullParameters, n: int = 481) -> CurveFairness:
+    xs = np.linspace(0.0, params.loa_m, n)
+    zs = np.array([keel_z(params, float(x)) for x in xs], dtype=np.float64)
+    wet = zs < -1e-6
+    return _curve_fairness("keel", xs[wet], zs[wet])
+
+
+def planform_fairness(params: HullParameters, *, deck: bool = False, n: int = 481) -> CurveFairness:
+    layout = hull_layout(params)
+    xs = np.linspace(layout.x_beam, layout.x_bow if deck else layout.x_fp, n)
+    fn = deck_half_beam if deck else waterline_half_beam
+    ys = np.array([fn(params, float(x)) for x in xs], dtype=np.float64)
+    return _curve_fairness("deck" if deck else "dwl", xs, ys)
+
+
+def _angle_turn(
+    theta0: float,
+    theta1: float,
+    length: float,
+    n: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    u = np.linspace(0.0, 1.0, n)
+    ease = u * u * u * (u * (u * 6.0 - 15.0) + 10.0)
+    theta = theta0 + (theta1 - theta0) * ease
+    y = np.zeros(n, dtype=np.float64)
+    z = np.zeros(n, dtype=np.float64)
+    for i in range(1, n):
+        du = u[i] - u[i - 1]
+        y[i] = y[i - 1] + 0.5 * (math.cos(theta[i]) + math.cos(theta[i - 1])) * du * length
+        z[i] = z[i - 1] + 0.5 * (math.sin(theta[i]) + math.sin(theta[i - 1])) * du * length
+    return y, z, theta
+
+
+def _integrate_bilge(
+    draft: float,
+    deadrise_deg: float,
+    arrival_deg: float,
+    floor_frac: float,
+) -> tuple[float, float, float]:
+    theta0 = math.radians(max(deadrise_deg, 3.0))
+    theta1 = math.radians(min(max(arrival_deg, deadrise_deg + 8.0), 89.0))
+    rise_floor = min(max(floor_frac, 0.0), 0.96) * draft
+    length_floor = rise_floor / max(math.sin(theta0), 1e-6)
+    y_floor = length_floor * math.cos(theta0)
+    remaining = max(draft - rise_floor, 1e-6)
+    _, z_turn, theta = _angle_turn(theta0, theta1, 1.0, 80)
+    unit_rise = float(z_turn[-1])
+    length_turn = remaining / max(unit_rise, 1e-6)
+    y_turn, _, _ = _angle_turn(theta0, theta1, length_turn, 80)
+    y_end = y_floor + float(y_turn[-1])
+    # Peak curvature of the C2 turn.
+    u = np.linspace(0.0, 1.0, 80)
+    d_ease = 30.0 * u * u * (u - 1.0) ** 2
+    dtheta = (theta1 - theta0) * d_ease
+    kmax = float(np.max(np.abs(dtheta)) / max(length_turn, 1e-9))
+    return y_end, kmax, length_turn
+
+
+def _solve_floor_frac(draft: float, y_wl: float, deadrise_deg: float, arrival_deg: float) -> float:
+    lo, hi = 0.0, 0.96
+    best = 0.45
+    for _ in range(36):
+        mid = 0.5 * (lo + hi)
+        y_end, _, _ = _integrate_bilge(draft, deadrise_deg, arrival_deg, mid)
+        best = mid
+        if y_end > y_wl:
+            hi = mid
+        else:
+            lo = mid
+    return best
+
+
+def _section_area_yz(points: np.ndarray) -> float:
+    if len(points) < 2:
+        return 0.0
+    immersed = points[points[:, 1] <= 1e-12]
+    if len(immersed) < 2:
+        return 0.0
+    order = np.argsort(immersed[:, 1], kind="mergesort")
+    return float(2.0 * _trapz(immersed[order, 0], immersed[order, 1]))
+
+
+def round_bilge_half_section(
+    z_k: float,
+    z_s: float,
+    y_wl: float,
+    y_deck: float,
+    deadrise_deg: float,
+    *,
+    arrival_deg: float = BILGE_ARRIVAL_DEG,
+    n_dense: int = 64,
+) -> np.ndarray:
+    """C2 round-bilge half-section from keel through DWL to sheer.
+
+    A straight deadrise floor meets a smootherstep tangent-angle turn whose
+    curvature vanishes at both ends, so the bilge is curvature-continuous
+    and free of a pseudo-chine spike. The topside continues the same law
+    from the DWL arrival angle to the sheer.
+    """
+    y_deck = max(float(y_deck), 0.0)
+    y_wl = min(max(float(y_wl), 0.0), y_deck if y_deck > 0.0 else max(float(y_wl), 0.0))
+    if y_deck <= 1e-9 and abs(z_s - z_k) <= 1e-9:
+        return np.array([[0.0, z_k], [0.0, z_s]], dtype=np.float64)
+
+    dry = z_k >= DWL_Z_M or y_wl <= 1e-6
+    if dry:
+        rise = max(z_s - z_k, 1e-6)
+        theta0 = math.radians(max(deadrise_deg, 18.0))
+        theta1 = math.radians(TOPSIDE_ARRIVAL_DEG)
+        # Dry stem/transom-adjacent section: C2 turn from a short floor to the sheer.
+        floor = 0.18 * rise
+        y_floor = floor / max(math.tan(theta0), 0.08)
+        y_floor = min(y_floor, 0.45 * y_deck)
+        remaining = max(rise - floor, 1e-6)
+        _, z_unit, _ = _angle_turn(theta0, theta1, 1.0, 48)
+        length = remaining / max(float(z_unit[-1]), 1e-6)
+        y_turn, z_turn, _ = _angle_turn(theta0, theta1, length, 48)
+        y = np.concatenate([np.linspace(0.0, y_floor, 8)[:-1], y_floor + y_turn])
+        z = np.concatenate([z_k + np.linspace(0.0, floor, 8)[:-1], z_k + floor + z_turn])
+        # Scale Y so the sheer lands on the deck edge without breaking monotonicity.
+        if y[-1] > 1e-9:
+            y *= y_deck / y[-1]
+        z = z_k + (z - z_k) * (rise / max(z[-1] - z_k, 1e-9))
+        samples = np.column_stack([y, z])
+        samples[0] = [0.0, z_k]
+        samples[-1] = [y_deck, z_s]
+        return samples
+
+    draft = max(-z_k, 1e-4)
+    floor_frac = _solve_floor_frac(draft, y_wl, deadrise_deg, arrival_deg)
+    theta0 = math.radians(max(deadrise_deg, 3.0))
+    theta1 = math.radians(arrival_deg)
+    rise_floor = floor_frac * draft
+    length_floor = rise_floor / max(math.sin(theta0), 1e-6)
+    y_floor = length_floor * math.cos(theta0)
+    remaining = max(draft - rise_floor, 1e-6)
+    _, z_unit, _ = _angle_turn(theta0, theta1, 1.0, 56)
+    length_turn = remaining / max(float(z_unit[-1]), 1e-6)
+    y_turn, z_turn, _ = _angle_turn(theta0, theta1, length_turn, 56)
+    y_wet = np.concatenate([np.linspace(0.0, y_floor, 10)[:-1], y_floor + y_turn])
+    z_wet = np.concatenate([z_k + np.linspace(0.0, rise_floor, 10)[:-1], z_k + rise_floor + z_turn])
+    # Close residual width error at the DWL without introducing a corner.
+    if abs(y_wet[-1] - y_wl) > 1e-6 and y_wet[-1] > 1e-9:
+        scale = y_wl / y_wet[-1]
+        # Keep the keel on centreline and ease the correction toward the DWL.
+        blend = np.linspace(0.0, 1.0, len(y_wet))
+        y_wet = y_wet * (1.0 + (scale - 1.0) * blend * blend)
+    y_wet[-1] = y_wl
+    z_wet[-1] = 0.0
+    z_wet[0] = z_k
+    y_wet[0] = 0.0
+
+    # Topside: continue from the DWL arrival angle to a nearly vertical sheer.
+    rise_top = max(z_s, 1e-4)
+    theta_top0 = theta1
+    theta_top1 = math.radians(TOPSIDE_ARRIVAL_DEG)
+    _, z_top_unit, _ = _angle_turn(theta_top0, theta_top1, 1.0, 36)
+    length_top = rise_top / max(float(z_top_unit[-1]), 1e-6)
+    y_top, z_top, _ = _angle_turn(theta_top0, theta_top1, length_top, 36)
+    y_top = y_wl + y_top
+    z_top = z_top
+    if abs(y_top[-1] - y_deck) > 1e-6:
+        blend = np.linspace(0.0, 1.0, len(y_top))
+        y_top = y_top + (y_deck - y_top[-1]) * blend * blend
+    y_top[0] = y_wl
+    z_top[0] = 0.0
+    y_top[-1] = y_deck
+    z_top[-1] = z_s
+
+    samples = np.vstack(
+        [
+            np.column_stack([y_wet, z_wet]),
+            np.column_stack([y_top[1:], z_top[1:]]),
+        ]
+    )
+    samples[:, 0] = np.clip(samples[:, 0], 0.0, max(y_deck, y_wl) + 1e-6)
+    for i in range(1, len(samples)):
+        samples[i, 0] = max(float(samples[i, 0]), float(samples[i - 1, 0]))
+        samples[i, 1] = max(float(samples[i, 1]), float(samples[i - 1, 1]))
+    samples[0] = [0.0, z_k]
+    samples[-1] = [y_deck, z_s]
+    if n_dense > 0 and len(samples) != n_dense:
+        # Leave the dense native sampling; callers resample as needed.
+        pass
+    return samples
+
+
+def _match_section_area(
+    z_k: float,
+    z_s: float,
+    y_wl: float,
+    y_deck: float,
+    deadrise_deg: float,
+    target_area: float,
+) -> np.ndarray:
+    """Adjust local deadrise so the immersed area follows the SAC."""
+    if target_area <= 1e-6 or z_k >= -1e-6 or y_wl <= 1e-6:
+        return round_bilge_half_section(z_k, z_s, y_wl, y_deck, deadrise_deg)
+    lo = max(4.0, deadrise_deg - 8.0)
+    hi = min(42.0, deadrise_deg + 12.0)
+    best = round_bilge_half_section(z_k, z_s, y_wl, y_deck, deadrise_deg)
+    best_err = abs(_section_area_yz(best) - target_area)
+    for _ in range(18):
+        mid = 0.5 * (lo + hi)
+        section = round_bilge_half_section(z_k, z_s, y_wl, y_deck, mid)
+        area = _section_area_yz(section)
+        err = abs(area - target_area)
+        if err < best_err:
+            best = section
+            best_err = err
+        if area > target_area:
+            lo = mid  # fuller than target: increase deadrise
+        else:
+            hi = mid
+    return best
+
+
+def half_section_yz(params: HullParameters, x: float) -> np.ndarray:
+    """Return a dense C2 half-section at station ``x``."""
+    z_k = keel_z(params, x)
+    z_s = sheer_z(params, x)
+    y_wl = waterline_half_beam(params, x)
+    y_deck = deck_half_beam(params, x)
+    if x >= params.loa_m - 1e-12:
+        return np.array([[0.0, z_s], [0.0, z_s]], dtype=np.float64)
+    target = sac_area_at(params, x)
+    deadrise = params.deadrise_mid_deg
+    # Fine the ends so local Cm stays compatible with the SAC.
+    layout = hull_layout(params)
+    if layout.x_ap < x < layout.x_fp:
+        xi = (x - layout.x_ap) / max(params.lwl_m, 1e-9)
+        endness = (2.0 * abs(xi - 0.5)) ** 1.15
+        deadrise = min(40.0, deadrise + 6.0 * endness)
+    return _match_section_area(z_k, z_s, y_wl, y_deck, deadrise, target)
+
+
+def midship_bilge_radius_m(params: HullParameters) -> float:
+    """Minimum immersed bilge radius at the master station."""
+    layout = hull_layout(params)
+    section = half_section_yz(params, layout.x_beam)
+    immersed = section[section[:, 1] <= 1e-9]
+    if len(immersed) < 5:
+        return 0.0
+    from loftwright.fairing.diagnostics import discrete_curvature
+
+    _, kappa = discrete_curvature(immersed[:, 1], immersed[:, 0])
+    peak = float(np.max(np.abs(kappa))) if len(kappa) else 0.0
+    return 0.0 if peak <= 1e-9 else 1.0 / peak
+
+
+def evaluate_sac(
+    params: HullParameters,
+    actual_x_m: tuple[float, ...] | list[float],
+    actual_area_m2: tuple[float, ...] | list[float],
+    *,
+    actual_cp: float,
+    actual_cm: float,
+    actual_lcb_pct_lwl: float,
+) -> SacEvaluation:
+    """Compare integrated station areas with the target SAC."""
+    target = build_sectional_area_curve(params)
+    xs = np.asarray(actual_x_m, dtype=np.float64)
+    areas = np.asarray(actual_area_m2, dtype=np.float64)
+    target_areas = np.array([sac_area_at(params, float(x)) for x in xs], dtype=np.float64)
+    err = areas - target_areas
+    return SacEvaluation(
+        target=target,
+        actual_x_m=tuple(float(x) for x in xs),
+        actual_area_m2=tuple(float(a) for a in areas),
+        max_abs_area_error_m2=float(np.max(np.abs(err))) if len(err) else 0.0,
+        rms_area_error_m2=float(math.sqrt(float(np.mean(err * err)))) if len(err) else 0.0,
+        actual_cp=float(actual_cp),
+        actual_cm=float(actual_cm),
+        actual_lcb_pct_lwl=float(actual_lcb_pct_lwl),
+        ax_m2=target.ax_m2,
+    )
