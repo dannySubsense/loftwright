@@ -12,6 +12,7 @@ import pytest
 
 from loftwright.domain.hull import HullDefinition
 from loftwright.hull.generator import generate_hull
+from loftwright.hull.mesh import signed_volume
 from loftwright.hydrostatics.solver import SEAWATER_RHO_KG_M3, compute_hydrostatics
 from loftwright.hydrostatics.stability import (
     MassProperties,
@@ -146,6 +147,56 @@ def test_default_39ft_gz_sweep_is_physically_reasonable():
 def test_mass_properties_reject_invalid_displacement(kwargs: dict[str, object]):
     with pytest.raises(StabilityError):
         MassProperties(**kwargs)  # type: ignore[arg-type]
+
+
+def test_high_immersion_volume_solve_converges_on_box_and_39ft_hull():
+    box = rectangular_box_mesh(BOX_L, BOX_B, BOX_D)
+    box_mass = MassProperties(BOX_L * BOX_B * 1.98 * SEAWATER_RHO_KG_M3, 0.0, BOX_KG)
+    box_point = solve_equilibrium(box, box_mass, 15.0, free_to_trim=False)
+    assert box_point.converged
+    assert box_point.volume_error_rel <= 1e-8
+    assert box_point.volume_m3 == pytest.approx(BOX_L * BOX_B * 1.98, rel=1e-8)
+
+    generated = generate_hull(n_stations=21, n_points_per_half_station=13)
+    total_volume = float(signed_volume(generated.mesh))
+    hull_mass = MassProperties(0.95 * total_volume * SEAWATER_RHO_KG_M3, 0.0, 0.0)
+    hull_point = solve_equilibrium(generated.mesh, hull_mass, 30.0, free_to_trim=False)
+    assert hull_point.converged
+    assert hull_point.volume_error_rel <= 1e-8
+    assert hull_point.volume_m3 == pytest.approx(0.95 * total_volume, rel=1e-8)
+
+
+@pytest.mark.parametrize(
+    ("lcg_m", "free_to_trim", "trim_deg"),
+    [
+        (1.5, True, 0.0),
+        (2.5, True, 0.0),
+        (0.0, False, 10.0),
+    ],
+)
+def test_initial_gm_matches_small_angle_gz_slope_when_trimmed(
+    lcg_m: float, free_to_trim: bool, trim_deg: float
+):
+    mesh = rectangular_box_mesh(BOX_L, BOX_B, BOX_D)
+    mass = _box_mass(lcg_m=lcg_m)
+    curve = compute_stability_curve(
+        mesh,
+        mass,
+        free_to_trim=free_to_trim,
+        trim_deg=trim_deg,
+        heel_max_deg=10.0,
+        heel_step_deg=5.0,
+    )
+    delta_deg = 0.5
+    plus = solve_equilibrium(
+        mesh, mass, delta_deg, free_to_trim=free_to_trim, trim_deg=trim_deg
+    )
+    minus = solve_equilibrium(
+        mesh, mass, -delta_deg, free_to_trim=free_to_trim, trim_deg=trim_deg
+    )
+    slope = (plus.gz_m - minus.gz_m) / (2.0 * math.radians(delta_deg))
+    assert abs(curve.points[0].trim_deg) > 5.0 or abs(trim_deg) > 5.0
+    assert curve.initial_gm_m == pytest.approx(slope, abs=1e-4)
 
 
 def test_curve_rejects_overdisplacement_and_invalid_heel_grid():

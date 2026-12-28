@@ -320,6 +320,8 @@ def _solve_offset_for_volume(
     if not (a < offset < b):
         offset = 0.5 * (a + b)
     clipped: dict[str, np.ndarray | float] | None = None
+    fa = va - target_volume_m3
+    fb = vb - target_volume_m3
     side = 0
     for _ in range(_MAX_VOLUME_ITERS):
         try:
@@ -328,22 +330,23 @@ def _solve_offset_for_volume(
         except StabilityError:
             volume = _volume_at_offset(mesh, heel_deg, trim_deg, offset, total_volume_m3)
             clipped = None
-        rel = abs(volume - target_volume_m3) / target_volume_m3
+        residual = volume - target_volume_m3
+        rel = abs(residual) / target_volume_m3
         if rel <= volume_tol_rel and clipped is not None:
             return offset, clipped
-        if volume < target_volume_m3:
-            a, va = offset, volume
+        if residual < 0.0:
+            a, fa = offset, residual
             if side == -1:
-                vb *= 0.5
+                fb *= 0.5
             side = -1
         else:
-            b, vb = offset, volume
+            b, fb = offset, residual
             if side == 1:
-                va *= 0.5
+                fa *= 0.5
             side = 1
-        denom = vb - va
+        denom = fb - fa
         if abs(denom) > 1e-18:
-            illinois = a + (target_volume_m3 - va) * (b - a) / denom
+            illinois = a - fa * (b - a) / denom
         else:
             illinois = 0.5 * (a + b)
         if not (min(a, b) < illinois < max(a, b)):
@@ -839,35 +842,14 @@ def compute_stability_curve(
         trim_deg=upright.trim_deg if free_to_trim else trim,
         rho_kg_m3=rho,
     )
-    # Transverse GM from upright KB + BM - KG, using vessel-frame VCG.
-    initial_gm = float(hydro.vcb_m + hydro.bmt_m - mass.vcg_m)
-
-    # Small-angle cross-check using a central difference when possible.
-    slope_delta = min(1.0, 0.5 * heel_step_deg)
-    plus = solve_equilibrium(
-        solid,
-        mass,
-        slope_delta,
-        rho_kg_m3=rho,
-        g_m_s2=gravity,
-        free_to_trim=free_to_trim,
-        trim_deg=trim,
-        trim_guess_deg=upright.trim_deg,
+    # Under R(phi, theta) = Ry(theta) @ Rx(phi), n_y = cos(theta) * sin(phi),
+    # so an infinitesimal heel at phi = 0 tilts the waterplane by cos(theta) dphi.
+    # The upright transverse metacentric slope is therefore
+    #   GM = (vcb - vcg) + bmt * cos(trim).
+    upright_trim_deg = upright.trim_deg if free_to_trim else trim
+    initial_gm = float(
+        hydro.vcb_m + hydro.bmt_m * math.cos(math.radians(upright_trim_deg)) - mass.vcg_m
     )
-    minus = solve_equilibrium(
-        solid,
-        mass,
-        -slope_delta,
-        rho_kg_m3=rho,
-        g_m_s2=gravity,
-        free_to_trim=free_to_trim,
-        trim_deg=trim,
-        trim_guess_deg=upright.trim_deg,
-    )
-    slope = (plus.gz_m - minus.gz_m) / (2.0 * math.radians(slope_delta))
-    if math.isfinite(slope) and abs(mass.tcg_m) <= 1e-12 and abs(upright.trim_deg) <= 0.5:
-        # Keep the hydrostatics GM; the slope is a consistency check for callers.
-        _ = slope
 
     max_point = max(curve, key=lambda item: item.gz_m)
     avs = _find_avs(
