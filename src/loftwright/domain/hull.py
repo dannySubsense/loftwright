@@ -1,0 +1,157 @@
+"""Parametric hull definition for an original offshore performance cruiser."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from loftwright.domain.conventions import CANONICAL_FRAME, CoordinateFrame
+from loftwright.domain.license import ORIGINAL_APACHE, SourceLicense
+from loftwright.domain.serialize import CanonicalRecord
+from loftwright.domain.validate import (
+    require_choice,
+    require_closed_open_unit,
+    require_finite,
+    require_id,
+    require_non_empty_str,
+    require_non_negative,
+    require_open_unit,
+    require_positive,
+    require_range,
+)
+
+VESSEL_TYPES = frozenset({"offshore_performance_cruiser_monohull"})
+
+
+@dataclass(frozen=True)
+class HullParameters(CanonicalRecord):
+    """Principal dimensions and form targets for one monohull family.
+
+    Lengths are metres. Angles are degrees and named ``*_deg``. Defaults
+    describe an original ~11.9 m (39 ft) LOA offshore performance cruiser.
+    They are not taken from any upstream vessel model.
+
+    Bounds enforced at construction:
+        - every numeric field is finite
+        - ``loa_m``, ``lwl_m``, ``beam_m``, ``draft_m`` and freeboards are > 0
+        - ``lwl_m <= loa_m``
+        - ``beam_m < loa_m`` and ``draft_m < loa_m``
+        - ``0 <= deadrise_mid_deg <= 45``
+        - ``0 < transom_beam_ratio <= 1``
+        - ``0 < bow_entry_half_angle_deg < 45``
+        - rocker offsets are >= 0 and strictly less than ``draft_m``
+        - form-coefficient targets lie in (0, 1)
+    """
+
+    loa_m: float = 11.90
+    lwl_m: float = 10.80
+    beam_m: float = 3.90
+    draft_m: float = 2.20
+    freeboard_bow_m: float = 1.38
+    freeboard_mid_m: float = 1.08
+    freeboard_stern_m: float = 0.98
+    deadrise_mid_deg: float = 14.0
+    transom_beam_ratio: float = 0.74
+    bow_entry_half_angle_deg: float = 17.5
+    rocker_bow_m: float = 0.16
+    rocker_stern_m: float = 0.07
+    prismatic_target: float = 0.56
+    midship_coeff_target: float = 0.67
+
+    def __post_init__(self) -> None:
+        loa = require_positive("loa_m", self.loa_m)
+        lwl = require_positive("lwl_m", self.lwl_m)
+        beam = require_positive("beam_m", self.beam_m)
+        draft = require_positive("draft_m", self.draft_m)
+        fb = require_positive("freeboard_bow_m", self.freeboard_bow_m)
+        fm = require_positive("freeboard_mid_m", self.freeboard_mid_m)
+        fs = require_positive("freeboard_stern_m", self.freeboard_stern_m)
+        deadrise = require_range("deadrise_mid_deg", self.deadrise_mid_deg, 0.0, 45.0)
+        transom = require_closed_open_unit("transom_beam_ratio", self.transom_beam_ratio)
+        entry = require_finite("bow_entry_half_angle_deg", self.bow_entry_half_angle_deg)
+        if entry <= 0.0 or entry >= 45.0:
+            raise ValueError(
+                f"bow_entry_half_angle_deg must be in (0, 45), got {entry}."
+            )
+        rocker_bow = require_non_negative("rocker_bow_m", self.rocker_bow_m)
+        rocker_stern = require_non_negative("rocker_stern_m", self.rocker_stern_m)
+        cp = require_open_unit("prismatic_target", self.prismatic_target)
+        cm = require_open_unit("midship_coeff_target", self.midship_coeff_target)
+
+        if lwl > loa:
+            raise ValueError(f"lwl_m ({lwl}) must be <= loa_m ({loa}).")
+        if beam >= loa:
+            raise ValueError(f"beam_m ({beam}) must be < loa_m ({loa}).")
+        if draft >= loa:
+            raise ValueError(f"draft_m ({draft}) must be < loa_m ({loa}).")
+        if rocker_bow >= draft:
+            raise ValueError(f"rocker_bow_m ({rocker_bow}) must be < draft_m ({draft}).")
+        if rocker_stern >= draft:
+            raise ValueError(f"rocker_stern_m ({rocker_stern}) must be < draft_m ({draft}).")
+
+        object.__setattr__(self, "loa_m", loa)
+        object.__setattr__(self, "lwl_m", lwl)
+        object.__setattr__(self, "beam_m", beam)
+        object.__setattr__(self, "draft_m", draft)
+        object.__setattr__(self, "freeboard_bow_m", fb)
+        object.__setattr__(self, "freeboard_mid_m", fm)
+        object.__setattr__(self, "freeboard_stern_m", fs)
+        object.__setattr__(self, "deadrise_mid_deg", deadrise)
+        object.__setattr__(self, "transom_beam_ratio", transom)
+        object.__setattr__(self, "bow_entry_half_angle_deg", entry)
+        object.__setattr__(self, "rocker_bow_m", rocker_bow)
+        object.__setattr__(self, "rocker_stern_m", rocker_stern)
+        object.__setattr__(self, "prismatic_target", cp)
+        object.__setattr__(self, "midship_coeff_target", cm)
+
+    @classmethod
+    def reference_39ft(cls) -> "HullParameters":
+        """Return the default ~11.9 m / 39 ft offshore cruiser parameters."""
+        return cls()
+
+
+# Module-level alias for the same original reference hull.
+REFERENCE_39FT = HullParameters.reference_39ft()
+
+
+@dataclass(frozen=True)
+class HullDefinition(CanonicalRecord):
+    """Named hull identity plus validated parameters and frame."""
+
+    hull_id: str
+    name: str
+    vessel_type: str
+    parameters: HullParameters
+    coordinate_frame: CoordinateFrame = field(default_factory=CoordinateFrame)
+    provenance: SourceLicense = field(default_factory=lambda: ORIGINAL_APACHE)
+    notes: str = ""
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "hull_id", require_id("hull_id", self.hull_id))
+        object.__setattr__(self, "name", require_non_empty_str("name", self.name))
+        object.__setattr__(
+            self,
+            "vessel_type",
+            require_choice("vessel_type", self.vessel_type, VESSEL_TYPES),
+        )
+        if not isinstance(self.parameters, HullParameters):
+            raise ValueError("parameters must be a HullParameters record.")
+        if not isinstance(self.coordinate_frame, CoordinateFrame):
+            raise ValueError("coordinate_frame must be a CoordinateFrame record.")
+        if self.coordinate_frame != CANONICAL_FRAME:
+            raise ValueError("coordinate_frame must be the canonical ADR-001 vessel frame.")
+        if not isinstance(self.provenance, SourceLicense):
+            raise ValueError("provenance must be a SourceLicense record.")
+        if not isinstance(self.notes, str):
+            raise ValueError("notes must be a string.")
+        if "\x00" in self.notes:
+            raise ValueError("notes must not contain a NUL byte.")
+
+    @classmethod
+    def reference_39ft(cls) -> "HullDefinition":
+        return cls(
+            hull_id="offshore-cruiser-39ft",
+            name="Loftwright 39 ft offshore performance cruiser",
+            vessel_type="offshore_performance_cruiser_monohull",
+            parameters=HullParameters.reference_39ft(),
+            notes="Original Phase 1 reference hull. Dimensions are independent of upstream models.",
+        )
