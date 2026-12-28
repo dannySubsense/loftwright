@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install loftwright and Phase 0 test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+          python -m pip install numpy pydantic jsonschema trimesh rhino3dm==9.2.0
+      - name: Phase 1 unit tests
+        run: pytest tests/
+      - name: Phase 0 benchmark tests
+        run: PYTHONPATH=benchmarks pytest benchmarks/tests
+      - name: Phase 0 adapter tests
+        run: pytest spikes/shipshape-adapter/tests
