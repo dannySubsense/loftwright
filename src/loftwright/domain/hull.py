@@ -48,7 +48,7 @@ class HullParameters(CanonicalRecord):
     ``draft_m`` is the total vessel draft, including a future fin-keel
     appendage. ``canoe_body_draft_m`` is the immersed canoe-body depth
     used by the hull generator. Direct construction defaults it to
-    ``0.62`` m. A ``None`` value means the field was absent from a
+    ``0.557`` m. A ``None`` value means the field was absent from a
     legacy ``loftwright.revision.v1`` payload; serializers omit it so
     those revisions keep their original ``content_sha256``. Hull
     generation refuses a ``None`` canoe-body draft rather than
@@ -62,14 +62,14 @@ class HullParameters(CanonicalRecord):
     freeboard_bow_m: float = 1.38
     freeboard_mid_m: float = 1.08
     freeboard_stern_m: float = 0.98
-    deadrise_mid_deg: float = 14.0
-    transom_beam_ratio: float = 0.74
+    deadrise_mid_deg: float = 0.5
+    transom_beam_ratio: float = 0.50
     bow_entry_half_angle_deg: float = 21.0
     rocker_bow_m: float = 0.16
     rocker_stern_m: float = 0.07
-    prismatic_target: float = 0.55
-    midship_coeff_target: float = 0.68
-    canoe_body_draft_m: float | None = 0.62
+    prismatic_target: float = 0.553
+    midship_coeff_target: float = 0.729
+    canoe_body_draft_m: float | None = 0.557
 
     def __post_init__(self) -> None:
         loa = require_positive("loa_m", self.loa_m)
@@ -149,7 +149,7 @@ class HullParameters(CanonicalRecord):
     @classmethod
     def reference_39ft(cls) -> "HullParameters":
         """Return the default ~11.9 m / 39 ft offshore cruiser parameters."""
-        return cls(canoe_body_draft_m=0.62)
+        return cls()
 
 
 CANOE_BODY_DRAFT_REQUIRED = (

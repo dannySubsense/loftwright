@@ -1,0 +1,156 @@
+"""Family-driven section loft, envelope gates, and SAC landing."""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+import pytest
+
+from loftwright.domain.hull import HullParameters
+from loftwright.envelopes.classes import compare_to_envelope
+from loftwright.fairing.diagnostics import compute_fairness_report
+from loftwright.fairing.rabl import default_diagonals, extract_buttocks, extract_waterlines, stations_from_generated
+from loftwright.hull.generator import generate_hull
+from loftwright.hull.mesh import validate_closed_mesh
+from loftwright.hull.parametric import (
+    evaluate_sac,
+    half_section_yz,
+    hull_layout,
+    keel_fairness,
+    planform_fairness,
+    primary_targets,
+    sheer_fairness,
+)
+from loftwright.hull.sections import (
+    available_section_families,
+    curvature_along_arc_length,
+    generate_half_section,
+    station_handles,
+)
+from loftwright.hydrostatics.ratios import compute_yacht_ratios
+from loftwright.hydrostatics.solver import compute_hydrostatics
+from loftwright.hydrostatics.stability import MassProperties, compute_stability_curve
+from loftwright.precedent_sections.loader import load_precedent_sections
+
+CANONICAL = {"n_stations": 21, "n_points_per_half_station": 13}
+
+
+def test_primary_targets_follow_the_parametric_study():
+    params = HullParameters.reference_39ft()
+    targets = primary_targets(params)
+    assert params.lwl_m == pytest.approx(10.80)
+    assert params.canoe_body_draft_m == pytest.approx(0.557)
+    assert params.prismatic_target == pytest.approx(0.553)
+    assert params.midship_coeff_target == pytest.approx(0.729)
+    assert targets.bwl_m == pytest.approx(3.242, abs=0.002)
+    assert targets.lcb_pct_lwl == pytest.approx(55.4)
+    assert targets.displacement_kg == pytest.approx(8059.0, abs=2.0)
+    hulls = {hull.hull_id: hull for hull in load_precedent_sections()}
+    cps = [hulls[name].cp for name in ("dsyhs-sysser-46", "dsyhs-sysser-47", "dsyhs-sysser-48")]
+    cms = [hulls[name].cm for name in ("dsyhs-sysser-46", "dsyhs-sysser-47", "dsyhs-sysser-48")]
+    assert params.prismatic_target == pytest.approx(sum(cps) / 3.0, abs=0.001)
+    assert params.midship_coeff_target == pytest.approx(sum(cms) / 3.0, abs=0.001)
+
+
+def test_section_api_blends_another_family():
+    assert "modern_performance_cruiser" in available_section_families()
+    assert "ior_cruiser_racer" in available_section_families()
+    base = station_handles(0.5, family="modern_performance_cruiser", lwl_m=10.8)
+    blended = station_handles(
+        0.5,
+        family="modern_performance_cruiser",
+        blend_family="ior_cruiser_racer",
+        blend=0.5,
+        lwl_m=10.8,
+    )
+    assert blended.deadrise_deg > base.deadrise_deg
+    params = HullParameters.reference_39ft()
+    layout = hull_layout(params)
+    mid = half_section_yz(params, layout.x_beam)
+    mixed = half_section_yz(
+        params,
+        layout.x_beam,
+        blend_family="ior_cruiser_racer",
+        blend=1.0,
+    )
+    assert not np.allclose(mid, mixed)
+    dry = generate_half_section(-0.2, 1.0, 1.2, 1.5, xi=0.5, lwl_m=10.8)
+    assert dry[0, 0] == pytest.approx(0.0)
+    assert dry[-1, 0] == pytest.approx(1.5)
+
+
+def test_midship_curve_is_continuous_and_curvature_is_arc_length_based():
+    params = HullParameters.reference_39ft()
+    layout = hull_layout(params)
+    section = half_section_yz(params, layout.x_ap + 0.5 * params.lwl_m)
+    # Envelope gates wait for the resampled descriptor fix on the base branch.
+    # This check only asks that the midship is one monotone curve and that
+    # curvature taken on an arc-length resample has no knuckle spike.
+    assert np.all(np.diff(section[:, 0]) >= -1e-9)
+    assert np.all(np.diff(section[:, 1]) >= -1e-9)
+    _, kappa = curvature_along_arc_length(section[:, 0], section[:, 1], n=161, smooth=5)
+    peak = float(np.max(np.abs(kappa)))
+    median = float(np.median(np.abs(kappa)))
+    assert peak > 0.0
+    assert peak / max(median, 1e-9) < 6.0
+    assert 1.0 / peak >= 0.50
+
+
+def test_generated_hull_meets_sac_envelope_fairness_and_stability():
+    params = HullParameters.reference_39ft()
+    generated = generate_hull(params, **CANONICAL)
+    validate_closed_mesh(generated.mesh)
+    hydro = compute_hydrostatics(generated.mesh)
+    ratios = compute_yacht_ratios(params, hydro, generated.mesh)
+    comparison = compare_to_envelope(hydro, ratios, "offshore_cruiser")
+    assert comparison.all_in_band is True
+    evaluation = evaluate_sac(
+        params,
+        ratios.sectional_area_x_m,
+        ratios.sectional_area_m2,
+        actual_cp=hydro.cp,
+        actual_cm=hydro.cm,
+        actual_lcb_pct_lwl=ratios.lcb_pct_lwl,
+    )
+    assert evaluation.max_abs_area_error_m2 < 0.12
+    assert evaluation.rms_area_error_m2 < 0.06
+    assert hydro.cp == pytest.approx(params.prismatic_target, abs=0.03)
+    assert hydro.cm == pytest.approx(params.midship_coeff_target, abs=0.05)
+    assert ratios.lcb_pct_lwl == pytest.approx(55.4, abs=1.5)
+
+    keel = keel_fairness(params)
+    sheer = sheer_fairness(params)
+    dwl = planform_fairness(params, deck=False)
+    deck = planform_fairness(params, deck=True)
+    assert keel.min_second_derivative >= -1e-4
+    assert keel.inflection_count == 0
+    assert sheer.inflection_count == 0
+    assert dwl.inflection_count == 0
+    assert deck.inflection_count == 0
+
+    stations = stations_from_generated(generated)
+    waterlines = extract_waterlines(stations, (-0.28, -0.12, 0.0))
+    buttocks = extract_buttocks(stations, (0.4, 0.8, 1.2))
+    assert len(waterlines) == 3
+    assert len(buttocks) == 3
+    report = compute_fairness_report(
+        stations,
+        default_diagonals(),
+        sectional_area_x_m=ratios.sectional_area_x_m,
+        sectional_area_m2=ratios.sectional_area_m2,
+    )
+    assert report.diagnostics.max_abs_curvature_1_m >= 0.0
+    assert math.isfinite(report.max_batten_residual_mm)
+
+    mass = MassProperties(hydro.displacement_kg, hydro.lcb_m, -0.35, 0.0)
+    curve = compute_stability_curve(
+        generated.mesh,
+        mass,
+        heel_max_deg=150.0,
+        heel_step_deg=10.0,
+        free_to_trim=True,
+    )
+    assert curve.initial_gm_m > 0.0
+    assert curve.avs_deg is not None and curve.avs_deg >= 120.0
+    assert curve.max_gz_m > 0.4

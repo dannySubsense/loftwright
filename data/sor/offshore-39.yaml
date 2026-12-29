@@ -1,6 +1,7 @@
-# DRAFT Statement of Requirements for the current 39 ft reference hull.
-# The owner should edit this file. Fields that are not already recorded in
-# this repository are left blank. Nothing below is an invented requirement.
+# DRAFT Statement of Requirements for the 39 ft reference hull.
+# Step 2 fills the primary targets from the parametric peer set and the
+# Sysser 46/47/48 section relatives. Fields the repository still does not
+# record stay blank. The owner should edit this file.
 
 status: DRAFT
 owner_edit_required: true
@@ -13,62 +14,80 @@ source_facts:
 
 identity:
   purpose: offshore_performance_cruiser_monohull
-  offshore_category: 
-  crew: 
-  accommodation: 
-  operating_area: 
+  offshore_category:
+  crew:
+  accommodation:
+  operating_area:
 
 dimensions:
   loa_m: 11.90
   lwl_m: 10.80
   beam_m: 3.90
   draft_m: 2.20
-  canoe_body_draft_m: 0.62
+  canoe_body_draft_m: 0.557
   freeboard_bow_m: 1.38
   freeboard_mid_m: 1.08
   freeboard_stern_m: 0.98
+  bwl_m: 3.242
 
-form_targets_recorded_in_repo:
-  prismatic_target: 0.55
-  midship_coeff_target: 0.68
-  deadrise_mid_deg: 14.0
+form_targets:
+  prismatic_target: 0.553
+  midship_coeff_target: 0.729
+  deadrise_mid_deg: 0.5
   bow_entry_half_angle_deg: 21.0
-  transom_beam_ratio: 0.74
-  lcb_pct_lwl_constant: 55.4
-  notes: Displacement is derived today as volume = Cp * Cm * BWL * Tc * LWL. BWL is the design helper 0.795 * beam, clamped.
+  transom_beam_ratio: 0.50
+  lcb_pct_lwl: 55.4
+  displacement_target_kg: 8059
+  dl_ratio: 178.2
+  section_family: modern_performance_cruiser
+  notes: >
+    Displacement remains the classical product Cp * Cm * BWL * Tc * LWL.
+    The numbers above are the study targets that product is built from.
+
+target_sources:
+  loa_m: Kept at the recorded 11.90 m reference length. Mid-class peers span 11.30-12.36 m.
+  lwl_m: Kept at 10.80 m. Inside the peer LWL span 10.39-11.70 m (X4 10.40, Arcona 385 10.60, Hallberg-Rassy 370 10.59, Arcona 415 11.20, J/121 11.06, Solaris 40 11.70).
+  beam_m: Kept at 3.90 m. Peer beams with a recorded value span 3.75-4.10 m.
+  draft_m: Kept at 2.20 m total draft. Peer drafts span 2.00-2.40 m. No appendage geometry is generated.
+  bwl_m: Production BWL is unpublished. Sysser 46/47/48 BWL/LWL is 0.300-0.301 at 10 m LWL; scaled to 10.80 m that is 3.242 m.
+  canoe_body_draft_m: Production canoe draft is unpublished. Mean Sysser 46/47/48 BWL/Tc is 5.82, so Tc = 3.242 / 5.82 = 0.557 m.
+  prismatic_target: Production Cp is unpublished. Mean recorded Cp of Sysser 46/47/48 is 0.553 (0.553, 0.548, 0.557).
+  midship_coeff_target: Production Cm is unpublished. Mean recorded Cm of Sysser 46/47/48 is 0.729 (0.712, 0.749, 0.725).
+  lcb_pct_lwl: Production LCB is unpublished. Station integrals of Sysser 46/47/48 give 53.27, 55.86 and 50.66 percent of LWL from the FP. The loft uses 55.4, inside that spread and next to Sysser 47, because this planform carries more aft waterline beam than a closed Delft canoe stern.
+  deadrise_mid_deg: Sysser 46/47/48 midship deadrise is 0.41-0.50 deg. A nearly flat floor is the family character; the turn that follows is the long generous curve.
+  displacement_and_dl: Derived from the form targets above, about 8059 kg and D/L 178. Mid-class peer D/L is 160-201; Sysser 46/47/48 D/L is 174-184. J/121 and JPK 1180 are the lighter bound; Hallberg-Rassy 370 and X4 are the heavier bound.
+  sa_d_ratio: Recorded for the study only. Mid-class SA/D with a seed sail area is 22.8-25.2 (Solaris 40, Arcona 385/415). J/121 is 23.5. Hallberg-Rassy 370 is 19.6. JPK 1180 is 27.7. Sail area itself stays blank.
 
 derived_from_repo_parameters:
-  design_bwl_m: 3.1005
-  volume_m3: 7.765
-  displacement_kg: 7958.7
-  displacement_lb: 17546
-  dl_ratio: 176.1
-  notes: These figures follow the classical identities already implemented for the reference hull. They are not an owner-approved displacement target.
+  design_bwl_m: 3.242
+  volume_m3: 7.862
+  displacement_kg: 8058.9
+  dl_ratio: 178.2
+  notes: Classical identities on the step-2 targets. Measured mesh hydrostatics are reported in the pull request.
 
 performance:
-  target_speeds_kts: 
-  speed_length_regime: 
-  upwind_vmg_target: 
+  target_speeds_kts:
+  speed_length_regime:
+  upwind_vmg_target:
 
 mass_and_stability:
-  displacement_target_kg: 
-  ballast_kg: 
-  ballast_ratio: 
-  vcg_m: 
-  avs_deg: 
-  gz_targets: 
+  displacement_target_kg: 8059
+  ballast_kg:
+  ballast_ratio:
+  vcg_m:
+  avs_deg:
+  gz_targets:
 
 rig:
-  sail_area_m2: 
-  sa_d_ratio: 
-  rig_type: 
+  sail_area_m2:
+  sa_d_ratio: 24.3
+  rig_type:
 
 open_questions:
-  - Which displacement, ballast, sail area, and stability numbers should govern the next loft?
-  - Which offshore category and crew/accommodation brief should select the precedent family?
+  - Which offshore category and crew/accommodation brief should the owner lock?
+  - What ballast, VCG, and sail area should govern the next spiral? SA/D 24.3 is the mid-class centre of the peers that publish sail area; it is not a chosen rig.
 
-study_peer_set_used_until_owner_edit:
-  note: Working comparison set for this research unit only. It is not an owner-approved SOR.
+study_peer_set:
   mid_class_examples:
     - arcona-385
     - arcona-415
@@ -79,7 +98,7 @@ study_peer_set_used_until_owner_edit:
     - jpk-1180
   cruiser_bound:
     - hallberg-rassy-370
-  working_bands_from_those_seed_records:
-    dl_ratio: 160-200
-    sa_d_ratio: 22-25
-    displacement_lb: 15000-21000
+  section_relatives:
+    - dsyhs-sysser-46
+    - dsyhs-sysser-47
+    - dsyhs-sysser-48

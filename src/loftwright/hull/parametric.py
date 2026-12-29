@@ -8,7 +8,7 @@ The loft follows the traditional sequence:
 3. A smooth unimodal sectional-area curve on the ten LWL stations.
 4. Fair boundary curves: convex canoe-body rocker, single-concave sheer,
    convex deck edge, and convex DWL with a modern half-entry angle.
-5. Round-bilge C2 stations whose immersed areas follow the SAC, then a
+5. Family-driven G2 stations whose immersed areas follow the SAC, then a
    NURBS loft through those stations.
 
 All lengths are SI metres in the ADR-001 frame: +X bow, +Y port, +Z up.
@@ -26,8 +26,15 @@ from loftwright.domain.hull import HullParameters, effective_canoe_body_draft_m
 
 N_SAC_STATIONS = 11  # stations 0..10 along LWL
 DESIGN_HALF_ENTRY_DEG = 21.0
-DESIGN_BWL_OVER_BEAM = 0.795
+# BWL / beam from the Sysser 46/47/48 BWL/LWL of 0.300, scaled to LWL 10.80 m
+# and the reference beam 3.90 m: BWL 3.242 m.
+DESIGN_BWL_OVER_BEAM = 0.8313
+# LCB percent of LWL from the FP. Sysser 46/47/48 station integrals give
+# 53.27, 55.86 and 50.66. The loft uses 55.4, inside that spread and next
+# to Sysser 47, because the reference planform carries more aft waterline
+# beam than a closed Delft canoe stern.
 DESIGN_LCB_PCT_LWL = 55.4
+DEFAULT_SECTION_FAMILY = "modern_performance_cruiser"
 SHEER_LOW_FRACTION_LOA = 0.40
 DWL_Z_M = 0.0
 BILGE_ARRIVAL_DEG = 72.0
@@ -586,8 +593,13 @@ def deck_half_beam(params: HullParameters, x: float) -> float:
     if x >= layout.x_bow - 1e-12:
         return 0.0
     y_max = layout.half_beam
-    y_transom = params.transom_beam_ratio * y_max
-    if x <= layout.x_beam:
+    # Deck beam stays wide enough for the family flare. The DWL transom can
+    # be finer than the deck transom; tying both to one ratio made the
+    # topside hit the rail and run wall-sided to the sheer.
+    y_transom = max(params.transom_beam_ratio, 0.82) * y_max
+    if x <= layout.x_stern:
+        y = y_transom
+    elif x <= layout.x_beam:
         span = max(layout.x_beam - layout.x_stern, 1e-9)
         t = min(1.0, max(0.0, (float(x) - layout.x_stern) / span))
         y = y_transom + (y_max - y_transom) * math.sin(0.5 * math.pi * t)
@@ -817,38 +829,34 @@ def round_bilge_half_section(
     return samples
 
 
-def _match_section_area(
-    z_k: float,
-    z_s: float,
-    y_wl: float,
-    y_deck: float,
-    deadrise_deg: float,
-    target_area: float,
+def _station_xi(params: HullParameters, x: float) -> float:
+    layout = hull_layout(params)
+    if x <= layout.x_ap:
+        # The Delft AP station is closed on the waterline. The reference
+        # transom is still a real immersed station, so use the first canoe
+        # station schedule rather than that degenerate end cut.
+        return 0.10
+    if x >= layout.x_fp:
+        return 1.0
+    return float((x - layout.x_ap) / max(params.lwl_m, 1e-9))
+
+
+def half_section_yz(
+    params: HullParameters,
+    x: float,
+    *,
+    family: str = DEFAULT_SECTION_FAMILY,
+    blend_family: str | None = None,
+    blend: float = 0.0,
 ) -> np.ndarray:
-    """Adjust local deadrise so the immersed area follows the SAC."""
-    if target_area <= 1e-6 or z_k >= -1e-6 or y_wl <= 1e-6:
-        return round_bilge_half_section(z_k, z_s, y_wl, y_deck, deadrise_deg)
-    lo = max(4.0, deadrise_deg - 8.0)
-    hi = min(42.0, deadrise_deg + 12.0)
-    best = round_bilge_half_section(z_k, z_s, y_wl, y_deck, deadrise_deg)
-    best_err = abs(_section_area_yz(best) - target_area)
-    for _ in range(18):
-        mid = 0.5 * (lo + hi)
-        section = round_bilge_half_section(z_k, z_s, y_wl, y_deck, mid)
-        area = _section_area_yz(section)
-        err = abs(area - target_area)
-        if err < best_err:
-            best = section
-            best_err = err
-        if area > target_area:
-            lo = mid  # fuller than target: increase deadrise
-        else:
-            hi = mid
-    return best
+    """Return a dense G2 half-section at station ``x``.
 
+    The default family is the modern performance-cruiser set Sysser 46/47/48.
+    Pass ``blend_family`` and ``blend`` to mix in another recorded family,
+    for example a fuller cruising section.
+    """
+    from loftwright.hull.sections import generate_half_section, station_handles
 
-def half_section_yz(params: HullParameters, x: float) -> np.ndarray:
-    """Return a dense C2 half-section at station ``x``."""
     z_k = keel_z(params, x)
     z_s = sheer_z(params, x)
     y_wl = waterline_half_beam(params, x)
@@ -856,14 +864,27 @@ def half_section_yz(params: HullParameters, x: float) -> np.ndarray:
     if x >= params.loa_m - 1e-12:
         return np.array([[0.0, z_s], [0.0, z_s]], dtype=np.float64)
     target = sac_area_at(params, x)
-    deadrise = params.deadrise_mid_deg
-    # Fine the ends so local Cm stays compatible with the SAC.
-    layout = hull_layout(params)
-    if layout.x_ap < x < layout.x_fp:
-        xi = (x - layout.x_ap) / max(params.lwl_m, 1e-9)
-        endness = (2.0 * abs(xi - 0.5)) ** 1.15
-        deadrise = min(40.0, deadrise + 6.0 * endness)
-    return _match_section_area(z_k, z_s, y_wl, y_deck, deadrise, target)
+    xi = _station_xi(params, x)
+    handles = station_handles(xi, family=family, blend_family=blend_family, blend=blend, lwl_m=params.lwl_m)
+    # Midship deadrise follows the parameter; the family supplies the
+    # fore-and-aft change from that midship value.
+    family_mid = station_handles(0.5, family=family, blend_family=blend_family, blend=blend, lwl_m=params.lwl_m)
+    deadrise = max(0.0, params.deadrise_mid_deg + (handles.deadrise_deg - family_mid.deadrise_deg))
+    # Keep the family curve intact. SAC area is met by the planform, rocker,
+    # and the family's own fullness, not by a local warp that recreates a knuckle.
+    return generate_half_section(
+        z_k,
+        z_s,
+        y_wl,
+        y_deck,
+        xi=xi,
+        lwl_m=params.lwl_m,
+        family=family,
+        blend_family=blend_family,
+        blend=blend,
+        target_area=None,
+        deadrise_deg=deadrise,
+    )
 
 
 def midship_bilge_radius_m(params: HullParameters) -> float:

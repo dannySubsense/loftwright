@@ -36,7 +36,7 @@ def test_default_39ft_generates_reloadable_3dm_and_watertight_mesh(tmp_path: Pat
     lo, hi = generated.mesh.bounds()
     assert hi[0] - lo[0] == pytest.approx(11.90, abs=0.05)
     assert hi[1] - lo[1] == pytest.approx(3.90, abs=0.15)
-    assert lo[2] == pytest.approx(-0.62, abs=0.04)
+    assert lo[2] == pytest.approx(-0.557, abs=0.04)
     assert generated.meshing_tolerance_m > 0.0
 
 

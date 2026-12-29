@@ -51,7 +51,7 @@ def test_reference_39ft_hull_defaults():
     assert 11.8 <= params.loa_m <= 12.0
     assert params.lwl_m <= params.loa_m
     assert params.draft_m == pytest.approx(2.20)
-    assert params.canoe_body_draft_m == pytest.approx(0.62)
+    assert params.canoe_body_draft_m == pytest.approx(0.557)
     assert params.canoe_body_draft_m <= params.draft_m
     hull = HullDefinition.reference_39ft()
     assert hull.vessel_type == "offshore_performance_cruiser_monohull"

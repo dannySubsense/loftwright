@@ -115,7 +115,7 @@ def test_tcg_shift_and_lcg_free_trim():
 def test_default_39ft_gz_sweep_is_physically_reasonable():
     generated = generate_hull(n_stations=21, n_points_per_half_station=13)
     lo, hi = generated.mesh.bounds()
-    assert lo[2] == pytest.approx(-0.62, abs=0.04)
+    assert lo[2] == pytest.approx(-0.557, abs=0.04)
     hydro = compute_hydrostatics(generated.mesh, waterline_z_m=0.0)
     mass = MassProperties(hydro.displacement_kg, hydro.lcb_m, -0.35, 0.0)
     curve = compute_stability_curve(
