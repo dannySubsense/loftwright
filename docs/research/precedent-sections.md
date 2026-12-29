@@ -389,9 +389,9 @@ sections nest.
 
 | Grid | Displacement | Cp | LCB | SAC RMS |
 |---|---|---|---|---|
-| 21×13 | 7982 kg | 0.563 | 53.80% | 0.0191 m² |
-| 41×25 | 8082 kg | 0.562 | 53.80% | 0.0160 m² |
-| 81×49 | 8110 kg | 0.566 | 53.80% | 0.0168 m² |
+| 21×13 | 7979 kg | 0.562 | 53.74% | 0.0197 m² |
+| 41×25 | 8079 kg | 0.561 | 53.74% | 0.0162 m² |
+| 81×49 | 8107 kg | 0.565 | 53.74% | 0.0170 m² |
 
 The built SAC, including the AP ending, integrates to 8098 kg and has LCB
 53.48%. The closed family shape without that ending is Cp 0.566 and LCB

@@ -336,17 +336,35 @@ def test_section_points_stay_continuous_through_deadrise():
 
     params = HullParameters.reference_39ft()
     layout = hull_layout(params)
+    fine_step = 0.0001
+    jump_limit_m = 0.0001  # 0.1 mm
+    # Bisect any interval whose station points move by at least 0.1 mm.
+    bisect_threshold_m = jump_limit_m
 
-    def section(deadrise: float, station: int) -> np.ndarray:
-        x = float(layout.x_ap + station / 10.0 * params.lwl_m)
-        return half_section_yz(replace(params, deadrise_mid_deg=float(deadrise)), x)
+    cache: dict[float, dict[int, np.ndarray]] = {}
 
-    def jump(station: int, centre: float, step: float) -> float:
-        left = section(centre - 0.5 * step, station)
-        right = section(centre + 0.5 * step, station)
+    def sections_at(deadrise: float) -> dict[int, np.ndarray]:
+        key = round(float(deadrise), 10)
+        cached = cache.get(key)
+        if cached is not None:
+            return cached
+        local = replace(params, deadrise_mid_deg=key)
+        sampled = {}
+        for station in range(1, 10):
+            x = float(layout.x_ap + station / 10.0 * params.lwl_m)
+            sampled[station] = half_section_yz(local, x)
+        cache[key] = sampled
+        return sampled
+
+    def point_move(left: np.ndarray, right: np.ndarray) -> float:
         return float(np.max(np.hypot(left[:, 0] - right[:, 0], left[:, 1] - right[:, 1])))
 
-    # Larry's round 4 points, plus the earlier station 6 point.
+    def jump(station: int, centre: float, step: float) -> float:
+        left = sections_at(centre - 0.5 * step)[station]
+        right = sections_at(centre + 0.5 * step)[station]
+        return point_move(left, right)
+
+    # Larry's round 3, 4, and 5 points, including the active-set jumps.
     for station, centre in (
         (6, 0.393),
         (8, 0.634725),
@@ -356,24 +374,43 @@ def test_section_points_stay_continuous_through_deadrise():
         (7, 2.4649),
         (8, 0.1477),
         (6, 2.245025),
+        (5, 1.72),
+        (5, 1.90185),
+        (5, 2.01295),
+        (9, 0.1757),
+        (7, 0.1757),
+        (7, 1.90185),
     ):
-        coarse = jump(station, centre, 0.01)
-        fine = jump(station, centre, 0.001)
-        assert fine < 0.5 * coarse
-        assert fine < 0.001
+        assert jump(station, centre, fine_step) < jump_limit_m
 
-    previous = {station: section(0.0, station) for station in range(1, 10)}
-    for deadrise in np.linspace(0.05, 3.0, 60):
-        for station in range(1, 10):
-            current = section(float(deadrise), station)
-            moved = float(
-                np.max(np.hypot(current[:, 0] - previous[station][:, 0], current[:, 1] - previous[station][:, 1]))
-            )
-            if moved > 0.001:
-                centre = float(deadrise) - 0.025
-                assert jump(station, centre, 0.01) < 0.6 * moved
-            previous[station] = current
+    def bisect(station: int, lo: float, hi: float, moved: float) -> None:
+        step = hi - lo
+        if step <= fine_step + 1e-15:
+            assert moved < jump_limit_m, (station, lo, hi, moved)
+            return
+        if moved < bisect_threshold_m:
+            return
+        mid = 0.5 * (lo + hi)
+        left = point_move(sections_at(lo)[station], sections_at(mid)[station])
+        right = point_move(sections_at(mid)[station], sections_at(hi)[station])
+        # A jump keeps most of the move in one half. A smooth slope splits
+        # it, and the move at a 0.0001 deg step is then the coarse move
+        # scaled by the step ratio.
+        shrunk = left <= 0.60 * moved and right <= 0.60 * moved
+        scaled = moved * (fine_step / step)
+        if shrunk and scaled < jump_limit_m:
+            return
+        bisect(station, lo, mid, left)
+        bisect(station, mid, hi, right)
 
+    grid = np.linspace(0.0, 3.0, 61)
+    samples = [sections_at(float(deadrise)) for deadrise in grid]
+    for station in range(1, 10):
+        for index in range(len(grid) - 1):
+            lo = float(grid[index])
+            hi = float(grid[index + 1])
+            moved = point_move(samples[index][station], samples[index + 1][station])
+            bisect(station, lo, hi, moved)
 
 def test_canonical_forefoot_follows_the_design_stem():
     from loftwright.hull.generator import keel_z

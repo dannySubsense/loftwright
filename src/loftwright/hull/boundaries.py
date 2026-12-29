@@ -61,15 +61,122 @@ def family_boundary_stations(
     return y_wl, y_deck, z_keel, np.array([y_scale, z_scale], dtype=np.float64)
 
 
-def _fair_convex_knots(xs: np.ndarray, ys: np.ndarray, tol: float = 1e-4) -> tuple[np.ndarray, np.ndarray]:
-    """Move interior knots until every spline moment is at most ``tol``.
+# Optimality tolerances for the knot-fairing QP. The Hessian is the identity,
+# which is positive definite, so the least-norm lift is unique and the
+# regularizer below stays at zero. A positive value would be added only if
+# the Hessian were singular.
+_QP_HESSIAN_REGULARIZER = 0.0
+_QP_FEAS_TOL = 1e-10
+_QP_OPT_TOL = 1e-8
 
-    Moments of a natural cubic are linear in the knot values. The correction
-    is the least-norm solve of that linear residual, not a fixed lift, so a
-    tiny change in the knots cannot add one more discrete increment.
+
+def _solve_goldfarb_idnani(
+    hessian: np.ndarray,
+    linear: np.ndarray,
+    normals: np.ndarray,
+    bounds: np.ndarray,
+) -> np.ndarray:
+    """Minimize ``0.5 x^T H x + c^T x`` subject to ``normals.T @ x >= bounds``.
+
+    Goldfarb-Idnani dual active-set method. ``H`` must be positive definite,
+    so the minimizer is unique. The solve stops when every constraint slack
+    is at least ``-_QP_FEAS_TOL`` and every active multiplier is at least
+    ``-_QP_FEAS_TOL``.
+    """
+    hessian = np.asarray(hessian, dtype=np.float64)
+    linear = np.asarray(linear, dtype=np.float64)
+    x = np.linalg.solve(hessian, -linear)
+    if normals.size == 0:
+        return x
+    normals = np.asarray(normals, dtype=np.float64)
+    bounds = np.asarray(bounds, dtype=np.float64)
+    n_constraints = normals.shape[1]
+    active: list[int] = []
+    multipliers = np.zeros(0, dtype=np.float64)
+
+    def solve_h(rhs: np.ndarray) -> np.ndarray:
+        return np.linalg.solve(hessian, rhs)
+
+    for _ in range(40 * (hessian.shape[0] + n_constraints)):
+        slack = normals.T @ x - bounds
+        violated = [
+            index
+            for index in range(n_constraints)
+            if index not in active and slack[index] < -_QP_FEAS_TOL
+        ]
+        if not violated:
+            if len(multipliers) == 0 or float(np.min(multipliers)) >= -_QP_FEAS_TOL:
+                return x
+            drop_at = int(np.argmin(multipliers))
+            active.pop(drop_at)
+            multipliers = np.delete(multipliers, drop_at)
+            continue
+
+        added = min(violated, key=lambda index: float(slack[index]))
+        added_multiplier = 0.0
+        for _inner in range(40 * (hessian.shape[0] + n_constraints)):
+            normal = normals[:, added]
+            if active:
+                active_normals = normals[:, active]
+                gram = active_normals.T @ solve_h(active_normals)
+                rhs = active_normals.T @ solve_h(normal)
+                try:
+                    step_multipliers = np.linalg.solve(gram, rhs)
+                except np.linalg.LinAlgError:
+                    step_multipliers = np.linalg.lstsq(gram, rhs, rcond=None)[0]
+                direction = solve_h(normal - active_normals @ step_multipliers)
+            else:
+                step_multipliers = np.zeros(0, dtype=np.float64)
+                direction = solve_h(normal)
+
+            slope = float(normal @ direction)
+            gap = float(normal @ x - bounds[added])
+            primal_step = np.inf if slope <= _QP_FEAS_TOL else max(0.0, -gap / slope)
+            dual_step = np.inf
+            drop_at = None
+            for index, rate in enumerate(step_multipliers):
+                if rate > _QP_FEAS_TOL:
+                    candidate = float(multipliers[index] / rate)
+                    if candidate < dual_step:
+                        dual_step = candidate
+                        drop_at = index
+            if not np.isfinite(primal_step) and not np.isfinite(dual_step):
+                raise RuntimeError("convex knot QP is infeasible")
+            step = min(primal_step, dual_step)
+            x = x + step * direction
+            if len(multipliers):
+                multipliers = multipliers - step * step_multipliers
+            added_multiplier += step
+            if primal_step <= dual_step + 1e-15:
+                active.append(added)
+                multipliers = np.append(multipliers, added_multiplier)
+                break
+            if drop_at is None:
+                raise RuntimeError("convex knot QP lost a blocking constraint")
+            active.pop(drop_at)
+            multipliers = np.delete(multipliers, drop_at)
+        else:
+            raise RuntimeError("convex knot QP did not finish adding a constraint")
+    raise RuntimeError("convex knot QP did not converge")
+
+
+def _fair_convex_knots(xs: np.ndarray, ys: np.ndarray, tol: float = 1e-4) -> tuple[np.ndarray, np.ndarray]:
+    """Lift interior knots by the unique least-norm correction that caps moments.
+
+    Natural-cubic moments are linear in the knot values, so the feasible set
+    ``moment <= tol`` and ``lift >= 0`` is a convex polyhedron. The objective
+    is ``0.5 * (1 + eps) * ||lift||^2`` with ``eps = 0``. The Hessian is the
+    identity, which is positive definite, so the minimizer is unique and
+    moves continuously when the incoming knots change. The solve is the
+    Goldfarb-Idnani active-set QP, accepted only when the moment residual is
+    within ``_QP_OPT_TOL``.
     """
     ys = np.array(ys, dtype=np.float64, copy=True)
     n = len(xs)
+    moments = _natural_cubic_moments(xs, ys)
+    if n < 3 or bool(np.all(moments[1:-1] <= tol + _QP_FEAS_TOL)):
+        return ys, moments
+
     h = np.diff(xs)
     moment_matrix = np.zeros((n, n), dtype=np.float64)
     moment_matrix[0, 0] = 1.0
@@ -83,20 +190,25 @@ def _fair_convex_knots(xs: np.ndarray, ys: np.ndarray, tol: float = 1e-4) -> tup
         rhs_jac[i, i] = -6.0 / h[i] - 6.0 / h[i - 1]
         rhs_jac[i, i + 1] = 6.0 / h[i]
     moment_jac = np.linalg.solve(moment_matrix, rhs_jac)
-    for _ in range(80):
-        moments = _natural_cubic_moments(xs, ys)
-        bad = np.flatnonzero(moments[1:-1] > tol + 1e-12) + 1
-        if len(bad) == 0:
-            return ys, moments
-        jacobian = moment_jac[np.ix_(bad, np.arange(1, n - 1))]
-        delta, *_ = np.linalg.lstsq(jacobian, tol - moments[bad], rcond=None)
-        # Lift only. Stop when the remaining lift is below a micron, so the
-        # iteration cannot halt at a different point for a tiny input change.
-        lift = np.maximum(delta, 0.0)
-        if float(np.max(lift)) < 1e-9:
-            return ys, moments
-        ys[1:-1] += lift
-    return ys, _natural_cubic_moments(xs, ys)
+    interior = np.arange(1, n - 1)
+    jacobian = moment_jac[np.ix_(interior, interior)]
+    # moment(y0 + lift) = moment(y0) + J lift <= tol, and lift >= 0.
+    # Written as normals.T @ lift >= bounds.
+    normals = np.concatenate([-jacobian.T, np.eye(len(interior))], axis=1)
+    bounds = np.concatenate([-(tol - moments[interior]), np.zeros(len(interior))])
+    scale = 1.0 + _QP_HESSIAN_REGULARIZER
+    lift = _solve_goldfarb_idnani(
+        scale * np.eye(len(interior)),
+        np.zeros(len(interior)),
+        normals,
+        bounds,
+    )
+    lift = np.maximum(lift, 0.0)
+    ys[interior] += lift
+    moments = _natural_cubic_moments(xs, ys)
+    if float(np.max(moments[1:-1])) > tol + _QP_OPT_TOL:
+        raise RuntimeError("convex knot QP missed the moment tolerance")
+    return ys, moments
 
 
 def _natural_cubic_moments(xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
@@ -157,36 +269,37 @@ def _fit_convex_rocker(
         c = 0.0
     _err, viol = _rocker_score(a, c)
     if viol > 0.0:
-        penalty = 0.05
-        for _ in range(16):
-            step_a, step_c = 0.004, 0.001
-            err, viol = _rocker_score(a, c)
-            best = err + penalty * viol
-            for _ in range(120):
-                improved = False
-                for da, dc in (
-                    (step_a, 0.0),
-                    (-step_a, 0.0),
-                    (0.0, step_c),
-                    (0.0, -step_c),
-                    (step_a, step_c),
-                    (step_a, -step_c),
-                    (-step_a, step_c),
-                    (-step_a, -step_c),
-                ):
-                    err, viol = _rocker_score(a + da, c + dc)
-                    trial = err + penalty * viol
-                    if trial + 1e-16 < best:
-                        best = trial
-                        a += da
-                        c += dc
-                        improved = True
-                if not improved:
-                    step_a *= 0.5
-                    step_c *= 0.5
-                    if step_a < 1e-8:
-                        break
-            penalty *= 4.0
+        # Project the least-squares fit onto the curvature and draft
+        # constraints. Both the residual and the constraints are linear in
+        # (a, c), so this is a strictly convex QP. Its minimizer moves
+        # continuously with the station targets. A fixed step search does not.
+        design = np.asarray(rows, dtype=np.float64)
+        target = np.asarray(rhs, dtype=np.float64)
+        hessian = design.T @ design
+        linear = -design.T @ target
+        end_rise = z_end + tc
+        samples = np.linspace(0.0, span, 80)
+        normals = []
+        bounds = []
+        for u in samples:
+            # z''(u) = coeff_a * a + coeff_c * c + constant
+            curv_a = 2.0 - 6.0 * u / span
+            curv_c = 12.0 * u ** 2 - 6.0 * u * span
+            curv_0 = 6.0 * u * end_rise / span ** 3
+            normals.append([curv_a, curv_c])
+            bounds.append(-1e-6 - curv_0)
+            z_a = u ** 2 - u ** 3 / span
+            z_c = u ** 4 - span * u ** 3
+            z_0 = -tc + u ** 3 * end_rise / span ** 3
+            normals.append([z_a, z_c])
+            bounds.append(-tc - 1e-5 - z_0)
+        projected = _solve_goldfarb_idnani(
+            hessian,
+            linear,
+            np.asarray(normals, dtype=np.float64).T,
+            np.asarray(bounds, dtype=np.float64),
+        )
+        a, c = float(projected[0]), float(projected[1])
     b = (z_end + tc - a * span ** 2 - c * span ** 4) / span ** 3
     return np.array([a, b, c], dtype=np.float64)
 
@@ -269,14 +382,19 @@ def _curves_from_stations(
         z_end=0.0,
         tc=tc,
         # Station 6 is the deepest forward station. Weight it so the fitted
-        # keel follows that draft instead of averaging it away.
-        weights=[1.0, 2.5, 1.0, 1.0, 1.0],
+        # keel follows that draft instead of averaging it away. Station 9 is
+        # weighted so the fitted keel stays deep enough for the family girth
+        # band, without collapsing the fine stem mesh.
+        weights=[1.0, 2.5, 1.0, 1.0, 1.2],
     )
     aft = _fit_convex_rocker(
         span=x_mid - layout.x_stern,
         targets=[(float(x_mid - x_st[i]), float(z_keel[i])) for i in range(1, 5)],
         z_end=z_transom,
         tc=tc,
+        # Station 2 is weighted so the fitted keel follows that draft. The
+        # unweighted fit leaves the station-2 bilge outside the family girth band.
+        weights=[1.0, 1.5, 1.0, 1.0],
     )
     return {
         "x_wl": x_wl,
