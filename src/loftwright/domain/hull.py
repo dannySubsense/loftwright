@@ -73,6 +73,8 @@ class HullParameters(CanonicalRecord):
     # Sysser canoe-stern family. The offshore-39 SOR selects the ND41 family.
     section_family: str = "modern_performance_cruiser"
     transom_variant: str = "nd41-30b"
+    # Percent of LWL from the FP. None means the selected family's precedent target.
+    lcb_pct_lwl: float | None = None
 
     def __post_init__(self) -> None:
         loa = require_positive("loa_m", self.loa_m)
@@ -137,6 +139,13 @@ class HullParameters(CanonicalRecord):
         object.__setattr__(self, "section_family", family)
         if not isinstance(self.transom_variant, str) or not self.transom_variant:
             raise ValueError("transom_variant must be a non-empty string.")
+        from loftwright.domain.family_lcb import family_lcb_target
+
+        if self.lcb_pct_lwl is None:
+            lcb = family_lcb_target(family)
+        else:
+            lcb = require_range("lcb_pct_lwl", self.lcb_pct_lwl, 53.0, 55.5)
+        object.__setattr__(self, "lcb_pct_lwl", lcb)
 
     def to_dict(self) -> dict[str, object]:
         payload = {item.name: to_plain(getattr(self, item.name)) for item in fields(self)}
@@ -159,7 +168,9 @@ class HullParameters(CanonicalRecord):
         restored = from_plain(cls, payload)
         if not isinstance(restored, cls):
             raise TypeError("HullParameters.from_dict did not return HullParameters.")
-        absent = tuple(name for name in ("section_family", "transom_variant") if name not in data)
+        absent = tuple(
+            name for name in ("section_family", "transom_variant", "lcb_pct_lwl") if name not in data
+        )
         if absent:
             object.__setattr__(restored, "_legacy_absent", absent)
         return restored

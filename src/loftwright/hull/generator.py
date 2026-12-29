@@ -154,6 +154,10 @@ def half_station_points(
     section = _fair_half_section(params, x)
     join = None
     n_sub = min(max(3, (n_points + 1) // 2), n_points - 2)
+    if getattr(params, "section_family", "") == "nd41_performance_cruiser":
+        # The underwater turn needs most of the station samples. An even split
+        # left the coarse grid cutting the bilge, and displacement kept rising.
+        n_sub = min(max(4, n_points - 4), n_points - 3)
     n_top = n_points - n_sub + 1
     if z_k < DWL_Z_M and y_wl > 1e-6:
         join = _dwl_join_index(section, y_wl)

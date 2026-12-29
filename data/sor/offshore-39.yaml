@@ -36,7 +36,7 @@ form_targets:
   deadrise_mid_deg: 0.5
   bow_entry_half_angle_deg: 21.0
   transom_beam_ratio: 0.50
-  lcb_pct_lwl: 55.4
+  lcb_pct_lwl: 54.3
   displacement_target_kg: 8059
   dl_ratio: 178.2
   section_family: nd41_performance_cruiser
@@ -54,7 +54,7 @@ target_sources:
   canoe_body_draft_m: Production canoe draft is unpublished. Mean Sysser 46/47/48 BWL/Tc is 5.82, so Tc = 3.242 / 5.82 = 0.557 m.
   prismatic_target: Production Cp is unpublished. Mean recorded Cp of Sysser 46/47/48 is 0.553 (0.553, 0.548, 0.557). The measured SAC shape Cp is 0.558, and the loft gates Cp against that shape. 0.553 remains the recorded mean and the displacement scale.
   midship_coeff_target: Production Cm is unpublished. Mean recorded Cm of Sysser 46/47/48 is 0.729 (0.712, 0.749, 0.725).
-  lcb_pct_lwl: Production LCB is unpublished. The earlier study value 55.4 sits inside the measured SAC spread. Closed Sysser 46/47/48 sections give a blended shape LCB of 53.25 percent of LWL from the FP, or 53.47 with the AP ending. The SOR key stays 55.4 until that replacement is signed off.
+  lcb_pct_lwl: ND41 family default, Allroth & Wu 2013. Published LCB is 0.457 LWL from the AP, which is 54.3 percent from the FP. Allowed band is 53.0-55.5. The earlier study value 55.4 is retired.
   deadrise_mid_deg: Sysser 46/47/48 midship deadrise is 0.41-0.50 deg. A nearly flat floor is the family character; the turn that follows is the long generous curve.
   displacement_and_dl: Derived from the form targets above, about 8059 kg and D/L 178. Mid-class peer D/L is 160-201; Sysser 46/47/48 D/L is 174-184. J/121 and JPK 1180 are the lighter bound; Hallberg-Rassy 370 and X4 are the heavier bound.
   sa_d_ratio: Recorded for the study only. Mid-class SA/D with a seed sail area is 22.8-25.2 (Solaris 40, Arcona 385/415). J/121 is 23.5. Hallberg-Rassy 370 is 19.6. JPK 1180 is 27.7. Sail area itself stays blank.

@@ -78,14 +78,14 @@ def test_nd41_midship_descriptors_sit_in_the_measurement_band():
 
 @pytest.mark.parametrize(
     "n_stations, n_points",
-    ((21, 13), (41, 25), (81, 49)),
+    ((21, 13), (41, 25), (81, 49), (121, 97)),
 )
 def test_nd41_displacement_converges(n_stations, n_points):
     params = HullParameters.nd41_39ft()
     generated = generate_hull(params, n_stations=n_stations, n_points_per_half_station=n_points)
     hydro = compute_hydrostatics(generated.mesh)
     ratios = compute_yacht_ratios(params, hydro, generated.mesh)
-    # The 21x13 mesh under-reads this shallow canoe body. 41 and 81 stay
+    # The 21x13 mesh under-reads this shallow canoe body. 41, 81, and 121 stay
     # inside 1 percent; 21 is checked at 1.5 percent and must sit below 41.
     rel = 0.015 if n_stations == 21 else 0.01
     assert hydro.displacement_kg == pytest.approx(8059.0, rel=rel)
@@ -94,6 +94,9 @@ def test_nd41_displacement_converges(n_stations, n_points):
         assert 0.53 <= hydro.cp <= 0.57
         assert hydro.cm == pytest.approx(0.762, abs=0.02)
     assert 53.0 <= ratios.lcb_pct_lwl <= 55.5
+    # 41 and 81 grids must sit within 0.5 percent of the ND41 family target.
+    if n_stations >= 41:
+        assert ratios.lcb_pct_lwl == pytest.approx(params.lcb_pct_lwl, abs=0.5)
 
 
 def test_nd41_deadrise_sweep_stays_continuous():
@@ -200,6 +203,22 @@ def _curve_slope_jump(xs: np.ndarray, values: np.ndarray) -> float:
     return float(np.max(np.abs(np.diff(slope))))
 
 
+def _curvature_sign_changes(xs: np.ndarray, values: np.ndarray) -> int:
+    slope = np.gradient(values, xs)
+    curvature = np.gradient(slope, xs)
+    signs = np.sign(curvature)
+    signs[np.abs(curvature) < 0.015] = 0.0
+    changes = 0
+    previous = 0.0
+    for sign in signs:
+        if sign == 0.0:
+            continue
+        if previous != 0.0 and sign != previous:
+            changes += 1
+        previous = sign
+    return changes
+
+
 def test_nd41_waterlines_buttocks_and_diagonals_are_fair():
     params = HullParameters.nd41_39ft()
     layout = hull_layout(params)
@@ -211,14 +230,15 @@ def test_nd41_waterlines_buttocks_and_diagonals_are_fair():
             return np.nan
         return float(np.interp(z, section[:, 1], section[:, 0]))
 
-    for z in (0.0, -0.20, 0.40):
+    for z in (0.0, -0.15, -0.20, -0.30, 0.40):
         values = np.array([half_breadth(section, z) for section in sections])
         finite = np.isfinite(values)
         # Skip the first samples where a submerged waterline emerges from the keel.
         if z < 0.0 and np.count_nonzero(finite) > 12:
             start = int(np.argmax(finite)) + 6
             finite[:start] = False
-        assert _curve_slope_jump(xs[finite], values[finite]) < 0.40
+        assert _curve_slope_jump(xs[finite], values[finite]) < 0.08
+        assert _curvature_sign_changes(xs[finite], values[finite]) <= 3
 
     for y_buttock in (0.40, 0.80):
         heights = []
@@ -234,18 +254,33 @@ def test_nd41_waterlines_buttocks_and_diagonals_are_fair():
             idx = np.where(finite)[0]
             finite[idx[-8:]] = False
             finite[idx[:4]] = False
-            assert _curve_slope_jump(xs[finite], heights[finite]) < 0.40
+            assert _curve_slope_jump(xs[finite], heights[finite]) < 0.08
+            assert _curvature_sign_changes(xs[finite], heights[finite]) <= 3
 
-    # Rabl diagonal: half-breadth where the section crosses y = 0.55 * (z - z_keel).
-    diagonal = []
-    for section in sections:
-        keel = float(section[0, 1])
-        target = 0.55 * (section[:, 1] - keel)
-        hit = np.where(section[:, 0] >= target)[0]
-        diagonal.append(float(section[hit[0], 0]) if len(hit) else np.nan)
-    diagonal = np.array(diagonal)
-    finite = np.isfinite(diagonal)
-    assert _curve_slope_jump(xs[finite], diagonal[finite]) < 0.40
+    from loftwright.fairing.rabl import DEFAULT_DIAGONALS
+    from loftwright.hull.nd41 import nd41_diagonal_half_breadth
+
+    for spec in DEFAULT_DIAGONALS:
+        diagonal = np.array([nd41_diagonal_half_breadth(section, spec) for section in sections])
+        finite = np.isfinite(diagonal)
+        assert np.count_nonzero(finite) > 40
+        assert float(np.nanmax(diagonal)) > 0.05
+        assert _curve_slope_jump(xs[finite], diagonal[finite]) < 0.08
+        assert _curvature_sign_changes(xs[finite], diagonal[finite]) <= 3
+
+
+def test_family_lcb_defaults_and_band():
+    from loftwright.domain.family_lcb import family_lcb_source, family_lcb_target
+
+    nd41 = HullParameters.nd41_39ft()
+    sysser = HullParameters.reference_39ft()
+    assert nd41.lcb_pct_lwl == pytest.approx(54.3)
+    assert sysser.lcb_pct_lwl == pytest.approx(53.25)
+    assert family_lcb_target("nd41_performance_cruiser") == pytest.approx(54.3)
+    assert "Allroth" in family_lcb_source("nd41_performance_cruiser")
+    assert "Sysser" in family_lcb_source("modern_performance_cruiser")
+    with pytest.raises(ValueError):
+        HullParameters(lcb_pct_lwl=55.6)
 
 
 def test_sysser_cross_check_is_reported_not_gated():

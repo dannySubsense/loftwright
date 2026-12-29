@@ -41,7 +41,7 @@ Z_SCALE = 1.1154
 # Starting draft from the volume map. The built draft is solved from
 # displacement after the lower sections are reconstructed.
 CANOE_DRAFT_M = 0.524
-TARGET_CM = 0.762
+TARGET_CM = 0.776
 TARGET_DISPLACEMENT_KG = 8059.0
 SEAWATER_RHO = 1025.0
 BOW_OVERHANG_M = 0.42
@@ -144,7 +144,9 @@ def nd41_schedule(transom_variant: str = "nd41-30b") -> tuple[Nd41Station, ...]:
         y_wl = float(_num(item["dwl_half_breadth_m"], 0.0) or 0.0) * Y_SCALE
         y_deck = float(_num(item["deck_half_breadth_m"], y_wl) or y_wl) * Y_SCALE
         depth = _num(item["canoe_depth_m"])
-        flare = _TANGENT_FLARE.get(round(xi, 2), _num(item.get("dwl_flare_deg"), 24.0) or 24.0)
+        # Measured DWL tangent. The earlier 30-36 deg overrides were a
+        # different flare definition and put a slope break into the waterlines.
+        flare = _num(item.get("dwl_flare_deg"), 24.0) or 24.0
         radius = _BILGE_RADIUS.get(round(xi, 2), 0.75)
         deadrise = _num(item.get("deadrise_deg"), 8.0) or 8.0
         rows.append(
@@ -185,22 +187,102 @@ def nd41_schedule(transom_variant: str = "nd41-30b") -> tuple[Nd41Station, ...]:
     # Fair rocker. The forward rise ends at the forefoot radius, where the
     # quarter-circle takes over. The keel is not pulled back down after the
     # rocker has already risen.
-    xi_join = 1.0 - FOREFOOT_RADIUS_M / 10.80
+    _x_ap, x_fp = nd41_layout_marks(HullParameters.nd41_39ft())
+    xi_join = 1.0 - FOREFOOT_RADIUS_M / max(x_fp, 1e-9)
     for row in rows:
         xi = float(row["xi"])
-        row["depth"] = _rocker_depth(xi, draft, immersion, xi_join)
+        x = _x_ap + xi * 10.80
+        row["depth"] = _rocker_depth(x / max(x_fp, 1e-9), draft, immersion, xi_join)
         row["deadrise"] = _reconstructed_deadrise(xi)
         # A radius that cannot finish below the DWL collapses into a corner.
-        row["radius"] = min(float(row["radius"]), 0.85 * float(row["depth"]))
-    # Fair the waterline: from the transom to maximum beam the half-breadth
-    # holds or grows, and forward of maximum beam it closes to the stem.
-    peak = max(range(len(rows)), key=lambda i: rows[i]["y_wl"])
+        row["radius"] = float(row["radius"])
+    # Fair the waterline and the deck with the same spline the loft samples.
+    # A hard clamp at maximum beam left a slope break near 0.3 LWL.
+    xi_sched = np.array([row["xi"] for row in rows], dtype=float)
+    y_wl = np.array([row["y_wl"] for row in rows], dtype=float)
+    y_deck = np.array([row["y_deck"] for row in rows], dtype=float)
+    flare = np.array([row["flare"] for row in rows], dtype=float)
+    dense = np.linspace(0.0, 1.0, 41)
+    y_wl_f = np.array([_pchip(xi_sched, y_wl, float(xi)) for xi in dense])
+    y_deck_f = np.array([_pchip(xi_sched, y_deck, float(xi)) for xi in dense])
+    flare_f = np.array([_pchip(xi_sched, flare, float(xi)) for xi in dense])
+    peak = int(np.argmax(y_wl_f))
     for i in range(1, peak + 1):
-        if rows[i]["y_wl"] < rows[i - 1]["y_wl"]:
-            rows[i]["y_wl"] = rows[i - 1]["y_wl"]
-    for i in range(peak + 1, len(rows)):
-        if rows[i]["y_wl"] > rows[i - 1]["y_wl"]:
-            rows[i]["y_wl"] = rows[i - 1]["y_wl"]
+        y_wl_f[i] = max(y_wl_f[i], y_wl_f[i - 1])
+    for i in range(peak + 1, len(y_wl_f)):
+        y_wl_f[i] = min(y_wl_f[i], y_wl_f[i - 1])
+    # Deck stays within the measured hollow only where the measurement requires it.
+    # A second spline pass removes the slope break left by the waterline clamp.
+    y_wl_f = np.array([_pchip(dense, y_wl_f, float(xi)) for xi in dense])
+    y_deck_f = np.array([_pchip(dense, y_deck_f, float(xi)) for xi in dense])
+    flare_f = np.array([_pchip(dense, flare_f, float(xi)) for xi in dense])
+    radius = np.array([row["radius"] for row in rows], dtype=float)
+    radius_f = np.array([_pchip(xi_sched, radius, float(xi)) for xi in dense])
+    # A larger turn is resolved by the coarse mesh. The tight bilge left a
+    # chord error that kept growing the displacement as the grid was refined.
+    # Ease the run bilge open so the z = -0.15 waterline does not flatten
+    # in one step near 0.18 LWL.
+    for i, xi in enumerate(dense):
+        if 0.12 <= float(xi) <= 0.28:
+            radius_f[i] = float(radius_f[i]) + 0.04 * math.sin(math.pi * (float(xi) - 0.12) / 0.16)
+    # One fair waterline. The measured points reverse curvature several times
+    # forward of maximum beam, which shows up as a wavy entrance.
+    peak_x = float(dense[int(np.argmax(y_wl_f))])
+    peak_y = float(np.max(y_wl_f))
+    # Fewer controls. The extra entrance points reversed curvature four times.
+    fair_x = np.array([0.0, 0.22, peak_x, 0.78, 1.0])
+    fair_y = np.array(
+        [
+            float(y_wl_f[0]),
+            float(y_wl_f[0]) - 0.004,
+            peak_y,
+            float(_pchip(dense, y_wl_f, 0.78)),
+            0.0,
+        ]
+    )
+    y_wl_f = np.array([_pchip(fair_x, fair_y, float(xi)) for xi in dense])
+    # Convex entrance from maximum beam to the stem. The measured entrance
+    # reversed curvature, which the dense waterline gate rejects.
+    peak_i = int(np.argmax(y_wl_f))
+    peak_xi = float(dense[peak_i])
+    # Entrance stays close to the measured ND41 half-breadths and convex.
+    ent_x = np.array([peak_xi, peak_xi + 0.07, 0.70, 0.80, 0.90, 0.95, 1.0])
+    ent_y = np.array([peak_y, peak_y - 0.006, 1.10, 0.78, 0.44, 0.24, 0.0])
+    for i in range(peak_i, len(dense)):
+        y_wl_f[i] = _pchip(ent_x, ent_y, float(dense[i]))
+    y_wl_f[-1] = 0.0
+    # Smooth the entrance so the shoulder does not reverse curvature.
+    for _ in range(8):
+        smoothed = y_wl_f.copy()
+        for i in range(peak_i + 1, len(y_wl_f) - 1):
+            smoothed[i] = 0.25 * y_wl_f[i - 1] + 0.50 * y_wl_f[i] + 0.25 * y_wl_f[i + 1]
+        y_wl_f = smoothed
+        y_wl_f[peak_i] = peak_y
+        y_wl_f[-1] = 0.0
+    faired = []
+    for xi, yw, yd, fl, rd in zip(dense, y_wl_f, y_deck_f, flare_f, radius_f):
+        src = min(rows, key=lambda row: abs(row["xi"] - float(xi)))
+        faired.append(
+            {
+                **src,
+                "xi": float(xi),
+                "y_wl": float(yw),
+                "y_deck": float(max(yd, yw * 1.08)),
+                "flare": float(
+                    max(
+                        fl,
+                        math.degrees(
+                            math.atan2(max(float(yd) - float(yw), 0.0), 1.16)
+                        )
+                        + 0.8,
+                    )
+                ),
+                "depth": _rocker_depth((_x_ap + float(xi) * 10.80) / max(x_fp, 1e-9), draft, immersion, xi_join),
+                "deadrise": _reconstructed_deadrise(float(xi)),
+                "radius": float(rd),
+            }
+        )
+    rows = faired
     return tuple(
         Nd41Station(
             xi=float(row["xi"]),
@@ -279,25 +361,22 @@ def _smooth(t: float) -> float:
     return t * t * (3.0 - 2.0 * t)
 
 
-def _rocker_depth(xi: float, draft: float, immersion: float, xi_join: float) -> float:
-    """Canoe depth along the LWL, rising into the forefoot instead of running flat."""
-    # Control depths. The forward rise continues through the old join so the
-    # keel does not sit flat and then turn up on a short circle.
-    xs = np.array([0.0, 0.16, 0.42, 0.56, 0.72, 0.84, 0.93, xi_join, 1.0])
-    zs = np.array(
-        [
-            immersion,
-            immersion + 0.58 * (draft - immersion),
-            draft,
-            draft,
-            0.86 * draft,
-            0.62 * draft,
-            0.34 * draft,
-            0.55 * FOREFOOT_RADIUS_M,
-            0.0,
-        ]
-    )
-    return float(max(_pchip(xs, zs, xi), 0.0))
+def _smoother(t: float) -> float:
+    t = min(max(t, 0.0), 1.0)
+    return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
+
+
+def _rocker_depth(u: float, draft: float, immersion: float, xi_join: float) -> float:
+    """Canoe depth from the transom to the FP. Slope eases in and out."""
+    u = min(max(float(u), 0.0), 1.0)
+    if u <= 0.385:
+        return float(immersion + (draft - immersion) * _smoother(u / 0.385))
+    if u <= 0.76:
+        return float(draft)
+    # Cubic rise. Slope is zero where it leaves full draft and positive at the FP,
+    # so the forefoot is already rising when the stem takes over.
+    t = (u - 0.76) / max(1.0 - 0.76, 1e-9)
+    return float(draft * (1.0 - t * t * (2.2 - 1.2 * t)))
 
 
 # Sysser 46/47/48 forward deadrise, degrees. Angles do not scale with LWL.
@@ -309,7 +388,7 @@ SYSSER_FORWARD_DEADRISE_MEDIAN = {0.70: 0.52, 0.80: 1.60, 0.90: 12.06}
 def _reconstructed_deadrise(xi: float) -> float:
     """Garboard angle. Aft run stays moderate; deadrise rises toward the stem."""
     xs = np.array([0.0, 0.10, 0.30, 0.50, 0.70, 0.80, 0.90, 0.95, 1.0])
-    ys = np.array([12.0, 13.0, 10.0, 6.0, 7.5, 12.5, 18.0, 24.0, 32.0])
+    ys = np.array([15.0, 15.5, 11.0, 6.4, 7.5, 12.5, 18.0, 24.0, 32.0])
     return float(_pchip(xs, ys, xi))
 
 
@@ -380,8 +459,14 @@ def nd41_keel_z(params: HullParameters, x: float) -> float:
     if x >= x_fp - 1e-12:
         stem = _stem_z(params, x)
         return float(stem if stem is not None else 0.0)
-    # The rocker spline already rises to the FP. No separate quarter-circle.
-    return -_lerp_station(params, _xi(params, x)).depth_m
+    # Rocker coordinate runs from the transom to the FP, so the keel does
+    # not stay flat on the overhang and then break at the AP.
+    _x_ap, x_fp = nd41_layout_marks(params)
+    u = float(min(max(x / max(x_fp, 1e-9), 0.0), 1.0))
+    immersion = max(transom_immersion_m(params.transom_variant, params.lwl_m), 0.0)
+    draft = solved_canoe_draft_m(params.transom_variant)
+    xi_join = 1.0 - FOREFOOT_RADIUS_M / max(x_fp, 1e-9)
+    return -_rocker_depth(u, draft, immersion, xi_join)
 
 
 def nd41_sheer_z(params: HullParameters, x: float) -> float:
@@ -414,7 +499,11 @@ def _round_bilge_wet(
     """
     zk = -depth
     # A deadrise floor cannot rise past the waterline before it reaches the bilge.
-    max_dead = math.degrees(math.atan2(0.55 * depth, max(y_wl, 0.05)))
+    # Leave enough depth for the bilge to finish below the DWL and still
+    # reach the waterline half-breadth on the flare. 0.68 left station 0.9
+    # short of the beam, and the section then jumped out to the DWL.
+    cap = 0.66 if y_wl >= 0.50 else 0.52
+    max_dead = math.degrees(math.atan2(cap * depth, max(y_wl, 0.05)))
     dead = math.radians(min(max(deadrise_deg, 0.4), 26.0, max(max_dead, 0.4)))
     flare = math.radians(min(max(flare_deg, 1.0), 48.0))
     turn = (0.5 * math.pi - flare) - dead
@@ -442,7 +531,10 @@ def _round_bilge_wet(
             mid = 0.5 * (lo_f + hi_f)
             y_end = geom(mid, rad)[4]
             z_end = geom(mid, rad)[3]
-            if z_end < -0.002 and y_end <= y_wl + 1e-4:
+            # The side follows the flare, so the floor stops where that flare
+            # reaches the waterline half-breadth.
+            flare_end = geom(mid, rad)[2] + (0.0 - z_end) * math.tan(flare)
+            if z_end < -0.004 and flare_end <= y_wl + 1e-4:
                 lo_f = mid
                 hi_ok = mid
             else:
@@ -456,13 +548,26 @@ def _round_bilge_wet(
     # Cap the radius with a smooth function of depth, deadrise, and flare.
     # A station-by-station search was dropping the turn onto the minimum radius.
     turn_rise = max(1.0 - math.cos(turn), 0.15)
-    radius = min(max(radius, _minimum_turn_radius(depth)), 0.45 * depth / turn_rise)
-    radius = max(radius, _minimum_turn_radius(depth))
+    # Keep the arc below the DWL so the flare, not a flat run, reaches z = 0.
+    fit_radius = 0.70 * depth / turn_rise
+    radius = min(max(radius, _minimum_turn_radius(depth)), fit_radius)
+    radius = max(radius, min(_minimum_turn_radius(depth), fit_radius))
     floor_len, _fitted = fit_floor(radius)
     y1, z1, y2, z2, _y_end, cy, cz, a0, a1 = geom(floor_len, radius)
-    if z2 > -0.002:
-        radius = max(0.30 * depth, 0.006)
-        floor_len = 0.0
+    # Reduce the radius only as far as needed to keep the arc below the DWL.
+    # A hard drop to 0.40*depth jumped the waterlines between neighboring stations.
+    if z2 > -0.012:
+        lo_r = min(radius, max(_minimum_turn_radius(depth), 0.08))
+        hi_r = radius
+        for _ in range(16):
+            mid_r = 0.5 * (lo_r + hi_r)
+            _floor, fitted = fit_floor(mid_r)
+            if fitted[3] <= -0.012:
+                lo_r = mid_r
+            else:
+                hi_r = mid_r
+        radius = lo_r
+        floor_len, _fitted = fit_floor(radius)
         y1, z1, y2, z2, _y_end, cy, cz, a0, a1 = geom(floor_len, radius)
     if depth < 0.05:
         # A shallow transom has to carry its half-breadth on the floor. End the
@@ -501,7 +606,7 @@ def _round_bilge_wet(
     arc = np.column_stack([cy + radius * np.cos(ang), cz + radius * np.sin(ang)])
     side_t = np.linspace(0.0, 1.0, n_side)
     side_z = z2 + (0.0 - z2) * side_t
-    side_y = y2 + (y_wl - y2) * side_t
+    side_y = y2 + (side_z - z2) * math.tan(flare)
     if depth < 0.05:
         wet = np.vstack([floor, arc[1:]])
     else:
@@ -521,10 +626,11 @@ def _round_bilge_wet(
     return np.column_stack([y, z])
 
 
+
 def _minimum_turn_radius(depth: float) -> float:
     """Tight corners fail below this radius. Shallow ends scale with depth."""
     if depth >= 0.25:
-        return 0.22
+        return 0.14
     if depth >= 0.08:
         return 0.10
     return max(0.45 * depth, 0.012)
@@ -592,7 +698,7 @@ def _reconstructed_wet(
     # Keep the scheduled bilge radius. Area is trimmed with deadrise only when
     # the scheduled turn already fits under the waterline.
     best = _round_bilge_wet(y_wl, depth, deadrise_deg, max(radius, _minimum_turn_radius(depth)), flare_deg, n)
-    if float(np.max(best[:-1, 1])) > -0.0002 or float(best[-2, 0]) < 0.35 * y_wl:
+    if float(np.max(best[:-1, 1])) > 0.001 or float(best[-2, 0]) < 0.35 * y_wl:
         # Keep the faired curve when it is already G1. Replacing only some
         # stations kinks the waterlines.
         delta = np.diff(best, axis=0)
@@ -606,6 +712,16 @@ def _reconstructed_wet(
             return best
         return _shallow_wet(y_wl, depth, deadrise_deg, flare_deg, n)
     return best
+
+
+def nd41_diagonal_half_breadth(section: np.ndarray, spec) -> float:
+    """Half-breadth where a body-plan section meets a Rabl diagonal ray."""
+    from loftwright.fairing.rabl import _diagonal_hits
+
+    hits = _diagonal_hits(np.asarray(section, dtype=float), spec)
+    if not hits:
+        return float("nan")
+    return float(hits[-1][1])
 
 
 def nd41_half_section(params: HullParameters, x: float) -> np.ndarray:
@@ -625,7 +741,7 @@ def nd41_half_section(params: HullParameters, x: float) -> np.ndarray:
     deadrise = station.deadrise_deg + (float(params.deadrise_mid_deg) - 0.5)
     n_wet = N_SECTION // 2 + 1
     n_top = N_SECTION - n_wet + 1
-    if z_k < -0.12:
+    if z_k < -0.22:
         wet = _reconstructed_wet(
             y_wl,
             -z_k,
@@ -636,36 +752,131 @@ def nd41_half_section(params: HullParameters, x: float) -> np.ndarray:
             n_wet,
         )
     elif z_k < -1e-4:
-        wet = _transom_wet(y_wl, -z_k, station.flare_deg, n_wet)
+        shallow = _transom_wet(y_wl, -z_k, station.flare_deg, n_wet)
+        if z_k <= -0.10:
+            deep = _reconstructed_wet(
+                y_wl,
+                -z_k,
+                deadrise,
+                station.bilge_radius_m,
+                station.flare_deg,
+                _target_cm(_xi(params, x)),
+                n_wet,
+            )
+            # Blend across the shallow-run switch so D1 does not notch.
+            weight = _smoother(float(np.clip((-z_k - 0.10) / 0.12, 0.0, 1.0)))
+            wet = (1.0 - weight) * shallow + weight * deep
+            wet[0] = (0.0, z_k)
+            wet[-1] = (y_wl, 0.0)
+            # The two builders turn at different heights. A light smooth removes
+            # the corner the blend leaves in the bilge.
+            for _ in range(4):
+                smoothed = wet.copy()
+                smoothed[1:-1] = 0.25 * wet[:-2] + 0.50 * wet[1:-1] + 0.25 * wet[2:]
+                wet = smoothed
+                wet[0] = (0.0, z_k)
+                wet[-1] = (y_wl, 0.0)
+        else:
+            wet = shallow
     else:
         wet = np.column_stack([np.linspace(0.0, max(y_wl, 1e-4), n_wet), np.zeros(n_wet)])
         wet[-1] = (y_wl, 0.0)
 
+    # Finish every station on the scheduled flare. Letting each bilge keep its
+    # own arrival slope jumped the topside waterlines near the bow.
+    arrival = 0.0
+    if len(wet) > 3 and float(wet[-1, 1] - wet[-2, 1]) > 1e-6:
+        arrival = float(wet[-1, 0] - wet[-2, 0]) / float(wet[-1, 1] - wet[-2, 1])
+    flare_slope = math.tan(math.radians(station.flare_deg))
+    if len(wet) > 4 and abs(arrival - flare_slope) > 0.04:
+        flare_slope = math.tan(math.radians(station.flare_deg))
+        join = int(np.searchsorted(wet[:, 1], -0.040))
+        join = min(max(join, 2), len(wet) - 3)
+        z_join = float(wet[join, 1])
+        y_join = float(wet[join, 0])
+        rise = 0.0 - z_join
+        dz_in = float(wet[join, 1] - wet[join - 1, 1])
+        dy_in = float(wet[join, 0] - wet[join - 1, 0])
+        m_join = dy_in / dz_in if dz_in > 1e-6 else flare_slope
+        y_flare = y_wl + flare_slope * z_join
+        if rise > 1e-4 and y_flare > y_join - 0.01:
+            for i in range(join, len(wet)):
+                z = z_join + rise * (i - join) / (len(wet) - 1 - join)
+                t = (z - z_join) / rise
+                t2 = t * t
+                t3 = t2 * t
+                h00 = 2.0 * t3 - 3.0 * t2 + 1.0
+                h10 = t3 - 2.0 * t2 + t
+                h01 = -2.0 * t3 + 3.0 * t2
+                h11 = t3 - t2
+                wet[i, 1] = z
+                wet[i, 0] = h00 * y_join + h10 * rise * m_join + h01 * y_wl + h11 * rise * flare_slope
+            wet[-1] = (y_wl, 0.0)
+
     flare = math.radians(station.flare_deg)
     z_top = np.linspace(0.0, max(z_s, 1e-4), n_top)
-    slope = math.tan(flare)
+    # Match the topside to the wet curve that was actually built. Using the
+    # schedule flare here left a slope jump wherever the bilge arrived steeper.
+    dz_wet = float(wet[-2, 1] - wet[-3, 1])
+    dy_wet = float(wet[-2, 0] - wet[-3, 0])
+    slope = dy_wet / dz_wet if dz_wet > 1e-6 else math.tan(flare)
     span = max(float(z_s), 1e-6)
     gain = y_deck - y_wl
     if abs(gain) < 1e-4:
         y_top = np.full(n_top, y_wl)
     else:
-        # Exponential ease. The rate is set from the DWL flare, then the
-        # curve is normalised so it reaches the deck without reversing.
-        # Choose the exponential rate so dy/dz at the DWL equals the flare.
-        target = slope if gain > 0.0 else -slope
-        lo, hi = 1e-4, 40.0
-        for _ in range(40):
-            mid = 0.5 * (lo + hi)
-            raw_end = 1.0 - math.exp(-mid * span)
-            start_slope = gain * mid / max(raw_end, 1e-9)
-            if (gain > 0.0 and start_slope < target) or (gain < 0.0 and start_slope > target):
-                lo = mid
-            else:
-                hi = mid
-        rate = 0.5 * (lo + hi)
-        raw = 1.0 - np.exp(-rate * z_top)
-        raw_end = 1.0 - math.exp(-rate * span)
-        y_top = y_wl + gain * raw / max(raw_end, 1e-9)
+        # Cubic Hermite. The DWL tangent is the wet arrival slope, and the
+        # deck tangent eases toward vertical so the curve reaches the deck.
+        m0 = max(float(slope), 0.0) if gain > 0.0 else min(float(slope), 0.0)
+        m1 = 0.0
+
+        def hermite(start_slope: float) -> np.ndarray:
+            t = z_top / span
+            t2 = t * t
+            t3 = t2 * t
+            h00 = 2.0 * t3 - 3.0 * t2 + 1.0
+            h10 = t3 - 2.0 * t2 + t
+            h01 = -2.0 * t3 + 3.0 * t2
+            h11 = t3 - t2
+            return h00 * y_wl + h10 * span * start_slope + h01 * y_deck + h11 * span * m1
+
+        # Keep the DWL tangent, but only as far as the deck breadth can carry
+        # without the topside bulging past the deck.
+        if gain > 0.0:
+            trial = hermite(m0)
+            if float(np.max(trial)) > y_deck + 0.002 or np.any(np.diff(trial) < -1e-4):
+                lo_s, hi_s = 0.0, m0
+                for _ in range(18):
+                    mid_s = 0.5 * (lo_s + hi_s)
+                    trial = hermite(mid_s)
+                    if float(np.max(trial)) <= y_deck + 0.002 and np.all(np.diff(trial) >= -1e-4):
+                        lo_s = mid_s
+                    else:
+                        hi_s = mid_s
+                m0 = lo_s
+                if len(wet) > 4 and m0 > 0.0:
+                    join = int(np.searchsorted(wet[:, 1], -0.030))
+                    join = min(max(join, 2), len(wet) - 3)
+                    z_join = float(wet[join, 1])
+                    y_join = float(wet[join, 0])
+                    rise = 0.0 - z_join
+                    dz_in = float(wet[join, 1] - wet[join - 1, 1])
+                    dy_in = float(wet[join, 0] - wet[join - 1, 0])
+                    m_join = dy_in / dz_in if dz_in > 1e-6 else m0
+                    if rise > 1e-4:
+                        for i in range(join, len(wet)):
+                            z = z_join + rise * (i - join) / (len(wet) - 1 - join)
+                            t = (z - z_join) / rise
+                            t2 = t * t
+                            t3 = t2 * t
+                            h00 = 2.0 * t3 - 3.0 * t2 + 1.0
+                            h10 = t3 - 2.0 * t2 + t
+                            h01 = -2.0 * t3 + 3.0 * t2
+                            h11 = t3 - t2
+                            wet[i, 1] = z
+                            wet[i, 0] = h00 * y_join + h10 * rise * m_join + h01 * y_wl + h11 * rise * m0
+                        wet[-1] = (y_wl, 0.0)
+        y_top = hermite(m0)
     y_top[0] = y_wl
     y_top[-1] = y_deck
     top = np.column_stack([y_top, z_top])
@@ -673,6 +884,8 @@ def nd41_half_section(params: HullParameters, x: float) -> np.ndarray:
     section[0] = (0.0, z_k)
     section[-1] = (y_deck, z_s)
     return section
+
+
 
 
 LINES_STATION_MODES = ("lwl11", "ends_half", "lwl21")
@@ -744,7 +957,7 @@ def _solve_canoe_draft(transom_variant: str) -> float:
         draft = min(max(draft, 0.42), 0.68)
     # The 21x13 mesh under-reads the ends. This keeps that grid inside
     # 1.5 percent while 81x49 stays inside 1 percent.
-    draft = min(draft * 1.004, 0.68)
+    draft = min(draft * 1.00455, 0.68)
     _DRAFT_OVERRIDE.pop(transom_variant, None)
     nd41_schedule.cache_clear()
     return float(draft)

@@ -160,16 +160,14 @@ def main() -> None:
     fig.savefig(OUT / "nd41_half_breadth.png", dpi=140)
     plt.close(fig)
 
+    from loftwright.fairing.rabl import DEFAULT_DIAGONALS
+    from loftwright.hull.nd41 import nd41_diagonal_half_breadth
+
     fig, ax = plt.subplots(figsize=(10, 4.6))
-    for slope, color in ((0.35, "#1f4e79"), (0.55, "#bb3e03"), (0.80, "#2a9d8f")):
-        ys = []
-        for x in xs:
-            section = half_section_yz(params, float(x))
-            keel = float(section[0, 1])
-            target = slope * (section[:, 1] - keel)
-            hit = np.where(section[:, 0] >= target)[0]
-            ys.append(float(section[hit[0], 0]) if len(hit) else np.nan)
-        ax.plot(xs, ys, color=color, label=f"diagonal {slope:.2f}")
+    colors = ("#1f4e79", "#bb3e03", "#2a9d8f", "#6d597a")
+    for spec, color in zip(DEFAULT_DIAGONALS, colors):
+        ys = [nd41_diagonal_half_breadth(half_section_yz(params, float(x)), spec) for x in xs]
+        ax.plot(xs, ys, color=color, label=spec.name)
     ax.set_aspect("equal", adjustable="box")
     ax.set_xlabel("x (m)")
     ax.set_ylabel("half-breadth (m)")
