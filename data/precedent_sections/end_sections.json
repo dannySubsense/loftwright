@@ -1,0 +1,133 @@
+{
+  "title": "End-section descriptors from ND41 and YD-41",
+  "note": "Numbers only. The source lines plans are copyrighted and were measured, not committed. No images, traced curves, or offset tables are stored. Lengths are scaled to LWL 10.80 m. Station fractions on the unlabeled ND41 body plan are estimated. A value the drawing cannot support is null.",
+  "scale_lwl_m": 10.8,
+  "primary": "chalmers-nd41",
+  "default_transom_variant": "nd41-30b",
+  "default_transom_note": "Our transom immersion is 0.04 m, 0.37 percent of LWL 10.80. Among the published ND41 upright immersions, ND41-30b at +0.22 percent of LWL is the closest. ND41-40b at +0.55 percent is the next. ND41-30b is the boxy transom.",
+  "sources": {
+    "chalmers-nd41": {
+      "citation": "Allroth and Wu, 2013, Chalmers MSc thesis, New Design 41. https://publications.lib.chalmers.se/records/fulltext/203795/203795.pdf",
+      "pages": "PDF pages 36-40, lines plan Figure 3.4.1.2, transom variants Figure 3.4.2.2, Table 3.4.2.4",
+      "loa_m": 12.29,
+      "lwl_m": 11.10,
+      "beam_m": 3.90,
+      "bwl_m": 3.38,
+      "canoe_draft_m": 0.47,
+      "displacement_kg": 7742,
+      "cp": 0.562,
+      "scale_to_lwl_10_80": 0.9730
+    },
+    "forsatio-yd-41": {
+      "citation": "Larsson, Eliasson and Orych, Principles of Yacht Design, Forsatio YD-41 lines reproduced in Pedro Teixeira, thesis, Instituto Superior Tecnico. https://fenix.tecnico.ulisboa.pt/downloadFile/3378094857519920/Thesis_Pedro_Teixeira_104081_V3.pdf PDF page 132.",
+      "loa_m": 12.50,
+      "lwl_m": 11.90,
+      "beam_m": 4.20,
+      "bwl_m": 3.18,
+      "canoe_draft_m": 0.40,
+      "cp": 0.56,
+      "scale_to_lwl_10_80": 0.9076
+    }
+  },
+  "nd41_transom_variants": [
+    {"id": "nd41-00b", "shape": "boxy", "immersion_pct_lwl": -1.88, "at_ax": 0.00, "kind": "published"},
+    {"id": "nd41-10b", "shape": "boxy", "immersion_pct_lwl": -0.93, "at_ax": 0.00, "kind": "published"},
+    {"id": "nd41-20b", "shape": "boxy", "immersion_pct_lwl": -0.26, "at_ax": 0.00, "kind": "published"},
+    {"id": "nd41-30b", "shape": "boxy", "immersion_pct_lwl": 0.22, "at_ax": 0.06, "kind": "published"},
+    {"id": "nd41-40b", "shape": "boxy", "immersion_pct_lwl": 0.55, "at_ax": 0.10, "kind": "published"},
+    {"id": "nd41-50b", "shape": "boxy", "immersion_pct_lwl": 0.90, "at_ax": 0.20, "kind": "published"},
+    {"id": "nd41-60b", "shape": "boxy", "immersion_pct_lwl": 1.10, "at_ax": 0.30, "kind": "published"},
+    {"id": "nd41-80b", "shape": "boxy", "immersion_pct_lwl": 1.46, "at_ax": 0.42, "kind": "published"},
+    {"id": "nd41-100b", "shape": "boxy", "immersion_pct_lwl": 1.74, "at_ax": 0.54, "kind": "published"},
+    {"id": "nd41-00i", "shape": "intermediate", "immersion_pct_lwl": -1.62, "at_ax": 0.00, "kind": "published"},
+    {"id": "nd41-20i", "shape": "intermediate", "immersion_pct_lwl": -0.05, "at_ax": 0.00, "kind": "published"},
+    {"id": "nd41-40i", "shape": "intermediate", "immersion_pct_lwl": 0.77, "at_ax": 0.13, "kind": "published"},
+    {"id": "nd41-60i", "shape": "intermediate", "immersion_pct_lwl": 1.28, "at_ax": 0.29, "kind": "published"},
+    {"id": "nd41-80i", "shape": "intermediate", "immersion_pct_lwl": 1.61, "at_ax": 0.41, "kind": "published"},
+    {"id": "nd41-100i", "shape": "intermediate", "immersion_pct_lwl": 1.88, "at_ax": 0.51, "kind": "published"},
+    {"id": "nd41-00r", "shape": "round", "immersion_pct_lwl": -1.46, "at_ax": 0.00, "kind": "published"},
+    {"id": "nd41-20r", "shape": "round", "immersion_pct_lwl": 0.16, "at_ax": 0.01, "kind": "published"},
+    {"id": "nd41-40r", "shape": "round", "immersion_pct_lwl": 0.97, "at_ax": 0.16, "kind": "published"},
+    {"id": "nd41-60r", "shape": "round", "immersion_pct_lwl": 1.52, "at_ax": 0.32, "kind": "published"},
+    {"id": "nd41-80r", "shape": "round", "immersion_pct_lwl": 1.79, "at_ax": 0.41, "kind": "published"},
+    {"id": "nd41-100r", "shape": "round", "immersion_pct_lwl": 2.01, "at_ax": 0.50, "kind": "published"}
+  ],
+  "nd41_sections": [
+    {
+      "station_frac_lwl": 0.97,
+      "station_kind": "estimated",
+      "station_uncertainty": 0.04,
+      "note": "Narrowest forward curve that could be tracked on the unlabeled body plan.",
+      "dwl_half_breadth_m": {"value": 0.323, "kind": "measured", "uncertainty_m": 0.03},
+      "deck_half_breadth_m": {"value": 0.445, "kind": "measured", "uncertainty_m": 0.03},
+      "deck_over_dwl": {"value": 1.38, "kind": "measured", "uncertainty": 0.08},
+      "topside_flare_deg": {"value": 11.8, "kind": "measured", "uncertainty_deg": 3.0, "note": "From vertical, between 0.04 m and 0.18 m above the DWL."},
+      "bilge_radius_m": {"value": 1.99, "kind": "estimated", "uncertainty_m": 0.40, "note": "Three-point radius on the immersed turn. Pixel curvature was not stable."},
+      "bilge_turn_z_m": {"value": -0.23, "kind": "estimated", "uncertainty_m": 0.06},
+      "deadrise_deg": {"value": 12.0, "kind": "estimated", "uncertainty_deg": 4.0}
+    },
+    {
+      "station_frac_lwl": 0.93,
+      "station_kind": "estimated",
+      "station_uncertainty": 0.04,
+      "dwl_half_breadth_m": {"value": 0.627, "kind": "measured", "uncertainty_m": 0.03},
+      "deck_half_breadth_m": {"value": 0.770, "kind": "measured", "uncertainty_m": 0.03},
+      "deck_over_dwl": {"value": 1.23, "kind": "measured", "uncertainty": 0.08},
+      "topside_flare_deg": {"value": 15.6, "kind": "measured", "uncertainty_deg": 3.0},
+      "bilge_radius_m": {"value": 2.11, "kind": "estimated", "uncertainty_m": 0.40},
+      "bilge_turn_z_m": {"value": -0.22, "kind": "estimated", "uncertainty_m": 0.06},
+      "deadrise_deg": {"value": 11.0, "kind": "estimated", "uncertainty_deg": 4.0}
+    },
+    {
+      "station_frac_lwl": 0.10,
+      "station_kind": "estimated",
+      "station_uncertainty": 0.04,
+      "dwl_half_breadth_m": {"value": 1.501, "kind": "measured", "uncertainty_m": 0.04},
+      "deck_half_breadth_m": {"value": 1.725, "kind": "measured", "uncertainty_m": 0.04},
+      "deck_over_dwl": {"value": 1.15, "kind": "measured", "uncertainty": 0.06},
+      "topside_flare_deg": {"value": 29.1, "kind": "measured", "uncertainty_deg": 4.0},
+      "bilge_radius_m": {"value": 0.66, "kind": "estimated", "uncertainty_m": 0.25},
+      "bilge_turn_z_m": {"value": -0.13, "kind": "estimated", "uncertainty_m": 0.05},
+      "deadrise_deg": {"value": 12.0, "kind": "estimated", "uncertainty_deg": 4.0}
+    },
+    {
+      "station_frac_lwl": 0.05,
+      "station_kind": "estimated",
+      "station_uncertainty": 0.03,
+      "dwl_half_breadth_m": {"value": 1.553, "kind": "measured", "uncertainty_m": 0.04},
+      "deck_half_breadth_m": {"value": 1.725, "kind": "measured", "uncertainty_m": 0.04},
+      "deck_over_dwl": {"value": 1.11, "kind": "measured", "uncertainty": 0.06},
+      "topside_flare_deg": {"value": 22.0, "kind": "measured", "uncertainty_deg": 4.0},
+      "bilge_radius_m": {"value": null, "kind": "estimated", "note": "The aft curves merge on the scan below the DWL, so the radius was not separated."},
+      "transom_section_shape": {"value": "boxy", "kind": "measured", "note": "Base ND41 lines are the boxy starting transom. Figure 3.4.2.2 shows the same transom with a tight bilge corner, an intermediate round, and a full round."}
+    }
+  ],
+  "nd41_half_breadth_ratios": {
+    "note": "DWL half-breadth divided by the scaled half waterline beam, 1.644 m. Station fractions are estimated.",
+    "0.05": {"value": 0.945, "kind": "estimated", "uncertainty": 0.04},
+    "0.10": {"value": 0.913, "kind": "estimated", "uncertainty": 0.04},
+    "0.90": {"value": 0.381, "kind": "estimated", "uncertainty": 0.05},
+    "0.95": {"value": 0.196, "kind": "estimated", "uncertainty": 0.05}
+  },
+  "yd41_sections": {
+    "note": "The reproduced body plan is crossed by diagonals, buttocks, and labels. Half-breadths were not separated reliably, so those ratios are null. Shape notes are estimated from the drawn sections.",
+    "forward_topside": {"value": "flare from the DWL, slight tumblehome at the deck", "kind": "estimated"},
+    "forward_flare_deg": {"value": 16.0, "kind": "estimated", "uncertainty_deg": 6.0},
+    "aft_section": {"value": "round bilge with tumblehome above the DWL", "kind": "estimated"},
+    "transom_beam_dwl_m": {"value": null, "kind": "estimated", "note": "Transom waterline beam is not dimensioned on the reproduced lines."},
+    "transom_beam_deck_m": {"value": null, "kind": "estimated"},
+    "immersion_m": {"value": null, "kind": "estimated", "note": "Canoe draft is published as 0.40 m. Transom immersion is not dimensioned."},
+    "half_breadth_ratio_0_05": {"value": null},
+    "half_breadth_ratio_0_10": {"value": null},
+    "half_breadth_ratio_0_90": {"value": null},
+    "half_breadth_ratio_0_95": {"value": null}
+  },
+  "envelope": {
+    "forward_flare_deg": [10.0, 22.0],
+    "forward_flare_note": "ND41 measured 11.8 and 15.6 deg, plus 3 deg. YD-41 estimated 16 deg, plus 6 deg. The band is the union of those uncertainties.",
+    "forward_deck_over_dwl": [1.15, 1.50],
+    "aft_flare_deg": [18.0, 34.0],
+    "aft_deck_over_dwl": [1.05, 1.28],
+    "aft_section": "round bilge through the DWL on the default loft; ND41-30b boxy bilge is the selectable transom closest to our immersion"
+  }
+}

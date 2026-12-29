@@ -70,6 +70,9 @@ class HullParameters(CanonicalRecord):
     prismatic_target: float = 0.553
     midship_coeff_target: float = 0.729
     canoe_body_draft_m: float | None = 0.557
+    # Sysser canoe-stern family. The offshore-39 SOR selects the ND41 family.
+    section_family: str = "modern_performance_cruiser"
+    transom_variant: str = "nd41-30b"
 
     def __post_init__(self) -> None:
         loa = require_positive("loa_m", self.loa_m)
@@ -126,6 +129,14 @@ class HullParameters(CanonicalRecord):
         object.__setattr__(self, "prismatic_target", cp)
         object.__setattr__(self, "midship_coeff_target", cm)
         object.__setattr__(self, "canoe_body_draft_m", canoe)
+        family = require_choice(
+            "section_family",
+            self.section_family,
+            ("modern_performance_cruiser", "nd41_performance_cruiser", "ior_cruiser_racer"),
+        )
+        object.__setattr__(self, "section_family", family)
+        if not isinstance(self.transom_variant, str) or not self.transom_variant:
+            raise ValueError("transom_variant must be a non-empty string.")
 
     def to_dict(self) -> dict[str, object]:
         payload = {item.name: to_plain(getattr(self, item.name)) for item in fields(self)}
@@ -148,8 +159,21 @@ class HullParameters(CanonicalRecord):
 
     @classmethod
     def reference_39ft(cls) -> "HullParameters":
-        """Return the default ~11.9 m / 39 ft offshore cruiser parameters."""
+        """Return the Sysser canoe-stern 39 ft parameters used by the family loft."""
         return cls()
+
+    @classmethod
+    def nd41_39ft(cls) -> "HullParameters":
+        """Offshore-39 hull on the ND41 station schedule."""
+        return cls(
+            loa_m=11.76,
+            transom_beam_ratio=0.87,
+            canoe_body_draft_m=0.524,
+            prismatic_target=0.562,
+            midship_coeff_target=0.762,
+            section_family="nd41_performance_cruiser",
+            transom_variant="nd41-30b",
+        )
 
 
 CANOE_BODY_DRAFT_REQUIRED = (

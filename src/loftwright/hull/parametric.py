@@ -127,8 +127,13 @@ def hull_layout(params: HullParameters) -> HullLayout:
     overhang = params.loa_m - params.lwl_m
     x_stern = 0.0
     x_bow = params.loa_m
-    x_fp = params.loa_m - 0.70 * overhang
-    x_ap = x_fp - params.lwl_m
+    if getattr(params, "section_family", "") == "nd41_performance_cruiser":
+        from loftwright.hull.nd41 import nd41_layout_marks
+
+        x_ap, x_fp = nd41_layout_marks(params)
+    else:
+        x_fp = params.loa_m - 0.70 * overhang
+        x_ap = x_fp - params.lwl_m
     if x_ap < 0.02:
         x_ap = 0.02
         x_fp = x_ap + params.lwl_m
@@ -422,6 +427,10 @@ def sheer_z(params: HullParameters, x: float) -> float:
     through both ends, so the transom rises gently aft of the minimum and
     the sheer cannot form a midship flat or an S-wave.
     """
+    if getattr(params, "section_family", "") == "nd41_performance_cruiser":
+        from loftwright.hull.nd41 import nd41_sheer_z
+
+        return nd41_sheer_z(params, float(x))
     x_low = sheer_low_x_m(params)
     z_low = params.freeboard_mid_m
     z_bow = max(params.freeboard_bow_m, z_low + 0.08)
@@ -439,6 +448,10 @@ def keel_z(params: HullParameters, x: float) -> float:
     Aft of the AP the profile rises to the transom. Forward of the FP the
     stem rises to the stem head.
     """
+    if getattr(params, "section_family", "") == "nd41_performance_cruiser":
+        from loftwright.hull.nd41 import nd41_keel_z
+
+        return nd41_keel_z(params, float(x))
     from loftwright.hull.boundaries import family_keel_z
 
     return family_keel_z(params, float(x))
@@ -631,6 +644,10 @@ def _dwl_forward_exponent(params: HullParameters) -> float:
 
 def waterline_half_beam(params: HullParameters, x: float) -> float:
     """DWL half-breadth from the scaled family, closed at the FP."""
+    if getattr(params, "section_family", "") == "nd41_performance_cruiser":
+        from loftwright.hull.nd41 import nd41_waterline_half_beam
+
+        return nd41_waterline_half_beam(params, float(x))
     from loftwright.hull.boundaries import family_waterline_half_beam
 
     return family_waterline_half_beam(params, float(x))
@@ -643,6 +660,10 @@ def deck_half_beam_at_fp(params: HullParameters) -> float:
 
 def deck_half_beam(params: HullParameters, x: float) -> float:
     """Deck-edge half-breadth from the scaled family, closed at the stem."""
+    if getattr(params, "section_family", "") == "nd41_performance_cruiser":
+        from loftwright.hull.nd41 import nd41_deck_half_beam
+
+        return nd41_deck_half_beam(params, float(x))
     from loftwright.hull.boundaries import family_deck_half_beam
 
     return family_deck_half_beam(params, float(x))
@@ -901,6 +922,13 @@ def half_section_yz(
         raise ValueError(
             "family blending is deferred until blended sections stay fair"
         )
+    chosen = family
+    if family == DEFAULT_SECTION_FAMILY and getattr(params, "section_family", DEFAULT_SECTION_FAMILY) != DEFAULT_SECTION_FAMILY:
+        chosen = params.section_family
+    if chosen == "nd41_performance_cruiser":
+        from loftwright.hull.nd41 import nd41_half_section
+
+        return nd41_half_section(params, float(x))
     z_k = keel_z(params, x)
     z_s = sheer_z(params, x)
     y_wl = waterline_half_beam(params, x)

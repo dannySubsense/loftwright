@@ -20,11 +20,11 @@ identity:
   operating_area:
 
 dimensions:
-  loa_m: 11.90
+  loa_m: 11.76
   lwl_m: 10.80
   beam_m: 3.90
   draft_m: 2.20
-  canoe_body_draft_m: 0.557
+  canoe_body_draft_m: 0.524
   freeboard_bow_m: 1.38
   freeboard_mid_m: 1.16
   freeboard_stern_m: 1.20
@@ -39,13 +39,14 @@ form_targets:
   lcb_pct_lwl: 55.4
   displacement_target_kg: 8059
   dl_ratio: 178.2
-  section_family: modern_performance_cruiser
+  section_family: nd41_performance_cruiser
+  transom_variant: nd41-30b
   notes: >
     Displacement remains the classical product Cp * Cm * BWL * Tc * LWL.
     The numbers above are the study targets that product is built from.
 
 target_sources:
-  loa_m: Kept at the recorded 11.90 m reference length. Mid-class peers span 11.30-12.36 m.
+  loa_m: Class median LWL/LOA 0.918 at LWL 10.80 m gives 11.76 m.
   lwl_m: Kept at 10.80 m. Inside the peer LWL span 10.39-11.70 m (X4 10.40, Arcona 385 10.60, Hallberg-Rassy 370 10.59, Arcona 415 11.20, J/121 11.06, Solaris 40 11.70).
   beam_m: Kept at 3.90 m. Peer beams with a recorded value span 3.75-4.10 m.
   draft_m: Kept at 2.20 m total draft. Peer drafts span 2.00-2.40 m. No appendage geometry is generated.

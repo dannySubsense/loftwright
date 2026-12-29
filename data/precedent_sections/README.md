@@ -37,6 +37,11 @@ in the forebody table and 6-5-5 in the afterbody table; the offsets use
 
 The Delft IGES files and HAER scans are not committed. No ORC data are used.
 
+`ends.json` records bow and stern descriptors. DSYHS values are measured
+from the IGES surfaces. A quantity the source cannot support is null.
+Reproduce the DSYHS rows with
+`scripts/measure_precedent_ends.py --iges-dir /path/to/IGS`.
+
 ## Families
 
 Sections vary. The dataset keeps families separate:
