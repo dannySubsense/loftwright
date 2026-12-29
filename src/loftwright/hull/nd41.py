@@ -483,6 +483,128 @@ def nd41_sheer_z(params: HullParameters, x: float) -> float:
     return z_low + curvature * dx * dx
 
 
+def _smooth_cap_deadrise(y_wl: float, depth: float, deadrise_deg: float) -> float:
+    """Ease the garboard onto the steepest floor that can still reach the beam.
+
+    A hard minimum against that limit, and a step in the limit at y = 0.50 m,
+    both put a slope break on every waterline that is still on the floor.
+    """
+    schedule = min(max(float(deadrise_deg), 0.4), 26.0)
+    t = min(max((float(y_wl) - 0.42) / 0.16, 0.0), 1.0)
+    t = t * t * (3.0 - 2.0 * t)
+    cap = 0.52 + 0.14 * t
+    end = min(max((0.36 - float(depth)) / 0.12, 0.0), 1.0)
+    end = end * end * (3.0 - 2.0 * end)
+    cap = cap + 0.08 * end
+    limit = math.degrees(math.atan2(cap * max(depth, 1e-4), max(y_wl, 0.05)))
+    limit = max(limit, 0.4)
+    # Smooth minimum. Width is in degrees, small enough to stay on the schedule
+    # until the floor limit is close.
+    width = 0.7
+    return float(-width * math.log(math.exp(-schedule / width) + math.exp(-limit / width)))
+
+
+def _clothoid_wet(
+    y_wl: float,
+    depth: float,
+    deadrise_deg: float,
+    radius: float,
+    flare_deg: float,
+) -> tuple[np.ndarray, float]:
+    """Floor, clothoid, circular bilge, clothoid, and a short flare to the DWL."""
+    dead = math.radians(_smooth_cap_deadrise(y_wl, depth, deadrise_deg))
+    flare = math.radians(min(max(float(flare_deg), 1.0), 42.0))
+    turn = max((0.5 * math.pi - flare) - dead, 0.05)
+    target = 0.5 * math.pi - flare
+
+    def integrate(radius_use: float, floor: float) -> tuple[np.ndarray, bool, float]:
+        # Amidships the turn has to stay open enough for the radius band.
+        # Toward the ends a longer clothoid spreads the waterline crossing.
+        short = 0.08 * radius_use
+        long = min(0.16, 0.70 * turn * radius_use)
+        ease = min(max((0.42 - depth) / 0.16, 0.0), 1.0)
+        ease = ease * ease * (3.0 - 2.0 * ease)
+        blend = max((1.0 - ease) * short + ease * long, 0.012)
+        angle_blend = min(blend / (2.0 * radius_use), 0.35 * turn)
+        blend = max(2.0 * angle_blend * radius_use, 0.012)
+        arc = max(radius_use * max(turn - 2.0 * angle_blend, 0.01), 1e-4)
+        floor = max(floor, 1e-5)
+        # Curvature schedule along the girth, then one cumulative integration.
+        lengths = np.array([floor, blend, arc, blend], dtype=float)
+        counts = np.maximum((lengths / 0.006).astype(int), 2)
+        pieces = []
+        kappas = []
+        for length, count, kind in zip(lengths, counts, ("floor", "in", "arc", "out")):
+            step = length / count
+            pieces.append(np.full(count, step))
+            frac = (np.arange(count) + 0.5) / count
+            if kind == "floor":
+                kappas.append(np.zeros(count))
+            elif kind == "in":
+                kappas.append(frac / radius_use)
+            elif kind == "arc":
+                kappas.append(np.full(count, 1.0 / radius_use))
+            else:
+                kappas.append((1.0 - frac) / radius_use)
+        ds = np.concatenate(pieces)
+        kappa = np.concatenate(kappas)
+        angle = dead + np.cumsum(kappa * ds)
+        angle = np.minimum(angle, target)
+        y = np.cumsum(np.cos(angle) * ds)
+        z = -depth + np.cumsum(np.sin(angle) * ds)
+        hit = np.where(z >= 0.0)[0]
+        finished = len(hit) == 0
+        if not finished:
+            index = int(hit[0])
+            y_prev = 0.0 if index == 0 else float(y[index - 1])
+            z_prev = -depth if index == 0 else float(z[index - 1])
+            frac = (0.0 - z_prev) / max(float(z[index]) - z_prev, 1e-12)
+            y_hit = y_prev + frac * (float(y[index]) - y_prev)
+            curve = np.column_stack([
+                np.concatenate([[0.0], y[:index], [y_hit]]),
+                np.concatenate([[-depth], z[:index], [0.0]]),
+            ])
+            return curve, False, 0.0
+        z_turn = float(z[-1])
+        y_end = float(y[-1])
+        if z_turn < -1e-6:
+            y_end = y_end + (-z_turn) * math.tan(flare)
+            z_turn_out = 0.0
+        else:
+            z_turn_out = z_turn
+        curve = np.column_stack([
+            np.concatenate([[0.0], y, [y_end]]),
+            np.concatenate([[-depth], z, [z_turn_out]]),
+        ])
+        return curve, True, z_turn
+
+    def solve(radius_use: float) -> tuple[np.ndarray, bool, float]:
+        lo, hi = 0.0, max(2.6 * y_wl, 0.2)
+        for _ in range(16):
+            mid = 0.5 * (lo + hi)
+            curve, _finished, _z_turn = integrate(radius_use, mid)
+            if float(curve[-1, 0]) < y_wl:
+                lo = mid
+            else:
+                hi = mid
+        return integrate(radius_use, 0.5 * (lo + hi))
+
+    radius = max(float(radius), 0.08)
+    curve, finished, z_turn = solve(radius)
+    if (not finished) or z_turn > -0.0004 or abs(float(curve[-1, 0]) - y_wl) > 0.004:
+        lo_r, hi_r = 0.012, radius
+        for _ in range(10):
+            mid_r = 0.5 * (lo_r + hi_r)
+            trial, ok, z_trial = solve(mid_r)
+            if ok and z_trial <= -0.0004 and abs(float(trial[-1, 0]) - y_wl) <= 0.004:
+                lo_r = mid_r
+            else:
+                hi_r = mid_r
+        radius = lo_r
+        curve, finished, z_turn = solve(radius)
+    return curve, radius
+
+
 def _round_bilge_wet(
     y_wl: float,
     depth: float,
@@ -491,140 +613,45 @@ def _round_bilge_wet(
     flare_deg: float,
     n: int,
 ) -> np.ndarray:
-    """Deadrise floor, circular bilge, and the measured DWL flare.
+    """One curvature-continuous wet curve from the keel to the DWL.
 
-    The floor leaves the keel on the reconstructed deadrise. The arc is
-    tangent to that floor and to the flare. Floor length is solved so the
-    flare meets the measured DWL half-breadth.
+    Curvature leaves the deadrise floor at zero, rises through a clothoid to
+    the bilge, and returns through a clothoid to the DWL flare. The floor
+    length is solved so the curve meets the waterline half-breadth.
     """
-    zk = -depth
-    # A deadrise floor cannot rise past the waterline before it reaches the bilge.
-    # Leave enough depth for the bilge to finish below the DWL and still
-    # reach the waterline half-breadth on the flare. 0.68 left station 0.9
-    # short of the beam, and the section then jumped out to the DWL.
-    cap = 0.66 if y_wl >= 0.50 else 0.52
-    max_dead = math.degrees(math.atan2(cap * depth, max(y_wl, 0.05)))
-    dead = math.radians(min(max(deadrise_deg, 0.4), 26.0, max(max_dead, 0.4)))
-    flare = math.radians(min(max(flare_deg, 1.0), 48.0))
-    turn = (0.5 * math.pi - flare) - dead
-    if turn < 0.08:
-        turn = 0.08
-        dead = max(0.4 * math.pi / 180.0, 0.5 * math.pi - flare - turn)
-    radius = float(max(radius, 0.08))
-
-    def geom(floor_len: float, rad: float) -> tuple[float, ...]:
-        y1 = floor_len * math.cos(dead)
-        z1 = zk + floor_len * math.sin(dead)
-        cy = y1 - rad * math.sin(dead)
-        cz = z1 + rad * math.cos(dead)
-        a0 = math.atan2(-math.cos(dead), math.sin(dead))
-        a1 = a0 + turn
-        y2 = cy + rad * math.cos(a1)
-        z2 = cz + rad * math.sin(a1)
-        y_end = y2 + (0.0 - z2) * math.tan(flare)
-        return y1, z1, y2, z2, y_end, cy, cz, a0, a1
-
-    def fit_floor(rad: float) -> tuple[float, tuple[float, ...]]:
-        lo_f, hi_f = 0.0, max(2.5 * y_wl, 0.2)
-        hi_ok = 0.0
-        for _step in range(28):
-            mid = 0.5 * (lo_f + hi_f)
-            y_end = geom(mid, rad)[4]
-            z_end = geom(mid, rad)[3]
-            # The side follows the flare, so the floor stops where that flare
-            # reaches the waterline half-breadth.
-            flare_end = geom(mid, rad)[2] + (0.0 - z_end) * math.tan(flare)
-            if z_end < -0.004 and flare_end <= y_wl + 1e-4:
-                lo_f = mid
-                hi_ok = mid
-            else:
-                hi_f = mid
-        return hi_ok, geom(hi_ok, rad)
-
-    def radius_fits(rad: float) -> bool:
-        _floor, fitted = fit_floor(rad)
-        return fitted[3] <= -0.0008 and fitted[3] > zk
-
-    # Cap the radius with a smooth function of depth, deadrise, and flare.
-    # A station-by-station search was dropping the turn onto the minimum radius.
-    turn_rise = max(1.0 - math.cos(turn), 0.15)
-    # Keep the arc below the DWL so the flare, not a flat run, reaches z = 0.
-    fit_radius = 0.70 * depth / turn_rise
-    radius = min(max(radius, _minimum_turn_radius(depth)), fit_radius)
-    radius = max(radius, min(_minimum_turn_radius(depth), fit_radius))
-    floor_len, _fitted = fit_floor(radius)
-    y1, z1, y2, z2, _y_end, cy, cz, a0, a1 = geom(floor_len, radius)
-    # Reduce the radius only as far as needed to keep the arc below the DWL.
-    # A hard drop to 0.40*depth jumped the waterlines between neighboring stations.
-    if z2 > -0.012:
-        lo_r = min(radius, max(_minimum_turn_radius(depth), 0.08))
-        hi_r = radius
-        for _ in range(16):
-            mid_r = 0.5 * (lo_r + hi_r)
-            _floor, fitted = fit_floor(mid_r)
-            if fitted[3] <= -0.012:
-                lo_r = mid_r
-            else:
-                hi_r = mid_r
-        radius = lo_r
-        floor_len, _fitted = fit_floor(radius)
-        y1, z1, y2, z2, _y_end, cy, cz, a0, a1 = geom(floor_len, radius)
-    if depth < 0.05:
-        # A shallow transom has to carry its half-breadth on the floor. End the
-        # bilge on the DWL flare so the section does not run flat along z = 0.
-        radius = max(0.35 * depth, 0.008)
-        lo, hi = 0.0, max(2.5 * y_wl, 0.2)
-        for _step in range(28):
-            mid = 0.5 * (lo + hi)
-            y_end = geom(mid, radius)[2]
-            if y_end < y_wl:
-                lo = mid
-            else:
-                hi = mid
-        floor_len = 0.5 * (lo + hi)
-        y1, z1, y2, z2, _y_end, cy, cz, a0, a1 = geom(floor_len, radius)
-    n_floor = max(4, n // 5)
-    n_arc = max(12, (3 * n) // 5)
-    n_side = max(4, n - n_floor - n_arc + 2)
-    floor_t = np.linspace(0.0, 1.0, n_floor)
-    floor = np.column_stack([floor_t * y1, zk + floor_t * (z1 - zk)])
-    ang = np.linspace(a0, a1, n_arc)
-    arc = np.column_stack([cy + radius * np.cos(ang), cz + radius * np.sin(ang)])
-    side_t = np.linspace(0.0, 1.0, n_side)
-    side_z = z2 + (0.0 - z2) * side_t
-    side_y = y2 + (y_wl - y2) * side_t
-    side = np.column_stack([side_y, side_z])
-    # Sample the floor, the bilge, and the flare separately. Arc-length
-    # spacing spends nearly every point on a long floor and leaves the turn
-    # as a corner.
-    n_floor = max(6, n // 4)
-    n_arc = max(16, n // 2)
-    n_side = max(6, n - n_floor - n_arc + 2)
-    floor_t = np.linspace(0.0, 1.0, n_floor)
-    floor = np.column_stack([floor_t * y1, zk + floor_t * (z1 - zk)])
-    ang = np.linspace(a0, a1, n_arc)
-    arc = np.column_stack([cy + radius * np.cos(ang), cz + radius * np.sin(ang)])
-    side_t = np.linspace(0.0, 1.0, n_side)
-    side_z = z2 + (0.0 - z2) * side_t
-    side_y = y2 + (side_z - z2) * math.tan(flare)
-    if depth < 0.05:
-        wet = np.vstack([floor, arc[1:]])
-    else:
-        wet = np.vstack([floor, arc[1:], np.column_stack([side_y, side_z])[1:]])
-    wet[0] = (0.0, zk)
-    wet[-1] = (y_wl, 0.0)
-    idx = np.linspace(0.0, len(wet) - 1, n)
-    y = np.interp(idx, np.arange(len(wet)), wet[:, 0])
-    z = np.interp(idx, np.arange(len(wet)), wet[:, 1])
+    y_wl = max(float(y_wl), 1e-4)
+    depth = max(float(depth), 1e-4)
+    radius = max(radius, _minimum_turn_radius(depth))
+    curve, _radius = _clothoid_wet(y_wl, depth, deadrise_deg, radius, flare_deg)
+    flare_slope = math.tan(math.radians(min(max(flare_deg, 1.0), 42.0)))
+    arrival = (curve[-1, 0] - curve[-2, 0]) / max(curve[-1, 1] - curve[-2, 1], 1e-9)
+    if arrival > flare_slope + 0.03:
+        # The turn has not reached the flare. Ease the garboard down until it does.
+        # Arrival is not monotone in deadrise on the shallow ends, so scan downward.
+        chosen = 0.4
+        for dead_try in np.linspace(float(deadrise_deg), 0.4, 8):
+            trial, _used = _clothoid_wet(y_wl, depth, float(dead_try), radius, flare_deg)
+            trial_arrival = (trial[-1, 0] - trial[-2, 0]) / max(trial[-1, 1] - trial[-2, 1], 1e-9)
+            chosen = float(dead_try)
+            curve = trial
+            if trial_arrival <= flare_slope + 0.03:
+                break
+        curve, _radius = _clothoid_wet(y_wl, depth, chosen, radius, flare_deg)
+    dist = np.linalg.norm(np.diff(curve, axis=0), axis=1)
+    arc = np.concatenate([[0.0], np.cumsum(dist)])
+    sample = np.linspace(0.0, float(arc[-1]), max(n, 8))
+    y = np.interp(sample, arc, curve[:, 0])
+    z = np.interp(sample, arc, curve[:, 1])
     y[0] = 0.0
-    z[0] = zk
-    for i in range(1, n):
+    z[0] = -depth
+    y[-1] = y_wl
+    z[-1] = 0.0
+    for i in range(1, len(y)):
         y[i] = max(float(y[i]), float(y[i - 1]))
         z[i] = min(max(float(z[i]), float(z[i - 1])), 0.0)
     y[-1] = y_wl
     z[-1] = 0.0
     return np.column_stack([y, z])
-
 
 
 def _minimum_turn_radius(depth: float) -> float:
@@ -640,32 +667,8 @@ def _transom_wet(y_wl: float, depth: float, flare_deg: float, n: int) -> np.ndar
     """Shallow transom: a short floor and a bilge that arrives on the DWL flare."""
     y_wl = max(float(y_wl), 1e-4)
     depth = max(float(depth), 1e-4)
-    zk = -depth
-    flare = math.radians(min(max(flare_deg, 1.0), 48.0))
-    turn = 0.5 * math.pi - flare
-    # Choose the radius so the bilge finishes on the waterline.
-    radius = depth / max(1.0 - math.cos(turn), 0.15)
-    rise = depth
-    run = radius * math.sin(turn)
-    y_floor = max(y_wl - run, 0.2 * y_wl)
-    cy = y_floor
-    cz = zk + radius
-    n_floor = max(8, n // 3)
-    n_arc = max(20, n - n_floor + 1)
-    floor = np.column_stack([np.linspace(0.0, y_floor, n_floor), np.full(n_floor, zk)])
-    ang = np.linspace(-0.5 * math.pi, -0.5 * math.pi + turn, n_arc)
-    arc = np.column_stack([cy + radius * np.cos(ang), cz + radius * np.sin(ang)])
-    wet = np.vstack([floor, arc[1:]])
-    wet[0] = (0.0, zk)
-    wet[-1] = (y_wl, min(float(wet[-1, 1]), 0.0))
-    idx = np.linspace(0.0, len(wet) - 1, n)
-    y = np.interp(idx, np.arange(len(wet)), wet[:, 0])
-    z = np.interp(idx, np.arange(len(wet)), wet[:, 1])
-    y[0] = 0.0
-    z[0] = zk
-    y[-1] = y_wl
-    z[-1] = 0.0
-    return np.column_stack([y, z])
+    radius = max(_minimum_turn_radius(depth), 0.55 * depth)
+    return _round_bilge_wet(y_wl, depth, 4.0, radius, flare_deg, n)
 
 
 def _shallow_wet(y_wl: float, depth: float, deadrise_deg: float, flare_deg: float, n: int) -> np.ndarray:
@@ -752,32 +755,17 @@ def nd41_half_section(params: HullParameters, x: float) -> np.ndarray:
             n_wet,
         )
     elif z_k < -1e-4:
-        shallow = _transom_wet(y_wl, -z_k, station.flare_deg, n_wet)
-        if z_k <= -0.10:
-            deep = _reconstructed_wet(
-                y_wl,
-                -z_k,
-                deadrise,
-                station.bilge_radius_m,
-                station.flare_deg,
-                _target_cm(_xi(params, x)),
-                n_wet,
-            )
-            # Blend across the shallow-run switch so D1 does not notch.
-            weight = _smoother(float(np.clip((-z_k - 0.10) / 0.12, 0.0, 1.0)))
-            wet = (1.0 - weight) * shallow + weight * deep
-            wet[0] = (0.0, z_k)
-            wet[-1] = (y_wl, 0.0)
-            # The two builders turn at different heights. A light smooth removes
-            # the corner the blend leaves in the bilge.
-            for _ in range(4):
-                smoothed = wet.copy()
-                smoothed[1:-1] = 0.25 * wet[:-2] + 0.50 * wet[1:-1] + 0.25 * wet[2:]
-                wet = smoothed
-                wet[0] = (0.0, z_k)
-                wet[-1] = (y_wl, 0.0)
-        else:
-            wet = shallow
+        # One clothoid from the transom to the entrance. Blending a second
+        # shallow builder back in folded the aft waterlines.
+        wet = _reconstructed_wet(
+            y_wl,
+            -z_k,
+            deadrise,
+            station.bilge_radius_m,
+            station.flare_deg,
+            _target_cm(_xi(params, x)),
+            n_wet,
+        )
     else:
         wet = np.column_stack([np.linspace(0.0, max(y_wl, 1e-4), n_wet), np.zeros(n_wet)])
         wet[-1] = (y_wl, 0.0)
@@ -800,6 +788,7 @@ def nd41_half_section(params: HullParameters, x: float) -> np.ndarray:
         m_join = dy_in / dz_in if dz_in > 1e-6 else flare_slope
         y_flare = y_wl + flare_slope * z_join
         if rise > 1e-4 and y_flare > y_join - 0.01:
+            rewritten = wet.copy()
             for i in range(join, len(wet)):
                 z = z_join + rise * (i - join) / (len(wet) - 1 - join)
                 t = (z - z_join) / rise
@@ -809,9 +798,13 @@ def nd41_half_section(params: HullParameters, x: float) -> np.ndarray:
                 h10 = t3 - 2.0 * t2 + t
                 h01 = -2.0 * t3 + 3.0 * t2
                 h11 = t3 - t2
-                wet[i, 1] = z
-                wet[i, 0] = h00 * y_join + h10 * rise * m_join + h01 * y_wl + h11 * rise * flare_slope
-            wet[-1] = (y_wl, 0.0)
+                rewritten[i, 1] = z
+                rewritten[i, 0] = h00 * y_join + h10 * rise * m_join + h01 * y_wl + h11 * rise * flare_slope
+            rewritten[-1] = (y_wl, 0.0)
+            # A shallow stem cannot carry the scheduled flare. Keep the clothoid
+            # when the rewrite would fold the half-breadth back inboard.
+            if np.all(np.diff(rewritten[:, 0]) >= -1e-5) and np.all(np.diff(rewritten[:, 1]) >= -1e-5):
+                wet = rewritten
 
     flare = math.radians(station.flare_deg)
     z_top = np.linspace(0.0, max(z_s, 1e-4), n_top)
@@ -864,6 +857,7 @@ def nd41_half_section(params: HullParameters, x: float) -> np.ndarray:
                     dy_in = float(wet[join, 0] - wet[join - 1, 0])
                     m_join = dy_in / dz_in if dz_in > 1e-6 else m0
                     if rise > 1e-4:
+                        rewritten = wet.copy()
                         for i in range(join, len(wet)):
                             z = z_join + rise * (i - join) / (len(wet) - 1 - join)
                             t = (z - z_join) / rise
@@ -873,9 +867,11 @@ def nd41_half_section(params: HullParameters, x: float) -> np.ndarray:
                             h10 = t3 - 2.0 * t2 + t
                             h01 = -2.0 * t3 + 3.0 * t2
                             h11 = t3 - t2
-                            wet[i, 1] = z
-                            wet[i, 0] = h00 * y_join + h10 * rise * m_join + h01 * y_wl + h11 * rise * m0
-                        wet[-1] = (y_wl, 0.0)
+                            rewritten[i, 1] = z
+                            rewritten[i, 0] = h00 * y_join + h10 * rise * m_join + h01 * y_wl + h11 * rise * m0
+                        rewritten[-1] = (y_wl, 0.0)
+                        if np.all(np.diff(rewritten[:, 0]) >= -1e-5) and np.all(np.diff(rewritten[:, 1]) >= -1e-5):
+                            wet = rewritten
         y_top = hermite(m0)
     y_top[0] = y_wl
     y_top[-1] = y_deck
