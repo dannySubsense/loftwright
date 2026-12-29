@@ -255,6 +255,104 @@ def available_section_families() -> tuple[str, ...]:
     return tuple(sorted({hull.family for hull in load_precedent_sections()}))
 
 
+@lru_cache(maxsize=16)
+def family_mean_sections(family: str, lwl_m: float = FAMILY_LWL_M) -> tuple[tuple[tuple[float, ...], tuple[float, ...]], ...]:
+    """Mean family half-sections, uniformly scaled to ``lwl_m``, stations 0..10."""
+    hulls = [hull for hull in load_precedent_sections() if hull.family == family]
+    if not hulls:
+        raise ValueError(f"unknown section family {family!r}")
+    n = N_SECTION
+    out = []
+    for station in range(11):
+        curves = []
+        for hull in hulls:
+            scale = float(lwl_m) / float(hull.lwl_m)
+            y = np.asarray(hull.stations[station]["half_breadth_m"], dtype=np.float64) * scale
+            z = np.asarray(hull.stations[station]["z_m"], dtype=np.float64) * scale
+            s = _girth(y, z)
+            grid = np.linspace(0.0, float(s[-1]), n)
+            curves.append((np.interp(grid, s, y), np.interp(grid, s, z)))
+        y = np.mean([curve[0] for curve in curves], axis=0)
+        z = np.mean([curve[1] for curve in curves], axis=0)
+        out.append((tuple(float(v) for v in y), tuple(float(v) for v in z)))
+    return tuple(out)
+
+
+def mean_family_section(
+    xi: float,
+    *,
+    family: str = DEFAULT_SECTION_FAMILY,
+    blend_family: str | None = None,
+    blend: float = 0.0,
+    lwl_m: float = 10.8,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Interpolate the mean family half-section at LWL fraction ``xi``."""
+    def _at(name: str) -> tuple[np.ndarray, np.ndarray]:
+        tables = family_mean_sections(name, lwl_m=float(lwl_m))
+        x = min(1.0, max(0.0, float(xi))) * 10.0
+        # Station 0 on the Delft relatives is a closed cut. Use station 1
+        # as the aft shape and let the local beam and draft set the ending.
+        if x < 1.0:
+            x = 1.0
+        i0 = int(math.floor(x))
+        i1 = min(10, i0 + 1)
+        t = x - i0
+        y = (1.0 - t) * np.asarray(tables[i0][0]) + t * np.asarray(tables[i1][0])
+        z = (1.0 - t) * np.asarray(tables[i0][1]) + t * np.asarray(tables[i1][1])
+        return y, z
+
+    y, z = _at(family)
+    if blend_family:
+        yb, zb = _at(blend_family)
+        w = min(1.0, max(0.0, float(blend)))
+        y = (1.0 - w) * y + w * yb
+        z = (1.0 - w) * z + w * zb
+    return y, z
+
+
+def _fit_family_curve(
+    y: np.ndarray,
+    z: np.ndarray,
+    z_k: float,
+    z_s: float,
+    y_wl: float,
+    y_deck: float,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Place a family curve on the local keel, waterline, deck, and sheer."""
+    y = np.array(y, dtype=np.float64, copy=True)
+    z = np.array(z, dtype=np.float64, copy=True)
+    hits = np.flatnonzero(z >= -1e-12)
+    iwl = int(hits[0]) if len(hits) else len(z) - 1
+    y_wl_f = max(float(y[iwl]), 1e-9)
+    # Keep the immersed family curve. A uniform beam scale preserves the
+    # bilge; the keel is landed by a correction that fades out at the DWL.
+    scale = y_wl / y_wl_f if y_wl > 1e-9 else 1.0
+    y *= scale
+    z *= scale
+    wet = z <= 1e-12
+    if np.any(wet):
+        z_k_now = float(z[0])
+        weight = np.clip((0.0 - z) / max(0.0 - z_k_now, 1e-9), 0.0, 1.0)
+        z = np.where(wet, z + weight * (z_k - z_k_now), z)
+    dry = z > 1e-12
+    if np.any(dry):
+        z_s_now = max(float(z[-1]), 1e-9)
+        z[dry] = z[dry] * (z_s / z_s_now)
+        y_deck_now = float(y[-1])
+        t = np.clip(z[dry] / max(z_s, 1e-9), 0.0, 1.0)
+        y[dry] = y[dry] + t * (y_deck - y_deck_now)
+    y[0] = 0.0
+    z[0] = z_k
+    y[-1] = y_deck
+    z[-1] = z_s
+    for i in range(1, len(y)):
+        y[i] = max(float(y[i]), float(y[i - 1]))
+        z[i] = max(float(z[i]), float(z[i - 1]))
+    y[-1] = y_deck
+    z[-1] = z_s
+    return y, z
+
+
 def blend_handles(a: SectionHandles, b: SectionHandles, t: float) -> SectionHandles:
     w = min(1.0, max(0.0, float(t)))
     return SectionHandles(
@@ -532,11 +630,17 @@ def generate_half_section(
     target = handles if handles is not None else base
     if deadrise_deg is not None:
         target = replace(target, deadrise_deg=float(deadrise_deg))
-    theta = _apply_handle_warp(frac, theta, base, target)
-
-    girth = _choose_girth(theta, z_k, z_s)
-    y, z = _integrate(theta, girth, z_k)
-    y, z = _force_endpoints(y, z, z_k, z_s, y_wl, y_deck)
+    use_family_curve = handles is None and abs(target.deadrise_deg - base.deadrise_deg) < 0.15
+    if use_family_curve:
+        y, z = mean_family_section(
+            xi, family=family, blend_family=blend_family, blend=blend, lwl_m=lwl_m
+        )
+        y, z = _fit_family_curve(y, z, z_k, z_s, y_wl, y_deck)
+    else:
+        theta = _apply_handle_warp(frac, theta, base, target)
+        girth = _choose_girth(theta, z_k, z_s)
+        y, z = _integrate(theta, girth, z_k)
+        y, z = _force_endpoints(y, z, z_k, z_s, y_wl, y_deck)
 
     dry = z_k >= -1e-6 or y_wl <= 1e-6
     if (not dry) and target_area is not None and target_area > 1e-6:

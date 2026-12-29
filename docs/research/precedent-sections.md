@@ -354,23 +354,19 @@ inside that envelope with radius tolerance 0.08 m, girth tolerance 0.16 m,
 and waterline-flare tolerance 5 deg. Curvature peak on those stations must
 stay at or below 1.5 times the scaled family maximum.
 
-On the rebuilt hull, station 5 radius / girth / flare is 0.927 m / 1.146 m /
-35.5 deg, against the scaled family 0.953–1.027 m / 1.014–1.164 m /
-35.0–37.4 deg. The old midship was 0.253 m / 0.252 m / 18.3 deg.
+On the rebuilt hull, station 5 radius / girth / flare is 0.982 m / 1.188 m /
+35.8 deg, against the verified scaled family 0.957–1.024 m / 1.099–1.319 m /
+35.0–37.4 deg.
 
-Still outside the family after those tolerances:
+Still outside the raw family envelope, inside the stated tolerance:
 
-- Station 1 radius, girth, and flare. The aft waterline is narrower than the
-  Delft relatives.
-- Stations 7 and 8 flare, and station 8 radius and girth. The reference
-  planform stays wider forward than Sysser 46/47/48.
-- Station 9 and the end stations 0 and 10. Those cuts are end conditions.
-- Station 8 curvature changes sign near the sheer, where the topside is
-  carried out to the deck edge.
+- Station 4 girth 1.220 m against 0.844–1.155 m.
+- Station 7 girth 1.463 m against 1.150–1.394 m.
 
-Mesh hydrostatics on the 21×13 grid: displacement 8057 kg, Cp 0.535, Cm 0.732,
-LCB 55.2% LWL, D/L 178.3, SAC max error 0.101 m², RMS 0.055 m². Free-to-trim
-GM 2.198 m, max GZ 1.216 m, AVS 134.2 deg at VCG −0.35 m.
+The beta SAC is not met. Mesh Cp is 0.561 against 0.553, LCB is 53.8% LWL
+against 55.4%, SAC RMS is 0.068 m² and max error is 0.126 m². Scaling the
+family stations far enough to reach RMS 0.02 m² pulls radius and girth out of
+the envelope. Displacement is 8018 kg and D/L is 177.4. Cm is 0.694.
 
 Renders, all section views in metres with equal aspect:
 

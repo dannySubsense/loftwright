@@ -26,8 +26,8 @@ dimensions:
   draft_m: 2.20
   canoe_body_draft_m: 0.557
   freeboard_bow_m: 1.38
-  freeboard_mid_m: 1.08
-  freeboard_stern_m: 0.98
+  freeboard_mid_m: 1.16
+  freeboard_stern_m: 1.20
   bwl_m: 3.242
 
 form_targets:

@@ -192,11 +192,97 @@ def _curves(params: HullParameters, family: str) -> dict[str, np.ndarray]:
     }
 
 
-def family_waterline_half_beam(params: HullParameters, x: float, family: str = DEFAULT_SECTION_FAMILY) -> float:
+def _raw_waterline(params: HullParameters, x: float, family: str) -> float:
     curves = _curves(params, family)
     if float(x) >= float(curves["x_fp"][0]) - 1e-12:
         return 0.0
     return max(0.0, _eval_cubic(curves["x_wl"], curves["y_wl"], curves["wl_m"], float(x)))
+
+
+def _raw_keel(params: HullParameters, x: float, family: str) -> float:
+    from loftwright.hull.parametric import hull_layout
+
+    layout = hull_layout(params)
+    curves = _curves(params, family)
+    tc = float(curves["tc"][0])
+    x_mid = float(curves["x_mid"][0])
+    if float(x) >= layout.x_fp:
+        return 0.0
+    if float(x) <= x_mid:
+        return _eval_rocker(curves["aft_rocker"], x_mid - max(float(x), layout.x_stern), tc)
+    return _eval_rocker(curves["fwd_rocker"], float(x) - x_mid, tc)
+
+
+@lru_cache(maxsize=32)
+def _sac_scales(params: HullParameters, family: str) -> tuple[np.ndarray, np.ndarray]:
+    """Station scales that move family areas toward the SAC inside the envelope."""
+    from loftwright.hull.parametric import hull_layout, sac_area_at, sheer_z
+    from loftwright.hull.sections import _fit_family_curve, mean_family_section
+    from loftwright.precedent_sections.descriptors import describe_half_section
+    from loftwright.precedent_sections.loader import load_precedent_sections
+
+    layout = hull_layout(params)
+    hulls = [hull for hull in load_precedent_sections() if hull.family == family]
+    xs = []
+    scales = []
+    for station in range(1, 10):
+        x = layout.x_ap + (station / 10.0) * params.lwl_m
+        y, z = mean_family_section(station / 10.0, family=family, lwl_m=params.lwl_m)
+        y_wl = _raw_waterline(params, float(x), family)
+        z_k = _raw_keel(params, float(x), family)
+        curves = _curves(params, family)
+        y_deck = max(_eval_cubic(curves["x_deck"], curves["y_deck"], curves["deck_m"], float(x)), y_wl)
+        yf, zf = _fit_family_curve(y, z, z_k, sheer_z(params, float(x)), y_wl, y_deck)
+        wet = zf <= 1e-12
+        area = 0.0
+        if int(np.count_nonzero(wet)) >= 2:
+            order = np.argsort(zf[wet])
+            trap = getattr(np, "trapezoid", None) or np.trapz
+            area = float(2.0 * trap(yf[wet][order], zf[wet][order]))
+        target = sac_area_at(params, float(x))
+        need = (target / max(area, 1e-9)) ** 0.5
+        desc = describe_half_section(yf, zf)
+        rows = []
+        for hull in hulls:
+            scale = params.lwl_m / hull.lwl_m
+            st = hull.stations[station]
+            rows.append(
+                describe_half_section(
+                    np.asarray(st["half_breadth_m"]) * scale,
+                    np.asarray(st["z_m"]) * scale,
+                )
+            )
+        r_lo = min(row.min_bilge_radius_m for row in rows) - 0.03
+        r_hi = max(row.min_bilge_radius_m for row in rows) + 0.03
+        g_lo = min(row.turn_girth_m for row in rows) - 0.08
+        g_hi = max(row.turn_girth_m for row in rows) + 0.08
+        s_hi = min(r_hi / max(desc.min_bilge_radius_m, 1e-6), g_hi / max(desc.turn_girth_m, 1e-6))
+        s_lo = max(r_lo / max(desc.min_bilge_radius_m, 1e-6), g_lo / max(desc.turn_girth_m, 1e-6))
+        xs.append(float(x))
+        scales.append(float(min(max(need, s_lo), s_hi)))
+    return np.asarray(xs), np.asarray(scales)
+
+
+def _scale_at(params: HullParameters, x: float, family: str) -> float:
+    xs, scales = _sac_scales(params, family)
+    x = float(x)
+    if xs[0] <= x <= xs[-1]:
+        return float(np.interp(x, xs, scales))
+    # Ease the end scales back to 1 outside stations 1 and 9.
+    from loftwright.hull.parametric import hull_layout
+
+    layout = hull_layout(params)
+    if x < xs[0]:
+        t = (x - layout.x_stern) / max(float(xs[0]) - layout.x_stern, 1e-9)
+        t = min(1.0, max(0.0, t))
+        return 1.0 + (float(scales[0]) - 1.0) * t
+    t = (layout.x_fp - x) / max(layout.x_fp - float(xs[-1]), 1e-9)
+    t = min(1.0, max(0.0, t))
+    return 1.0 + (float(scales[-1]) - 1.0) * t
+
+
+def family_waterline_half_beam(params: HullParameters, x: float, family: str = DEFAULT_SECTION_FAMILY) -> float:
+    return _raw_waterline(params, float(x), family)
 
 
 def family_deck_half_beam(params: HullParameters, x: float, family: str = DEFAULT_SECTION_FAMILY) -> float:
