@@ -150,6 +150,104 @@ def test_nd41_forefoot_stays_on_the_design_profile(n_stations, n_points):
     assert reverse <= 0.005
 
 
+def test_nd41_forward_deadrise_rises_toward_the_stem():
+    from loftwright.hull.nd41 import SYSSER_FORWARD_DEADRISE_MEDIAN
+
+    params = HullParameters.nd41_39ft()
+    layout = hull_layout(params)
+    previous = None
+    for xi in (0.70, 0.80, 0.90):
+        section = half_section_yz(params, float(layout.x_ap + xi * params.lwl_m))
+        desc = describe_half_section(section[:, 0], section[:, 1])
+        assert desc.deadrise_deg + 0.2 >= SYSSER_FORWARD_DEADRISE_MEDIAN[xi]
+        if previous is not None:
+            assert desc.deadrise_deg + 0.2 >= previous
+        previous = desc.deadrise_deg
+    assert previous is not None and previous >= 12.0
+
+
+def test_nd41_sections_keep_a_minimum_turn_radius():
+    from loftwright.hull.nd41 import _minimum_turn_radius
+
+    params = HullParameters.nd41_39ft()
+    layout = hull_layout(params)
+    for station in range(11):
+        xi = station / 10.0
+        if xi >= 0.999:
+            continue
+        x = layout.x_ap + xi * params.lwl_m
+        depth = -keel_z(params, float(x))
+        section = half_section_yz(params, float(x))
+        desc = describe_half_section(section[:, 0], section[:, 1])
+        assert desc.min_bilge_radius_m + 1e-3 >= _minimum_turn_radius(depth)
+
+
+def test_nd41_keel_rises_into_the_forefoot():
+    params = HullParameters.nd41_39ft()
+    layout = hull_layout(params)
+    xs = np.linspace(layout.x_ap + 0.55 * params.lwl_m, layout.x_fp, 240)
+    z = np.array([keel_z(params, float(x)) for x in xs])
+    slope = np.gradient(z, xs)
+    # The canoe body keeps rising. A flat run into a short forefoot fails.
+    assert float(z[-1] - z[0]) > 0.20
+    assert float(np.min(np.diff(z))) >= -1e-4
+    assert float(slope[-8]) > 0.12
+    assert float(np.max(np.abs(np.diff(slope[:-12])))) < 0.08
+
+
+def _curve_slope_jump(xs: np.ndarray, values: np.ndarray) -> float:
+    slope = np.gradient(values, xs)
+    return float(np.max(np.abs(np.diff(slope))))
+
+
+def test_nd41_waterlines_buttocks_and_diagonals_are_fair():
+    params = HullParameters.nd41_39ft()
+    layout = hull_layout(params)
+    xs = np.linspace(layout.x_ap, layout.x_fp - 0.15, 180)
+    sections = [half_section_yz(params, float(x)) for x in xs]
+
+    def half_breadth(section: np.ndarray, z: float) -> float:
+        if z < section[0, 1] or z > section[-1, 1]:
+            return np.nan
+        return float(np.interp(z, section[:, 1], section[:, 0]))
+
+    for z in (0.0, -0.20, 0.40):
+        values = np.array([half_breadth(section, z) for section in sections])
+        finite = np.isfinite(values)
+        # Skip the first samples where a submerged waterline emerges from the keel.
+        if z < 0.0 and np.count_nonzero(finite) > 12:
+            start = int(np.argmax(finite)) + 6
+            finite[:start] = False
+        assert _curve_slope_jump(xs[finite], values[finite]) < 0.40
+
+    for y_buttock in (0.40, 0.80):
+        heights = []
+        for section in sections:
+            wet = section[section[:, 1] <= 1e-9]
+            if len(wet) < 2 or y_buttock > wet[-1, 0] or y_buttock < wet[0, 0]:
+                heights.append(np.nan)
+            else:
+                heights.append(float(np.interp(y_buttock, wet[:, 0], wet[:, 1])))
+        heights = np.array(heights)
+        finite = np.isfinite(heights)
+        if np.count_nonzero(finite) > 16:
+            idx = np.where(finite)[0]
+            finite[idx[-8:]] = False
+            finite[idx[:4]] = False
+            assert _curve_slope_jump(xs[finite], heights[finite]) < 0.40
+
+    # Rabl diagonal: half-breadth where the section crosses y = 0.55 * (z - z_keel).
+    diagonal = []
+    for section in sections:
+        keel = float(section[0, 1])
+        target = 0.55 * (section[:, 1] - keel)
+        hit = np.where(section[:, 0] >= target)[0]
+        diagonal.append(float(section[hit[0], 0]) if len(hit) else np.nan)
+    diagonal = np.array(diagonal)
+    finite = np.isfinite(diagonal)
+    assert _curve_slope_jump(xs[finite], diagonal[finite]) < 0.40
+
+
 def test_sysser_cross_check_is_reported_not_gated():
     params = HullParameters.nd41_39ft()
     layout = hull_layout(params)

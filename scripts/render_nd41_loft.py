@@ -139,6 +139,47 @@ def main() -> None:
     fig.savefig(OUT / "nd41_section_overlay.png", dpi=140)
     plt.close(fig)
 
+    fig, ax = plt.subplots(figsize=(10, 4.6))
+    xs = np.linspace(layout.x_ap, layout.x_fp, 160)
+    for z, color in ((0.0, "#1f4e79"), (-0.15, "#bb3e03"), (-0.30, "#2a9d8f"), (0.40, "#6d597a")):
+        ys = []
+        for x in xs:
+            section = half_section_yz(params, float(x))
+            if z < section[0, 1] or z > section[-1, 1]:
+                ys.append(np.nan)
+            else:
+                ys.append(float(np.interp(z, section[:, 1], section[:, 0])))
+        ax.plot(xs, ys, color=color, label=f"z={z:.2f}")
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlabel("x (m)")
+    ax.set_ylabel("half-breadth (m)")
+    ax.set_title("ND41 half-breadth plan")
+    ax.legend(fontsize=8)
+    ax.grid(True, alpha=0.25)
+    fig.tight_layout()
+    fig.savefig(OUT / "nd41_half_breadth.png", dpi=140)
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(10, 4.6))
+    for slope, color in ((0.35, "#1f4e79"), (0.55, "#bb3e03"), (0.80, "#2a9d8f")):
+        ys = []
+        for x in xs:
+            section = half_section_yz(params, float(x))
+            keel = float(section[0, 1])
+            target = slope * (section[:, 1] - keel)
+            hit = np.where(section[:, 0] >= target)[0]
+            ys.append(float(section[hit[0], 0]) if len(hit) else np.nan)
+        ax.plot(xs, ys, color=color, label=f"diagonal {slope:.2f}")
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlabel("x (m)")
+    ax.set_ylabel("half-breadth (m)")
+    ax.set_title("ND41 Rabl diagonals")
+    ax.legend(fontsize=8)
+    ax.grid(True, alpha=0.25)
+    fig.tight_layout()
+    fig.savefig(OUT / "nd41_diagonals.png", dpi=140)
+    plt.close(fig)
+
 
 if __name__ == "__main__":
     main()

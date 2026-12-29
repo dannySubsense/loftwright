@@ -243,19 +243,18 @@ def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
 
 def _nd41_station_abscissae(params: HullParameters, n_stations: int, x_fp: float) -> np.ndarray:
     """Keep the body spacing, and put stations on the forefoot circle and the stem."""
-    radius = 0.15
-    x_join = x_fp - radius
+    rise = 0.70
+    x_join = x_fp - rise
     span = float(params.loa_m) - x_fp
-    # Stem samples keep the steep rise. Forefoot samples stay on the circle.
-    # The rest stay on the canoe body, including the forward rocker.
-    n_stem = 5 if n_stations < 32 else 6
+    # Stem samples keep the steep rise. The forward rocker is sampled densely
+    # so the loft follows the fair rise into the forefoot.
+    n_stem = 4 if n_stations < 32 else 6
     n_stem = min(n_stem, n_stations - 8)
-    n_fore = 4 if n_stations < 41 else 7
+    n_fore = 4 if n_stations < 41 else 8
     n_body = n_stations - n_stem - n_fore
     body = np.linspace(0.0, x_join, n_body)
-    # Cluster samples at the start of the circle, where it leaves the keel.
-    fore_t = np.linspace(0.0, 1.0, n_fore + 1)[1:] ** 1.8
-    fore = x_join + radius * fore_t
+    fore_t = np.linspace(0.0, 1.0, n_fore + 1)[1:] ** 1.25
+    fore = x_join + rise * fore_t
     stem_t = np.linspace(0.0, 1.0, n_stem + 1)[1:] ** 1.8
     stem = x_fp + span * stem_t
     xs = np.concatenate([body, fore, stem])
