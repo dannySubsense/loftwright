@@ -26,7 +26,7 @@ from loftwright.hydrostatics.ratios import compute_yacht_ratios
 from loftwright.hydrostatics.solver import compute_hydrostatics
 from loftwright.hydrostatics.stability import MassProperties, compute_stability_curve
 from loftwright.precedent_sections.analysis import current_hull_stations, scale_factor_to_lwl, scaled_station_yz
-from loftwright.precedent_sections.descriptors import signed_curvature_along_girth
+from loftwright.hull.sections import curvature_along_arc_length
 from loftwright.precedent_sections.loader import load_precedent_sections
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -293,10 +293,10 @@ def render_curvature(path: Path, current: dict, target_hulls) -> None:
     for ax, station_id in zip(axes, (2, 5, 8)):
         for hull in target_hulls:
             y, z = scaled_station_yz(hull.stations[station_id], scale_factor_to_lwl(hull.lwl_m, target_lwl))
-            s, kappa = signed_curvature_along_girth(y, z)
+            s, kappa = curvature_along_arc_length(y, z, n=161, smooth=5)
             ax.plot(s / s[-1], kappa, lw=1.2, label=hull.hull_id)
         st = current["stations"][station_id]
-        s, kappa = signed_curvature_along_girth(st["half_breadth_m"], st["z_m"])
+        s, kappa = curvature_along_arc_length(st["half_breadth_m"], st["z_m"], n=161, smooth=5)
         ax.plot(s / s[-1], kappa, color="#c0392b", lw=2.0, label="rebuilt 39 ft")
         ax.set_title(f"Station {station_id}")
         ax.set_xlabel("girth fraction")

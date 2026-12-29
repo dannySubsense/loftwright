@@ -89,6 +89,39 @@ def resample_arc_length(
     return np.interp(grid, s, y), np.interp(grid, s, z), grid
 
 
+def _centripetal_catmull_rom(
+    y: np.ndarray,
+    z: np.ndarray,
+    n_per: int = 8,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Open centripetal Catmull-Rom. Endpoints are reflected, never looped."""
+    pts = np.column_stack([np.asarray(y, dtype=np.float64), np.asarray(z, dtype=np.float64)])
+    if len(pts) < 2:
+        return pts[:, 0], pts[:, 1]
+    start = 2.0 * pts[0] - pts[1]
+    end = 2.0 * pts[-1] - pts[-2]
+    ext = np.vstack([start, pts, end])
+    out = [pts[0]]
+    alpha = 0.5
+    for i in range(1, len(ext) - 2):
+        p0, p1, p2, p3 = ext[i - 1], ext[i], ext[i + 1], ext[i + 2]
+        t0 = 0.0
+        t1 = t0 + max(float(np.linalg.norm(p1 - p0)), 1e-12) ** alpha
+        t2 = t1 + max(float(np.linalg.norm(p2 - p1)), 1e-12) ** alpha
+        t3 = t2 + max(float(np.linalg.norm(p3 - p2)), 1e-12) ** alpha
+        for k in range(1, n_per + 1):
+            t = t1 + (t2 - t1) * (k / n_per)
+            a1 = (t1 - t) / (t1 - t0) * p0 + (t - t0) / (t1 - t0) * p1
+            a2 = (t2 - t) / (t2 - t1) * p1 + (t - t1) / (t2 - t1) * p2
+            a3 = (t3 - t) / (t3 - t2) * p2 + (t - t2) / (t3 - t2) * p3
+            b1 = (t2 - t) / (t2 - t0) * a1 + (t - t0) / (t2 - t0) * a2
+            b2 = (t3 - t) / (t3 - t1) * a2 + (t - t1) / (t3 - t1) * a3
+            c = (t2 - t) / (t2 - t1) * b1 + (t - t1) / (t2 - t1) * b2
+            out.append(c)
+    arr = np.asarray(out, dtype=np.float64)
+    return arr[:, 0], arr[:, 1]
+
+
 def curvature_along_arc_length(
     half_breadth: list[float] | np.ndarray,
     z: list[float] | np.ndarray,
@@ -96,20 +129,35 @@ def curvature_along_arc_length(
     n: int = 161,
     smooth: int = 5,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Signed curvature on an arc-length resample, optionally smoothed.
+    """Signed curvature from a centripetal spline on arc-length samples.
 
-    Sample spacing on the raw offsets is not used. The curve is first
-    resampled to equal girth steps, then curvature is taken from the
-    tangent angle.
+    The raw offsets are first resampled to equal girth. A non-looping
+    centripetal Catmull-Rom is then fitted, resampled again, and curvature
+    is taken from the tangent angle.
     """
     y, zz = _as_yz(half_breadth, z)
+    y, zz, _ = resample_arc_length(y, zz, max(n, 41))
+    y, zz = _centripetal_catmull_rom(y, zz, n_per=6)
     y, zz, s = resample_arc_length(y, zz, n)
-    if float(s[-1]) <= 1e-12:
+    if float(s[-1]) <= 1e-12 or len(s) < 5:
         return s, np.zeros_like(s)
-    dy = np.gradient(y, s)
-    dz = np.gradient(zz, s)
-    theta = np.unwrap(np.arctan2(dy, dz))
-    kappa = np.gradient(theta, s)
+    # Curvature from a baseline of several samples. Adjacent spline samples
+    # pick up the C1 knot jumps; a longer baseline reads the arc.
+    span = max(4, n // 40)
+    kappa = np.zeros_like(s)
+    for i in range(span, len(s) - span):
+        x1, y1 = float(y[i - span]), float(zz[i - span])
+        x2, y2 = float(y[i]), float(zz[i])
+        x3, y3 = float(y[i + span]), float(zz[i + span])
+        a = math.hypot(x2 - x1, y2 - y1)
+        b = math.hypot(x3 - x2, y3 - y2)
+        c = math.hypot(x3 - x1, y3 - y1)
+        area2 = (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1)
+        if a * b * c <= 1e-16:
+            continue
+        kappa[i] = 2.0 * area2 / (a * b * c)
+    kappa[:span] = kappa[span]
+    kappa[-span:] = kappa[-span - 1]
     if smooth >= 3 and smooth % 2 == 1 and len(kappa) >= smooth:
         kernel = np.ones(smooth, dtype=np.float64) / float(smooth)
         kappa = np.convolve(kappa, kernel, mode="same")

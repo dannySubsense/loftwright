@@ -348,11 +348,11 @@ Cm 0.729, LCB 55.4% of LWL from the FP, derived displacement about 8059 kg,
 D/L about 178. SA/D 24.3 is recorded from the mid-class peers that publish
 sail area. Sail area, ballast, and VCG stay blank.
 
-Acceptance uses the corrected descriptors. Family stations are scaled
-uniformly to 10.80 m LWL before they are described. Stations 2–6 must lie
-inside that envelope with radius tolerance 0.08 m, girth tolerance 0.16 m,
-and waterline-flare tolerance 5 deg. Curvature peak on those stations must
-stay at or below 1.5 times the scaled family maximum.
+Gates and descriptor numbers below are provisional. PR #12 is still correcting
+the curvature estimator and the Kathleen offsets, and this branch will be
+rebased onto that head before the gates are finalized. Curvature computed on
+this branch uses a non-looping centripetal spline on arc-length-resampled
+points.
 
 On the rebuilt hull, station 5 radius / girth / flare is 0.982 m / 1.188 m /
 35.8 deg, against the verified scaled family 0.957–1.024 m / 1.099–1.319 m /

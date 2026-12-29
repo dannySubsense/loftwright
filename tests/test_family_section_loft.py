@@ -202,6 +202,18 @@ def test_midship_curve_is_continuous_and_curvature_is_arc_length_based():
     assert np.all(np.diff(section[:, 0]) >= -1e-9)
     assert np.all(np.diff(section[:, 1]) >= -1e-9)
     _, kappa = curvature_along_arc_length(section[:, 0], section[:, 1], n=161, smooth=5)
+    # Sparse quarter-circle plus a vertical topside must not collapse the radius.
+    ang = np.linspace(0.0, 0.5 * np.pi, 20)
+    y = 2.0 * np.sin(ang)
+    z = -2.0 * np.cos(ang)
+    y = np.concatenate([y, [2.0, 2.0]])
+    z = np.concatenate([z, [0.6, 1.2]])
+    s_arc, kappa_arc = curvature_along_arc_length(y, z, n=161, smooth=5)
+    # Read the circular part only. The join to the vertical topside is a
+    # real curvature change and is not the arc radius.
+    arc = (s_arc > 0.25 * s_arc[-1]) & (s_arc < 0.55 * s_arc[-1])
+    radius = 1.0 / max(float(np.median(np.abs(kappa_arc[arc]))), 1e-9)
+    assert radius == pytest.approx(2.0, rel=0.12)
     peak = float(np.max(np.abs(kappa)))
     median = float(np.median(np.abs(kappa)))
     assert peak > 0.0
