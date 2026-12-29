@@ -388,7 +388,7 @@ SYSSER_FORWARD_DEADRISE_MEDIAN = {0.70: 0.52, 0.80: 1.60, 0.90: 12.06}
 def _reconstructed_deadrise(xi: float) -> float:
     """Garboard angle. Aft run stays moderate; deadrise rises toward the stem."""
     xs = np.array([0.0, 0.10, 0.30, 0.50, 0.70, 0.80, 0.90, 0.95, 1.0])
-    ys = np.array([15.0, 15.5, 11.0, 6.4, 7.5, 12.5, 18.0, 24.0, 32.0])
+    ys = np.array([15.0, 15.5, 8.6, 6.4, 7.5, 15.0, 22.0, 26.0, 32.0])
     return float(_pchip(xs, ys, xi))
 
 
@@ -521,7 +521,7 @@ def _clothoid_wet(
         # Amidships the turn has to stay open enough for the radius band.
         # Toward the ends a longer clothoid spreads the waterline crossing.
         short = 0.08 * radius_use
-        long = min(0.16, 0.70 * turn * radius_use)
+        long = min(0.24, 0.85 * turn * radius_use)
         ease = min(max((0.42 - depth) / 0.16, 0.0), 1.0)
         ease = ease * ease * (3.0 - 2.0 * ease)
         blend = max((1.0 - ease) * short + ease * long, 0.012)
