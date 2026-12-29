@@ -8,7 +8,7 @@ The loft follows the traditional sequence:
 3. A smooth unimodal sectional-area curve on the ten LWL stations.
 4. Fair boundary curves: convex canoe-body rocker, single-concave sheer,
    convex deck edge, and convex DWL with a modern half-entry angle.
-5. Round-bilge C2 stations whose immersed areas follow the SAC, then a
+5. Family-driven G2 stations whose immersed areas follow the SAC, then a
    NURBS loft through those stations.
 
 All lengths are SI metres in the ADR-001 frame: +X bow, +Y port, +Z up.
@@ -26,8 +26,14 @@ from loftwright.domain.hull import HullParameters, effective_canoe_body_draft_m
 
 N_SAC_STATIONS = 11  # stations 0..10 along LWL
 DESIGN_HALF_ENTRY_DEG = 21.0
-DESIGN_BWL_OVER_BEAM = 0.795
+# BWL / beam from the Sysser 46/47/48 BWL/LWL of 0.300, scaled to LWL 10.80 m
+# and the reference beam 3.90 m: BWL 3.242 m.
+DESIGN_BWL_OVER_BEAM = 0.8313
+# LCB percent of LWL from the FP. Closed Sysser 46/47/48 station integrals
+# give 53.27, 55.86 and 50.66, and the blended shape is 53.25. The SOR value
+# stays 55.4 until that difference is signed off. The family loft uses 53.25.
 DESIGN_LCB_PCT_LWL = 55.4
+DEFAULT_SECTION_FAMILY = "modern_performance_cruiser"
 SHEER_LOW_FRACTION_LOA = 0.40
 DWL_Z_M = 0.0
 BILGE_ARRIVAL_DEG = 72.0
@@ -65,7 +71,7 @@ class PrimaryTargets:
 
 @dataclass(frozen=True)
 class SectionalAreaCurve:
-    """Unimodal SAC matching target Cp and LCB on stations 0..10."""
+    """Target SAC on stations 0..10. Family curves leave alpha and beta at 0."""
 
     x_m: tuple[float, ...]
     x_norm: tuple[float, ...]
@@ -76,6 +82,7 @@ class SectionalAreaCurve:
     alpha: float
     beta: float
     volume_m3: float
+    model: str = "family"
 
 
 @dataclass(frozen=True)
@@ -162,21 +169,46 @@ def design_bwl_m(params: HullParameters) -> float:
 
 
 @lru_cache(maxsize=64)
-def primary_targets(params: HullParameters) -> PrimaryTargets:
-    """Return Ax, volume, and coefficient targets for the classical loft."""
+def primary_targets(params: HullParameters, sac_model: str = "family") -> PrimaryTargets:
+    """Return Ax, volume, and coefficient targets for the classical loft.
+
+    The family SAC keeps the precedent area-curve shape. Its Cp and LCB are
+    the integrals of that curve, because a fixed shape cannot be scaled onto
+    a different Cp or LCB. The beta curve still uses the recorded Cp and the
+    55.4% LCB.
+    """
     canoe = effective_canoe_body_draft_m(params)
     bwl = design_bwl_m(params)
-    cp = float(params.prismatic_target)
-    cm = float(params.midship_coeff_target)
-    ax = cm * bwl * canoe
-    volume = cp * ax * params.lwl_m
+    if sac_model == "beta":
+        cp = float(params.prismatic_target)
+        cm = float(params.midship_coeff_target)
+        ax = cm * bwl * canoe
+        volume = cp * ax * params.lwl_m
+        lcb = DESIGN_LCB_PCT_LWL
+    elif sac_model == "family":
+        from loftwright.hull.family_sac import blend_station_areas, sac_coefficients
+
+        # Keep the SOR displacement. The family shape then fixes Cp, LCB,
+        # and the master-section area. Scaling cannot move Cp or LCB.
+        volume = float(params.prismatic_target) * float(params.midship_coeff_target) * bwl * canoe * params.lwl_m
+        areas = blend_station_areas(
+            DEFAULT_SECTION_FAMILY,
+            params.lwl_m,
+            bwl,
+            canoe,
+            volume_m3=volume,
+        )
+        volume, ax, cp, lcb = sac_coefficients(areas, params.lwl_m)
+        cm = ax / max(bwl * canoe, 1e-9)
+    else:
+        raise ValueError(f"unknown SAC model {sac_model!r}")
     return PrimaryTargets(
         lwl_m=params.lwl_m,
         bwl_m=bwl,
         canoe_draft_m=canoe,
         cp=cp,
         cm=cm,
-        lcb_pct_lwl=DESIGN_LCB_PCT_LWL,
+        lcb_pct_lwl=lcb,
         volume_m3=volume,
         ax_m2=ax,
         displacement_kg=volume * 1025.0,
@@ -242,15 +274,62 @@ def _solve_sac_exponents(cp: float, lcb_pct_lwl: float) -> tuple[float, float]:
 
 
 @lru_cache(maxsize=64)
-def build_sectional_area_curve(params: HullParameters) -> SectionalAreaCurve:
-    """Build the ten-station SAC from Cp, LCB, and the master section Ax."""
+def build_sectional_area_curve(
+    params: HullParameters,
+    sac_model: str = "family",
+    family: str = DEFAULT_SECTION_FAMILY,
+    blend_family: str | None = None,
+    blend: float = 0.0,
+) -> SectionalAreaCurve:
+    """Build the ten-station SAC. The family curve is the default."""
+    if blend_family and blend > 0.0:
+        raise ValueError(
+            "family blending is deferred until blended sections stay fair"
+        )
     layout = hull_layout(params)
-    targets = primary_targets(params)
-    alpha, beta = _solve_sac_exponents(targets.cp, targets.lcb_pct_lwl)
+    targets = primary_targets(params, sac_model)
     xi = np.linspace(0.0, 1.0, N_SAC_STATIONS)
+    xs = layout.x_ap + xi * params.lwl_m
+    if sac_model == "family":
+        from loftwright.hull.family_sac import blend_station_areas
+
+        areas = blend_station_areas(
+            family,
+            params.lwl_m,
+            targets.bwl_m,
+            targets.canoe_draft_m,
+            blend_family=blend_family,
+            blend=blend,
+            volume_m3=targets.volume_m3,
+        )
+        areas = np.array(areas, dtype=np.float64, copy=True)
+        # Sysser station 0 is a closed cut. This design ends on a transom aft
+        # of the AP, so the AP area is a fair ending: the station-1 section
+        # coefficient applied to the AP beam and draft.
+        x1 = float(xs[1])
+        y1 = waterline_half_beam(params, x1)
+        z1 = -keel_z(params, x1)
+        coeff = float(areas[1]) / max(2.0 * y1 * z1, 1e-9)
+        yap = waterline_half_beam(params, layout.x_ap)
+        zap = -keel_z(params, layout.x_ap)
+        areas[0] = max(0.0, coeff * 2.0 * yap * zap)
+        return SectionalAreaCurve(
+            x_m=tuple(float(x) for x in xs),
+            x_norm=tuple(float(v) for v in xi),
+            area_m2=tuple(float(a) for a in areas),
+            ax_m2=float(np.max(areas)),
+            cp=targets.cp,
+            lcb_pct_lwl=targets.lcb_pct_lwl,
+            alpha=0.0,
+            beta=0.0,
+            volume_m3=targets.volume_m3,
+            model="family",
+        )
+    if sac_model != "beta":
+        raise ValueError(f"unknown SAC model {sac_model!r}")
+    alpha, beta = _solve_sac_exponents(float(params.prismatic_target), DESIGN_LCB_PCT_LWL)
     shape = _beta_shape(xi, alpha, beta)
     areas = targets.ax_m2 * shape
-    xs = layout.x_ap + xi * params.lwl_m
     got_cp, got_lcb_ap, _ = _sac_integrals(alpha, beta)
     return SectionalAreaCurve(
         x_m=tuple(float(x) for x in xs),
@@ -262,34 +341,45 @@ def build_sectional_area_curve(params: HullParameters) -> SectionalAreaCurve:
         alpha=alpha,
         beta=beta,
         volume_m3=float(got_cp * targets.ax_m2 * params.lwl_m),
+        model="beta",
     )
 
 
-def classical_design(params: HullParameters) -> ClassicalDesign:
+def classical_design(params: HullParameters, sac_model: str = "family") -> ClassicalDesign:
     """Resolve layout, primary targets, and the SAC for one hull."""
     return ClassicalDesign(
         parameters=params,
         layout=hull_layout(params),
-        targets=primary_targets(params),
-        sac=build_sectional_area_curve(params),
+        targets=primary_targets(params, sac_model),
+        sac=build_sectional_area_curve(params, sac_model),
     )
 
 
-def sac_area_at(params: HullParameters, x: float) -> float:
+def sac_area_at(
+    params: HullParameters,
+    x: float,
+    sac_model: str = "family",
+    family: str = DEFAULT_SECTION_FAMILY,
+    blend_family: str | None = None,
+    blend: float = 0.0,
+) -> float:
     """Evaluate the continuous target SAC at longitudinal station ``x``."""
     layout = hull_layout(params)
-    if x <= layout.x_ap or x >= layout.x_fp:
+    sac = build_sectional_area_curve(params, sac_model, family, blend_family, blend)
+    if x < layout.x_ap or x > layout.x_fp:
         if layout.x_stern < x < layout.x_ap:
             # Short immersed transom run: taper from the AP station area.
-            sac = build_sectional_area_curve(params)
             t = (x - layout.x_stern) / max(layout.x_ap - layout.x_stern, 1e-9)
             return float(sac.area_m2[0] * _smootherstep(t) * 0.35 + sac.area_m2[1] * 0.15 * t)
         return 0.0
-    targets = primary_targets(params)
-    alpha, beta = _solve_sac_exponents(targets.cp, targets.lcb_pct_lwl)
+    if x >= layout.x_fp:
+        return 0.0
+    if sac_model == "family":
+        return float(np.interp(x, sac.x_m, sac.area_m2))
+    alpha, beta = sac.alpha, sac.beta
     xi = (x - layout.x_ap) / max(params.lwl_m, 1e-9)
     shape = float(_beta_shape(np.array([xi]), alpha, beta)[0])
-    return targets.ax_m2 * shape
+    return sac.ax_m2 * shape
 
 
 def _smootherstep(t: float) -> float:
@@ -342,34 +432,16 @@ def sheer_z(params: HullParameters, x: float) -> float:
 
 
 def keel_z(params: HullParameters, x: float) -> float:
-    """Sailing-yacht canoe-body keel and stem profile.
+    """Canoe-body keel from the scaled family rocker.
 
-    The deepest point sits at 46% LWL and ``z = -canoe_body_draft_m``.
-    From the transom through the forefoot the immersed rocker is a pair of
-    quarter-cosine arcs: strictly convex-downward, single-sign
-    ``d²z/dx² >= 0``, and free of midship droop. Forward of the FP the
-    stem continues with a C1 Hermite rise to the stem head.
+    Stations 1-9 follow the mean Sysser 46/47/48 keel after scale to the
+    design LWL and canoe draft. The deepest point stays at 46% LWL.
+    Aft of the AP the profile rises to the transom. Forward of the FP the
+    stem rises to the stem head.
     """
-    layout = hull_layout(params)
-    z_mid = -effective_canoe_body_draft_m(params)
-    x_mid = canoe_body_max_draft_x_m(params)
-    z_transom = -min(0.04, max(0.018, 0.40 * params.rocker_stern_m))
-    z_fp = 0.0
-    z_stem = sheer_z(params, layout.x_bow)
-    if x <= x_mid:
-        span = max(x_mid - layout.x_stern, 1e-9)
-        t = (x_mid - x) / span
-        return z_mid + (z_transom - z_mid) * _quarter_cosine_rise(t)
-    if x <= layout.x_fp:
-        span = max(layout.x_fp - x_mid, 1e-9)
-        t = (x - x_mid) / span
-        return z_mid + (z_fp - z_mid) * _quarter_cosine_rise(t)
-    span = max(layout.x_bow - layout.x_fp, 1e-9)
-    t = (x - layout.x_fp) / span
-    span_fwd = max(layout.x_fp - x_mid, 1e-9)
-    slope_fp = (z_fp - z_mid) * (0.5 * math.pi) / span_fwd
-    slope_stem = (z_stem - z_fp) / span * 2.4
-    return _hermite(t, z_fp, z_stem, slope_fp * span, slope_stem * span)
+    from loftwright.hull.boundaries import family_keel_z
+
+    return family_keel_z(params, float(x))
 
 
 def _quintic_eval(
@@ -558,44 +630,22 @@ def _dwl_forward_exponent(params: HullParameters) -> float:
 
 
 def waterline_half_beam(params: HullParameters, x: float) -> float:
-    """DWL half-breadth: convex forward of max beam, closed at the FP."""
-    layout = hull_layout(params)
-    if x >= layout.x_fp:
-        return 0.0
-    y_max = 0.5 * design_bwl_m(params)
-    y_transom = min(y_max * 0.78, params.transom_beam_ratio * y_max)
-    if x <= layout.x_stern:
-        return y_transom
-    if x <= layout.x_beam:
-        span = max(layout.x_beam - layout.x_stern, 1e-9)
-        t = min(1.0, max(0.0, (float(x) - layout.x_stern) / span))
-        return y_transom + (y_max - y_transom) * math.sin(0.5 * math.pi * t)
-    span = max(layout.x_fp - layout.x_beam, 1e-9)
-    t = min(1.0, max(0.0, (float(x) - layout.x_beam) / span))
-    p = _dwl_forward_exponent(params)
-    return max(0.0, y_max * math.cos(0.5 * math.pi * (t ** p)))
+    """DWL half-breadth from the scaled family, closed at the FP."""
+    from loftwright.hull.boundaries import family_waterline_half_beam
+
+    return family_waterline_half_beam(params, float(x))
 
 
 def deck_half_beam_at_fp(params: HullParameters) -> float:
-    return 0.12
+    layout = hull_layout(params)
+    return deck_half_beam(params, layout.x_fp)
 
 
 def deck_half_beam(params: HullParameters, x: float) -> float:
-    """Deck-edge half-breadth, convex forward of maximum beam."""
-    layout = hull_layout(params)
-    if x >= layout.x_bow - 1e-12:
-        return 0.0
-    y_max = layout.half_beam
-    y_transom = params.transom_beam_ratio * y_max
-    if x <= layout.x_beam:
-        span = max(layout.x_beam - layout.x_stern, 1e-9)
-        t = min(1.0, max(0.0, (float(x) - layout.x_stern) / span))
-        y = y_transom + (y_max - y_transom) * math.sin(0.5 * math.pi * t)
-    else:
-        span = max(layout.x_bow - layout.x_beam, 1e-9)
-        t = min(1.0, max(0.0, (float(x) - layout.x_beam) / span))
-        y = y_max * math.cos(0.5 * math.pi * t)
-    return max(y, waterline_half_beam(params, float(x)), 0.0)
+    """Deck-edge half-breadth from the scaled family, closed at the stem."""
+    from loftwright.hull.boundaries import family_deck_half_beam
+
+    return family_deck_half_beam(params, float(x))
 
 
 def waterline_half_entry_angle_deg(params: HullParameters, dx_m: float = 0.04) -> float:
@@ -817,38 +867,40 @@ def round_bilge_half_section(
     return samples
 
 
-def _match_section_area(
-    z_k: float,
-    z_s: float,
-    y_wl: float,
-    y_deck: float,
-    deadrise_deg: float,
-    target_area: float,
+def _station_xi(params: HullParameters, x: float) -> float:
+    layout = hull_layout(params)
+    if x <= layout.x_ap:
+        # The Delft AP station is closed on the waterline. The reference
+        # transom is still a real immersed station, so use the first canoe
+        # station schedule rather than that degenerate end cut.
+        return 0.10
+    if x >= layout.x_fp:
+        return 1.0
+    return float((x - layout.x_ap) / max(params.lwl_m, 1e-9))
+
+
+def half_section_yz(
+    params: HullParameters,
+    x: float,
+    *,
+    family: str = DEFAULT_SECTION_FAMILY,
+    blend_family: str | None = None,
+    blend: float = 0.0,
 ) -> np.ndarray:
-    """Adjust local deadrise so the immersed area follows the SAC."""
-    if target_area <= 1e-6 or z_k >= -1e-6 or y_wl <= 1e-6:
-        return round_bilge_half_section(z_k, z_s, y_wl, y_deck, deadrise_deg)
-    lo = max(4.0, deadrise_deg - 8.0)
-    hi = min(42.0, deadrise_deg + 12.0)
-    best = round_bilge_half_section(z_k, z_s, y_wl, y_deck, deadrise_deg)
-    best_err = abs(_section_area_yz(best) - target_area)
-    for _ in range(18):
-        mid = 0.5 * (lo + hi)
-        section = round_bilge_half_section(z_k, z_s, y_wl, y_deck, mid)
-        area = _section_area_yz(section)
-        err = abs(area - target_area)
-        if err < best_err:
-            best = section
-            best_err = err
-        if area > target_area:
-            lo = mid  # fuller than target: increase deadrise
-        else:
-            hi = mid
-    return best
+    """Return a dense G2 half-section at station ``x``.
 
+    The default family is the modern performance-cruiser set Sysser 46/47/48.
+    A single recorded hull can be selected with ``hull_id``. Blending two
+    families is not available: mixed sections were not fair.
+    TODO: restore blending only with a fairness spec — monotone half-breadth,
+    no new curvature reversals, and a continuous sheer.
+    """
+    from loftwright.hull.sections import generate_half_section, station_handles
 
-def half_section_yz(params: HullParameters, x: float) -> np.ndarray:
-    """Return a dense C2 half-section at station ``x``."""
+    if blend_family and blend > 0.0:
+        raise ValueError(
+            "family blending is deferred until blended sections stay fair"
+        )
     z_k = keel_z(params, x)
     z_s = sheer_z(params, x)
     y_wl = waterline_half_beam(params, x)
@@ -856,14 +908,25 @@ def half_section_yz(params: HullParameters, x: float) -> np.ndarray:
     if x >= params.loa_m - 1e-12:
         return np.array([[0.0, z_s], [0.0, z_s]], dtype=np.float64)
     target = sac_area_at(params, x)
-    deadrise = params.deadrise_mid_deg
-    # Fine the ends so local Cm stays compatible with the SAC.
-    layout = hull_layout(params)
-    if layout.x_ap < x < layout.x_fp:
-        xi = (x - layout.x_ap) / max(params.lwl_m, 1e-9)
-        endness = (2.0 * abs(xi - 0.5)) ** 1.15
-        deadrise = min(40.0, deadrise + 6.0 * endness)
-    return _match_section_area(z_k, z_s, y_wl, y_deck, deadrise, target)
+    xi = _station_xi(params, x)
+    handles = station_handles(xi, family=family, lwl_m=params.lwl_m)
+    # Midship deadrise follows the parameter; the family supplies the
+    # fore-and-aft change from that midship value.
+    family_mid = station_handles(0.5, family=family, lwl_m=params.lwl_m)
+    deadrise = max(0.0, params.deadrise_mid_deg + (handles.deadrise_deg - family_mid.deadrise_deg))
+    # Keep the family curve intact. SAC area is met by the planform, rocker,
+    # and the family's own fullness, not by a local warp that recreates a knuckle.
+    return generate_half_section(
+        z_k,
+        z_s,
+        y_wl,
+        y_deck,
+        xi=xi,
+        lwl_m=params.lwl_m,
+        family=family,
+        target_area=None,
+        deadrise_deg=deadrise,
+    )
 
 
 def midship_bilge_radius_m(params: HullParameters) -> float:

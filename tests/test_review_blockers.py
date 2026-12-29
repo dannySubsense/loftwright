@@ -260,9 +260,9 @@ def test_identical_revisions_are_byte_identical(tmp_path: Path):
 def test_direct_hull_parameters_default_canoe_body_draft(tmp_path: Path):
     default = HullParameters()
     wider = HullParameters(beam_m=4.0)
-    assert default.canoe_body_draft_m == pytest.approx(0.62)
-    assert wider.canoe_body_draft_m == pytest.approx(0.62)
-    assert default.to_dict()["canoe_body_draft_m"] == pytest.approx(0.62)
+    assert default.canoe_body_draft_m == pytest.approx(0.557)
+    assert wider.canoe_body_draft_m == pytest.approx(0.557)
+    assert default.to_dict()["canoe_body_draft_m"] == pytest.approx(0.557)
     for index, params in enumerate((default, wider)):
         revision = build_hull_revision(
             RevisionStore(tmp_path / f"draft-{index}"),
@@ -274,7 +274,7 @@ def test_direct_hull_parameters_default_canoe_body_draft(tmp_path: Path):
             created_at_utc="2026-12-28T02:00:00Z",
             **FAST,
         )
-        assert revision.hull.parameters.canoe_body_draft_m == pytest.approx(0.62)
+        assert revision.hull.parameters.canoe_body_draft_m == pytest.approx(0.557)
         assert revision.hydrostatics is not None
         assert 7.0 <= revision.hydrostatics.displacement_m3 <= 8.5
         assert 7000.0 <= revision.hydrostatics.displacement_kg <= 8500.0

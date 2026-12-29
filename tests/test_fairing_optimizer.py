@@ -74,7 +74,7 @@ def test_default_39ft_keel_rocker_is_strictly_fair_and_in_envelope():
         -params.canoe_body_draft_m, abs=1e-12
     )
     assert zs.min() == pytest.approx(-params.canoe_body_draft_m, abs=1e-4)
-    assert float(generated.mesh.bounds()[0][2]) == pytest.approx(-0.62, abs=0.01)
+    assert float(generated.mesh.bounds()[0][2]) == pytest.approx(-0.557, abs=0.01)
 
     grid_x = generated.station_grids["port"][:, 0, 0]
     grid_z = generated.station_grids["port"][:, 0, 2]

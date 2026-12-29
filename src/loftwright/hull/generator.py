@@ -163,12 +163,16 @@ def half_station_points(
         # A millimetre-scale stem thickness keeps the interpolating NURBS
         # from undershooting the centreplane between the FP and the stem head.
         at_fp = abs(x - _layout(params)["x_fp"]) <= 1e-9
+        # Stem thickness is a small fraction of LWL, so the interpolating
+        # NURBS stays off the centreplane on any hull size. On the 10.80 m
+        # reference these fractions are 6, 14, and 10 mm.
+        stem_scale = params.lwl_m / 10.80
         if x >= params.loa_m - 1e-12:
-            sampled_sub[:, 0] = 0.006
+            sampled_sub[:, 0] = 0.006 * stem_scale
         elif at_fp:
-            sampled_sub[:, 0] = 0.014
+            sampled_sub[:, 0] = 0.014 * stem_scale
         else:
-            sampled_sub[:, 0] = 0.010
+            sampled_sub[:, 0] = 0.010 * stem_scale
         sampled_sub[:, 1] = z_k
         topside = section.copy()
         topside[0] = (0.0, z_k)
@@ -220,24 +224,18 @@ def half_station_points(
 def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
     if n_stations < 4:
         raise ValueError("n_stations must be >= 4 for a cubic loft")
-    xs = np.linspace(0.0, params.loa_m, n_stations)
-    # Pin stations on the FP and mid-stem so the DWL closes on a sampled
-    # station and the NURBS stem cannot undershoot the centreplane.
     layout = _layout(params)
-    original = xs.copy()
-    used: set[int] = {0, n_stations - 1}
-    for pin in (layout["x_fp"], 0.5 * (layout["x_fp"] + params.loa_m)):
-        candidates = [i for i in range(1, n_stations - 1) if i not in used]
-        idx = min(candidates, key=lambda i: abs(float(original[i]) - pin))
-        xs[idx] = pin
-        used.add(idx)
-    order = np.argsort(xs, kind="mergesort")
-    xs = xs[order]
-    for i in range(1, n_stations):
-        if xs[i] <= xs[i - 1]:
-            xs[i] = min(params.loa_m, xs[i - 1] + 1e-4)
+    x_fp = float(layout["x_fp"])
+    span = float(params.loa_m) - x_fp
+    # Sample the stem from its own span. Five segments is the minimum that
+    # keeps the canonical rise on the design profile; finer grids add more.
+    n_stem = max(5, int(round((n_stations - 1) * span / max(params.loa_m, 1e-9))))
+    n_stem = min(max(n_stem, 2), n_stations - 5)
+    before = np.linspace(0.0, x_fp, n_stations - n_stem)
+    after = x_fp + np.linspace(0.0, span, n_stem + 1)[1:]
+    xs = np.concatenate([before, after])
     xs[0] = 0.0
-    xs[-1] = params.loa_m
+    xs[-1] = float(params.loa_m)
     return xs
 
 

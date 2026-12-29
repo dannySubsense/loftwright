@@ -1,6 +1,8 @@
 # Precedent sections for the 39 ft reference hull
 
-Status: research unit. The generator is unchanged.
+Status: step 1 findings, plus the step 2 loft notes at the end. The station
+tables below still describe the PR #12 reference loft, measured with the
+sampling-stable descriptors.
 
 The owner’s critique is that the current sections do not look like a performance
 cruiser: the turn of the bilge reads as a tight knuckle, and the forward
@@ -302,7 +304,7 @@ flared topside — with one fair master-section curve and a small set of handles
 
 Those handles have to span the recorded families: wineglass with hollow
 garboard, slack IOR/IMS turn, and the wide firm-but-generous performance
-cruiser turn. The designer, or the SOR, picks or blends a family. The current
+cruiser turn. The designer, or the SOR, picks one family or the family mean. Blending stays deferred until blended sections stay fair. The current
 14° floor is allowed only if the following turn is as generous as the chosen
 family.
 
@@ -332,3 +334,79 @@ that value lies within 3% of the published Cm.
 
 No ORC files, rating data, or copyrighted production lines drawings are in this
 dataset.
+
+## Step 2 loft
+
+The default loft draws each station from the mean Sysser 46/47/48 section,
+fitted to the local keel, waterline, deck, and sheer. A deadrise change warps
+that same curve. The tangent schedule is used when a caller supplies explicit
+handles. The default family is `modern_performance_cruiser`. A single recorded
+hull can be selected in the section tables; blending two families is deferred
+until mixed sections stay monotone and free of new curvature reversals.
+TODO: restore blending only with that fairness spec. Curvature used by the
+generator is taken on an arc-length resample.
+
+Station areas close each offset curve at the DWL before integration. On the
+published DSYHS hydrostatics that closure puts Sysser 46/47/48 within 1% of
+6.424, 6.096, and 6.260 m³.
+
+The default SAC is the Sysser 46/47/48 area curve. Each hull is scaled
+uniformly to LWL 10.80 m, the station areas are divided by that hull's peak,
+and the three nondimensional curves are averaged with equal weights. The
+shape is then scaled so its integral equals the SOR displacement, 8059 kg.
+Scaling cannot change Cp or LCB. The beta-curve SAC remains available as
+`sac_model="beta"`.
+
+Measured SAC integrals of the scaled offsets:
+
+| Hull | Cp | LCB % LWL from FP |
+|---|---|---|
+| Sysser 46 | 0.561 | 53.27 |
+| Sysser 47 | 0.549 | 55.86 |
+| Sysser 48 | 0.559 | 50.66 |
+| Equal-weight shape | 0.566 | 53.25 |
+
+The previous integrals, taken only through the last sample at or below the
+DWL, were Cp 0.558 and LCB 53.09%. SOR LCB stays 55.4% until that value is
+signed off. The loft uses the closed-shape values: Cp 0.566 and LCB 53.25%.
+
+Sysser station 0 is a closed cut. This design has a transom aft of the AP,
+so the AP target area is a fair ending: the station-1 section coefficient
+applied to the AP beam and draft.
+
+This branch is rebased onto main after PR #12 was squash-merged. Descriptors
+use that mainline centripetal Catmull-Rom, arc-length resample, and Gaussian
+smoothing. The family mean station-7 girth is 1.466 m against a three-hull
+maximum of 1.381 m, so the girth gate allows 0.10 m. Radius allows 0.03 m
+and flare allows 0.5 deg.
+
+Station beam and draft are scaled so the fitted sections follow the closed
+family SAC. Midship beam stays pinned. Stem stations are placed from the
+stem span on every grid and every LOA. The SAC scale can widen station 3
+past station 4, including the deck. Station 4 is restored as the
+maximum-beam station, and the neighbouring deck stations are faired so the
+sections nest.
+
+| Grid | Displacement | Cp | LCB | SAC RMS |
+|---|---|---|---|---|
+| 21×13 | 7979 kg | 0.562 | 53.74% | 0.0197 m² |
+| 41×25 | 8079 kg | 0.561 | 53.74% | 0.0162 m² |
+| 81×49 | 8107 kg | 0.565 | 53.74% | 0.0170 m² |
+
+The built SAC, including the AP ending, integrates to 8098 kg and has LCB
+53.48%. The closed family shape without that ending is Cp 0.566 and LCB
+53.25%. Mesh Cp is gated against 0.566. Mesh LCB is gated against the built
+curve. The lofted centreline stays within 30 mm of the design stem at LOA
+11.90 m and 11.76 m, with no reverse.
+
+Renders, all section views in metres with equal aspect:
+
+- `docs/renders/loft_39ft_3d.png`
+- `docs/renders/loft_39ft_lines_rabl.png`
+- `docs/renders/body_plan_rebuilt_39ft.png`
+- `docs/renders/overlay_rebuilt_vs_sysser_46_47_48.png`
+- `docs/renders/body_plan_before_after.png`
+- `docs/renders/curvature_rebuilt_vs_family.png`
+- `docs/renders/sac_target_vs_actual.png`
+- `docs/renders/sac_family_overlay.png`
+- `docs/renders/gz_curve_rebuilt.png`

@@ -120,9 +120,11 @@ def test_bwl_matches_waterplane_edge_intersections(wl_z: float):
     assert ratios.bwl_m == pytest.approx(bwl, abs=1e-9)
     assert ratios.bwl_m > 1.0
     if wl_z == 0.25:
-        assert ratios.bwl_m == pytest.approx(3.28, abs=0.05)
+        # Pin moved with the family loft: old 3.28 m, new 3.509 m, same ±0.05 m.
+        assert ratios.bwl_m == pytest.approx(3.509, abs=0.05)
     if wl_z == -0.15:
-        assert ratios.bwl_m == pytest.approx(2.93, abs=0.05)
+        # Pin moved with the family loft: old 2.93 m, new 2.929 m, same ±0.05 m.
+        assert ratios.bwl_m == pytest.approx(2.929, abs=0.05)
 
 
 def _barge_mesh() -> TriangleMesh:
