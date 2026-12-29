@@ -1,0 +1,1493 @@
+{
+  "current": {
+    "bwl_m": 3.1005000000000003,
+    "tc_m": 0.62,
+    "bwl_over_tc": 5.000806451612903,
+    "cm_target": 0.68,
+    "stations": [
+      {
+        "station": 0,
+        "deadrise_deg": 13.991628884832412,
+        "max_curvature_per_m": 14.589156575588794,
+        "max_curvature_girth_frac": 0.4875,
+        "curvature_spike_ratio": 45.23386503352246,
+        "bilge_slackness": 0.16275569800211329,
+        "flare_dwl_deg": 18.0920648397586,
+        "flare_sheer_deg": 10.695089171004879,
+        "curvature_sign_changes": 2,
+        "section_area_coeff": 0.16275569800211329,
+        "local_beam_m": 2.3731169633428224,
+        "local_depth_m": 0.08582963330846238,
+        "local_beam_over_depth": 27.649156496033225,
+        "turn_z_m": -0.0005106273052557187,
+        "turn_z_over_depth": -0.005949312441084068,
+        "turn_above_dwl": false,
+        "turn_location_defined": true,
+        "min_bilge_radius_m": 0.06854405837779842,
+        "turn_girth_m": 0.11504536208195515,
+        "turn_girth_frac": 0.04749999999999998,
+        "n_points": 100,
+        "bwl_over_tc": 5.000806451612903,
+        "cm": 0.68
+      },
+      {
+        "station": 1,
+        "deadrise_deg": 10.642072011073148,
+        "max_curvature_per_m": 10.982010203675284,
+        "max_curvature_girth_frac": 0.5175000000000001,
+        "curvature_spike_ratio": 6.736298772449337,
+        "bilge_slackness": 0.5406783881150264,
+        "flare_dwl_deg": 18.151335982849687,
+        "flare_sheer_deg": 14.799592088340212,
+        "curvature_sign_changes": 1,
+        "section_area_coeff": 0.5406783881150264,
+        "local_beam_m": 2.621641131283438,
+        "local_depth_m": 0.26833903926140334,
+        "local_beam_over_depth": 9.76988342247718,
+        "turn_z_m": 0.0008935434518657264,
+        "turn_z_over_depth": 0.0033299047888267876,
+        "turn_above_dwl": true,
+        "turn_location_defined": false,
+        "min_bilge_radius_m": 0.09105801046017385,
+        "turn_girth_m": 0.12036574274640888,
+        "turn_girth_frac": 0.04750000000000007,
+        "n_points": 100,
+        "bwl_over_tc": 5.000806451612903,
+        "cm": 0.68
+      },
+      {
+        "station": 2,
+        "deadrise_deg": 9.48300182628584,
+        "max_curvature_per_m": 4.8546011904947655,
+        "max_curvature_girth_frac": 0.495,
+        "curvature_spike_ratio": 1.9542423094046173,
+        "bilge_slackness": 0.7063554083490642,
+        "flare_dwl_deg": 18.2037069418947,
+        "flare_sheer_deg": 18.305039351356573,
+        "curvature_sign_changes": 0,
+        "section_area_coeff": 0.7063554083490642,
+        "local_beam_m": 2.8368949707509685,
+        "local_depth_m": 0.42641561867759936,
+        "local_beam_over_depth": 6.652887104718984,
+        "turn_z_m": -0.1639019241247738,
+        "turn_z_over_depth": -0.3843712963260273,
+        "turn_above_dwl": false,
+        "turn_location_defined": true,
+        "min_bilge_radius_m": 0.20599014435171,
+        "turn_girth_m": 0.2240286836880092,
+        "turn_girth_frac": 0.08250000000000005,
+        "n_points": 100,
+        "bwl_over_tc": 5.000806451612903,
+        "cm": 0.68
+      },
+      {
+        "station": 3,
+        "deadrise_deg": 10.498950662304177,
+        "max_curvature_per_m": 3.4947618962769913,
+        "max_curvature_girth_frac": 0.49250000000000005,
+        "curvature_spike_ratio": 2.0834657857423693,
+        "bilge_slackness": 0.7214956891419684,
+        "flare_dwl_deg": 18.2426006545063,
+        "flare_sheer_deg": 20.822406825839106,
+        "curvature_sign_changes": 0,
+        "section_area_coeff": 0.7214956891419684,
+        "local_beam_m": 2.996995812424438,
+        "local_depth_m": 0.5439893329305038,
+        "local_beam_over_depth": 5.509291508124687,
+        "turn_z_m": -0.23560322727595095,
+        "turn_z_over_depth": -0.4331026603164109,
+        "turn_above_dwl": false,
+        "turn_location_defined": true,
+        "min_bilge_radius_m": 0.28614252692445546,
+        "turn_girth_m": 0.3049075683341993,
+        "turn_girth_frac": 0.1075,
+        "n_points": 100,
+        "bwl_over_tc": 5.000806451612903,
+        "cm": 0.68
+      },
+      {
+        "station": 4,
+        "deadrise_deg": 12.737600946434348,
+        "max_curvature_per_m": 3.3685743036711906,
+        "max_curvature_girth_frac": 0.5025000000000001,
+        "curvature_spike_ratio": 3.0160512183910004,
+        "bilge_slackness": 0.6942994965511728,
+        "flare_dwl_deg": 18.26278394282056,
+        "flare_sheer_deg": 22.097439361950723,
+        "curvature_sign_changes": 0,
+        "section_area_coeff": 0.6942994965511728,
+        "local_beam_m": 3.0856678315147645,
+        "local_depth_m": 0.6091076578923256,
+        "local_beam_over_depth": 5.0658825111343955,
+        "turn_z_m": -0.23791286057755665,
+        "turn_z_over_depth": -0.3905924634091753,
+        "turn_above_dwl": false,
+        "turn_location_defined": true,
+        "min_bilge_radius_m": 0.29686149387002236,
+        "turn_girth_m": 0.3035580447176729,
+        "turn_girth_frac": 0.105,
+        "n_points": 100,
+        "bwl_over_tc": 5.000806451612903,
+        "cm": 0.68
+      },
+      {
+        "station": 5,
+        "deadrise_deg": 14.912506103515632,
+        "max_curvature_per_m": 3.9592199784089996,
+        "max_curvature_girth_frac": 0.5175,
+        "curvature_spike_ratio": 3.5999614816585828,
+        "bilge_slackness": 0.6549565170972056,
+        "flare_dwl_deg": 18.262909458992063,
+        "flare_sheer_deg": 22.105299323383342,
+        "curvature_sign_changes": 0,
+        "section_area_coeff": 0.6549565170972056,
+        "local_beam_m": 3.0795355281788948,
+        "local_depth_m": 0.6158077818000046,
+        "local_beam_over_depth": 5.000806451612904,
+        "turn_z_m": -0.18982062867254929,
+        "turn_z_over_depth": -0.3082465572580198,
+        "turn_above_dwl": false,
+        "turn_location_defined": true,
+        "min_bilge_radius_m": 0.25257500352426665,
+        "turn_girth_m": 0.25174530695171526,
+        "turn_girth_frac": 0.0875,
+        "n_points": 100,
+        "bwl_over_tc": 5.000806451612903,
+        "cm": 0.68
+      },
+      {
+        "station": 6,
+        "deadrise_deg": 16.07317223549688,
+        "max_curvature_per_m": 4.782922031556229,
+        "max_curvature_girth_frac": 0.5075000000000001,
+        "curvature_spike_ratio": 5.1580108224498815,
+        "bilge_slackness": 0.6312801919653179,
+        "flare_dwl_deg": 18.255625173140963,
+        "flare_sheer_deg": 21.647723722797444,
+        "curvature_sign_changes": 0,
+        "section_area_coeff": 0.6312801919653179,
+        "local_beam_m": 2.84692903938229,
+        "local_depth_m": 0.56929398626577,
+        "local_beam_over_depth": 5.000806451612903,
+        "turn_z_m": -0.14662640662615173,
+        "turn_z_over_depth": -0.25755832691635083,
+        "turn_above_dwl": false,
+        "turn_location_defined": true,
+        "min_bilge_radius_m": 0.20907721125335343,
+        "turn_girth_m": 0.1997013122217115,
+        "turn_girth_frac": 0.07250000000000005,
+        "n_points": 100,
+        "bwl_over_tc": 5.000806451612903,
+        "cm": 0.68
+      },
+      {
+        "station": 7,
+        "deadrise_deg": 16.269824685741654,
+        "max_curvature_per_m": 5.648232633262384,
+        "max_curvature_girth_frac": 0.46249999999999997,
+        "curvature_spike_ratio": 3.312499480263401,
+        "bilge_slackness": 0.6271797911355717,
+        "flare_dwl_deg": 18.241678762869384,
+        "flare_sheer_deg": 20.763645825312363,
+        "curvature_sign_changes": 1,
+        "section_area_coeff": 0.6271797911355717,
+        "local_beam_m": 2.375120795890392,
+        "local_depth_m": 0.4749475547337665,
+        "local_beam_over_depth": 5.000806451612903,
+        "turn_z_m": -0.11879407553534556,
+        "turn_z_over_depth": -0.25012040666666024,
+        "turn_above_dwl": false,
+        "turn_location_defined": true,
+        "min_bilge_radius_m": 0.17704653206226142,
+        "turn_girth_m": 0.1701981302412392,
+        "turn_girth_frac": 0.06750000000000003,
+        "n_points": 100,
+        "bwl_over_tc": 5.000806451612903,
+        "cm": 0.68
+      },
+      {
+        "station": 8,
+        "deadrise_deg": 15.61405956554367,
+        "max_curvature_per_m": 16.59428417552997,
+        "max_curvature_girth_frac": 0.455,
+        "curvature_spike_ratio": 5.330364127066832,
+        "bilge_slackness": 0.6407516948955899,
+        "flare_dwl_deg": 18.21643034219221,
+        "flare_sheer_deg": 19.137043609887012,
+        "curvature_sign_changes": 1,
+        "section_area_coeff": 0.6407516948955899,
+        "local_beam_m": 1.7037525865085341,
+        "local_depth_m": 0.3406955664038997,
+        "local_beam_over_depth": 5.000806451612904,
+        "turn_z_m": -0.09228809392825019,
+        "turn_z_over_depth": -0.27088140565598456,
+        "turn_above_dwl": false,
+        "turn_location_defined": true,
+        "min_bilge_radius_m": 0.1483434476726616,
+        "turn_girth_m": 0.14811605867719346,
+        "turn_girth_frac": 0.06749999999999998,
+        "n_points": 100,
+        "bwl_over_tc": 5.000806451612903,
+        "cm": 0.68
+      },
+      {
+        "station": 9,
+        "deadrise_deg": 14.351407338221586,
+        "max_curvature_per_m": 8.639621282210848,
+        "max_curvature_girth_frac": 0.235,
+        "curvature_spike_ratio": 2.3598596297804795,
+        "bilge_slackness": 0.6660906426484496,
+        "flare_dwl_deg": 18.174712932670136,
+        "flare_sheer_deg": 16.37978557055545,
+        "curvature_sign_changes": 1,
+        "section_area_coeff": 0.6660906426484496,
+        "local_beam_m": 0.8892334230207356,
+        "local_depth_m": 0.17781800428087602,
+        "local_beam_over_depth": 5.000806451612903,
+        "turn_z_m": -0.054379748468193385,
+        "turn_z_over_depth": -0.30581688669892365,
+        "turn_above_dwl": false,
+        "turn_location_defined": true,
+        "min_bilge_radius_m": 0.11574581423598043,
+        "turn_girth_m": 0.12572339854632814,
+        "turn_girth_frac": 0.06999999999999998,
+        "n_points": 100,
+        "bwl_over_tc": 5.000806451612903,
+        "cm": 0.68
+      },
+      {
+        "station": 10,
+        "deadrise_deg": 76.60649296956696,
+        "max_curvature_per_m": 6.535698694618232,
+        "max_curvature_girth_frac": 0.1675,
+        "curvature_spike_ratio": 5.942053714574489,
+        "bilge_slackness": 0.0,
+        "flare_dwl_deg": 13.393507030433046,
+        "flare_sheer_deg": 1.4174362669310838,
+        "curvature_sign_changes": 4,
+        "section_area_coeff": 0.0,
+        "local_beam_m": 5.2871896187554554e-17,
+        "local_depth_m": 1.1102230246251565e-16,
+        "local_beam_over_depth": 0.0,
+        "turn_z_m": 0.23153788895206875,
+        "turn_z_over_depth": 0.0,
+        "turn_above_dwl": true,
+        "turn_location_defined": true,
+        "min_bilge_radius_m": 0.15300582947978336,
+        "turn_girth_m": 0.13632680965388952,
+        "turn_girth_frac": 0.09749999999999999,
+        "n_points": 55,
+        "bwl_over_tc": 5.000806451612903,
+        "cm": 0.68
+      }
+    ]
+  },
+  "families": {
+    "ior_cruiser_racer": {
+      "hull_ids": [
+        "dsyhs-sysser-01"
+      ],
+      "bwl_over_tc": [
+        4.014987405541562
+      ],
+      "station_5": [
+        {
+          "hull_id": "dsyhs-sysser-01",
+          "station": 5,
+          "deadrise_deg": 12.857421314233417,
+          "max_curvature_per_m": 0.9026692591997943,
+          "max_curvature_girth_frac": 0.6,
+          "curvature_spike_ratio": 1.476980687136823,
+          "bilge_slackness": 0.6407854813473073,
+          "flare_dwl_deg": 36.777915706633756,
+          "flare_sheer_deg": -8.116073962274644,
+          "curvature_sign_changes": 0,
+          "section_area_coeff": 0.6407854813473073,
+          "local_beam_m": 3.152410367459226,
+          "local_depth_m": 0.79396,
+          "local_beam_over_depth": 3.970490160032276,
+          "turn_z_m": 0.016930931908902665,
+          "turn_z_over_depth": 0.021324666115298836,
+          "turn_above_dwl": true,
+          "turn_location_defined": true,
+          "min_bilge_radius_m": 1.1097016519785727,
+          "turn_girth_m": 1.5212034335934321,
+          "turn_girth_frac": 0.5,
+          "n_points": 49,
+          "bwl_over_tc": 4.014987405541562,
+          "cm": 0.646
+        }
+      ],
+      "envelope_station_5": {
+        "deadrise_deg": {
+          "min": 12.857421314233417,
+          "max": 12.857421314233417,
+          "values": [
+            12.857421314233417
+          ]
+        },
+        "max_curvature_per_m": {
+          "min": 0.9026692591997943,
+          "max": 0.9026692591997943,
+          "values": [
+            0.9026692591997943
+          ]
+        },
+        "curvature_spike_ratio": {
+          "min": 1.476980687136823,
+          "max": 1.476980687136823,
+          "values": [
+            1.476980687136823
+          ]
+        },
+        "bilge_slackness": {
+          "min": 0.6407854813473073,
+          "max": 0.6407854813473073,
+          "values": [
+            0.6407854813473073
+          ]
+        },
+        "flare_dwl_deg": {
+          "min": 36.777915706633756,
+          "max": 36.777915706633756,
+          "values": [
+            36.777915706633756
+          ]
+        },
+        "flare_sheer_deg": {
+          "min": -8.116073962274644,
+          "max": -8.116073962274644,
+          "values": [
+            -8.116073962274644
+          ]
+        },
+        "curvature_sign_changes": {
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0
+          ]
+        },
+        "section_area_coeff": {
+          "min": 0.6407854813473073,
+          "max": 0.6407854813473073,
+          "values": [
+            0.6407854813473073
+          ]
+        },
+        "local_beam_over_depth": {
+          "min": 3.970490160032276,
+          "max": 3.970490160032276,
+          "values": [
+            3.970490160032276
+          ]
+        },
+        "turn_z_over_depth": {
+          "min": 0.021324666115298836,
+          "max": 0.021324666115298836,
+          "values": [
+            0.021324666115298836
+          ]
+        },
+        "min_bilge_radius_m": {
+          "min": 1.1097016519785727,
+          "max": 1.1097016519785727,
+          "values": [
+            1.1097016519785727
+          ]
+        },
+        "turn_girth_m": {
+          "min": 1.5212034335934321,
+          "max": 1.5212034335934321,
+          "values": [
+            1.5212034335934321
+          ]
+        },
+        "turn_girth_frac": {
+          "min": 0.5,
+          "max": 0.5,
+          "values": [
+            0.5
+          ]
+        }
+      }
+    },
+    "light_modern_cruiser_racer": {
+      "hull_ids": [
+        "dsyhs-sysser-25"
+      ],
+      "bwl_over_tc": [
+        5.352623623407472
+      ],
+      "station_5": [
+        {
+          "hull_id": "dsyhs-sysser-25",
+          "station": 5,
+          "deadrise_deg": 0.8240923460321159,
+          "max_curvature_per_m": 1.756125700692662,
+          "max_curvature_girth_frac": 0.4725,
+          "curvature_spike_ratio": 2.7930349856284735,
+          "bilge_slackness": 0.7429005146254758,
+          "flare_dwl_deg": 30.75274530387194,
+          "flare_sheer_deg": 0.0,
+          "curvature_sign_changes": 0,
+          "section_area_coeff": 0.7429005146254758,
+          "local_beam_m": 2.3980737199434228,
+          "local_depth_m": 0.46307,
+          "local_beam_over_depth": 5.1786419330628695,
+          "turn_z_m": -0.1534127138505097,
+          "turn_z_over_depth": -0.331294866543956,
+          "turn_above_dwl": false,
+          "turn_location_defined": true,
+          "min_bilge_radius_m": 0.5694353198097231,
+          "turn_girth_m": 0.5963186624790742,
+          "turn_girth_frac": 0.25249999999999995,
+          "n_points": 49,
+          "bwl_over_tc": 5.352623623407472,
+          "cm": 0.727
+        }
+      ],
+      "envelope_station_5": {
+        "deadrise_deg": {
+          "min": 0.8240923460321159,
+          "max": 0.8240923460321159,
+          "values": [
+            0.8240923460321159
+          ]
+        },
+        "max_curvature_per_m": {
+          "min": 1.756125700692662,
+          "max": 1.756125700692662,
+          "values": [
+            1.756125700692662
+          ]
+        },
+        "curvature_spike_ratio": {
+          "min": 2.7930349856284735,
+          "max": 2.7930349856284735,
+          "values": [
+            2.7930349856284735
+          ]
+        },
+        "bilge_slackness": {
+          "min": 0.7429005146254758,
+          "max": 0.7429005146254758,
+          "values": [
+            0.7429005146254758
+          ]
+        },
+        "flare_dwl_deg": {
+          "min": 30.75274530387194,
+          "max": 30.75274530387194,
+          "values": [
+            30.75274530387194
+          ]
+        },
+        "flare_sheer_deg": {
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0
+          ]
+        },
+        "curvature_sign_changes": {
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0
+          ]
+        },
+        "section_area_coeff": {
+          "min": 0.7429005146254758,
+          "max": 0.7429005146254758,
+          "values": [
+            0.7429005146254758
+          ]
+        },
+        "local_beam_over_depth": {
+          "min": 5.1786419330628695,
+          "max": 5.1786419330628695,
+          "values": [
+            5.1786419330628695
+          ]
+        },
+        "turn_z_over_depth": {
+          "min": -0.331294866543956,
+          "max": -0.331294866543956,
+          "values": [
+            -0.331294866543956
+          ]
+        },
+        "min_bilge_radius_m": {
+          "min": 0.5694353198097231,
+          "max": 0.5694353198097231,
+          "values": [
+            0.5694353198097231
+          ]
+        },
+        "turn_girth_m": {
+          "min": 0.5963186624790742,
+          "max": 0.5963186624790742,
+          "values": [
+            0.5963186624790742
+          ]
+        },
+        "turn_girth_frac": {
+          "min": 0.25249999999999995,
+          "max": 0.25249999999999995,
+          "values": [
+            0.25249999999999995
+          ]
+        }
+      }
+    },
+    "shallow_firm_bilge": {
+      "hull_ids": [
+        "dsyhs-sysser-32"
+      ],
+      "bwl_over_tc": [
+        10.939459930313587
+      ],
+      "station_5": [
+        {
+          "hull_id": "dsyhs-sysser-32",
+          "station": 5,
+          "deadrise_deg": 0.16943652465883477,
+          "max_curvature_per_m": 2.5124803409007495,
+          "max_curvature_girth_frac": 0.5725,
+          "curvature_spike_ratio": 5.896041029406954,
+          "bilge_slackness": 0.7641934693664667,
+          "flare_dwl_deg": 45.543726799613786,
+          "flare_sheer_deg": 3.2080268594744585,
+          "curvature_sign_changes": 0,
+          "section_area_coeff": 0.7641934693664667,
+          "local_beam_m": 2.433194530691783,
+          "local_depth_m": 0.22965,
+          "local_beam_over_depth": 10.595229831011466,
+          "turn_z_m": -0.02508932624482592,
+          "turn_z_over_depth": -0.10925027757381198,
+          "turn_above_dwl": false,
+          "turn_location_defined": true,
+          "min_bilge_radius_m": 0.3980130645087913,
+          "turn_girth_m": 0.4204412849275172,
+          "turn_girth_frac": 0.19999999999999993,
+          "n_points": 49,
+          "bwl_over_tc": 10.939459930313587,
+          "cm": 0.751
+        }
+      ],
+      "envelope_station_5": {
+        "deadrise_deg": {
+          "min": 0.16943652465883477,
+          "max": 0.16943652465883477,
+          "values": [
+            0.16943652465883477
+          ]
+        },
+        "max_curvature_per_m": {
+          "min": 2.5124803409007495,
+          "max": 2.5124803409007495,
+          "values": [
+            2.5124803409007495
+          ]
+        },
+        "curvature_spike_ratio": {
+          "min": 5.896041029406954,
+          "max": 5.896041029406954,
+          "values": [
+            5.896041029406954
+          ]
+        },
+        "bilge_slackness": {
+          "min": 0.7641934693664667,
+          "max": 0.7641934693664667,
+          "values": [
+            0.7641934693664667
+          ]
+        },
+        "flare_dwl_deg": {
+          "min": 45.543726799613786,
+          "max": 45.543726799613786,
+          "values": [
+            45.543726799613786
+          ]
+        },
+        "flare_sheer_deg": {
+          "min": 3.2080268594744585,
+          "max": 3.2080268594744585,
+          "values": [
+            3.2080268594744585
+          ]
+        },
+        "curvature_sign_changes": {
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0
+          ]
+        },
+        "section_area_coeff": {
+          "min": 0.7641934693664667,
+          "max": 0.7641934693664667,
+          "values": [
+            0.7641934693664667
+          ]
+        },
+        "local_beam_over_depth": {
+          "min": 10.595229831011466,
+          "max": 10.595229831011466,
+          "values": [
+            10.595229831011466
+          ]
+        },
+        "turn_z_over_depth": {
+          "min": -0.10925027757381198,
+          "max": -0.10925027757381198,
+          "values": [
+            -0.10925027757381198
+          ]
+        },
+        "min_bilge_radius_m": {
+          "min": 0.3980130645087913,
+          "max": 0.3980130645087913,
+          "values": [
+            0.3980130645087913
+          ]
+        },
+        "turn_girth_m": {
+          "min": 0.4204412849275172,
+          "max": 0.4204412849275172,
+          "values": [
+            0.4204412849275172
+          ]
+        },
+        "turn_girth_frac": {
+          "min": 0.19999999999999993,
+          "max": 0.19999999999999993,
+          "values": [
+            0.19999999999999993
+          ]
+        }
+      }
+    },
+    "ims_cruiser_racer": {
+      "hull_ids": [
+        "dsyhs-sysser-44"
+      ],
+      "bwl_over_tc": [
+        4.423472385428907
+      ],
+      "station_5": [
+        {
+          "hull_id": "dsyhs-sysser-44",
+          "station": 5,
+          "deadrise_deg": 0.3922240645561954,
+          "max_curvature_per_m": 0.8874241926583595,
+          "max_curvature_girth_frac": 0.605,
+          "curvature_spike_ratio": 1.4598117332475413,
+          "bilge_slackness": 0.7307734223291591,
+          "flare_dwl_deg": 31.96593799546327,
+          "flare_sheer_deg": 6.9254454846808855,
+          "curvature_sign_changes": 0,
+          "section_area_coeff": 0.7307734223291591,
+          "local_beam_m": 2.832328466790813,
+          "local_depth_m": 0.6808,
+          "local_beam_over_depth": 4.160294457683333,
+          "turn_z_m": 0.0011511926762320483,
+          "turn_z_over_depth": 0.0016909410637956058,
+          "turn_above_dwl": true,
+          "turn_location_defined": false,
+          "min_bilge_radius_m": 1.4710674306927976,
+          "turn_girth_m": 2.0657710861544367,
+          "turn_girth_frac": 0.7575,
+          "n_points": 49,
+          "bwl_over_tc": 4.423472385428907,
+          "cm": 0.712
+        }
+      ],
+      "envelope_station_5": {
+        "deadrise_deg": {
+          "min": 0.3922240645561954,
+          "max": 0.3922240645561954,
+          "values": [
+            0.3922240645561954
+          ]
+        },
+        "max_curvature_per_m": {
+          "min": 0.8874241926583595,
+          "max": 0.8874241926583595,
+          "values": [
+            0.8874241926583595
+          ]
+        },
+        "curvature_spike_ratio": {
+          "min": 1.4598117332475413,
+          "max": 1.4598117332475413,
+          "values": [
+            1.4598117332475413
+          ]
+        },
+        "bilge_slackness": {
+          "min": 0.7307734223291591,
+          "max": 0.7307734223291591,
+          "values": [
+            0.7307734223291591
+          ]
+        },
+        "flare_dwl_deg": {
+          "min": 31.96593799546327,
+          "max": 31.96593799546327,
+          "values": [
+            31.96593799546327
+          ]
+        },
+        "flare_sheer_deg": {
+          "min": 6.9254454846808855,
+          "max": 6.9254454846808855,
+          "values": [
+            6.9254454846808855
+          ]
+        },
+        "curvature_sign_changes": {
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0
+          ]
+        },
+        "section_area_coeff": {
+          "min": 0.7307734223291591,
+          "max": 0.7307734223291591,
+          "values": [
+            0.7307734223291591
+          ]
+        },
+        "local_beam_over_depth": {
+          "min": 4.160294457683333,
+          "max": 4.160294457683333,
+          "values": [
+            4.160294457683333
+          ]
+        },
+        "turn_z_over_depth": {
+          "min": 0.0016909410637956058,
+          "max": 0.0016909410637956058,
+          "values": [
+            0.0016909410637956058
+          ]
+        },
+        "min_bilge_radius_m": {
+          "min": 1.4710674306927976,
+          "max": 1.4710674306927976,
+          "values": [
+            1.4710674306927976
+          ]
+        },
+        "turn_girth_m": {
+          "min": 2.0657710861544367,
+          "max": 2.0657710861544367,
+          "values": [
+            2.0657710861544367
+          ]
+        },
+        "turn_girth_frac": {
+          "min": 0.7575,
+          "max": 0.7575,
+          "values": [
+            0.7575
+          ]
+        }
+      }
+    },
+    "modern_performance_cruiser": {
+      "hull_ids": [
+        "dsyhs-sysser-46",
+        "dsyhs-sysser-47",
+        "dsyhs-sysser-48"
+      ],
+      "bwl_over_tc": [
+        5.566013313609468,
+        6.0834517766497465,
+        5.81426909654905
+      ],
+      "station_5": [
+        {
+          "hull_id": "dsyhs-sysser-46",
+          "station": 5,
+          "deadrise_deg": 0.40813806598542857,
+          "max_curvature_per_m": 1.1288141775862963,
+          "max_curvature_girth_frac": 0.56,
+          "curvature_spike_ratio": 1.9945536210757293,
+          "bilge_slackness": 0.7300514698890314,
+          "flare_dwl_deg": 37.40626469010417,
+          "flare_sheer_deg": 8.661939677227238,
+          "curvature_sign_changes": 0,
+          "section_area_coeff": 0.7300514698890314,
+          "local_beam_m": 2.828748437233134,
+          "local_depth_m": 0.54082,
+          "local_beam_over_depth": 5.230480450488396,
+          "turn_z_m": 0.01331323588457051,
+          "turn_z_over_depth": 0.024616759521782685,
+          "turn_above_dwl": true,
+          "turn_location_defined": true,
+          "min_bilge_radius_m": 0.8858854006761899,
+          "turn_girth_m": 0.9455396293196325,
+          "turn_girth_frac": 0.335,
+          "n_points": 49,
+          "bwl_over_tc": 5.566013313609468,
+          "cm": 0.712
+        },
+        {
+          "hull_id": "dsyhs-sysser-47",
+          "station": 5,
+          "deadrise_deg": 0.4982116126136216,
+          "max_curvature_per_m": 1.0506872536834295,
+          "max_curvature_girth_frac": 0.4775,
+          "curvature_spike_ratio": 2.3918949388164625,
+          "bilge_slackness": 0.7480804754360796,
+          "flare_dwl_deg": 34.98861859384199,
+          "flare_sheer_deg": 9.952061553097655,
+          "curvature_sign_changes": 0,
+          "section_area_coeff": 0.7480804754360796,
+          "local_beam_m": 2.7347191463954004,
+          "local_depth_m": 0.49248,
+          "local_beam_over_depth": 5.552954731959471,
+          "turn_z_m": -0.00046734559362224693,
+          "turn_z_over_depth": -0.0009489635997852642,
+          "turn_above_dwl": false,
+          "turn_location_defined": false,
+          "min_bilge_radius_m": 0.9517580007697499,
+          "turn_girth_m": 1.0172165132804332,
+          "turn_girth_frac": 0.38499999999999995,
+          "n_points": 49,
+          "bwl_over_tc": 6.0834517766497465,
+          "cm": 0.749
+        },
+        {
+          "hull_id": "dsyhs-sysser-48",
+          "station": 5,
+          "deadrise_deg": 0.4609788029853463,
+          "max_curvature_per_m": 1.0902026039491095,
+          "max_curvature_girth_frac": 0.565,
+          "curvature_spike_ratio": 2.210934673786602,
+          "bilge_slackness": 0.7550159673677683,
+          "flare_dwl_deg": 35.187562446293,
+          "flare_sheer_deg": 5.839029084173567,
+          "curvature_sign_changes": 0,
+          "section_area_coeff": 0.7550159673677683,
+          "local_beam_m": 2.903198897396631,
+          "local_depth_m": 0.5074,
+          "local_beam_over_depth": 5.721716392188867,
+          "turn_z_m": -0.04955962870386625,
+          "turn_z_over_depth": -0.09767368684246404,
+          "turn_above_dwl": false,
+          "turn_location_defined": true,
+          "min_bilge_radius_m": 0.9172606966610033,
+          "turn_girth_m": 1.0842434511836507,
+          "turn_girth_frac": 0.405,
+          "n_points": 49,
+          "bwl_over_tc": 5.81426909654905,
+          "cm": 0.725
+        }
+      ],
+      "envelope_station_5": {
+        "deadrise_deg": {
+          "min": 0.40813806598542857,
+          "max": 0.4982116126136216,
+          "values": [
+            0.40813806598542857,
+            0.4982116126136216,
+            0.4609788029853463
+          ]
+        },
+        "max_curvature_per_m": {
+          "min": 1.0506872536834295,
+          "max": 1.1288141775862963,
+          "values": [
+            1.1288141775862963,
+            1.0506872536834295,
+            1.0902026039491095
+          ]
+        },
+        "curvature_spike_ratio": {
+          "min": 1.9945536210757293,
+          "max": 2.3918949388164625,
+          "values": [
+            1.9945536210757293,
+            2.3918949388164625,
+            2.210934673786602
+          ]
+        },
+        "bilge_slackness": {
+          "min": 0.7300514698890314,
+          "max": 0.7550159673677683,
+          "values": [
+            0.7300514698890314,
+            0.7480804754360796,
+            0.7550159673677683
+          ]
+        },
+        "flare_dwl_deg": {
+          "min": 34.98861859384199,
+          "max": 37.40626469010417,
+          "values": [
+            37.40626469010417,
+            34.98861859384199,
+            35.187562446293
+          ]
+        },
+        "flare_sheer_deg": {
+          "min": 5.839029084173567,
+          "max": 9.952061553097655,
+          "values": [
+            8.661939677227238,
+            9.952061553097655,
+            5.839029084173567
+          ]
+        },
+        "curvature_sign_changes": {
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "section_area_coeff": {
+          "min": 0.7300514698890314,
+          "max": 0.7550159673677683,
+          "values": [
+            0.7300514698890314,
+            0.7480804754360796,
+            0.7550159673677683
+          ]
+        },
+        "local_beam_over_depth": {
+          "min": 5.230480450488396,
+          "max": 5.721716392188867,
+          "values": [
+            5.230480450488396,
+            5.552954731959471,
+            5.721716392188867
+          ]
+        },
+        "turn_z_over_depth": {
+          "min": -0.09767368684246404,
+          "max": 0.024616759521782685,
+          "values": [
+            0.024616759521782685,
+            -0.0009489635997852642,
+            -0.09767368684246404
+          ]
+        },
+        "min_bilge_radius_m": {
+          "min": 0.8858854006761899,
+          "max": 0.9517580007697499,
+          "values": [
+            0.8858854006761899,
+            0.9517580007697499,
+            0.9172606966610033
+          ]
+        },
+        "turn_girth_m": {
+          "min": 0.9455396293196325,
+          "max": 1.0842434511836507,
+          "values": [
+            0.9455396293196325,
+            1.0172165132804332,
+            1.0842434511836507
+          ]
+        },
+        "turn_girth_frac": {
+          "min": 0.335,
+          "max": 0.405,
+          "values": [
+            0.335,
+            0.38499999999999995,
+            0.405
+          ]
+        }
+      }
+    },
+    "firm_bilge_performance": {
+      "hull_ids": [
+        "dsyhs-sysser-50"
+      ],
+      "bwl_over_tc": [
+        6.367572156196943
+      ],
+      "station_5": [
+        {
+          "hull_id": "dsyhs-sysser-50",
+          "station": 5,
+          "deadrise_deg": 1.4930805984941131,
+          "max_curvature_per_m": 1.0515651907078696,
+          "max_curvature_girth_frac": 0.4275,
+          "curvature_spike_ratio": 2.4313223319190778,
+          "bilge_slackness": 0.7415668444419473,
+          "flare_dwl_deg": 37.12728935331407,
+          "flare_sheer_deg": 10.120690318626021,
+          "curvature_sign_changes": 0,
+          "section_area_coeff": 0.7415668444419473,
+          "local_beam_m": 2.688390881226054,
+          "local_depth_m": 0.47026,
+          "local_beam_over_depth": 5.716818103232369,
+          "turn_z_m": -0.046999471443827726,
+          "turn_z_over_depth": -0.09994358747039452,
+          "turn_above_dwl": false,
+          "turn_location_defined": false,
+          "min_bilge_radius_m": 0.9509633913679112,
+          "turn_girth_m": 1.0122265246626543,
+          "turn_girth_frac": 0.38,
+          "n_points": 49,
+          "bwl_over_tc": 6.367572156196943,
+          "cm": 0.777
+        }
+      ],
+      "envelope_station_5": {
+        "deadrise_deg": {
+          "min": 1.4930805984941131,
+          "max": 1.4930805984941131,
+          "values": [
+            1.4930805984941131
+          ]
+        },
+        "max_curvature_per_m": {
+          "min": 1.0515651907078696,
+          "max": 1.0515651907078696,
+          "values": [
+            1.0515651907078696
+          ]
+        },
+        "curvature_spike_ratio": {
+          "min": 2.4313223319190778,
+          "max": 2.4313223319190778,
+          "values": [
+            2.4313223319190778
+          ]
+        },
+        "bilge_slackness": {
+          "min": 0.7415668444419473,
+          "max": 0.7415668444419473,
+          "values": [
+            0.7415668444419473
+          ]
+        },
+        "flare_dwl_deg": {
+          "min": 37.12728935331407,
+          "max": 37.12728935331407,
+          "values": [
+            37.12728935331407
+          ]
+        },
+        "flare_sheer_deg": {
+          "min": 10.120690318626021,
+          "max": 10.120690318626021,
+          "values": [
+            10.120690318626021
+          ]
+        },
+        "curvature_sign_changes": {
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0
+          ]
+        },
+        "section_area_coeff": {
+          "min": 0.7415668444419473,
+          "max": 0.7415668444419473,
+          "values": [
+            0.7415668444419473
+          ]
+        },
+        "local_beam_over_depth": {
+          "min": 5.716818103232369,
+          "max": 5.716818103232369,
+          "values": [
+            5.716818103232369
+          ]
+        },
+        "turn_z_over_depth": {
+          "min": -0.09994358747039452,
+          "max": -0.09994358747039452,
+          "values": [
+            -0.09994358747039452
+          ]
+        },
+        "min_bilge_radius_m": {
+          "min": 0.9509633913679112,
+          "max": 0.9509633913679112,
+          "values": [
+            0.9509633913679112
+          ]
+        },
+        "turn_girth_m": {
+          "min": 1.0122265246626543,
+          "max": 1.0122265246626543,
+          "values": [
+            1.0122265246626543
+          ]
+        },
+        "turn_girth_frac": {
+          "min": 0.38,
+          "max": 0.38,
+          "values": [
+            0.38
+          ]
+        }
+      }
+    },
+    "wineglass_r_class": {
+      "hull_ids": [
+        "haer-wa-187-pirate"
+      ],
+      "bwl_over_tc": [
+        1.3188180404354588
+      ],
+      "station_5": [
+        {
+          "hull_id": "haer-wa-187-pirate",
+          "station": 5,
+          "deadrise_deg": 79.89257312346838,
+          "max_curvature_per_m": 2.565703191648397,
+          "max_curvature_girth_frac": 0.35,
+          "curvature_spike_ratio": 3.363902404140813,
+          "bilge_slackness": 0.3157818461211074,
+          "flare_dwl_deg": 36.00620760124444,
+          "flare_sheer_deg": 3.6481485586312417,
+          "curvature_sign_changes": 3,
+          "section_area_coeff": 0.3157818461211074,
+          "local_beam_m": 2.1700407453416153,
+          "local_depth_m": 1.4754,
+          "local_beam_over_depth": 1.4708151994995358,
+          "turn_z_m": -0.6029146828493192,
+          "turn_z_over_depth": -0.40864489823052674,
+          "turn_above_dwl": false,
+          "turn_location_defined": true,
+          "min_bilge_radius_m": 0.3897566964312525,
+          "turn_girth_m": 0.22497722217603866,
+          "turn_girth_frac": 0.0875,
+          "n_points": 49,
+          "bwl_over_tc": 1.3188180404354588,
+          "cm": 0.274
+        }
+      ],
+      "envelope_station_5": {
+        "deadrise_deg": {
+          "min": 79.89257312346838,
+          "max": 79.89257312346838,
+          "values": [
+            79.89257312346838
+          ]
+        },
+        "max_curvature_per_m": {
+          "min": 2.565703191648397,
+          "max": 2.565703191648397,
+          "values": [
+            2.565703191648397
+          ]
+        },
+        "curvature_spike_ratio": {
+          "min": 3.363902404140813,
+          "max": 3.363902404140813,
+          "values": [
+            3.363902404140813
+          ]
+        },
+        "bilge_slackness": {
+          "min": 0.3157818461211074,
+          "max": 0.3157818461211074,
+          "values": [
+            0.3157818461211074
+          ]
+        },
+        "flare_dwl_deg": {
+          "min": 36.00620760124444,
+          "max": 36.00620760124444,
+          "values": [
+            36.00620760124444
+          ]
+        },
+        "flare_sheer_deg": {
+          "min": 3.6481485586312417,
+          "max": 3.6481485586312417,
+          "values": [
+            3.6481485586312417
+          ]
+        },
+        "curvature_sign_changes": {
+          "min": 3.0,
+          "max": 3.0,
+          "values": [
+            3.0
+          ]
+        },
+        "section_area_coeff": {
+          "min": 0.3157818461211074,
+          "max": 0.3157818461211074,
+          "values": [
+            0.3157818461211074
+          ]
+        },
+        "local_beam_over_depth": {
+          "min": 1.4708151994995358,
+          "max": 1.4708151994995358,
+          "values": [
+            1.4708151994995358
+          ]
+        },
+        "turn_z_over_depth": {
+          "min": -0.40864489823052674,
+          "max": -0.40864489823052674,
+          "values": [
+            -0.40864489823052674
+          ]
+        },
+        "min_bilge_radius_m": {
+          "min": 0.3897566964312525,
+          "max": 0.3897566964312525,
+          "values": [
+            0.3897566964312525
+          ]
+        },
+        "turn_girth_m": {
+          "min": 0.22497722217603866,
+          "max": 0.22497722217603866,
+          "values": [
+            0.22497722217603866
+          ]
+        },
+        "turn_girth_frac": {
+          "min": 0.0875,
+          "max": 0.0875,
+          "values": [
+            0.0875
+          ]
+        }
+      }
+    },
+    "shoal_centerboard": {
+      "hull_ids": [
+        "haer-ca-2299-kathleen"
+      ],
+      "bwl_over_tc": [
+        4.116534688571091
+      ],
+      "station_5": [
+        {
+          "hull_id": "haer-ca-2299-kathleen",
+          "station": 5,
+          "deadrise_deg": 29.90288128215782,
+          "max_curvature_per_m": 2.42026748772291,
+          "max_curvature_girth_frac": 0.7675,
+          "curvature_spike_ratio": 3.7754002645891234,
+          "bilge_slackness": 0.49603609804685833,
+          "flare_dwl_deg": 46.45381304506146,
+          "flare_sheer_deg": 10.317166154543811,
+          "curvature_sign_changes": 0,
+          "section_area_coeff": 0.49603609804685833,
+          "local_beam_m": 3.48268978760547,
+          "local_depth_m": 0.80328,
+          "local_beam_over_depth": 4.335586330551576,
+          "turn_z_m": 0.018080263146416174,
+          "turn_z_over_depth": 0.022508045944647163,
+          "turn_above_dwl": true,
+          "turn_location_defined": true,
+          "min_bilge_radius_m": 0.4256795645407488,
+          "turn_girth_m": 0.21496750299296208,
+          "turn_girth_frac": 0.08999999999999991,
+          "n_points": 49,
+          "bwl_over_tc": 4.116534688571091,
+          "cm": 0.471
+        }
+      ],
+      "envelope_station_5": {
+        "deadrise_deg": {
+          "min": 29.90288128215782,
+          "max": 29.90288128215782,
+          "values": [
+            29.90288128215782
+          ]
+        },
+        "max_curvature_per_m": {
+          "min": 2.42026748772291,
+          "max": 2.42026748772291,
+          "values": [
+            2.42026748772291
+          ]
+        },
+        "curvature_spike_ratio": {
+          "min": 3.7754002645891234,
+          "max": 3.7754002645891234,
+          "values": [
+            3.7754002645891234
+          ]
+        },
+        "bilge_slackness": {
+          "min": 0.49603609804685833,
+          "max": 0.49603609804685833,
+          "values": [
+            0.49603609804685833
+          ]
+        },
+        "flare_dwl_deg": {
+          "min": 46.45381304506146,
+          "max": 46.45381304506146,
+          "values": [
+            46.45381304506146
+          ]
+        },
+        "flare_sheer_deg": {
+          "min": 10.317166154543811,
+          "max": 10.317166154543811,
+          "values": [
+            10.317166154543811
+          ]
+        },
+        "curvature_sign_changes": {
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0
+          ]
+        },
+        "section_area_coeff": {
+          "min": 0.49603609804685833,
+          "max": 0.49603609804685833,
+          "values": [
+            0.49603609804685833
+          ]
+        },
+        "local_beam_over_depth": {
+          "min": 4.335586330551576,
+          "max": 4.335586330551576,
+          "values": [
+            4.335586330551576
+          ]
+        },
+        "turn_z_over_depth": {
+          "min": 0.022508045944647163,
+          "max": 0.022508045944647163,
+          "values": [
+            0.022508045944647163
+          ]
+        },
+        "min_bilge_radius_m": {
+          "min": 0.4256795645407488,
+          "max": 0.4256795645407488,
+          "values": [
+            0.4256795645407488
+          ]
+        },
+        "turn_girth_m": {
+          "min": 0.21496750299296208,
+          "max": 0.21496750299296208,
+          "values": [
+            0.21496750299296208
+          ]
+        },
+        "turn_girth_frac": {
+          "min": 0.08999999999999991,
+          "max": 0.08999999999999991,
+          "values": [
+            0.08999999999999991
+          ]
+        }
+      }
+    }
+  },
+  "parametric_study": {
+    "peers": [
+      {
+        "id": "jpk-1180",
+        "name": "JPK 1180",
+        "lwl_m": 10.39,
+        "displacement_kg": 5900.0,
+        "dl_ratio": 146.60085327485686,
+        "sa_d_ratio": 27.710088265072862,
+        "sail_area_m2": 89.0,
+        "beam_m": 3.95
+      },
+      {
+        "id": "j-121",
+        "name": "J/121",
+        "lwl_m": 11.0642,
+        "displacement_kg": 5851.3416,
+        "dl_ratio": 120.40001169848196,
+        "sa_d_ratio": 23.53012802489911,
+        "sail_area_m2": 75.1586,
+        "beam_m": 3.749
+      },
+      {
+        "id": "x-yachts-x4-0",
+        "name": "X-Yachts X4\u2070",
+        "lwl_m": 10.4,
+        "displacement_kg": 8100.0,
+        "dl_ratio": 200.68556250656084,
+        "sa_d_ratio": null,
+        "sail_area_m2": null,
+        "beam_m": 3.81
+      },
+      {
+        "id": "solaris-40",
+        "name": "Solaris 40",
+        "lwl_m": 11.7,
+        "displacement_kg": 9400.0,
+        "dl_ratio": 163.5691502365114,
+        "sa_d_ratio": 22.82429338812075,
+        "sail_area_m2": 100.0,
+        "beam_m": 4.1
+      },
+      {
+        "id": "arcona-385",
+        "name": "Arcona 385",
+        "lwl_m": 10.6,
+        "displacement_kg": 6850.0,
+        "dl_ratio": 160.28914222132275,
+        "sa_d_ratio": 24.803037396970545,
+        "sail_area_m2": 88.0,
+        "beam_m": 3.8
+      },
+      {
+        "id": "arcona-415",
+        "name": "Arcona 415",
+        "lwl_m": 11.2,
+        "displacement_kg": 8370.0,
+        "dl_ratio": 166.0360982219916,
+        "sa_d_ratio": 25.153539746010598,
+        "sail_area_m2": 102.0,
+        "beam_m": null
+      },
+      {
+        "id": "hallberg-rassy-370",
+        "name": "Hallberg-Rassy 370",
+        "lwl_m": 10.59,
+        "displacement_kg": 8000.0,
+        "dl_ratio": 187.72980791283464,
+        "sa_d_ratio": 19.569511168107063,
+        "sail_area_m2": 77.0,
+        "beam_m": 3.75
+      }
+    ]
+  },
+  "renders": [
+    "docs/renders/overlay_ior_cruiser_racer.png",
+    "docs/renders/overlay_light_modern_cruiser_racer.png",
+    "docs/renders/overlay_shallow_firm_bilge.png",
+    "docs/renders/overlay_ims_cruiser_racer.png",
+    "docs/renders/overlay_modern_performance_cruiser.png",
+    "docs/renders/overlay_firm_bilge_performance.png",
+    "docs/renders/overlay_wineglass_r_class.png",
+    "docs/renders/overlay_shoal_centerboard.png",
+    "docs/renders/overlay_target_performance_cruiser.png",
+    "docs/renders/body_plan_current_39ft.png",
+    "docs/renders/body_plan_sysser_46_scaled.png",
+    "docs/renders/body_plan_sysser_47_scaled.png",
+    "docs/renders/body_plan_sysser_48_scaled.png",
+    "docs/renders/curvature_along_girth.png",
+    "docs/renders/parametric_dl_sad.png",
+    "docs/renders/parametric_lwl_disp.png"
+  ]
+}
