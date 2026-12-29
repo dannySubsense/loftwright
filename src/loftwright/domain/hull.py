@@ -142,6 +142,10 @@ class HullParameters(CanonicalRecord):
         payload = {item.name: to_plain(getattr(self, item.name)) for item in fields(self)}
         if self.canoe_body_draft_m is None:
             payload.pop("canoe_body_draft_m", None)
+        # Legacy revisions predate these fields. Omitting them keeps the
+        # stored content hash valid.
+        for name in getattr(self, "_legacy_absent", ()):
+            payload.pop(name, None)
         return payload
 
     @classmethod
@@ -155,6 +159,9 @@ class HullParameters(CanonicalRecord):
         restored = from_plain(cls, payload)
         if not isinstance(restored, cls):
             raise TypeError("HullParameters.from_dict did not return HullParameters.")
+        absent = tuple(name for name in ("section_family", "transom_variant") if name not in data)
+        if absent:
+            object.__setattr__(restored, "_legacy_absent", absent)
         return restored
 
     @classmethod
