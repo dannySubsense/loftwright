@@ -1,6 +1,8 @@
 # Precedent sections for the 39 ft reference hull
 
-Status: research unit. The generator is unchanged.
+Status: step 1 findings, plus the step 2 loft notes at the end. The station
+tables below still describe the PR #12 reference loft, measured with the
+sampling-stable descriptors.
 
 The owner’s critique is that the current sections do not look like a performance
 cruiser: the turn of the bilge reads as a tight knuckle, and the forward
@@ -332,3 +334,51 @@ that value lies within 3% of the published Cm.
 
 No ORC files, rating data, or copyrighted production lines drawings are in this
 dataset.
+
+## Step 2 loft
+
+The generator now draws one continuous station from the Sysser 46/47/48
+tangent schedules. Family choice and blending are available; the default
+family is `modern_performance_cruiser`. Curvature used by the generator is
+taken on an arc-length resample.
+
+Primary targets, from the peer set and those relatives, are in
+`data/sor/offshore-39.yaml`: LWL 10.80 m, BWL 3.242 m, Tc 0.557 m, Cp 0.553,
+Cm 0.729, LCB 55.4% of LWL from the FP, derived displacement about 8059 kg,
+D/L about 178. SA/D 24.3 is recorded from the mid-class peers that publish
+sail area. Sail area, ballast, and VCG stay blank.
+
+Acceptance uses the corrected descriptors. Family stations are scaled
+uniformly to 10.80 m LWL before they are described. Stations 2–6 must lie
+inside that envelope with radius tolerance 0.08 m, girth tolerance 0.16 m,
+and waterline-flare tolerance 5 deg. Curvature peak on those stations must
+stay at or below 1.5 times the scaled family maximum.
+
+On the rebuilt hull, station 5 radius / girth / flare is 0.927 m / 1.146 m /
+35.5 deg, against the scaled family 0.953–1.027 m / 1.014–1.164 m /
+35.0–37.4 deg. The old midship was 0.253 m / 0.252 m / 18.3 deg.
+
+Still outside the family after those tolerances:
+
+- Station 1 radius, girth, and flare. The aft waterline is narrower than the
+  Delft relatives.
+- Stations 7 and 8 flare, and station 8 radius and girth. The reference
+  planform stays wider forward than Sysser 46/47/48.
+- Station 9 and the end stations 0 and 10. Those cuts are end conditions.
+- Station 8 curvature changes sign near the sheer, where the topside is
+  carried out to the deck edge.
+
+Mesh hydrostatics on the 21×13 grid: displacement 8057 kg, Cp 0.535, Cm 0.732,
+LCB 55.2% LWL, D/L 178.3, SAC max error 0.101 m², RMS 0.055 m². Free-to-trim
+GM 2.198 m, max GZ 1.216 m, AVS 134.2 deg at VCG −0.35 m.
+
+Renders, all section views in metres with equal aspect:
+
+- `docs/renders/loft_39ft_3d.png`
+- `docs/renders/loft_39ft_lines_rabl.png`
+- `docs/renders/body_plan_rebuilt_39ft.png`
+- `docs/renders/overlay_rebuilt_vs_sysser_46_47_48.png`
+- `docs/renders/body_plan_before_after.png`
+- `docs/renders/curvature_rebuilt_vs_family.png`
+- `docs/renders/sac_target_vs_actual.png`
+- `docs/renders/gz_curve_rebuilt.png`

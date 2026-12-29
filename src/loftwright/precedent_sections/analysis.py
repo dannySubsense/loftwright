@@ -46,7 +46,7 @@ def current_hull_stations(params: HullParameters | None = None) -> dict[str, Any
             }
         )
     bwl = float(design_bwl_m(params))
-    tc = float(params.canoe_body_draft_m or 0.62)
+    tc = float(params.canoe_body_draft_m or 0.557)
     return {
         "hull_id": "loftwright-39ft-current",
         "name": "Current Loftwright 39 ft reference hull",

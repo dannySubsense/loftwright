@@ -31,7 +31,18 @@ from loftwright.hull.sections import (
 from loftwright.hydrostatics.ratios import compute_yacht_ratios
 from loftwright.hydrostatics.solver import compute_hydrostatics
 from loftwright.hydrostatics.stability import MassProperties, compute_stability_curve
+from loftwright.precedent_sections.analysis import scale_factor_to_lwl
+from loftwright.precedent_sections.descriptors import describe_half_section
 from loftwright.precedent_sections.loader import load_precedent_sections
+
+# Corrected descriptors, family stations scaled uniformly to the 10.80 m LWL.
+# Tolerances are stated Loftwright choices for a fourth hull against a
+# three-hull min/max envelope.
+RADIUS_TOL_M = 0.08
+GIRTH_TOL_M = 0.16
+FLARE_TOL_DEG = 5.0
+CURVATURE_PEAK_FACTOR = 1.5
+GATED_STATIONS = (2, 3, 4, 5, 6)
 
 CANONICAL = {"n_stations": 21, "n_points_per_half_station": 13}
 
@@ -78,6 +89,47 @@ def test_section_api_blends_another_family():
     dry = generate_half_section(-0.2, 1.0, 1.2, 1.5, xi=0.5, lwl_m=10.8)
     assert dry[0, 0] == pytest.approx(0.0)
     assert dry[-1, 0] == pytest.approx(1.5)
+
+
+def _scaled_family_descriptors(station: int, lwl_m: float):
+    rows = []
+    for hull in load_precedent_sections():
+        if hull.family != "modern_performance_cruiser":
+            continue
+        scale = scale_factor_to_lwl(hull.lwl_m, lwl_m)
+        st = hull.stations[station]
+        rows.append(
+            describe_half_section(
+                [v * scale for v in st["half_breadth_m"]],
+                [v * scale for v in st["z_m"]],
+            )
+        )
+    return rows
+
+
+def test_gated_stations_sit_in_the_scaled_family_envelope():
+    params = HullParameters.reference_39ft()
+    layout = hull_layout(params)
+    for station in GATED_STATIONS:
+        family = _scaled_family_descriptors(station, params.lwl_m)
+        x = layout.x_ap + (station / 10.0) * params.lwl_m
+        section = half_section_yz(params, float(x))
+        desc = describe_half_section(section[:, 0], section[:, 1])
+        r_lo = min(item.min_bilge_radius_m for item in family) - RADIUS_TOL_M
+        r_hi = max(item.min_bilge_radius_m for item in family) + RADIUS_TOL_M
+        g_lo = min(item.turn_girth_m for item in family) - GIRTH_TOL_M
+        g_hi = max(item.turn_girth_m for item in family) + GIRTH_TOL_M
+        f_lo = min(item.flare_dwl_deg for item in family) - FLARE_TOL_DEG
+        f_hi = max(item.flare_dwl_deg for item in family) + FLARE_TOL_DEG
+        k_max = max(item.max_curvature_per_m for item in family)
+        assert r_lo <= desc.min_bilge_radius_m <= r_hi, (station, desc.min_bilge_radius_m, r_lo, r_hi)
+        assert g_lo <= desc.turn_girth_m <= g_hi, (station, desc.turn_girth_m, g_lo, g_hi)
+        assert f_lo <= desc.flare_dwl_deg <= f_hi, (station, desc.flare_dwl_deg, f_lo, f_hi)
+        assert desc.max_curvature_per_m <= CURVATURE_PEAK_FACTOR * k_max, (
+            station,
+            desc.max_curvature_per_m,
+            k_max,
+        )
 
 
 def test_midship_curve_is_continuous_and_curvature_is_arc_length_based():

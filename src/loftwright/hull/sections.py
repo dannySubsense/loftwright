@@ -452,6 +452,21 @@ def _force_endpoints(
     z[-1] = z_s
     y[0] = 0.0
     z[0] = z_k
+    if y_deck > 1e-9:
+        # A stalled topside reads as a flare knuckle. Carry the last rising
+        # slope through to the sheer instead of holding half-breadth fixed.
+        stall = None
+        for i in range(1, len(y)):
+            if z[i] > 0.05 and abs(float(y[i] - y[i - 1])) < 0.0025:
+                stall = i - 1
+                break
+        if stall is not None and stall >= 1 and z[-1] > z[stall] + 1e-6:
+            y0 = float(y[stall])
+            z0 = float(z[stall])
+            for i in range(stall + 1, len(y)):
+                t = (float(z[i]) - z0) / (z_s - z0)
+                y[i] = y0 + (y_deck - y0) * t
+            y[-1] = y_deck
     return y, z
 
 
