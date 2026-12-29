@@ -2,6 +2,8 @@
   "hull_id": "haer-ca-2299-kathleen",
   "source": "HAER CA-2299, Sloop Kathleen, sheet 3, As-Is Body Plan (2012), offset tables",
   "source_url": "https://www.loc.gov/pictures/item/ca3967/",
+  "sheet_image_url": "https://cdn.loc.gov/master/pnp/habshaer/ca/ca3900/ca3967/sheet/00003a.tif",
+  "sheet_image_committed": "data/precedent_sections/sources/kathleen_ca2299_sheet3.jpg",
   "haer_sheet": "HAER CA-2299 sheet 3, As-Is Body Plan (2012)",
   "license": "public-domain-us-federal",
   "units": "feet-inches-eighths",

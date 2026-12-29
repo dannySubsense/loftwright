@@ -81,40 +81,88 @@ def _read_records(path: Path) -> tuple[list[str], list[str], list[str]]:
     return global_lines, directory, parameter
 
 
-def _split_iges_fields(text: str) -> list[str]:
-    """Split IGES parameter text, leaving Hollerith strings intact."""
+def _split_iges_fields(
+    text: str,
+    *,
+    delimiter: str = ",",
+    record_delimiter: str = ";",
+) -> list[str]:
+    """Split IGES free-form text.
+
+    Space padding between fields is ignored. Empty fields are kept, because
+    IGES 5.3 uses them for omitted defaults. Hollerith strings stay intact.
+    """
     fields: list[str] = []
     buf: list[str] = []
     i = 0
-    while i < len(text):
+    n = len(text)
+    field_closed = True
+
+    def pending() -> str:
+        return "".join(buf).strip()
+
+    while i < n:
         char = text[i]
-        if char in ",;":
-            fields.append("".join(buf).strip())
-            buf = []
-            if char == ";":
-                break
+        if char.isspace() and field_closed and not buf:
             i += 1
             continue
-        if char.isdigit():
+        if char in (delimiter, record_delimiter):
+            if not field_closed:
+                fields.append(pending())
+            elif not fields or char == delimiter:
+                # Two delimiters with only padding between them are an empty field.
+                # A record delimiter after a closed field just ends the record.
+                if char == delimiter:
+                    fields.append("")
+            buf = []
+            field_closed = True
+            if char == record_delimiter:
+                return fields
+            i += 1
+            continue
+        if char.isdigit() and field_closed and not pending():
             j = i
-            while j < len(text) and text[j].isdigit():
+            while j < n and text[j].isdigit():
                 j += 1
-            if j < len(text) and text[j] in "Hh" and j > i:
+            if j < n and text[j] in "Hh":
                 count = int(text[i:j])
                 start = j + 1
                 end = start + count
-                if end > len(text):
+                if end > n:
                     raise ValueError("truncated IGES Hollerith string")
-                if buf:
-                    raise ValueError("IGES Hollerith string is not a whole field")
                 fields.append(text[start:end])
                 i = end
+                buf = []
+                field_closed = True
+                # The following delimiter ends this field; it does not start an empty one.
+                while i < n and text[i].isspace():
+                    i += 1
+                if i < n and text[i] in (delimiter, record_delimiter):
+                    if text[i] == record_delimiter:
+                        return fields
+                    i += 1
                 continue
         buf.append(char)
+        field_closed = False
         i += 1
-    if buf:
-        fields.append("".join(buf).strip())
-    return [field for field in fields if field != ""]
+    if not field_closed:
+        fields.append(pending())
+    return fields
+
+
+def _global_delimiters(global_lines: list[str]) -> tuple[str, str]:
+    """Read the parameter and record delimiters from the start of the global section."""
+    text = "".join(global_lines).lstrip()
+    delimiter = ","
+    record_delimiter = ";"
+    if text.startswith("1H") and len(text) >= 3:
+        delimiter = text[2]
+        rest = text[3:].lstrip()
+        if rest.startswith(delimiter):
+            rest = rest[1:].lstrip()
+        if rest.startswith("1H") and len(rest) >= 3:
+            record_delimiter = rest[2]
+    return delimiter, record_delimiter
 
 
 def _parse_number(token: str) -> float:
@@ -124,11 +172,20 @@ def _parse_number(token: str) -> float:
     return float(text.replace("D", "E").replace("d", "E"))
 
 
-def _global_units_to_m(global_lines: list[str]) -> float:
+def _global_fields(global_lines: list[str]) -> list[str]:
+    delimiter, record_delimiter = _global_delimiters(global_lines)
     text = "".join(global_lines)
-    fields = _split_iges_fields(text if text.endswith(";") else text + ";")
-    if len(fields) < 14:
+    fields = _split_iges_fields(text, delimiter=delimiter, record_delimiter=record_delimiter)
+    # Field 1 and field 2 are the delimiters themselves.
+    if len(fields) < 15:
         raise ValueError("IGES global section is missing the units flag")
+    return fields
+
+
+def _global_units_to_m(global_lines: list[str]) -> float:
+    fields = _global_fields(global_lines)
+    if not fields[13].strip():
+        raise ValueError("IGES global section has an empty units flag")
     flag = int(_parse_number(fields[13]))
     if flag == 3:
         name = fields[14].strip().upper() if len(fields) > 14 else ""
@@ -158,13 +215,20 @@ def _directory_entries(directory: list[str]) -> list[_DirectoryEntry]:
     return entries
 
 
-def _parameter_fields(parameter_lines: list[str], start_line: int, line_count: int) -> list[str]:
+def _parameter_fields(
+    parameter_lines: list[str],
+    start_line: int,
+    line_count: int,
+    *,
+    delimiter: str = ",",
+    record_delimiter: str = ";",
+) -> list[str]:
     if start_line < 1 or line_count < 1:
         raise ValueError("IGES parameter pointer is out of range")
     chunk = parameter_lines[start_line - 1 : start_line - 1 + line_count]
     if len(chunk) != line_count:
         raise ValueError("IGES parameter record is truncated")
-    return _split_iges_fields("".join(chunk))
+    return _split_iges_fields("".join(chunk), delimiter=delimiter, record_delimiter=record_delimiter)
 
 
 def _transform_matrix(fields: list[str]) -> np.ndarray:
@@ -183,7 +247,14 @@ def _transform_matrix(fields: list[str]) -> np.ndarray:
     return matrix
 
 
-def _resolve_transform(entries: list[_DirectoryEntry], parameter: list[str], pointer: int) -> np.ndarray:
+def _resolve_transform(
+    entries: list[_DirectoryEntry],
+    parameter: list[str],
+    pointer: int,
+    *,
+    delimiter: str = ",",
+    record_delimiter: str = ";",
+) -> np.ndarray:
     if pointer == 0:
         return np.eye(4, dtype=np.float64)
     # IGES transform pointers are directory sequence numbers.
@@ -194,9 +265,26 @@ def _resolve_transform(entries: list[_DirectoryEntry], parameter: list[str], poi
         raise ValueError(f"IGES transform pointer {pointer} does not match a directory entry")
     if match.entity_type != 124:
         raise ValueError(f"IGES transform pointer {pointer} is entity {match.entity_type}, not 124")
-    matrix = _transform_matrix(_parameter_fields(parameter, match.param_start, match.param_count))
+    matrix = _transform_matrix(
+        _parameter_fields(
+            parameter,
+            match.param_start,
+            match.param_count,
+            delimiter=delimiter,
+            record_delimiter=record_delimiter,
+        )
+    )
     if match.transform:
-        matrix = _resolve_transform(entries, parameter, match.transform) @ matrix
+        matrix = (
+            _resolve_transform(
+                entries,
+                parameter,
+                match.transform,
+                delimiter=delimiter,
+                record_delimiter=record_delimiter,
+            )
+            @ matrix
+        )
     return matrix
 
 
@@ -244,14 +332,27 @@ def load_nurbs_surfaces(path: str | Path) -> list[NurbsSurface]:
     """Load every IGES type-128 surface from ``path``, in metres."""
     iges_path = Path(path)
     global_lines, directory, parameter = _read_records(iges_path)
+    delimiter, record_delimiter = _global_delimiters(global_lines)
     scale_m = _global_units_to_m(global_lines)
     entries = _directory_entries(directory)
     surfaces: list[NurbsSurface] = []
     for entry in entries:
         if entry.entity_type != 128:
             continue
-        fields = _parameter_fields(parameter, entry.param_start, entry.param_count)
-        matrix = _resolve_transform(entries, parameter, entry.transform)
+        fields = _parameter_fields(
+            parameter,
+            entry.param_start,
+            entry.param_count,
+            delimiter=delimiter,
+            record_delimiter=record_delimiter,
+        )
+        matrix = _resolve_transform(
+            entries,
+            parameter,
+            entry.transform,
+            delimiter=delimiter,
+            record_delimiter=record_delimiter,
+        )
         surfaces.append(_parse_surface(fields, matrix, scale_m))
     if not surfaces:
         raise ValueError(f"no IGES type-128 surfaces in {iges_path}")

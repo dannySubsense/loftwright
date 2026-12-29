@@ -202,6 +202,33 @@ def test_superellipse_radius_is_stable_across_point_counts(n: int) -> None:
     assert desc.min_bilge_radius_m == pytest.approx(reference, rel=0.12, abs=0.03)
 
 
+def _quarter_circle_with_topside(n: int, noise: float = 0.0, seed: int = 1) -> tuple[np.ndarray, np.ndarray]:
+    n_arc = max(n - 8, 16)
+    theta = np.linspace(0.0, 0.5 * np.pi, n_arc)
+    y = np.sin(theta)
+    z = -np.cos(theta)
+    n_side = max(n - n_arc, 4)
+    y = np.concatenate([y, np.full(n_side, 1.0)])
+    z = np.concatenate([z, np.linspace(0.0, 1.0, n_side + 1)[1:]])
+    if noise:
+        rng = np.random.default_rng(seed)
+        y = y + rng.normal(0.0, noise, len(y))
+        z = z + rng.normal(0.0, noise, len(z))
+    return y, z
+
+
+@pytest.mark.parametrize("n", [28, 40, 49, 73])
+def test_quarter_circle_with_vertical_topside_keeps_radius(n: int) -> None:
+    desc = describe_half_section(*_quarter_circle_with_topside(n))
+    assert desc.min_bilge_radius_m == pytest.approx(1.0, rel=0.08, abs=0.08)
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_noisy_quarter_circle_with_topside_keeps_radius(seed: int) -> None:
+    desc = describe_half_section(*_quarter_circle_with_topside(49, noise=0.0005, seed=seed))
+    assert desc.min_bilge_radius_m == pytest.approx(1.0, rel=0.12, abs=0.10)
+
+
 def test_circle_turn_location_is_stable_or_undefined() -> None:
     locations = []
     for n in (33, 49, 97):

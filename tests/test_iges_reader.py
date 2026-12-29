@@ -27,8 +27,8 @@ def _write_iges(
 ) -> None:
     points = points or [(0.0, 0.0, 0.0), (1000.0, 0.0, 0.0), (0.0, 1000.0, 0.0), (1000.0, 1000.0, 0.0)]
     global_body = (
-        f"1H,,1H;,,7Hproduct,8Hfile.igs,6Hsystem,4Hprep,32,38,6,308,15,7Hreceive,1.0,{units_flag},"
-        f"{len(units_name)}H{units_name},1.0,2,1HM,1,0.001,15,0,0,0,0,11,0,15;"
+        f"1H,,1H;,,8HSYSSER46,11Hsurface.igs,6HRhino3,32,38,6,308,15,,1.0,{units_flag},"
+        f"{len(units_name)}H{units_name},1,0.254,13H121122.132143,0.001,1907.6,,,10,0,13H121122.132143;"
     )
     lines = [
         _iges_line("test fixture", "S", 1),
@@ -134,6 +134,23 @@ def test_iges_d_exponent_and_hollerith_d_are_distinct(tmp_path: Path) -> None:
     surf = load_nurbs_surfaces(path)[0]
     point = evaluate_surface(surf, 1.0, 0.0)
     assert point[0] == pytest.approx(1.0, abs=1e-6)
+
+
+def test_real_dsyhs_global_section_keeps_empty_fields_and_millimetre_units() -> None:
+    fixture = Path(__file__).resolve().parent / "fixtures" / "dsyhs_sysser46_global.igs.txt"
+    lines = fixture.read_text(encoding="latin1").splitlines()
+    # The fixture stores the 72-column global payloads plus the section column.
+    global_lines = [line[:72] for line in lines]
+    from loftwright.precedent_sections.iges import _global_fields, _global_units_to_m
+
+    fields = _global_fields(global_lines)
+    assert fields[0] == ","
+    assert fields[1] == ";"
+    assert fields[2] == ""
+    assert fields[11] == ""
+    assert fields[13] == "2"
+    assert fields[14] == "MM"
+    assert _global_units_to_m(global_lines) == pytest.approx(0.001)
 
 
 def test_iges_malformed_number_raises(tmp_path: Path) -> None:

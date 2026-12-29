@@ -19,7 +19,11 @@ sequence, not a generator input.
 |---|---|---|---|
 | DSYHS Sysser 01, 25, 32, 44, 46, 47, 48, 50 | IGES geometry DOI 10.4121/21501330; hydrostatics DOI 10.4121/21501375 | CC0-1.0 | IGES NURBS stations, scaled to 10 m LWL |
 | R-Boat *Pirate*, HAER WA-187 | [LoC wa0864](https://www.loc.gov/item/wa0864/) | US federal public domain | HAER WA-187 sheet 2 of 8, table of offsets |
-| Sloop *Kathleen*, HAER CA-2299 | [LoC ca3967](https://www.loc.gov/pictures/item/ca3967/) | US federal public domain | HAER CA-2299 sheet 3, As-Is Body Plan (2012) |
+| Sloop *Kathleen*, HAER CA-2299 | [LoC ca3967](https://www.loc.gov/pictures/item/ca3967/); TIFF [00003a.tif](https://cdn.loc.gov/master/pnp/habshaer/ca/ca3900/ca3967/sheet/00003a.tif) | US federal public domain | HAER CA-2299 sheet 3, As-Is Body Plan (2012). A readable copy is `sources/kathleen_ca2299_sheet3.jpg`. |
+
+Reproduce the DSYHS stations from the CC0 IGES archive with
+`scripts/reproduce_precedent_sections.py --iges-dir /path/to/IGS`. The rebuilt
+`sections.json` matches the committed file.
 
 The Delft IGES files and HAER scans are not committed. No ORC data are used.
 

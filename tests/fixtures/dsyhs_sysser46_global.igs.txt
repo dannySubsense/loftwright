@@ -1,0 +1,12 @@
+1H,,1H;,,                                                               G      1
+124HM:\3me\mtt\SHS\lopende-projecten\2010\2010-04-DSYHS DB\Geometrieen DG      2
+SYHS\Rhino modellen na inmeten 2012\SYSSER46_surface.igs,               G      3
+26HRhinoceros ( Mar  9 2011 ),31HTrout Lake IGES 012 Mar  9 2011,       G      4
+32,38,6,308,15,                                                         G      5
+,                                                                       G      6
+1.0D0,2,2HMM,1,0.254D0,13H121122.132143,                                G      7
+0.001D0,                                                                G      8
+1907.677263851865D0,                                                    G      9
+,                                                                       G     10
+,                                                                       G     11
+10,0,13H121122.132143;                                                  G     12

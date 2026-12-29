@@ -282,6 +282,7 @@ def build_dsyhs(dsyhs_json: Path) -> list[dict]:
                 "dl_ratio": meta["dl"],
                 "stations": stations,
                 "notes": meta["notes"],
+                "hydrostatics_url": "https://doi.org/10.4121/21501375",
             }
         )
     return hulls
@@ -349,6 +350,7 @@ def build_kathleen() -> dict:
         "displacement_kg": round(disp_kg, 1),
         "stations": stations,
         "notes": raw["notes"] + " HAER note 11 gives about 23,500 lb displacement from the scanned volume below the scum line.",
+        "haer_sheet": raw.get("haer_sheet", ""),
     }
 
 
@@ -457,6 +459,7 @@ def build_pirate() -> dict:
         "displacement_kg": round(disp_lb * 0.45359237, 1),
         "stations": stations,
         "notes": mapping["method"] + " HAER descriptive data lists LOA 40 ft 3 in, beam 8 ft 6 in, draft 5 ft 5 in, displacement 10,900 lb. The 1927 certificate rates LWL 23 ft 7 in.",
+        "haer_sheet": raw.get("haer_sheet", ""),
     }
 
 

@@ -125,8 +125,10 @@ def fair_section(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Return a faired arc-length sample used for every curvature descriptor."""
     y, zz = _as_arrays(half_breadth, z)
-    y_s, z_s = _catmull_rom(y, zz)
-    y_r, z_r, s = _resample_arc(y_s, z_s, RESAMPLE_COUNT)
+    # Resample the raw polyline by arc length before any smoothing. A
+    # parameter-spaced Catmull-Rom pass loops when a short bilge arc is
+    # followed by a long topside segment.
+    y_r, z_r, s = _resample_arc(y, zz, RESAMPLE_COUNT)
     y_f, z_f = _smooth_along_girth(y_r, z_r, s, SMOOTH_SIGMA_M)
     return _resample_arc(y_f, z_f, RESAMPLE_COUNT)
 
