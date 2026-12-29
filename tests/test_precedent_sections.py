@@ -301,6 +301,22 @@ def test_published_dsyhs_cm_matches_max_area_section() -> None:
     assert checked == 8
 
 
+def test_kathleen_offsets_match_sheet3_corrected_cells() -> None:
+    raw = json.loads((REPO / "data" / "precedent_sections" / "offsets" / "kathleen_ca2299.json").read_text(encoding="utf-8"))
+    stations = {int(st["native"]): st for st in raw["stations_native_bow0"]}
+    assert stations[6]["rabbet_h"] == ["0-1-0", "0-0-3"]
+    assert stations[7]["rabbet_h"] == ["0-1-7", "0-2-0"]
+    assert stations[8]["rabbet_h"] == ["0-11-2", "0-10-7"]
+    assert stations[9]["rabbet_h"] == ["2-0-5", "2-0-5"]
+    assert stations[10]["rabbet_h"] == [None, None]
+    assert stations[7]["wl_in"]["34"] == ["5-2-2", "5-3-5"]
+    assert stations[0]["wl_in"]["34"] == ["0-2-4", None]
+    assert stations[6]["half_siding"] == ["0-5-0", "0-4-7"]
+    assert stations[7]["wl_in"]["22"] == ["2-11-5", "3-2-2"]
+    assert stations[7]["wl_in"]["16"] == ["1-11-5", "2-1-4"]
+    assert stations[10]["half_siding"] == [None, None]
+
+
 def test_half_section_needs_four_points() -> None:
     with pytest.raises(ValueError):
         describe_half_section([0.0, 0.1], [0.0, -0.1])

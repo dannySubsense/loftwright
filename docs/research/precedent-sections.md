@@ -195,10 +195,15 @@ returns to 0.946 m because the faired radius profile again crosses the
 stayed 35.0–37.4°.
 
 Kathleen offsets were corrected against HAER CA-2299 sheet 3. After the
-rebuild, aft dataset stations move: station 1 radius from 0.294 to 0.856 m,
-station 2 from 0.318 to 0.520 m, and station 3 from 0.396 to 0.590 m.
-Station 0 now starts at the FWL on the centreline. Midship Kathleen radius
-is 0.426 m.
+rabbet and waterline corrections named in the review, aft dataset stations
+move: station 1 radius from 0.294 to 0.856 m, station 2 from 0.318 to
+0.520 m, and station 3 from 0.396 to 0.590 m. A further sheet re-read found
+native station 7 port half-breadths of 2-11-5 at the 22 in waterline and
+1-11-5 at the 16 in waterline. Dataset station 3 then moves from 0.590 m
+radius and 0.401 m girth to 0.877 m radius and 0.831 m girth. Station 0
+starts at the FWL on the centreline. Midship Kathleen radius stays 0.426 m.
+Overlays plot stations 1, 2, 4, 5, 7, and 8, so those figures stay unchanged
+by the station 3 correction.
 
 The headline still holds. The current midship turn is about 0.25 m of radius
 over 0.25 m of girth. Sysser 46/47/48 still turn over about 0.89–0.95 m of
