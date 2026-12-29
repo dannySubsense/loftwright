@@ -374,21 +374,24 @@ Sysser station 0 is a closed cut. This design has a transom aft of the AP,
 so the AP target area is a fair ending: the station-1 section coefficient
 applied to the AP beam and draft.
 
-This branch is rebased onto PR #12 `416852a`. Descriptors use that head's
-centripetal Catmull-Rom, arc-length resample, and Gaussian smoothing. The
-family mean station-7 girth is 1.466 m against a three-hull maximum of
-1.381 m, so the girth gate allows 0.10 m. Radius allows 0.03 m and flare
-allows 0.5 deg.
+This branch is rebased onto main after PR #12 was squash-merged. Descriptors
+use that mainline centripetal Catmull-Rom, arc-length resample, and Gaussian
+smoothing. The family mean station-7 girth is 1.466 m against a three-hull
+maximum of 1.381 m, so the girth gate allows 0.10 m. Radius allows 0.03 m
+and flare allows 0.5 deg.
 
 Station beam and draft are scaled so the fitted sections follow the closed
 family SAC. Midship beam stays pinned. Stem stations are placed from the
-stem span on every grid and every LOA.
+stem span on every grid and every LOA. The SAC scale can widen station 3
+past station 4, including the deck. Station 4 is restored as the
+maximum-beam station, and the neighbouring deck stations are faired so the
+sections nest.
 
 | Grid | Displacement | Cp | LCB | SAC RMS |
 |---|---|---|---|---|
-| 21×13 | 7992 kg | 0.568 | 53.86% | 0.0185 m² |
-| 41×25 | 8091 kg | 0.567 | 53.87% | 0.0145 m² |
-| 81×49 | 8120 kg | 0.571 | 53.87% | 0.0156 m² |
+| 21×13 | 8049 kg | 0.563 | 53.87% | 0.0168 m² |
+| 41×25 | 8150 kg | 0.562 | 53.88% | 0.0177 m² |
+| 81×49 | 8178 kg | 0.566 | 53.88% | 0.0194 m² |
 
 The built SAC, including the AP ending, integrates to 8098 kg and has LCB
 53.47%. The closed family shape without that ending is Cp 0.566 and LCB
