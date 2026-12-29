@@ -349,34 +349,16 @@ def sheer_z(params: HullParameters, x: float) -> float:
 
 
 def keel_z(params: HullParameters, x: float) -> float:
-    """Sailing-yacht canoe-body keel and stem profile.
+    """Canoe-body keel from the scaled family rocker.
 
-    The deepest point sits at 46% LWL and ``z = -canoe_body_draft_m``.
-    From the transom through the forefoot the immersed rocker is a pair of
-    quarter-cosine arcs: strictly convex-downward, single-sign
-    ``d²z/dx² >= 0``, and free of midship droop. Forward of the FP the
-    stem continues with a C1 Hermite rise to the stem head.
+    Stations 1-9 follow the mean Sysser 46/47/48 keel after scale to the
+    design LWL and canoe draft. The deepest point stays at 46% LWL.
+    Aft of the AP the profile rises to the transom. Forward of the FP the
+    stem rises to the stem head.
     """
-    layout = hull_layout(params)
-    z_mid = -effective_canoe_body_draft_m(params)
-    x_mid = canoe_body_max_draft_x_m(params)
-    z_transom = -min(0.04, max(0.018, 0.40 * params.rocker_stern_m))
-    z_fp = 0.0
-    z_stem = sheer_z(params, layout.x_bow)
-    if x <= x_mid:
-        span = max(x_mid - layout.x_stern, 1e-9)
-        t = (x_mid - x) / span
-        return z_mid + (z_transom - z_mid) * _quarter_cosine_rise(t)
-    if x <= layout.x_fp:
-        span = max(layout.x_fp - x_mid, 1e-9)
-        t = (x - x_mid) / span
-        return z_mid + (z_fp - z_mid) * _quarter_cosine_rise(t)
-    span = max(layout.x_bow - layout.x_fp, 1e-9)
-    t = (x - layout.x_fp) / span
-    span_fwd = max(layout.x_fp - x_mid, 1e-9)
-    slope_fp = (z_fp - z_mid) * (0.5 * math.pi) / span_fwd
-    slope_stem = (z_stem - z_fp) / span * 2.4
-    return _hermite(t, z_fp, z_stem, slope_fp * span, slope_stem * span)
+    from loftwright.hull.boundaries import family_keel_z
+
+    return family_keel_z(params, float(x))
 
 
 def _quintic_eval(
@@ -565,49 +547,22 @@ def _dwl_forward_exponent(params: HullParameters) -> float:
 
 
 def waterline_half_beam(params: HullParameters, x: float) -> float:
-    """DWL half-breadth: convex forward of max beam, closed at the FP."""
-    layout = hull_layout(params)
-    if x >= layout.x_fp:
-        return 0.0
-    y_max = 0.5 * design_bwl_m(params)
-    y_transom = min(y_max * 0.78, params.transom_beam_ratio * y_max)
-    if x <= layout.x_stern:
-        return y_transom
-    if x <= layout.x_beam:
-        span = max(layout.x_beam - layout.x_stern, 1e-9)
-        t = min(1.0, max(0.0, (float(x) - layout.x_stern) / span))
-        return y_transom + (y_max - y_transom) * math.sin(0.5 * math.pi * t)
-    span = max(layout.x_fp - layout.x_beam, 1e-9)
-    t = min(1.0, max(0.0, (float(x) - layout.x_beam) / span))
-    p = _dwl_forward_exponent(params)
-    return max(0.0, y_max * math.cos(0.5 * math.pi * (t ** p)))
+    """DWL half-breadth from the scaled family, closed at the FP."""
+    from loftwright.hull.boundaries import family_waterline_half_beam
+
+    return family_waterline_half_beam(params, float(x))
 
 
 def deck_half_beam_at_fp(params: HullParameters) -> float:
-    return 0.12
+    layout = hull_layout(params)
+    return deck_half_beam(params, layout.x_fp)
 
 
 def deck_half_beam(params: HullParameters, x: float) -> float:
-    """Deck-edge half-breadth, convex forward of maximum beam."""
-    layout = hull_layout(params)
-    if x >= layout.x_bow - 1e-12:
-        return 0.0
-    y_max = layout.half_beam
-    # Deck beam stays wide enough for the family flare. The DWL transom can
-    # be finer than the deck transom; tying both to one ratio made the
-    # topside hit the rail and run wall-sided to the sheer.
-    y_transom = max(params.transom_beam_ratio, 0.82) * y_max
-    if x <= layout.x_stern:
-        y = y_transom
-    elif x <= layout.x_beam:
-        span = max(layout.x_beam - layout.x_stern, 1e-9)
-        t = min(1.0, max(0.0, (float(x) - layout.x_stern) / span))
-        y = y_transom + (y_max - y_transom) * math.sin(0.5 * math.pi * t)
-    else:
-        span = max(layout.x_bow - layout.x_beam, 1e-9)
-        t = min(1.0, max(0.0, (float(x) - layout.x_beam) / span))
-        y = y_max * math.cos(0.5 * math.pi * t)
-    return max(y, waterline_half_beam(params, float(x)), 0.0)
+    """Deck-edge half-breadth from the scaled family, closed at the stem."""
+    from loftwright.hull.boundaries import family_deck_half_beam
+
+    return family_deck_half_beam(params, float(x))
 
 
 def waterline_half_entry_angle_deg(params: HullParameters, dx_m: float = 0.04) -> float:
