@@ -366,7 +366,7 @@ Sysser station 0 is a closed cut. This design has a transom aft of the AP,
 so the AP target area is a fair ending: the station-1 section coefficient
 applied to the AP beam and draft.
 
-This branch is rebased onto PR #12 `c031e4a`. Descriptors use that head's
+This branch is rebased onto PR #12 `3cdcc8a`. Descriptors use that head's
 centripetal Catmull-Rom, arc-length resample, and Gaussian smoothing. The
 family mean station-7 girth is 1.466 m against a three-hull maximum of
 1.381 m, so the girth gate allows 0.10 m. Radius allows 0.03 m and flare
