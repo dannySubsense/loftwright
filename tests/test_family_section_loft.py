@@ -71,31 +71,23 @@ def test_primary_targets_follow_the_parametric_study():
     assert params.midship_coeff_target == pytest.approx(sum(cms) / 3.0, abs=0.001)
 
 
-def test_section_api_blends_another_family():
+def test_section_api_selects_a_family_and_rejects_blending():
     assert "modern_performance_cruiser" in available_section_families()
     assert "ior_cruiser_racer" in available_section_families()
-    base = station_handles(0.5, family="modern_performance_cruiser", lwl_m=10.8)
-    blended = station_handles(
-        0.5,
-        family="modern_performance_cruiser",
-        blend_family="ior_cruiser_racer",
-        blend=0.5,
-        lwl_m=10.8,
-    )
-    assert blended.deadrise_deg > base.deadrise_deg
     params = HullParameters.reference_39ft()
     layout = hull_layout(params)
     mid = half_section_yz(params, layout.x_beam)
-    mixed = half_section_yz(
-        params,
-        layout.x_beam,
-        blend_family="ior_cruiser_racer",
-        blend=1.0,
-    )
-    assert not np.allclose(mid, mixed)
+    with pytest.raises(ValueError, match="blending is deferred"):
+        half_section_yz(
+            params,
+            layout.x_beam,
+            blend_family="ior_cruiser_racer",
+            blend=1.0,
+        )
     dry = generate_half_section(-0.2, 1.0, 1.2, 1.5, xi=0.5, lwl_m=10.8)
     assert dry[0, 0] == pytest.approx(0.0)
     assert dry[-1, 0] == pytest.approx(1.5)
+    assert mid[-1, 0] > 0.0
 
 
 def _scaled_family_descriptors(station: int, lwl_m: float):
@@ -245,7 +237,13 @@ def test_generated_hull_meets_sac_envelope_fairness_and_stability():
     assert evaluation.rms_area_error_m2 <= 0.02
     assert hydro.cp == pytest.approx(targets.cp, abs=0.005)
     assert hydro.cm == pytest.approx(params.midship_coeff_target, abs=0.05)
-    assert ratios.lcb_pct_lwl == pytest.approx(targets.lcb_pct_lwl, abs=0.5)
+    from loftwright.hull.family_sac import sac_coefficients
+    from loftwright.hull.parametric import build_sectional_area_curve
+
+    _volume, _amax, _cp, built_lcb = sac_coefficients(
+        np.asarray(build_sectional_area_curve(params).area_m2), params.lwl_m
+    )
+    assert ratios.lcb_pct_lwl == pytest.approx(built_lcb, abs=0.5)
 
     keel = keel_fairness(params)
     sheer = sheer_fairness(params)
@@ -348,3 +346,95 @@ def test_canonical_forefoot_follows_the_design_stem():
             assert float(z) + 1e-4 >= previous
         previous = float(z)
     assert worst <= 0.025
+
+
+def _stem_deviation_m(params, n_stations: int, n_points: int) -> tuple[float, float]:
+    from loftwright.hull.generator import keel_z
+    from loftwright.hull.nurbs import evaluate_surface
+
+    layout = hull_layout(params)
+    generated = generate_hull(params, n_stations=n_stations, n_points_per_half_station=n_points)
+    worst = 0.0
+    reverse = 0.0
+    previous = None
+    port = generated.station_grids["port"]
+    for station in port:
+        x = float(station[0, 0])
+        if x + 1e-9 < layout.x_fp:
+            continue
+        worst = max(worst, keel_z(params, x) - float(np.min(station[:, 2])))
+    for u in np.linspace(0.0, 1.0, 401):
+        x, _y, z = evaluate_surface(generated.surfaces["port"], float(u), 0.0)
+        if x < layout.x_fp - 1e-6:
+            previous = float(z)
+            continue
+        worst = max(worst, keel_z(params, float(x)) - float(z))
+        if previous is not None and float(z) < previous - 1e-4:
+            reverse = max(reverse, previous - float(z))
+        previous = float(z)
+    return worst, reverse
+
+
+@pytest.mark.parametrize("loa_m", (11.90, 11.76))
+@pytest.mark.parametrize(
+    "n_stations, n_points",
+    ((21, 13), (22, 13), (31, 19), (41, 25), (81, 49)),
+)
+def test_stem_follows_the_design_profile_on_each_grid(loa_m, n_stations, n_points):
+    from dataclasses import replace
+
+    params = replace(HullParameters.reference_39ft(), loa_m=loa_m)
+    worst, reverse = _stem_deviation_m(params, n_stations, n_points)
+    assert worst <= 0.040
+    assert reverse <= 0.005
+
+
+@pytest.mark.parametrize(
+    "n_stations, n_points, displacement_tol",
+    ((21, 13, 0.025), (41, 25, 0.015), (81, 49, 0.010)),
+)
+def test_mesh_converges_to_the_built_sac(n_stations, n_points, displacement_tol):
+    from loftwright.hull.family_sac import sac_coefficients
+    from loftwright.hull.parametric import build_sectional_area_curve
+
+    params = HullParameters.reference_39ft()
+    generated = generate_hull(params, n_stations=n_stations, n_points_per_half_station=n_points)
+    hydro = compute_hydrostatics(generated.mesh)
+    ratios = compute_yacht_ratios(params, hydro, generated.mesh)
+    evaluation = evaluate_sac(
+        params,
+        ratios.sectional_area_x_m,
+        ratios.sectional_area_m2,
+        actual_cp=hydro.cp,
+        actual_cm=hydro.cm,
+        actual_lcb_pct_lwl=ratios.lcb_pct_lwl,
+    )
+    sac = build_sectional_area_curve(params)
+    volume, _amax, _cp, lcb = sac_coefficients(np.asarray(sac.area_m2), params.lwl_m)
+    targets = primary_targets(params)
+    assert evaluation.rms_area_error_m2 <= 0.02
+    assert hydro.cp == pytest.approx(targets.cp, abs=0.005)
+    # The built curve includes the AP ending, which moves LCB aft of the
+    # closed family shape. The mesh is gated against that built curve.
+    assert ratios.lcb_pct_lwl == pytest.approx(lcb, abs=0.5)
+    assert hydro.displacement_m3 == pytest.approx(volume, rel=displacement_tol)
+
+
+def test_default_sections_are_monotone_and_keep_family_curvature():
+    params = HullParameters.reference_39ft()
+    layout = hull_layout(params)
+    for station in range(1, 10):
+        section = half_section_yz(params, float(layout.x_ap + (station / 10.0) * params.lwl_m))
+        assert np.all(np.diff(section[:, 0]) >= -1e-9)
+        assert np.all(np.diff(section[:, 1]) >= -1e-9)
+        family_changes = []
+        for hull in load_precedent_sections():
+            if hull.family != "modern_performance_cruiser":
+                continue
+            family_changes.append(
+                _sign_changes(
+                    np.asarray(hull.stations[station]["half_breadth_m"]),
+                    np.asarray(hull.stations[station]["z_m"]),
+                )
+            )
+        assert _sign_changes(section[:, 0], section[:, 1]) <= max(family_changes)

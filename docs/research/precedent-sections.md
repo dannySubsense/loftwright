@@ -340,9 +340,11 @@ dataset.
 The default loft draws each station from the mean Sysser 46/47/48 section,
 fitted to the local keel, waterline, deck, and sheer. A deadrise change warps
 that same curve. The tangent schedule is used when a caller supplies explicit
-handles. Family choice and blending are available; the default family is
-`modern_performance_cruiser`. Curvature used by the generator is taken on an
-arc-length resample.
+handles. The default family is `modern_performance_cruiser`. A single recorded
+hull can be selected in the section tables; blending two families is deferred
+until mixed sections stay monotone and free of new curvature reversals.
+TODO: restore blending only with that fairness spec. Curvature used by the
+generator is taken on an arc-length resample.
 
 Station areas close each offset curve at the DWL before integration. On the
 published DSYHS hydrostatics that closure puts Sysser 46/47/48 within 1% of
@@ -378,20 +380,21 @@ family mean station-7 girth is 1.466 m against a three-hull maximum of
 1.381 m, so the girth gate allows 0.10 m. Radius allows 0.03 m and flare
 allows 0.5 deg.
 
-Station 1 is eased and the keel is deepened at stations 2, 3, 5, and 6 so the
-mesh follows the closed family SAC. Midship beam stays on the scaled family.
-The canonical grid keeps 21 stations and places five of them on the stem rise.
+Station beam and draft are scaled so the fitted sections follow the closed
+family SAC. Midship beam stays pinned. Stem stations are placed from the
+stem span on every grid and every LOA.
 
-Gates on the canonical mesh:
+| Grid | Displacement | Cp | LCB | SAC RMS |
+|---|---|---|---|---|
+| 21×13 | 7992 kg | 0.568 | 53.86% | 0.0185 m² |
+| 41×25 | 8091 kg | 0.567 | 53.87% | 0.0145 m² |
+| 81×49 | 8120 kg | 0.571 | 53.87% | 0.0156 m² |
 
-- SAC RMS 0.0178 m², at or under 0.02 m².
-- Mesh Cp 0.567 against the family target 0.566.
-- Mesh LCB 53.58% against 53.25%, inside ±0.5%.
-- Stations 1–9 sit inside the descriptor gate above.
-- Forefoot keel stays within 25 mm of the design stem, with no reverse.
-
-Displacement is 8025 kg. Cm is 0.689. The recorded Cm 0.729 is the published
-DSYHS mean; the station integrals of the scaled offsets are lower.
+The built SAC, including the AP ending, integrates to 8098 kg and has LCB
+53.47%. The closed family shape without that ending is Cp 0.566 and LCB
+53.25%. Mesh Cp is gated against 0.566. Mesh LCB is gated against the built
+curve. Forefoot keel stays within 20 mm of the design stem at LOA 11.90 m
+and 11.76 m, with no reverse.
 
 Renders, all section views in metres with equal aspect:
 

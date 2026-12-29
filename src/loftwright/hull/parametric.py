@@ -886,11 +886,17 @@ def half_section_yz(
     """Return a dense G2 half-section at station ``x``.
 
     The default family is the modern performance-cruiser set Sysser 46/47/48.
-    Pass ``blend_family`` and ``blend`` to mix in another recorded family,
-    for example a fuller cruising section.
+    A single recorded hull can be selected with ``hull_id``. Blending two
+    families is not available: mixed sections were not fair.
+    TODO: restore blending only with a fairness spec — monotone half-breadth,
+    no new curvature reversals, and a continuous sheer.
     """
     from loftwright.hull.sections import generate_half_section, station_handles
 
+    if blend_family and blend > 0.0:
+        raise ValueError(
+            "family blending is deferred until blended sections stay fair"
+        )
     z_k = keel_z(params, x)
     z_s = sheer_z(params, x)
     y_wl = waterline_half_beam(params, x)
@@ -899,10 +905,10 @@ def half_section_yz(
         return np.array([[0.0, z_s], [0.0, z_s]], dtype=np.float64)
     target = sac_area_at(params, x)
     xi = _station_xi(params, x)
-    handles = station_handles(xi, family=family, blend_family=blend_family, blend=blend, lwl_m=params.lwl_m)
+    handles = station_handles(xi, family=family, lwl_m=params.lwl_m)
     # Midship deadrise follows the parameter; the family supplies the
     # fore-and-aft change from that midship value.
-    family_mid = station_handles(0.5, family=family, blend_family=blend_family, blend=blend, lwl_m=params.lwl_m)
+    family_mid = station_handles(0.5, family=family, lwl_m=params.lwl_m)
     deadrise = max(0.0, params.deadrise_mid_deg + (handles.deadrise_deg - family_mid.deadrise_deg))
     # Keep the family curve intact. SAC area is met by the planform, rocker,
     # and the family's own fullness, not by a local warp that recreates a knuckle.
@@ -914,8 +920,6 @@ def half_section_yz(
         xi=xi,
         lwl_m=params.lwl_m,
         family=family,
-        blend_family=blend_family,
-        blend=blend,
         target_area=None,
         deadrise_deg=deadrise,
     )

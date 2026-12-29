@@ -210,16 +210,3 @@ def sac_coefficients(areas: np.ndarray, lwl_m: float) -> tuple[float, float, flo
     return volume, amax, cp, lcb_pct
 
 
-def family_sac_spread(
-    family: str,
-    lwl_m: float,
-    bwl_m: float,
-    tc_m: float,
-) -> tuple[tuple[str, float, float], ...]:
-    """Measured Cp and LCB of each hull in the family."""
-    rows = []
-    for hull_id in family_hull_ids(family):
-        areas = np.asarray(scaled_hull_areas(hull_id, lwl_m))
-        _, _, cp, lcb = sac_coefficients(areas, lwl_m)
-        rows.append((hull_id, cp, lcb))
-    return tuple(rows)

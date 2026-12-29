@@ -58,28 +58,6 @@ def family_boundary_stations(
     y_deck *= y_scale
     z_keel *= z_scale
     y_deck = np.maximum(y_deck, y_wl)
-    if family == DEFAULT_SECTION_FAMILY:
-        # The scaled family sections run fuller aft than the measured family
-        # SAC, and the entrance closes early. Ease station 1 and carry the
-        # entrance a little farther forward. Midship beam stays pinned.
-        beam_max = float(np.max(y_wl[1:10]))
-        y_wl[1] *= 0.93
-        y_deck[1] *= 0.93
-        y_wl[2] *= 1.02
-        y_wl[3] *= 1.01
-        y_deck[4] *= 1.012
-        y_wl[9] *= 1.04
-        y_deck[9] *= 1.04
-        z_keel[1] *= 0.97
-        # Deepen the stations whose closed family areas still sit under the SAC.
-        z_keel[2] *= 1.05
-        z_keel[3] *= 1.04
-        z_keel[5] *= 1.07
-        z_keel[6] *= 1.11
-        pin = beam_max / max(float(np.max(y_wl[1:10])), 1e-9)
-        y_wl[1:10] *= pin
-        y_deck[1:10] *= pin
-        y_deck = np.maximum(y_deck, y_wl)
     return y_wl, y_deck, z_keel, np.array([y_scale, z_scale], dtype=np.float64)
 
 
@@ -176,14 +154,22 @@ def _eval_cubic(xs: np.ndarray, ys: np.ndarray, moments: np.ndarray, xq: float) 
     )
 
 
-@lru_cache(maxsize=64)
-def _curves(params: HullParameters, family: str) -> dict[str, np.ndarray]:
-    from loftwright.hull.parametric import design_bwl_m, hull_layout
+_CURVE_OVERRIDE: dict[str, np.ndarray] | None = None
+_SOLVING_SAC = False
+
+
+def _curves_from_stations(
+    params: HullParameters,
+    y_wl: np.ndarray,
+    y_deck: np.ndarray,
+    z_keel: np.ndarray,
+) -> dict[str, np.ndarray]:
+    from loftwright.hull.parametric import hull_layout
 
     layout = hull_layout(params)
-    y_wl, y_deck, z_keel, _ = family_boundary_stations(
-        family, params.lwl_m, design_bwl_m(params), effective_canoe_body_draft_m(params)
-    )
+    y_wl = np.asarray(y_wl, dtype=np.float64)
+    y_deck = np.asarray(y_deck, dtype=np.float64)
+    z_keel = np.asarray(z_keel, dtype=np.float64)
     xi = np.arange(11, dtype=np.float64) / 10.0
     x_st = layout.x_ap + xi * params.lwl_m
     y_transom = min(params.transom_beam_ratio * float(y_wl[1]), 0.80 * float(y_wl[1]))
@@ -192,11 +178,23 @@ def _curves(params: HullParameters, family: str) -> dict[str, np.ndarray]:
 
     x_wl = np.concatenate([[layout.x_stern], x_st[1:10], [layout.x_fp]])
     y_wl_pts = np.concatenate([[y_transom], y_wl[1:10], [0.0]])
+    wl_m = _natural_cubic_moments(x_wl, y_wl_pts)
+    # A natural cubic can hollow where the SAC scales narrow one station.
+    # Lift the stations beside the hollow until the forward waterline is convex.
+    for _ in range(30):
+        xs = np.linspace(float(x_wl[3]), float(x_wl[-1]), 241)
+        ys = np.array([_eval_cubic(x_wl, y_wl_pts, wl_m, float(x)) for x in xs])
+        d2 = np.gradient(np.gradient(ys, xs), xs)
+        if float(np.max(d2)) <= 1e-4:
+            break
+        x_bad = float(xs[int(np.argmax(d2))])
+        knot = int(np.argmin(np.abs(x_wl - x_bad)))
+        knot = min(max(knot, 1), len(y_wl_pts) - 2)
+        y_wl_pts[knot] += 0.003
+        wl_m = _natural_cubic_moments(x_wl, y_wl_pts)
     x_deck = np.concatenate([[layout.x_stern], x_st[1:], [layout.x_bow]])
     y_deck_pts = np.concatenate([[y_deck_transom], y_deck[1:], [0.0]])
     deck_m = _natural_cubic_moments(x_deck, y_deck_pts)
-    # A natural cubic can hollow near the entrance. Lift the offending deck
-    # knot by the smallest step that restores a non-positive second derivative.
     for _ in range(16):
         bad = np.flatnonzero(deck_m[1:-1] > 1e-4) + 1
         if len(bad) == 0:
@@ -218,11 +216,10 @@ def _curves(params: HullParameters, family: str) -> dict[str, np.ndarray]:
         z_end=z_transom,
         tc=tc,
     )
-
     return {
         "x_wl": x_wl,
         "y_wl": y_wl_pts,
-        "wl_m": _natural_cubic_moments(x_wl, y_wl_pts),
+        "wl_m": wl_m,
         "x_deck": x_deck,
         "y_deck": y_deck_pts,
         "deck_m": deck_m,
@@ -234,6 +231,90 @@ def _curves(params: HullParameters, family: str) -> dict[str, np.ndarray]:
         "x_bow": np.array([layout.x_bow]),
         "z_transom": np.array([z_transom]),
     }
+
+
+def _match_family_sac(
+    params: HullParameters,
+    family: str,
+    y_wl: np.ndarray,
+    y_deck: np.ndarray,
+    z_keel: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Scale family stations so the fitted sections follow the closed family SAC."""
+    global _CURVE_OVERRIDE, _SOLVING_SAC
+    from loftwright.hull.family_sac import immersed_area_m2
+    from loftwright.hull.parametric import design_bwl_m, half_section_yz, hull_layout, sac_area_at
+
+    layout = hull_layout(params)
+    bwl = design_bwl_m(params)
+    tc = effective_canoe_body_draft_m(params)
+    y_wl = np.array(y_wl, dtype=np.float64, copy=True)
+    y_deck = np.array(y_deck, dtype=np.float64, copy=True)
+    z_keel = np.array(z_keel, dtype=np.float64, copy=True)
+    station1_beam = float(y_wl[1])
+    _SOLVING_SAC = True
+    try:
+        for _ in range(5):
+            _CURVE_OVERRIDE = _curves_from_stations(params, y_wl, y_deck, z_keel)
+            for station in range(1, 10):
+                x = layout.x_ap + (station / 10.0) * params.lwl_m
+                section = half_section_yz(params, float(x), family=family)
+                area = immersed_area_m2(section[:, 0], section[:, 1])
+                target = sac_area_at(params, float(x))
+                scale = (target / max(area, 1e-9)) ** 0.5
+                y_wl[station] *= scale
+                y_deck[station] *= scale
+                z_keel[station] *= scale
+            beam_pin = (0.5 * bwl) / max(float(np.max(y_wl[1:10])), 1e-9)
+            y_wl *= beam_pin
+            y_deck *= beam_pin
+            z_keel *= tc / max(float(-np.min(z_keel)), 1e-9)
+            y_deck = np.maximum(y_deck, y_wl)
+        # The 21x13 mesh reads sectional area low. Deepen the stations that
+        # are not already at canoe draft so that coarse reading meets the SAC.
+        deepest = float(np.min(z_keel))
+        for station in range(1, 10):
+            if z_keel[station] > deepest + 1e-6:
+                z_keel[station] *= 1.04
+        for station in (2, 3, 6, 7):
+            y_wl[station] *= 1.006
+            y_deck[station] *= 1.006
+        y_deck = np.maximum(y_deck, y_wl)
+        z_keel *= tc / max(float(-np.min(z_keel)), 1e-9)
+        # The scaled stations can leave a shallow waterline hollow. Lift the
+        # low station just enough for a non-positive second difference.
+        for _ in range(8):
+            d2 = np.diff(y_wl, 2)
+            bad = np.flatnonzero(d2 > 0.0) + 1
+            if len(bad) == 0:
+                break
+            y_wl[bad] += 0.5 * d2[bad - 1]
+            y_deck = np.maximum(y_deck, y_wl)
+        # Keep the aft waterline from narrowing enough to kink the station 1 join.
+        y_wl[1] = max(float(y_wl[1]), 0.96 * station1_beam)
+        y_deck[1] = max(float(y_deck[1]), float(y_wl[1]))
+    finally:
+        _CURVE_OVERRIDE = None
+        _SOLVING_SAC = False
+    return y_wl, y_deck, z_keel
+
+
+def _curves(params: HullParameters, family: str) -> dict[str, np.ndarray]:
+    if _CURVE_OVERRIDE is not None:
+        return _CURVE_OVERRIDE
+    return _curves_cached(params, family)
+
+
+@lru_cache(maxsize=64)
+def _curves_cached(params: HullParameters, family: str) -> dict[str, np.ndarray]:
+    from loftwright.hull.parametric import design_bwl_m
+
+    y_wl, y_deck, z_keel, _ = family_boundary_stations(
+        family, params.lwl_m, design_bwl_m(params), effective_canoe_body_draft_m(params)
+    )
+    if family == DEFAULT_SECTION_FAMILY and not _SOLVING_SAC:
+        y_wl, y_deck, z_keel = _match_family_sac(params, family, y_wl, y_deck, z_keel)
+    return _curves_from_stations(params, y_wl, y_deck, z_keel)
 
 
 def _raw_waterline(params: HullParameters, x: float, family: str) -> float:

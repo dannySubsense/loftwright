@@ -304,9 +304,15 @@ def available_section_families() -> tuple[str, ...]:
 
 
 @lru_cache(maxsize=16)
-def family_mean_sections(family: str, lwl_m: float = FAMILY_LWL_M) -> tuple[tuple[tuple[float, ...], tuple[float, ...]], ...]:
-    """Mean family half-sections, uniformly scaled to ``lwl_m``, stations 0..10."""
+def family_mean_sections(
+    family: str,
+    lwl_m: float = FAMILY_LWL_M,
+    hull_id: str | None = None,
+) -> tuple[tuple[tuple[float, ...], tuple[float, ...]], ...]:
+    """Family half-sections scaled to ``lwl_m``. ``hull_id`` selects one hull; otherwise the family mean."""
     hulls = [hull for hull in load_precedent_sections() if hull.family == family]
+    if hull_id is not None:
+        hulls = [hull for hull in hulls if hull.hull_id == hull_id]
     if not hulls:
         raise ValueError(f"unknown section family {family!r}")
     n = N_SECTION
@@ -333,10 +339,11 @@ def mean_family_section(
     blend_family: str | None = None,
     blend: float = 0.0,
     lwl_m: float = 10.8,
+    hull_id: str | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Interpolate the mean family half-section at LWL fraction ``xi``."""
     def _at(name: str) -> tuple[np.ndarray, np.ndarray]:
-        tables = family_mean_sections(name, lwl_m=float(lwl_m))
+        tables = family_mean_sections(name, lwl_m=float(lwl_m), hull_id=hull_id)
         x = min(1.0, max(0.0, float(xi))) * 10.0
         # Station 0 on the Delft relatives is a closed cut. Use station 1
         # as the aft shape and let the local beam and draft set the ending.
@@ -350,11 +357,10 @@ def mean_family_section(
         return y, z
 
     y, z = _at(family)
-    if blend_family:
-        yb, zb = _at(blend_family)
-        w = min(1.0, max(0.0, float(blend)))
-        y = (1.0 - w) * y + w * yb
-        z = (1.0 - w) * z + w * zb
+    if blend_family and blend > 0.0:
+        raise ValueError(
+            "family blending is deferred until blended sections stay fair"
+        )
     return y, z
 
 
@@ -676,11 +682,10 @@ def generate_half_section(
         return np.array([[0.0, z_k], [0.0, z_s]], dtype=np.float64)
 
     frac, theta, base = _interp_schedule(family, xi, lwl_m)
-    if blend_family:
-        frac_b, theta_b, base_b = _interp_schedule(blend_family, xi, lwl_m)
-        w = min(1.0, max(0.0, float(blend)))
-        theta = (1.0 - w) * theta + w * np.interp(frac, frac_b, theta_b)
-        base = blend_handles(base, base_b, w)
+    if blend_family and blend > 0.0:
+        raise ValueError(
+            "family blending is deferred until blended sections stay fair"
+        )
     target = handles if handles is not None else base
     if deadrise_deg is not None:
         target = replace(target, deadrise_deg=float(deadrise_deg))

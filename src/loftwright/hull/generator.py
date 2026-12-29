@@ -221,38 +221,17 @@ def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
     if n_stations < 4:
         raise ValueError("n_stations must be >= 4 for a cubic loft")
     layout = _layout(params)
-    if n_stations == 21 and abs(params.loa_m - 11.9) < 1e-9:
-        # Keep the LWL samples that carry the SAC, and spend the freed
-        # stations on the stem rise so the loft follows the design profile.
-        raw = np.linspace(0.0, params.loa_m, n_stations)
-        drop = {4.165, 5.355, 6.545, 7.735}
-        kept = [
-            float(x)
-            for x in raw
-            if float(x) < layout["x_fp"] - 1e-9 and round(float(x), 3) not in drop
-        ]
-        span = params.loa_m - layout["x_fp"]
-        stem = [layout["x_fp"] + frac * span for frac in (0.0, 0.2, 0.4, 0.6, 0.8)]
-        xs = np.asarray(kept + stem + [params.loa_m], dtype=np.float64)
-        if len(xs) == n_stations and np.all(np.diff(xs) > 0.0):
-            return xs
-    xs = np.linspace(0.0, params.loa_m, n_stations)
-    # Pin stations on the FP and mid-stem so the DWL closes on a sampled
-    # station and the NURBS stem cannot undershoot the centreplane.
-    original = xs.copy()
-    used: set[int] = {0, n_stations - 1}
-    for pin in (layout["x_fp"], 0.5 * (layout["x_fp"] + params.loa_m)):
-        candidates = [i for i in range(1, n_stations - 1) if i not in used]
-        idx = min(candidates, key=lambda i: abs(float(original[i]) - pin))
-        xs[idx] = pin
-        used.add(idx)
-    order = np.argsort(xs, kind="mergesort")
-    xs = xs[order]
-    for i in range(1, n_stations):
-        if xs[i] <= xs[i - 1]:
-            xs[i] = min(params.loa_m, xs[i - 1] + 1e-4)
+    x_fp = float(layout["x_fp"])
+    span = float(params.loa_m) - x_fp
+    # Sample the stem from its own span. Five segments is the minimum that
+    # keeps the canonical rise on the design profile; finer grids add more.
+    n_stem = max(5, int(round((n_stations - 1) * span / max(params.loa_m, 1e-9))))
+    n_stem = min(max(n_stem, 2), n_stations - 5)
+    before = np.linspace(0.0, x_fp, n_stations - n_stem)
+    after = x_fp + np.linspace(0.0, span, n_stem + 1)[1:]
+    xs = np.concatenate([before, after])
     xs[0] = 0.0
-    xs[-1] = params.loa_m
+    xs[-1] = float(params.loa_m)
     return xs
 
 

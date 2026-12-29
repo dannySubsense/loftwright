@@ -159,7 +159,13 @@ def test_generated_hull_matches_sac_envelope_and_stability():
     assert evaluation.rms_area_error_m2 <= 0.02
     assert hydro.cp == pytest.approx(targets.cp, abs=0.005)
     assert hydro.cm == pytest.approx(params.midship_coeff_target, abs=0.05)
-    assert ratios.lcb_pct_lwl == pytest.approx(targets.lcb_pct_lwl, abs=0.5)
+    from loftwright.hull.family_sac import sac_coefficients
+    from loftwright.hull.parametric import build_sectional_area_curve
+
+    _volume, _amax, _cp, built_lcb = sac_coefficients(
+        np.asarray(build_sectional_area_curve(params).area_m2), params.lwl_m
+    )
+    assert ratios.lcb_pct_lwl == pytest.approx(built_lcb, abs=0.5)
     targets = primary_targets(params)
     assert sac_area_at(params, hull_layout(params).x_beam) == pytest.approx(targets.ax_m2, rel=0.08)
 
