@@ -1,10 +1,10 @@
 """Family-driven half-section curves for the classical loft.
 
-Each station is one continuous curve from keel to sheer. The default shape
-comes from a chosen precedent family: the recorded stations supply a tangent
-schedule along girth, which is integrated so curvature stays continuous.
-Handles — deadrise, bilge radius and girth, turn height, waterline flare,
-sheer flare — can override that schedule. Two families can be blended.
+Each station is one continuous curve from keel to sheer. The default loft
+uses the mean recorded station of the chosen family, fitted to the local
+keel, waterline, deck, and sheer. A deadrise change warps that same curve,
+so the handle range stays continuous. The tangent schedule is the path used
+when a caller supplies explicit handles. Two families can be blended.
 
 A straight deadrise run is allowed. The performance-cruiser relatives used
 here do not keep one: curvature starts at the keel and the turn runs through
@@ -358,6 +358,21 @@ def mean_family_section(
     return y, z
 
 
+def _warp_deadrise(y: np.ndarray, z: np.ndarray, delta_deg: float) -> tuple[np.ndarray, np.ndarray]:
+    """Steepen or flatten the floor by ``delta_deg``, fading out at the DWL."""
+    y = np.array(y, dtype=np.float64, copy=True)
+    z = np.array(z, dtype=np.float64, copy=True)
+    depth = max(0.0 - float(z[0]), 1e-9)
+    weight = np.clip((0.0 - z) / depth, 0.0, 1.0)
+    weight = weight * weight * (3.0 - 2.0 * weight)
+    z_sheer = float(z[-1])
+    z = z + y * math.tan(math.radians(float(delta_deg))) * weight
+    for i in range(1, len(z)):
+        z[i] = max(float(z[i]), float(z[i - 1]))
+    z[-1] = z_sheer
+    return y, z
+
+
 def _fit_family_curve(
     y: np.ndarray,
     z: np.ndarray,
@@ -533,15 +548,6 @@ def _section_area(y: np.ndarray, z: np.ndarray) -> float:
     return float(2.0 * trap(yy[order], zz[order]))
 
 
-def _fair_polyline(y: np.ndarray, z: np.ndarray, passes: int = 2) -> tuple[np.ndarray, np.ndarray]:
-    yy = np.array(y, dtype=np.float64, copy=True)
-    zz = np.array(z, dtype=np.float64, copy=True)
-    for _ in range(passes):
-        yy[1:-1] = 0.25 * yy[:-2] + 0.50 * yy[1:-1] + 0.25 * yy[2:]
-        zz[1:-1] = 0.25 * zz[:-2] + 0.50 * zz[1:-1] + 0.25 * zz[2:]
-    return yy, zz
-
-
 def _smootherstep_arr(t: np.ndarray) -> np.ndarray:
     x = np.clip(t, 0.0, 1.0)
     return x * x * x * (x * (x * 6.0 - 15.0) + 10.0)
@@ -678,12 +684,16 @@ def generate_half_section(
     target = handles if handles is not None else base
     if deadrise_deg is not None:
         target = replace(target, deadrise_deg=float(deadrise_deg))
-    use_family_curve = handles is None and abs(target.deadrise_deg - base.deadrise_deg) < 0.15
-    if use_family_curve:
+    if handles is None:
+        # Default loft: one family curve. Deadrise warps that curve instead of
+        # switching to the tangent schedule at a fixed threshold.
         y, z = mean_family_section(
             xi, family=family, blend_family=blend_family, blend=blend, lwl_m=lwl_m
         )
         y, z = _fit_family_curve(y, z, z_k, z_s, y_wl, y_deck)
+        delta = float(target.deadrise_deg) - float(base.deadrise_deg)
+        if abs(delta) > 1e-9:
+            y, z = _warp_deadrise(y, z, delta)
     else:
         theta = _apply_handle_warp(frac, theta, base, target)
         girth = _choose_girth(theta, z_k, z_s)

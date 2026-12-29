@@ -337,10 +337,16 @@ dataset.
 
 ## Step 2 loft
 
-The generator now draws one continuous station from the Sysser 46/47/48
-tangent schedules. Family choice and blending are available; the default
-family is `modern_performance_cruiser`. Curvature used by the generator is
-taken on an arc-length resample.
+The default loft draws each station from the mean Sysser 46/47/48 section,
+fitted to the local keel, waterline, deck, and sheer. A deadrise change warps
+that same curve. The tangent schedule is used when a caller supplies explicit
+handles. Family choice and blending are available; the default family is
+`modern_performance_cruiser`. Curvature used by the generator is taken on an
+arc-length resample.
+
+Station areas close each offset curve at the DWL before integration. On the
+published DSYHS hydrostatics that closure puts Sysser 46/47/48 within 1% of
+6.424, 6.096, and 6.260 m³.
 
 The default SAC is the Sysser 46/47/48 area curve. Each hull is scaled
 uniformly to LWL 10.80 m, the station areas are divided by that hull's peak,
@@ -353,14 +359,14 @@ Measured SAC integrals of the scaled offsets:
 
 | Hull | Cp | LCB % LWL from FP |
 |---|---|---|
-| Sysser 46 | 0.538 | 53.11 |
-| Sysser 47 | 0.541 | 55.95 |
-| Sysser 48 | 0.555 | 50.28 |
-| Equal-weight shape | 0.558 | 53.09 |
+| Sysser 46 | 0.561 | 53.27 |
+| Sysser 47 | 0.549 | 55.86 |
+| Sysser 48 | 0.559 | 50.66 |
+| Equal-weight shape | 0.566 | 53.25 |
 
-Recorded Cp 0.553 is within 0.005 of the shape Cp 0.558. SOR LCB 55.4% sits
-inside the measured spread, but it is not the blended shape. The loft uses
-the shape values: Cp 0.558 and LCB 53.09%.
+The previous integrals, taken only through the last sample at or below the
+DWL, were Cp 0.558 and LCB 53.09%. SOR LCB stays 55.4% until that value is
+signed off. The loft uses the closed-shape values: Cp 0.566 and LCB 53.25%.
 
 Sysser station 0 is a closed cut. This design has a transom aft of the AP,
 so the AP target area is a fair ending: the station-1 section coefficient
@@ -372,17 +378,19 @@ family mean station-7 girth is 1.466 m against a three-hull maximum of
 1.381 m, so the girth gate allows 0.10 m. Radius allows 0.03 m and flare
 allows 0.5 deg.
 
-Station 1 is eased and station 6 keel is deepened so the mesh follows the
-family SAC. Midship beam stays on the scaled family.
+Station 1 is eased and the keel is deepened at stations 2, 3, 5, and 6 so the
+mesh follows the closed family SAC. Midship beam stays on the scaled family.
+The canonical grid keeps 21 stations and places five of them on the stem rise.
 
 Gates on the canonical mesh:
 
-- SAC RMS 0.018 m², at or under 0.02 m².
-- Mesh Cp 0.558 against the family target 0.558.
-- Mesh LCB 53.58% against 53.09%, inside ±0.5%.
+- SAC RMS 0.0178 m², at or under 0.02 m².
+- Mesh Cp 0.567 against the family target 0.566.
+- Mesh LCB 53.58% against 53.25%, inside ±0.5%.
 - Stations 1–9 sit inside the descriptor gate above.
+- Forefoot keel stays within 25 mm of the design stem, with no reverse.
 
-Displacement is 7992 kg. Cm is 0.695. The recorded Cm 0.729 is the published
+Displacement is 8025 kg. Cm is 0.689. The recorded Cm 0.729 is the published
 DSYHS mean; the station integrals of the scaled offsets are lower.
 
 Renders, all section views in metres with equal aspect:

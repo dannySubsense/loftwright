@@ -31,7 +31,7 @@ from loftwright.precedent_sections.loader import load_precedent_sections
 
 ROOT = Path(__file__).resolve().parents[1]
 RENDER_DIR = ROOT / "docs" / "renders"
-BEFORE_PATH = Path("/tmp/loftwright-before/current_stations.json")
+BEFORE_PATH = RENDER_DIR / "before_family_loft_stations.json"
 DIAGONAL_COLORS = {"D1": "#9b2226", "D2": "#bb3e03", "D3": "#ca6702", "D4": "#ee9b00"}
 
 

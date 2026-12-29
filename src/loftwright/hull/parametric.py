@@ -29,10 +29,9 @@ DESIGN_HALF_ENTRY_DEG = 21.0
 # BWL / beam from the Sysser 46/47/48 BWL/LWL of 0.300, scaled to LWL 10.80 m
 # and the reference beam 3.90 m: BWL 3.242 m.
 DESIGN_BWL_OVER_BEAM = 0.8313
-# LCB percent of LWL from the FP. Sysser 46/47/48 station integrals give
-# 53.27, 55.86 and 50.66. The loft uses 55.4, inside that spread and next
-# to Sysser 47, because the reference planform carries more aft waterline
-# beam than a closed Delft canoe stern.
+# LCB percent of LWL from the FP. Closed Sysser 46/47/48 station integrals
+# give 53.27, 55.86 and 50.66, and the blended shape is 53.25. The SOR value
+# stays 55.4 until that difference is signed off. The family loft uses 53.25.
 DESIGN_LCB_PCT_LWL = 55.4
 DEFAULT_SECTION_FAMILY = "modern_performance_cruiser"
 SHEER_LOW_FRACTION_LOA = 0.40

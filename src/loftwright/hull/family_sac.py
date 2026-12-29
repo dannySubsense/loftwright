@@ -26,15 +26,41 @@ def _trapz(y: np.ndarray, x: np.ndarray) -> float:
     return float(integrate(y, x))
 
 
+def _close_to_dwl(y: np.ndarray, z: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Return the immersed polyline, closed on z = 0 when the last sample stops short."""
+    order = np.argsort(z, kind="mergesort")
+    y = np.asarray(y, dtype=np.float64)[order]
+    z = np.asarray(z, dtype=np.float64)[order]
+    if z[0] > 1e-12:
+        return np.zeros(0), np.zeros(0)
+    ys: list[float] = []
+    zs: list[float] = []
+    for i in range(len(z)):
+        if z[i] <= 1e-12:
+            ys.append(float(y[i]))
+            zs.append(float(min(z[i], 0.0)))
+            if z[i] >= -1e-12:
+                break
+            continue
+        if i == 0 or z[i - 1] > -1e-12:
+            break
+        t = (0.0 - float(z[i - 1])) / float(z[i] - z[i - 1])
+        ys.append(float(y[i - 1] + t * (y[i] - y[i - 1])))
+        zs.append(0.0)
+        break
+    else:
+        if zs and zs[-1] < -1e-12:
+            ys.append(ys[-1])
+            zs.append(0.0)
+    return np.asarray(ys, dtype=np.float64), np.asarray(zs, dtype=np.float64)
+
+
 def immersed_area_m2(half_breadth_m: np.ndarray, z_m: np.ndarray) -> float:
-    """Immersed sectional area of a half-station, doubled."""
-    y = np.asarray(half_breadth_m, dtype=np.float64)
-    z = np.asarray(z_m, dtype=np.float64)
-    wet = z <= 1e-12
-    if int(np.count_nonzero(wet)) < 2:
+    """Immersed sectional area of a half-station, doubled and closed at the DWL."""
+    y, z = _close_to_dwl(half_breadth_m, z_m)
+    if len(z) < 2:
         return 0.0
-    order = np.argsort(z[wet])
-    return float(2.0 * _trapz(y[wet][order], z[wet][order]))
+    return float(2.0 * _trapz(y, z))
 
 
 def _dwl_half_beam(y: np.ndarray, z: np.ndarray) -> float:

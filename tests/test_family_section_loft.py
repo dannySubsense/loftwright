@@ -59,10 +59,10 @@ def test_primary_targets_follow_the_parametric_study():
     assert params.prismatic_target == pytest.approx(0.553)
     assert params.midship_coeff_target == pytest.approx(0.729)
     assert targets.bwl_m == pytest.approx(3.242, abs=0.002)
-    # The family SAC shape has LCB 53.09% from the FP. SOR LCB 55.4% is inside
-    # the measured spread 50.28-55.95, but it is not the blended shape.
-    assert targets.lcb_pct_lwl == pytest.approx(53.09, abs=0.05)
-    assert targets.cp == pytest.approx(0.558, abs=0.002)
+    # Closed DSYHS sections give family LCB 53.25% from the FP. SOR LCB 55.4%
+    # stays in the SOR; the loft follows the family shape until that is signed off.
+    assert targets.lcb_pct_lwl == pytest.approx(53.25, abs=0.05)
+    assert targets.cp == pytest.approx(0.566, abs=0.002)
     assert targets.displacement_kg == pytest.approx(8059.0, abs=2.0)
     hulls = {hull.hull_id: hull for hull in load_precedent_sections()}
     cps = [hulls[name].cp for name in ("dsyhs-sysser-46", "dsyhs-sysser-47", "dsyhs-sysser-48")]
@@ -282,3 +282,69 @@ def test_generated_hull_meets_sac_envelope_fairness_and_stability():
     assert curve.initial_gm_m > 0.0
     assert curve.avs_deg is not None and curve.avs_deg >= 120.0
     assert curve.max_gz_m > 0.4
+
+
+# Published DSYHS hydrostatics, DOI 10.4121/21501375, at 10 m LWL.
+PUBLISHED_DSYHS = {
+    "dsyhs-sysser-46": 6.424,
+    "dsyhs-sysser-47": 6.096,
+    "dsyhs-sysser-48": 6.260,
+}
+
+
+def test_closed_dsyhs_volumes_match_published_hydrostatics():
+    from loftwright.hull.family_sac import sac_coefficients, scaled_hull_areas
+
+    for hull_id, published in PUBLISHED_DSYHS.items():
+        areas = np.asarray(scaled_hull_areas(hull_id, 10.0))
+        volume, _, _, _ = sac_coefficients(areas, 10.0)
+        assert volume == pytest.approx(published, rel=0.01)
+
+
+def test_default_section_path_is_continuous_in_deadrise():
+    from dataclasses import replace
+
+    from loftwright.hull.sections import mean_family_section
+
+    params = HullParameters.reference_39ft()
+    layout = hull_layout(params)
+    x = layout.x_ap + 0.1 * params.lwl_m
+    base = half_section_yz(params, float(x))
+    family_y, family_z = mean_family_section(0.1, lwl_m=params.lwl_m)
+    # The default station is the fitted family curve, not the tangent schedule.
+    assert base.shape[0] == len(family_y)
+
+    radii = []
+    for deadrise in np.linspace(0.40, 0.80, 9):
+        trial = replace(params, deadrise_mid_deg=float(deadrise))
+        section = half_section_yz(trial, float(x))
+        radii.append(describe_half_section(section[:, 0], section[:, 1]).min_bilge_radius_m)
+    steps = np.abs(np.diff(radii))
+    assert float(np.max(steps)) < 0.04
+    near = replace(params, deadrise_mid_deg=0.60)
+    next_step = replace(params, deadrise_mid_deg=0.61)
+    r0 = describe_half_section(half_section_yz(near, float(x))[:, 0], half_section_yz(near, float(x))[:, 1]).min_bilge_radius_m
+    r1 = describe_half_section(half_section_yz(next_step, float(x))[:, 0], half_section_yz(next_step, float(x))[:, 1]).min_bilge_radius_m
+    assert abs(r1 - r0) < 0.02
+
+
+def test_canonical_forefoot_follows_the_design_stem():
+    from loftwright.hull.generator import keel_z
+    from loftwright.hull.nurbs import evaluate_surface
+
+    params = HullParameters.reference_39ft()
+    layout = hull_layout(params)
+    generated = generate_hull(params, **CANONICAL)
+    surface = generated.surfaces["port"]
+    worst = 0.0
+    previous = None
+    for u in np.linspace(0.0, 1.0, 401):
+        x, _y, z = evaluate_surface(surface, float(u), 0.0)
+        if x < layout.x_fp - 1e-6:
+            previous = float(z)
+            continue
+        worst = max(worst, keel_z(params, float(x)) - float(z))
+        if previous is not None:
+            assert float(z) + 1e-4 >= previous
+        previous = float(z)
+    assert worst <= 0.025

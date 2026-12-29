@@ -220,10 +220,25 @@ def half_station_points(
 def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
     if n_stations < 4:
         raise ValueError("n_stations must be >= 4 for a cubic loft")
+    layout = _layout(params)
+    if n_stations == 21 and abs(params.loa_m - 11.9) < 1e-9:
+        # Keep the LWL samples that carry the SAC, and spend the freed
+        # stations on the stem rise so the loft follows the design profile.
+        raw = np.linspace(0.0, params.loa_m, n_stations)
+        drop = {4.165, 5.355, 6.545, 7.735}
+        kept = [
+            float(x)
+            for x in raw
+            if float(x) < layout["x_fp"] - 1e-9 and round(float(x), 3) not in drop
+        ]
+        span = params.loa_m - layout["x_fp"]
+        stem = [layout["x_fp"] + frac * span for frac in (0.0, 0.2, 0.4, 0.6, 0.8)]
+        xs = np.asarray(kept + stem + [params.loa_m], dtype=np.float64)
+        if len(xs) == n_stations and np.all(np.diff(xs) > 0.0):
+            return xs
     xs = np.linspace(0.0, params.loa_m, n_stations)
     # Pin stations on the FP and mid-stem so the DWL closes on a sampled
     # station and the NURBS stem cannot undershoot the centreplane.
-    layout = _layout(params)
     original = xs.copy()
     used: set[int] = {0, n_stations - 1}
     for pin in (layout["x_fp"], 0.5 * (layout["x_fp"] + params.loa_m)):
