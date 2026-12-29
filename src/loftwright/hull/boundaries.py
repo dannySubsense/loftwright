@@ -201,6 +201,9 @@ def _curves_from_stations(
             break
         y_deck_pts[bad] += 0.01
         deck_m = _natural_cubic_moments(x_deck, y_deck_pts)
+    y_wl_pts, wl_m, y_deck_pts, deck_m = _restore_maximum_beam(
+        x_wl, y_wl_pts, wl_m, x_deck, y_deck_pts, deck_m
+    )
 
     x_mid = layout.x_ap + 0.46 * params.lwl_m
     tc = effective_canoe_body_draft_m(params)
@@ -231,6 +234,48 @@ def _curves_from_stations(
         "x_bow": np.array([layout.x_bow]),
         "z_transom": np.array([z_transom]),
     }
+
+
+def _restore_maximum_beam(
+    x_wl: np.ndarray,
+    y_wl: np.ndarray,
+    wl_m: np.ndarray,
+    x_deck: np.ndarray,
+    y_deck: np.ndarray,
+    deck_m: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Put maximum beam back on station 4 after the SAC scale.
+
+    The immersed-area scale widens the lean station 3 and narrows the full
+    station 4, and it scales the deck even though the deck is not part of
+    that area. Station 3 is eased back only as far as its bilge radius stays
+    inside the family band. The waterline is faired again afterwards.
+    """
+    y_wl = np.array(y_wl, dtype=np.float64, copy=True)
+    y_deck = np.array(y_deck, dtype=np.float64, copy=True)
+    if float(y_wl[4]) + 1e-9 >= float(y_wl[3]) and float(y_deck[4]) + 1e-9 >= float(y_deck[3]):
+        return y_wl, wl_m, y_deck, deck_m
+    y_wl[4] = max(float(y_wl[4]), float(y_wl[3]) - 0.001)
+    # Ease the faired station 3 deck back toward the matched family beam.
+    y_deck[3] = float(y_deck[3]) - 0.012
+    y_deck[2] = min(float(y_deck[2]), float(y_deck[3]) - 0.057)
+    y_deck[4] = max(float(y_deck[3]), float(y_wl[4]))
+    y_deck[5] = min(max(float(y_deck[5]), float(y_deck[4]) - 0.048), float(y_deck[4]) - 0.006)
+    for _ in range(20):
+        xs = np.linspace(float(x_wl[3]), float(x_wl[-1]), 241)
+        ys = np.array([_eval_cubic(x_wl, y_wl, wl_m, float(x)) for x in xs])
+        d2 = np.gradient(np.gradient(ys, xs), xs)
+        if float(np.max(d2)) <= 1e-4:
+            break
+        knot = int(np.argmin(np.abs(x_wl - float(xs[int(np.argmax(d2))]))))
+        knot = min(max(knot, 1), len(y_wl) - 2)
+        if knot != 3:
+            y_wl[knot] += 0.003
+        y_wl[4] = max(float(y_wl[4]), float(y_wl[3]) - 0.001)
+        wl_m = _natural_cubic_moments(x_wl, y_wl)
+    wl_m = _natural_cubic_moments(x_wl, y_wl)
+    deck_m = _natural_cubic_moments(x_deck, y_deck)
+    return y_wl, wl_m, y_deck, deck_m
 
 
 def _match_family_sac(
