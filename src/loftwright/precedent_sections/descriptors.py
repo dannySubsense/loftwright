@@ -72,30 +72,49 @@ def _girth(y: np.ndarray, z: np.ndarray) -> np.ndarray:
     return np.concatenate([[0.0], np.cumsum(ds)])
 
 
-def _catmull_rom(y: np.ndarray, z: np.ndarray, n_per: int = 16) -> tuple[np.ndarray, np.ndarray]:
+def _centripetal_catmull_rom(
+    y: np.ndarray,
+    z: np.ndarray,
+    n_per: int = 16,
+    alpha: float = 0.5,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Interpolate with centripetal Catmull-Rom (alpha=0.5).
+
+    Centripetal spacing cannot form a cusp or loop when a short bilge arc
+    is followed by a long topside segment. Endpoints are reflected so the
+    spline still interpolates the first and last samples.
+    """
+    pts = np.column_stack([y, z]).astype(np.float64)
+    if len(pts) < 2:
+        return y.copy(), z.copy()
+    start = pts[0] - (pts[1] - pts[0])
+    end = pts[-1] + (pts[-1] - pts[-2])
+    ctrl = np.vstack([start, pts, end])
+
+    def next_t(ti: float, a: np.ndarray, b: np.ndarray) -> float:
+        dist = float(np.hypot(*(b - a)))
+        return ti + max(dist, 1e-12) ** alpha
+
     ys: list[float] = []
     zs: list[float] = []
-    n = len(y)
-    for i in range(n - 1):
-        p0 = max(i - 1, 0)
-        p3 = min(i + 2, n - 1)
-        for k in range(n_per):
-            t = k / n_per
-            t2 = t * t
-            t3 = t2 * t
-
-            def cr(a: float, b: float, c: float, d: float) -> float:
-                return 0.5 * (
-                    (2.0 * b)
-                    + (-a + c) * t
-                    + (2.0 * a - 5.0 * b + 4.0 * c - d) * t2
-                    + (-a + 3.0 * b - 3.0 * c + d) * t3
-                )
-
-            ys.append(cr(float(y[p0]), float(y[i]), float(y[i + 1]), float(y[p3])))
-            zs.append(cr(float(z[p0]), float(z[i]), float(z[i + 1]), float(z[p3])))
-    ys.append(float(y[-1]))
-    zs.append(float(z[-1]))
+    for i in range(1, len(ctrl) - 2):
+        p0, p1, p2, p3 = ctrl[i - 1], ctrl[i], ctrl[i + 1], ctrl[i + 2]
+        t0 = 0.0
+        t1 = next_t(t0, p0, p1)
+        t2 = next_t(t1, p1, p2)
+        t3 = next_t(t2, p2, p3)
+        last = i == len(ctrl) - 3
+        steps = n_per + (1 if last else 0)
+        for k in range(steps):
+            t = t1 + (t2 - t1) * (k / n_per)
+            a1 = ((t1 - t) / (t1 - t0)) * p0 + ((t - t0) / (t1 - t0)) * p1
+            a2 = ((t2 - t) / (t2 - t1)) * p1 + ((t - t1) / (t2 - t1)) * p2
+            a3 = ((t3 - t) / (t3 - t2)) * p2 + ((t - t2) / (t3 - t2)) * p3
+            b1 = ((t2 - t) / (t2 - t0)) * a1 + ((t - t0) / (t2 - t0)) * a2
+            b2 = ((t3 - t) / (t3 - t1)) * a2 + ((t - t1) / (t3 - t1)) * a3
+            c = ((t2 - t) / (t2 - t1)) * b1 + ((t - t1) / (t2 - t1)) * b2
+            ys.append(float(c[0]))
+            zs.append(float(c[1]))
     return np.asarray(ys, dtype=np.float64), np.asarray(zs, dtype=np.float64)
 
 
@@ -125,10 +144,13 @@ def fair_section(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Return a faired arc-length sample used for every curvature descriptor."""
     y, zz = _as_arrays(half_breadth, z)
-    # Resample the raw polyline by arc length before any smoothing. A
-    # parameter-spaced Catmull-Rom pass loops when a short bilge arc is
-    # followed by a long topside segment.
-    y_r, z_r, s = _resample_arc(y, zz, RESAMPLE_COUNT)
+    # Interpolate the tabulated / sampled vertices first. A linear
+    # arc-length resample of a sparse arc sits on the chords and reads a
+    # small radius. Centripetal Catmull-Rom (alpha=0.5) recovers the arc
+    # and cannot loop when the last topside segment is long.
+    n_per = max(4, int(np.ceil(RESAMPLE_COUNT / max(len(y) - 1, 1))))
+    y_s, z_s = _centripetal_catmull_rom(y, zz, n_per=n_per, alpha=0.5)
+    y_r, z_r, s = _resample_arc(y_s, z_s, RESAMPLE_COUNT)
     y_f, z_f = _smooth_along_girth(y_r, z_r, s, SMOOTH_SIGMA_M)
     return _resample_arc(y_f, z_f, RESAMPLE_COUNT)
 
@@ -338,10 +360,21 @@ def describe_half_section(
     band_radii = radii[band_idx]
     median_radius = float(np.median(band_radii))
     curvature_span = float(np.percentile(band_radii, 90) - np.percentile(band_radii, 10))
+    raw_min = float(np.min(band_radii))
+    near_min_frac = float(np.mean(band_radii <= raw_min * 1.08))
     flat = curvature_span <= 0.50 * max(median_radius, 1e-9)
+    # Noise on a large sparse arc can drop one window just outside the
+    # flat-span test. An isolated dip on an otherwise circular band still
+    # reports the median radius.
+    if (
+        not flat
+        and near_min_frac < 0.04
+        and curvature_span <= 0.65 * max(median_radius, 1e-9)
+    ):
+        flat = True
     # On a circular section the local minima are noise. Report the median
     # fitted radius, which stays at the true radius under sampling and noise.
-    min_radius = median_radius if flat else float(np.min(band_radii))
+    min_radius = median_radius if flat else raw_min
     near = band_idx[band_radii <= min_radius * 1.08]
     # Flat curvature, as on a circular section, has no unique bilge. The tie
     # rule picks the near-minimum point closest to the DWL and marks the

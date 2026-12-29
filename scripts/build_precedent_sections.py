@@ -291,15 +291,24 @@ def build_dsyhs(dsyhs_json: Path) -> list[dict]:
 def _kathleen_native_polyline(st: dict, fwl_ft: float) -> tuple[np.ndarray, np.ndarray]:
     rabbet_h = _avg_pair(st["rabbet_h"])
     sheer_h = _avg_pair(st["sheer_h"])
-    half_siding = _avg_pair(st.get("half_siding")) or 0.0
+    half_siding = _avg_pair(st.get("half_siding"))
     sheer_y = _avg_pair(st["sheer_y"])
-    if rabbet_h is None or sheer_h is None or sheer_y is None:
-        raise ValueError(f"Kathleen station {st['native']} is missing rabbet or sheer")
-    pts = [(half_siding, rabbet_h)]
+    if sheer_h is None or sheer_y is None:
+        raise ValueError(f"Kathleen station {st['native']} is missing sheer")
+    # A blank rabbet is a real sheet cell, not a missing transcription.
+    # HAER note 6 places native station 10 at the horn-timber/FWL
+    # intersection, so that station starts at the FWL on the centreline.
+    if rabbet_h is None:
+        start_y = 0.0 if half_siding is None else half_siding
+        start_h = fwl_ft
+    else:
+        start_y = 0.0 if half_siding is None else half_siding
+        start_h = rabbet_h
+    pts = [(start_y, start_h)]
     for inches in (10, 16, 22, 28, 34, 40, 46, 52):
         y = _avg_pair(st["wl_in"][str(inches)])
         h = inches / 12.0
-        if y is None or h + 1e-9 < rabbet_h:
+        if y is None or h + 1e-9 < start_h:
             continue
         pts.append((y, h))
     pts.append((sheer_y, sheer_h))

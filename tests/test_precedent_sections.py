@@ -202,19 +202,42 @@ def test_superellipse_radius_is_stable_across_point_counts(n: int) -> None:
     assert desc.min_bilge_radius_m == pytest.approx(reference, rel=0.12, abs=0.03)
 
 
-def _quarter_circle_with_topside(n: int, noise: float = 0.0, seed: int = 1) -> tuple[np.ndarray, np.ndarray]:
-    n_arc = max(n - 8, 16)
-    theta = np.linspace(0.0, 0.5 * np.pi, n_arc)
-    y = np.sin(theta)
-    z = -np.cos(theta)
-    n_side = max(n - n_arc, 4)
-    y = np.concatenate([y, np.full(n_side, 1.0)])
-    z = np.concatenate([z, np.linspace(0.0, 1.0, n_side + 1)[1:]])
+def _quarter_circle_with_topside(
+    n: int,
+    noise: float = 0.0,
+    seed: int = 1,
+    *,
+    long_final_segment: bool = False,
+) -> tuple[np.ndarray, np.ndarray]:
+    if long_final_segment:
+        n_arc = max(n - 1, 16)
+        theta = np.linspace(0.0, 0.5 * np.pi, n_arc)
+        y = np.sin(theta)
+        z = -np.cos(theta)
+        y = np.concatenate([y, [1.0]])
+        z = np.concatenate([z, [1.0]])
+    else:
+        n_arc = max(n - 8, 16)
+        theta = np.linspace(0.0, 0.5 * np.pi, n_arc)
+        y = np.sin(theta)
+        z = -np.cos(theta)
+        n_side = max(n - n_arc, 4)
+        y = np.concatenate([y, np.full(n_side, 1.0)])
+        z = np.concatenate([z, np.linspace(0.0, 1.0, n_side + 1)[1:]])
     if noise:
         rng = np.random.default_rng(seed)
         y = y + rng.normal(0.0, noise, len(y))
         z = z + rng.normal(0.0, noise, len(z))
     return y, z
+
+
+@pytest.mark.parametrize("radius", [1.0, 2.0, 3.0])
+@pytest.mark.parametrize("n", [20, 24, 28, 32])
+@pytest.mark.parametrize("noise", [0.0, 0.0005])
+def test_sparse_arc_radius_recovers_true_radius(radius: float, n: int, noise: float) -> None:
+    desc = describe_half_section(*_quarter_circle(radius, n, noise=noise, seed=n + int(10 * radius)))
+    tol = 0.12 * radius if noise else 0.08 * radius
+    assert desc.min_bilge_radius_m == pytest.approx(radius, rel=0.08 if not noise else 0.12, abs=tol)
 
 
 @pytest.mark.parametrize("n", [28, 40, 49, 73])
@@ -223,9 +246,36 @@ def test_quarter_circle_with_vertical_topside_keeps_radius(n: int) -> None:
     assert desc.min_bilge_radius_m == pytest.approx(1.0, rel=0.08, abs=0.08)
 
 
+@pytest.mark.parametrize("n", [28, 40, 49, 73])
+def test_quarter_circle_topside_sampled_by_angle_keeps_radius(n: int) -> None:
+    n_arc = max(int(round(0.75 * n)), 16)
+    theta = np.linspace(0.0, 0.5 * np.pi, n_arc)
+    y = np.sin(theta)
+    z = -np.cos(theta)
+    n_side = max(n - n_arc, 2)
+    y = np.concatenate([y, np.full(n_side, 1.0)])
+    z = np.concatenate([z, np.linspace(0.0, 1.0, n_side + 1)[1:]])
+    desc = describe_half_section(y, z)
+    assert desc.min_bilge_radius_m == pytest.approx(1.0, rel=0.08, abs=0.08)
+
+
+@pytest.mark.parametrize("n", [28, 40, 49, 73])
+def test_quarter_circle_with_single_long_topside_segment_keeps_radius(n: int) -> None:
+    desc = describe_half_section(*_quarter_circle_with_topside(n, long_final_segment=True))
+    assert desc.min_bilge_radius_m == pytest.approx(1.0, rel=0.08, abs=0.08)
+
+
 @pytest.mark.parametrize("seed", [1, 2, 3])
 def test_noisy_quarter_circle_with_topside_keeps_radius(seed: int) -> None:
     desc = describe_half_section(*_quarter_circle_with_topside(49, noise=0.0005, seed=seed))
+    assert desc.min_bilge_radius_m == pytest.approx(1.0, rel=0.12, abs=0.10)
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_noisy_quarter_circle_with_long_topside_keeps_radius(seed: int) -> None:
+    desc = describe_half_section(
+        *_quarter_circle_with_topside(49, noise=0.0005, seed=seed, long_final_segment=True)
+    )
     assert desc.min_bilge_radius_m == pytest.approx(1.0, rel=0.12, abs=0.10)
 
 

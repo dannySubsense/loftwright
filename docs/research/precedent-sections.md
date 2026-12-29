@@ -105,11 +105,16 @@ fair performance section nor the volume of a slack cruising section.
 ## How the section plots are scaled
 
 The descriptors stay in native metres. Radius, girth, deadrise, and flare are
-scale-correct on each hull as recorded. Curvature is measured after an arc-length resample of the raw polyline and a
-short Gaussian smooth, then a circle fit in a 0.18 m window. Straight windows are treated as infinite
-radius. A circular section reports the median fitted radius. Turn location is
-undefined when that radius is nearly constant; otherwise ties go to the point
-closest to the DWL.
+scale-correct on each hull as recorded. Curvature is measured after
+centripetal Catmull-Rom interpolation (alpha = 0.5) of the section vertices,
+an arc-length resample, and a short Gaussian smooth, then a circle fit in a
+0.18 m window. Straight windows are treated as infinite radius. A circular
+section reports the median fitted radius. Turn location is undefined when
+that radius is nearly constant; otherwise ties go to the point closest to
+the DWL. The interpolating step recovers a sparse arc; centripetal spacing
+keeps a long final topside segment from looping. Turn girth is the arc
+length over which the fitted radius stays within twice the minimum radius,
+so the girth moves when the radius profile sits near that threshold.
 
 The drawings use one length scale on both axes. Each precedent is multiplied
 by `10.80 / LWL`, the current hull LWL divided by that hull’s LWL. Half-breadth
@@ -131,28 +136,29 @@ minimum bilge radius, the girth over which that turn happens, and flare at the
 waterline. Station beam/depth and immersed fullness are kept beside the hull
 BWL/Tc and Cm. Descriptors below are midship, station 5, unless noted. HAER
 curvature is limited by offset spacing; Delft stations come from the CC0 NURBS
-surfaces. Kathleen stations start at the recorded half-siding, so the body-plan
-overlay does not invent a centreline closure.
+surfaces. Kathleen stations start at the recorded half-siding. Native
+station 10 has a blank rabbet, so that aft dataset station starts at the
+FWL on the centreline.
 
 | Family | Hull | BWL/Tc | Cm | Deadrise deg | Turn z/depth | Min bilge radius m | Turn girth m | Flare at WL deg | Section fullness |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Modern performance cruiser | Sysser 46 | 5.57 | 0.712 | 0.4 | +0.02 | 0.887 | 1.228 | 37.4 | 0.730 |
-| Modern performance cruiser | Sysser 47 | 6.08 | 0.749 | 0.5 | -0.00 | 0.949 | 1.024 | 35.0 | 0.748 |
-| Modern performance cruiser | Sysser 48 | 5.81 | 0.725 | 0.5 | -0.12 | 0.913 | 1.077 | 35.2 | 0.755 |
-| Light modern cruiser-racer | Sysser 25 | 5.35 | 0.727 | 0.8 | -0.33 | 0.578 | 0.596 | 30.8 | 0.743 |
-| IMS cruiser-racer | Sysser 44 | 4.42 | 0.712 | 0.4 | +0.00 | 1.478 | 2.079 | 32.0 | 0.731 |
-| IOR cruiser-racer | Sysser 01 | 4.01 | 0.646 | 12.9 | +0.01 | 1.115 | 1.529 | 36.8 | 0.641 |
-| Firm-bilge performance | Sysser 50 | 6.37 | 0.777 | 1.5 | -0.12 | 0.946 | 1.012 | 37.1 | 0.742 |
-| Shallow firm bilge | Sysser 32 | 10.94 | 0.751 | 0.2 | -0.11 | 0.400 | 0.426 | 45.5 | 0.764 |
-| Wineglass R-class | Pirate | 1.32 | 0.274 | 79.9 | -0.41 | 0.399 | 0.231 | 36.0 | 0.316 |
-| Shoal centerboard | Kathleen | 4.12 | 0.471 | 29.9 | +0.02 | 0.436 | 0.233 | 46.5 | 0.496 |
+| Modern performance cruiser | Sysser 46 | 5.57 | 0.712 | 0.4 | +0.02 | 0.886 | 0.946 | 37.4 | 0.730 |
+| Modern performance cruiser | Sysser 47 | 6.08 | 0.749 | 0.5 | -0.00 | 0.952 | 1.017 | 35.0 | 0.748 |
+| Modern performance cruiser | Sysser 48 | 5.82 | 0.725 | 0.5 | -0.10 | 0.917 | 1.084 | 35.2 | 0.755 |
+| Light modern cruiser-racer | Sysser 25 | 5.35 | 0.727 | 0.8 | -0.33 | 0.569 | 0.596 | 30.8 | 0.743 |
+| IMS cruiser-racer | Sysser 44 | 4.42 | 0.712 | 0.4 | +0.00 | 1.471 | 2.066 | 32.0 | 0.731 |
+| IOR cruiser-racer | Sysser 01 | 4.01 | 0.646 | 12.9 | +0.02 | 1.110 | 1.521 | 36.8 | 0.641 |
+| Firm-bilge performance | Sysser 50 | 6.37 | 0.777 | 1.5 | -0.10 | 0.951 | 1.012 | 37.1 | 0.742 |
+| Shallow firm bilge | Sysser 32 | 10.94 | 0.751 | 0.2 | -0.11 | 0.398 | 0.420 | 45.5 | 0.764 |
+| Wineglass R-class | Pirate | 1.32 | 0.274 | 79.9 | -0.41 | 0.390 | 0.225 | 36.0 | 0.316 |
+| Shoal centerboard | Kathleen | 4.12 | 0.471 | 29.9 | +0.02 | 0.426 | 0.215 | 46.5 | 0.496 |
 | Current 39 ft | reference loft | 5.00 | 0.68 target | 14.9 | -0.31 | 0.253 | 0.252 | 18.3 | 0.655 |
 
 `turn z/depth` is 0 at the DWL and -1 at the local keel. A positive value means
 the tightest part of the turn sits above the waterline.
 
 The modern performance-cruiser relatives are wide and nearly flat in the floor,
-then turn over about 1.02–1.23 m of girth with a radius near 0.89–0.95 m. The
+then turn over about 0.95–1.08 m of girth with a radius near 0.89–0.95 m. The
 turn finishes near the waterline. Flare at the DWL is about 35–37°. That is a
 speed-oriented canoe body with enough fullness for a cruiser-racer, not a
 slack wineglass and not a hard chine.
@@ -178,9 +184,25 @@ midship at 0.253 m radius and 0.252 m girth. Sysser 46/47/48 moved from
 0.887/0.949/0.913 m radius and 1.228/1.024/1.077 m girth. Flare stayed
 35.0–37.4°.
 
+This pass restores centripetal Catmull-Rom interpolation on the section
+vertices, then the same arc-length resample and Gaussian smooth. Sparse arcs
+of radius 1, 2, and 3 m recover the true radius at 20–32 points. The current
+midship stays at 0.253 m radius and 0.252 m girth. Sysser 46/47/48 move from
+0.887/0.949/0.913 m radius and 1.228/1.024/1.077 m girth to
+0.886/0.952/0.917 m radius and 0.946/1.017/1.084 m girth. Sysser 46 girth
+returns to 0.946 m because the faired radius profile again crosses the
+2 × r_min window earlier; the metric remains threshold-sensitive. Flare
+stayed 35.0–37.4°.
+
+Kathleen offsets were corrected against HAER CA-2299 sheet 3. After the
+rebuild, aft dataset stations move: station 1 radius from 0.294 to 0.856 m,
+station 2 from 0.318 to 0.520 m, and station 3 from 0.396 to 0.590 m.
+Station 0 now starts at the FWL on the centreline. Midship Kathleen radius
+is 0.426 m.
+
 The headline still holds. The current midship turn is about 0.25 m of radius
 over 0.25 m of girth. Sysser 46/47/48 still turn over about 0.89–0.95 m of
-radius and 1.02–1.23 m of girth. Waterline flare is still 18° against 35–37°.
+radius and 0.95–1.08 m of girth. Waterline flare is still 18° against 35–37°.
 The old spike ratio of 16.5 was inflated by sample corners; the faired ratio
 is 3.6 against 2.0–2.4, and the curvature plot still shows a narrow bilge
 peak on the current hull.
@@ -206,9 +228,9 @@ The current midship is not a performance-cruiser section of the Sysser 46/47/48
 type.
 
 - **Bilge radius.** Current station 5 radius is 0.253 m. The target family
-  spans 0.887–0.949 m. The current turn is about one quarter of that radius.
+  spans 0.886–0.952 m. The current turn is about one quarter of that radius.
 - **Turn length.** Current turn girth is 0.252 m. The target family spans
-  1.024–1.228 m. The current curve is a short corner, not a long turn.
+  0.946–1.084 m. The current curve is a short corner, not a long turn.
 - **Curvature spike.** Current station 5 spike ratio is 3.6. The target family
   spans 2.0–2.4. The curvature plot shows a narrow spike where the Delft
   sections carry a broad, low hump.
@@ -225,9 +247,9 @@ type.
   then stiffens toward the sheer, which is the flare break the owner marked on
   the forward stations.
 - **Forward stations.** At station 8 the current radius falls to 0.148 m and
-  the spike ratio rises to 3.6. The target relatives still turn over 0.67 m or
+  the spike ratio rises to 5.3. The target relatives still turn over 0.67 m or
   more of girth. The knuckle is stronger forward, not only at midship.
-- **Ends.** Station 0 spike ratio is 38 because the aft station collapses onto
+- **Ends.** Station 0 spike ratio is 45 because the aft station collapses onto
   a tiny immersed corner. That is a generator end condition, not a canoe-body
   family trait.
 

@@ -25,6 +25,14 @@ Reproduce the DSYHS stations from the CC0 IGES archive with
 `scripts/reproduce_precedent_sections.py --iges-dir /path/to/IGS`. The rebuilt
 `sections.json` matches the committed file.
 
+Kathleen offsets are transcribed from HAER CA-2299 sheet 3. Native station 10
+(dataset station 0 after the bow-to-stern remap) has a blank rabbet and a
+blank half-siding on that sheet. HAER note 6 places station 10 at the
+horn-timber / FWL intersection, so a station with a blank rabbet starts at
+the FWL (34 in) on the centreline. Waterline offsets below that start, and
+blank waterline cells, are omitted. The first tabulated half-breadth on
+station 10 is the 40 in waterline.
+
 The Delft IGES files and HAER scans are not committed. No ORC data are used.
 
 ## Families
