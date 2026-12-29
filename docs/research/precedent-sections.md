@@ -354,19 +354,26 @@ rebased onto that head before the gates are finalized. Curvature computed on
 this branch uses a non-looping centripetal spline on arc-length-resampled
 points.
 
-On the rebuilt hull, station 5 radius / girth / flare is 0.982 m / 1.188 m /
-35.8 deg, against the verified scaled family 0.957–1.024 m / 1.099–1.319 m /
+On the rebuilt hull, station 5 radius / girth / flare is 0.994 m / 1.203 m /
+35.7 deg, against the verified scaled family 0.957–1.024 m / 1.099–1.319 m /
 35.0–37.4 deg.
+
+Station area was moved at the ends only. Stations 1–3 are deepened, stations
+8–9 are eased, the run is widened slightly, and the entrance is narrowed as
+far as the waterline stays convex. Midship beam and draft stay on the scaled
+family.
 
 Still outside the raw family envelope, inside the stated tolerance:
 
-- Station 4 girth 1.220 m against 0.844–1.155 m.
-- Station 7 girth 1.463 m against 1.150–1.394 m.
+- Station 3 girth 1.108 m against 0.853–1.100 m.
+- Station 4 girth 1.227 m against 0.844–1.155 m.
+- Station 7 girth 1.456 m against 1.150–1.394 m.
 
-The beta SAC is not met. Mesh Cp is 0.561 against 0.553, LCB is 53.8% LWL
-against 55.4%, SAC RMS is 0.068 m² and max error is 0.126 m². Scaling the
-family stations far enough to reach RMS 0.02 m² pulls radius and girth out of
-the envelope. Displacement is 8018 kg and D/L is 177.4. Cm is 0.694.
+Mesh Cp is 0.558 against 0.553, inside the ±0.005 band. LCB is 54.3% LWL
+against 55.4%. SAC RMS is 0.059 m² and max error is 0.116 m². The RMS target
+of 0.02 m² is not met: further end redistribution pulls radius or girth out
+of the current envelope, and the family station areas do not follow the beta
+curve through the middle body. Displacement is 7991 kg. Cm is 0.695.
 
 Renders, all section views in metres with equal aspect:
 

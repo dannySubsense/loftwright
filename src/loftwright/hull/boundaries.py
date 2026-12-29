@@ -58,6 +58,27 @@ def family_boundary_stations(
     y_deck *= y_scale
     z_keel *= z_scale
     y_deck = np.maximum(y_deck, y_wl)
+    if family == DEFAULT_SECTION_FAMILY:
+        # Move station area toward the SAC at the ends only. Midship beam and
+        # draft stay on the scaled family. The amounts keep stations 1-9
+        # inside the current descriptor envelope and the waterline convex.
+        beam_max = float(np.max(y_wl[1:10]))
+        for station in (1, 2, 3):
+            z_keel[station] *= 1.035
+        for station in (8, 9):
+            z_keel[station] *= 0.94
+        y_wl[1] *= 1.009
+        y_wl[2] *= 1.003
+        y_wl[8] *= 0.974
+        y_wl[9] *= 0.942
+        y_deck[1] *= 1.009
+        y_deck[2] *= 1.003
+        y_deck[8] *= 0.974
+        y_deck[9] *= 0.942
+        pin = beam_max / max(float(np.max(y_wl[1:10])), 1e-9)
+        y_wl[1:10] *= pin
+        y_deck[1:10] *= pin
+        y_deck = np.maximum(y_deck, y_wl)
     return y_wl, y_deck, z_keel, np.array([y_scale, z_scale], dtype=np.float64)
 
 
@@ -83,10 +104,13 @@ def _fit_convex_rocker(
     targets: list[tuple[float, float]],
     z_end: float,
     tc: float,
+    weights: list[float] | None = None,
 ) -> np.ndarray:
     """Fit ``z = -tc + a u^2 + b u^3 + c u^4`` with ``z'' >= 0`` and ``z(span) = z_end``."""
     best = None
     span = max(float(span), 1e-6)
+    if weights is None:
+        weights = [1.0] * len(targets)
     for a in np.linspace(-0.01, 0.08, 46):
         for c in np.linspace(-0.004, 0.004, 33):
             b = (z_end + tc - a * span ** 2 - c * span ** 4) / span ** 3
@@ -98,15 +122,34 @@ def _fit_convex_rocker(
             if float(np.min(z)) < -tc - 1e-4:
                 continue
             err = 0.0
-            for u, zt in targets:
+            for (u, zt), weight in zip(targets, weights):
                 zu = -tc + a * u ** 2 + b * u ** 3 + c * u ** 4
-                err += (zu - zt) ** 2
+                err += float(weight) * (zu - zt) ** 2
             if best is None or err < best[0]:
                 best = (err, a, b, c)
     if best is None:
         # Straight convex fallback: quadratic rise with zero slope at the minimum.
         a = (z_end + tc) / span ** 2
         return np.array([a, 0.0, 0.0], dtype=np.float64)
+    # The coarse grid can sit a few millimetres off the station targets.
+    # Refine around that fit so an end redistribution actually lands.
+    a0, _, c0 = best[1], best[2], best[3]
+    for a in np.linspace(a0 - 0.004, a0 + 0.004, 17):
+        for c in np.linspace(c0 - 0.001, c0 + 0.001, 11):
+            b = (z_end + tc - a * span ** 2 - c * span ** 4) / span ** 3
+            us = np.linspace(0.0, span, 48)
+            d2 = 2.0 * a + 6.0 * b * us + 12.0 * c * us ** 2
+            if float(np.min(d2)) < -1e-5:
+                continue
+            z = -tc + a * us ** 2 + b * us ** 3 + c * us ** 4
+            if float(np.min(z)) < -tc - 1e-4:
+                continue
+            err = 0.0
+            for (u, zt), weight in zip(targets, weights):
+                zu = -tc + a * u ** 2 + b * u ** 3 + c * u ** 4
+                err += float(weight) * (zu - zt) ** 2
+            if err < best[0]:
+                best = (err, a, b, c)
     return np.array([best[1], best[2], best[3]], dtype=np.float64)
 
 
@@ -167,6 +210,8 @@ def _curves(params: HullParameters, family: str) -> dict[str, np.ndarray]:
         targets=[(float(x_st[i] - x_mid), float(z_keel[i])) for i in range(5, 10)],
         z_end=0.0,
         tc=tc,
+        # Hold stations 5-7 on the family rocker while stations 8-9 ease.
+        weights=[8.0, 8.0, 8.0, 1.0, 1.0],
     )
     aft = _fit_convex_rocker(
         span=x_mid - layout.x_stern,
