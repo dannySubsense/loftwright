@@ -14,6 +14,7 @@ from loftwright.fairing.rabl import default_diagonals, extract_buttocks, extract
 from loftwright.hull.generator import generate_hull
 from loftwright.hull.mesh import validate_closed_mesh
 from loftwright.hull.parametric import (
+    build_sectional_area_curve,
     evaluate_sac,
     half_section_yz,
     hull_layout,
@@ -84,6 +85,10 @@ def test_section_api_selects_a_family_and_rejects_blending():
             blend_family="ior_cruiser_racer",
             blend=1.0,
         )
+    with pytest.raises(ValueError, match="blending is deferred"):
+        station_handles(0.4, blend_family="ior_cruiser_racer", blend=0.5)
+    with pytest.raises(ValueError, match="blending is deferred"):
+        build_sectional_area_curve(params, blend_family="ior_cruiser_racer", blend=0.5)
     dry = generate_half_section(-0.2, 1.0, 1.2, 1.5, xi=0.5, lwl_m=10.8)
     assert dry[0, 0] == pytest.approx(0.0)
     assert dry[-1, 0] == pytest.approx(1.5)
@@ -326,6 +331,30 @@ def test_default_section_path_is_continuous_in_deadrise():
     assert abs(r1 - r0) < 0.02
 
 
+def test_station_6_section_points_stay_continuous_through_deadrise():
+    from dataclasses import replace
+
+    params = HullParameters.reference_39ft()
+    layout = hull_layout(params)
+    x = float(layout.x_ap + 0.6 * params.lwl_m)
+
+    def section(deadrise: float) -> np.ndarray:
+        return half_section_yz(replace(params, deadrise_mid_deg=float(deadrise)), x)
+
+    def jump(step: float) -> float:
+        left = section(0.393 - 0.5 * step)
+        right = section(0.393 + 0.5 * step)
+        return float(np.max(np.hypot(left[:, 0] - right[:, 0], left[:, 1] - right[:, 1])))
+
+    coarse = jump(0.01)
+    fine = jump(0.002)
+    finer = jump(0.0004)
+    # A jump stays the same size as the step shrinks. A continuous map shrinks.
+    assert fine < 0.5 * coarse
+    assert finer < 0.5 * fine
+    assert finer < 0.001
+
+
 def test_canonical_forefoot_follows_the_design_stem():
     from loftwright.hull.generator import keel_z
     from loftwright.hull.nurbs import evaluate_surface
@@ -357,19 +386,15 @@ def _stem_deviation_m(params, n_stations: int, n_points: int) -> tuple[float, fl
     worst = 0.0
     reverse = 0.0
     previous = None
-    port = generated.station_grids["port"]
-    for station in port:
-        x = float(station[0, 0])
-        if x + 1e-9 < layout.x_fp:
-            continue
-        worst = max(worst, keel_z(params, x) - float(np.min(station[:, 2])))
-    for u in np.linspace(0.0, 1.0, 401):
+    # Sample the lofted centreline between stations, including the forefoot
+    # just aft of the FP. Station vertices sit on the design profile.
+    for u in np.linspace(0.0, 1.0, 2001):
         x, _y, z = evaluate_surface(generated.surfaces["port"], float(u), 0.0)
-        if x < layout.x_fp - 1e-6:
+        if x < layout.x_fp - 0.8:
             previous = float(z)
             continue
         worst = max(worst, keel_z(params, float(x)) - float(z))
-        if previous is not None and float(z) < previous - 1e-4:
+        if x + 1e-9 >= layout.x_fp and previous is not None and float(z) < previous - 1e-4:
             reverse = max(reverse, previous - float(z))
         previous = float(z)
     return worst, reverse
@@ -385,13 +410,13 @@ def test_stem_follows_the_design_profile_on_each_grid(loa_m, n_stations, n_point
 
     params = replace(HullParameters.reference_39ft(), loa_m=loa_m)
     worst, reverse = _stem_deviation_m(params, n_stations, n_points)
-    assert worst <= 0.040
+    assert worst <= 0.030
     assert reverse <= 0.005
 
 
 @pytest.mark.parametrize(
     "n_stations, n_points, displacement_tol",
-    ((21, 13, 0.025), (41, 25, 0.015), (81, 49, 0.010)),
+    ((21, 13, 0.020), (41, 25, 0.010), (81, 49, 0.005)),
 )
 def test_mesh_converges_to_the_built_sac(n_stations, n_points, displacement_tol):
     from loftwright.hull.family_sac import sac_coefficients

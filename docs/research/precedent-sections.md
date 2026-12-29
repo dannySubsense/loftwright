@@ -304,7 +304,7 @@ flared topside — with one fair master-section curve and a small set of handles
 
 Those handles have to span the recorded families: wineglass with hollow
 garboard, slack IOR/IMS turn, and the wide firm-but-generous performance
-cruiser turn. The designer, or the SOR, picks or blends a family. The current
+cruiser turn. The designer, or the SOR, picks one family or the family mean. Blending stays deferred until blended sections stay fair. The current
 14° floor is allowed only if the following turn is as generous as the chosen
 family.
 

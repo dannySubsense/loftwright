@@ -282,6 +282,10 @@ def build_sectional_area_curve(
     blend: float = 0.0,
 ) -> SectionalAreaCurve:
     """Build the ten-station SAC. The family curve is the default."""
+    if blend_family and blend > 0.0:
+        raise ValueError(
+            "family blending is deferred until blended sections stay fair"
+        )
     layout = hull_layout(params)
     targets = primary_targets(params, sac_model)
     xi = np.linspace(0.0, 1.0, N_SAC_STATIONS)

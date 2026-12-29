@@ -4,7 +4,7 @@ Each station is one continuous curve from keel to sheer. The default loft
 uses the mean recorded station of the chosen family, fitted to the local
 keel, waterline, deck, and sheer. A deadrise change warps that same curve,
 so the handle range stays continuous. The tangent schedule is the path used
-when a caller supplies explicit handles. Two families can be blended.
+when a caller supplies explicit handles. Family blending is deferred.
 
 A straight deadrise run is allowed. The performance-cruiser relatives used
 here do not keep one: curvature starts at the keel and the turn runs through
@@ -468,11 +468,12 @@ def station_handles(
     lwl_m: float = 10.8,
     overrides: SectionHandles | None = None,
 ) -> SectionHandles:
-    """Handles at LWL fraction ``xi``, optionally blended toward another family."""
+    """Handles at LWL fraction ``xi`` for one family or the family mean."""
+    if blend_family and blend > 0.0:
+        raise ValueError(
+            "family blending is deferred until blended sections stay fair"
+        )
     _, _, handles = _interp_schedule(family, xi, lwl_m)
-    if blend_family:
-        _, _, other = _interp_schedule(blend_family, xi, lwl_m)
-        handles = blend_handles(handles, other, blend)
     if overrides is not None:
         handles = overrides
     return handles

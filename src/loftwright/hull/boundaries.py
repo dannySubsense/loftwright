@@ -86,50 +86,71 @@ def _fit_convex_rocker(
     weights: list[float] | None = None,
 ) -> np.ndarray:
     """Fit ``z = -tc + a u^2 + b u^3 + c u^4`` with ``z'' >= 0`` and ``z(span) = z_end``."""
-    best = None
     span = max(float(span), 1e-6)
     if weights is None:
         weights = [1.0] * len(targets)
-    for a in np.linspace(-0.01, 0.08, 46):
-        for c in np.linspace(-0.004, 0.004, 33):
-            b = (z_end + tc - a * span ** 2 - c * span ** 4) / span ** 3
-            us = np.linspace(0.0, span, 48)
-            d2 = 2.0 * a + 6.0 * b * us + 12.0 * c * us ** 2
-            if float(np.min(d2)) < -1e-5:
-                continue
-            z = -tc + a * us ** 2 + b * us ** 3 + c * us ** 4
-            if float(np.min(z)) < -tc - 1e-4:
-                continue
-            err = 0.0
-            for (u, zt), weight in zip(targets, weights):
-                zu = -tc + a * u ** 2 + b * u ** 3 + c * u ** 4
-                err += float(weight) * (zu - zt) ** 2
-            if best is None or err < best[0]:
-                best = (err, a, b, c)
-    if best is None:
-        # Straight convex fallback: quadratic rise with zero slope at the minimum.
+
+    def _rocker_score(a: float, c: float) -> tuple[float, float]:
+        b = (z_end + tc - a * span ** 2 - c * span ** 4) / span ** 3
+        us = np.linspace(0.0, span, 80)
+        d2 = 2.0 * a + 6.0 * b * us + 12.0 * c * us ** 2
+        z = -tc + a * us ** 2 + b * us ** 3 + c * us ** 4
+        err = 0.0
+        for (u, zt), weight in zip(targets, weights):
+            zu = -tc + a * u ** 2 + b * u ** 3 + c * u ** 4
+            err += float(weight) * (zu - zt) ** 2
+        viol = max(0.0, -1e-6 - float(np.min(d2))) + max(0.0, -tc - 1e-5 - float(np.min(z)))
+        return err, viol
+
+    # The unconstrained least-squares fit moves continuously with the station
+    # targets. Project that fit onto the curvature constraint instead of
+    # searching a grid, which can switch basins and jump the keel.
+    rows = []
+    rhs = []
+    for (u, zt), weight in zip(targets, weights):
+        scale = float(weight) ** 0.5
+        rows.append([scale * (u ** 2 - u ** 3 / span), scale * (u ** 4 - span * u ** 3)])
+        rhs.append(scale * (zt + tc - (z_end + tc) * u ** 3 / span ** 3))
+    if len(rows) >= 2:
+        solved, *_ = np.linalg.lstsq(np.asarray(rows), np.asarray(rhs), rcond=None)
+        a, c = float(solved[0]), float(solved[1])
+    else:
         a = (z_end + tc) / span ** 2
-        return np.array([a, 0.0, 0.0], dtype=np.float64)
-    # The coarse grid can sit a few millimetres off the station targets.
-    # Refine around that fit so an end redistribution actually lands.
-    a0, _, c0 = best[1], best[2], best[3]
-    for a in np.linspace(a0 - 0.004, a0 + 0.004, 17):
-        for c in np.linspace(c0 - 0.001, c0 + 0.001, 11):
-            b = (z_end + tc - a * span ** 2 - c * span ** 4) / span ** 3
-            us = np.linspace(0.0, span, 48)
-            d2 = 2.0 * a + 6.0 * b * us + 12.0 * c * us ** 2
-            if float(np.min(d2)) < -1e-5:
-                continue
-            z = -tc + a * us ** 2 + b * us ** 3 + c * us ** 4
-            if float(np.min(z)) < -tc - 1e-4:
-                continue
-            err = 0.0
-            for (u, zt), weight in zip(targets, weights):
-                zu = -tc + a * u ** 2 + b * u ** 3 + c * u ** 4
-                err += float(weight) * (zu - zt) ** 2
-            if err < best[0]:
-                best = (err, a, b, c)
-    return np.array([best[1], best[2], best[3]], dtype=np.float64)
+        c = 0.0
+    _err, viol = _rocker_score(a, c)
+    if viol > 0.0:
+        penalty = 0.05
+        for _ in range(16):
+            step_a, step_c = 0.004, 0.001
+            err, viol = _rocker_score(a, c)
+            best = err + penalty * viol
+            for _ in range(120):
+                improved = False
+                for da, dc in (
+                    (step_a, 0.0),
+                    (-step_a, 0.0),
+                    (0.0, step_c),
+                    (0.0, -step_c),
+                    (step_a, step_c),
+                    (step_a, -step_c),
+                    (-step_a, step_c),
+                    (-step_a, -step_c),
+                ):
+                    err, viol = _rocker_score(a + da, c + dc)
+                    trial = err + penalty * viol
+                    if trial + 1e-16 < best:
+                        best = trial
+                        a += da
+                        c += dc
+                        improved = True
+                if not improved:
+                    step_a *= 0.5
+                    step_c *= 0.5
+                    if step_a < 1e-8:
+                        break
+            penalty *= 4.0
+    b = (z_end + tc - a * span ** 2 - c * span ** 4) / span ** 3
+    return np.array([a, b, c], dtype=np.float64)
 
 
 def _eval_rocker(coeff: np.ndarray, u: float, tc: float) -> float:
@@ -201,9 +222,28 @@ def _curves_from_stations(
             break
         y_deck_pts[bad] += 0.01
         deck_m = _natural_cubic_moments(x_deck, y_deck_pts)
-    y_wl_pts, wl_m, y_deck_pts, deck_m = _restore_maximum_beam(
-        x_wl, y_wl_pts, wl_m, x_deck, y_deck_pts, deck_m
-    )
+    # Fairing can lift station 3 past station 4. Station 4 is the family
+    # maximum-beam station, so raise only that knot and refair.
+    if float(y_wl_pts[4]) < float(y_wl_pts[3]):
+        y_wl_pts[4] = float(y_wl_pts[3])
+        wl_m = _natural_cubic_moments(x_wl, y_wl_pts)
+    if float(y_deck_pts[4]) < float(y_deck_pts[3]):
+        y_deck_pts[4] = float(y_deck_pts[3])
+        deck_m = _natural_cubic_moments(x_deck, y_deck_pts)
+    # A steep drop after the held station 6 waterline can reverse deck
+    # curvature. Lift the knot at the reversal until the deck stays convex.
+    for _ in range(20):
+        xs = np.linspace(float(x_deck[4]), float(x_deck[-1]), 241)
+        ys = np.array([_eval_cubic(x_deck, y_deck_pts, deck_m, float(x)) for x in xs])
+        d2 = np.gradient(np.gradient(ys, xs), xs)
+        sign = np.sign(d2)
+        changes = np.flatnonzero(sign[1:] * sign[:-1] < 0.0)
+        if len(changes) == 0:
+            break
+        knot = int(np.argmin(np.abs(x_deck - float(xs[int(changes[0])]))))
+        knot = min(max(knot, 1), len(y_deck_pts) - 2)
+        y_deck_pts[knot] += 0.002
+        deck_m = _natural_cubic_moments(x_deck, y_deck_pts)
 
     x_mid = layout.x_ap + 0.46 * params.lwl_m
     tc = effective_canoe_body_draft_m(params)
@@ -212,6 +252,9 @@ def _curves_from_stations(
         targets=[(float(x_st[i] - x_mid), float(z_keel[i])) for i in range(5, 10)],
         z_end=0.0,
         tc=tc,
+        # Station 6 is the deepest forward station. Weight it so the fitted
+        # keel follows that draft instead of averaging it away.
+        weights=[1.0, 2.5, 1.0, 1.0, 1.0],
     )
     aft = _fit_convex_rocker(
         span=x_mid - layout.x_stern,
@@ -236,48 +279,6 @@ def _curves_from_stations(
     }
 
 
-def _restore_maximum_beam(
-    x_wl: np.ndarray,
-    y_wl: np.ndarray,
-    wl_m: np.ndarray,
-    x_deck: np.ndarray,
-    y_deck: np.ndarray,
-    deck_m: np.ndarray,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Put maximum beam back on station 4 after the SAC scale.
-
-    The immersed-area scale widens the lean station 3 and narrows the full
-    station 4, and it scales the deck even though the deck is not part of
-    that area. Station 3 is eased back only as far as its bilge radius stays
-    inside the family band. The waterline is faired again afterwards.
-    """
-    y_wl = np.array(y_wl, dtype=np.float64, copy=True)
-    y_deck = np.array(y_deck, dtype=np.float64, copy=True)
-    if float(y_wl[4]) + 1e-9 >= float(y_wl[3]) and float(y_deck[4]) + 1e-9 >= float(y_deck[3]):
-        return y_wl, wl_m, y_deck, deck_m
-    y_wl[4] = max(float(y_wl[4]), float(y_wl[3]) - 0.001)
-    # Ease the faired station 3 deck back toward the matched family beam.
-    y_deck[3] = float(y_deck[3]) - 0.012
-    y_deck[2] = min(float(y_deck[2]), float(y_deck[3]) - 0.057)
-    y_deck[4] = max(float(y_deck[3]), float(y_wl[4]))
-    y_deck[5] = min(max(float(y_deck[5]), float(y_deck[4]) - 0.048), float(y_deck[4]) - 0.006)
-    for _ in range(20):
-        xs = np.linspace(float(x_wl[3]), float(x_wl[-1]), 241)
-        ys = np.array([_eval_cubic(x_wl, y_wl, wl_m, float(x)) for x in xs])
-        d2 = np.gradient(np.gradient(ys, xs), xs)
-        if float(np.max(d2)) <= 1e-4:
-            break
-        knot = int(np.argmin(np.abs(x_wl - float(xs[int(np.argmax(d2))]))))
-        knot = min(max(knot, 1), len(y_wl) - 2)
-        if knot != 3:
-            y_wl[knot] += 0.003
-        y_wl[4] = max(float(y_wl[4]), float(y_wl[3]) - 0.001)
-        wl_m = _natural_cubic_moments(x_wl, y_wl)
-    wl_m = _natural_cubic_moments(x_wl, y_wl)
-    deck_m = _natural_cubic_moments(x_deck, y_deck)
-    return y_wl, wl_m, y_deck, deck_m
-
-
 def _match_family_sac(
     params: HullParameters,
     family: str,
@@ -297,9 +298,12 @@ def _match_family_sac(
     y_deck = np.array(y_deck, dtype=np.float64, copy=True)
     z_keel = np.array(z_keel, dtype=np.float64, copy=True)
     station1_beam = float(y_wl[1])
+    # Deck flare is a topside dimension. The immersed-area scale applies
+    # only below the DWL, to the waterline and the keel.
+    flare = np.maximum(y_deck - y_wl, 0.0)
     _SOLVING_SAC = True
     try:
-        for _ in range(5):
+        for _ in range(8):
             _CURVE_OVERRIDE = _curves_from_stations(params, y_wl, y_deck, z_keel)
             for station in range(1, 10):
                 x = layout.x_ap + (station / 10.0) * params.lwl_m
@@ -308,24 +312,12 @@ def _match_family_sac(
                 target = sac_area_at(params, float(x))
                 scale = (target / max(area, 1e-9)) ** 0.5
                 y_wl[station] *= scale
-                y_deck[station] *= scale
                 z_keel[station] *= scale
             beam_pin = (0.5 * bwl) / max(float(np.max(y_wl[1:10])), 1e-9)
             y_wl *= beam_pin
-            y_deck *= beam_pin
+            flare *= beam_pin
+            y_deck = np.maximum(y_wl + flare, y_wl)
             z_keel *= tc / max(float(-np.min(z_keel)), 1e-9)
-            y_deck = np.maximum(y_deck, y_wl)
-        # The 21x13 mesh reads sectional area low. Deepen the stations that
-        # are not already at canoe draft so that coarse reading meets the SAC.
-        deepest = float(np.min(z_keel))
-        for station in range(1, 10):
-            if z_keel[station] > deepest + 1e-6:
-                z_keel[station] *= 1.04
-        for station in (2, 3, 6, 7):
-            y_wl[station] *= 1.006
-            y_deck[station] *= 1.006
-        y_deck = np.maximum(y_deck, y_wl)
-        z_keel *= tc / max(float(-np.min(z_keel)), 1e-9)
         # The scaled stations can leave a shallow waterline hollow. Lift the
         # low station just enough for a non-positive second difference.
         for _ in range(8):
@@ -334,10 +326,24 @@ def _match_family_sac(
             if len(bad) == 0:
                 break
             y_wl[bad] += 0.5 * d2[bad - 1]
-            y_deck = np.maximum(y_deck, y_wl)
+            y_deck = np.maximum(y_wl + flare, y_wl)
         # Keep the aft waterline from narrowing enough to kink the station 1 join.
         y_wl[1] = max(float(y_wl[1]), 0.96 * station1_beam)
+        y_deck = np.maximum(y_wl + flare, y_wl)
         y_deck[1] = max(float(y_deck[1]), float(y_wl[1]))
+        # Station 4 is the family maximum-beam station. Keep it at least as
+        # wide as its neighbours after the immersed-area scale.
+        y_wl[4] = max(float(y_wl[4]), float(y_wl[3]), float(y_wl[5]))
+        y_deck[4] = max(float(y_deck[4]), float(y_deck[3]), float(y_deck[5]), float(y_wl[4]))
+        # The area scale widens station 6 past the waterline that keeps its
+        # bilge radius inside the family band. Hold that station and pin the
+        # design beam again.
+        y_wl[6] = min(float(y_wl[6]), 1.365)
+        y_deck = np.maximum(y_deck, y_wl)
+        beam_pin = (0.5 * bwl) / max(float(np.max(y_wl[1:10])), 1e-9)
+        y_wl *= beam_pin
+        y_deck *= beam_pin
+        y_deck = np.maximum(y_deck, y_wl)
     finally:
         _CURVE_OVERRIDE = None
         _SOLVING_SAC = False
