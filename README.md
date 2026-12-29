@@ -4,12 +4,17 @@ Loftwright is independent ship hull development software for Rhino 3D.
 
 This repository currently holds the Phase 0 foundation, the Phase 1 domain contracts, the classical SAC parametric hull generator, Rabl fairing, staged agent edits, the Rhino 8 workbench scaffold, the Stage 0 Parametric Study precedents dataset, free-to-trim GZ / AVS stability, and the iterative NURBS fairing optimizer.
 
+Planning documents:
+
+- [`docs/SPEC.md`](docs/SPEC.md) locks product scope, the classical design sequence, data contracts, numerical gates, and what is built versus planned.
+- [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) records landed PRs #1–#10 and the remaining Phase 1–3 units.
+
 ## Layout
 
 - `src/loftwright/` is the installable package. `domain/` holds the canonical SI contracts; `revisions.py` stores immutable named design revisions; `hull/` generates the original 39 ft NURBS hull from classical yacht-design curves (`parametric.py`: master section `Ax`, sectional-area curve, fair sheer / rocker / planform, and C2 round-bilge stations) and the derived mesh; `hydrostatics/` computes closed-mesh hydrostatics, yacht ratios, and free-to-trim GZ / AVS stability curves; `fairing/` implements S. S. Rabl diagonals, mathematical fairness diagnostics, and the iterative NURBS control-point fairing optimizer; `envelopes/` holds curated hull-class coefficient bands; `precedents/` loads the built-vessel seed and runs the Stage 0 Parametric Study; `agent/` exposes the inspect / propose / accept tool boundary; `pipeline.py` writes a verified revision; `cli.py` is the JSON bridge used by Rhino (`python -m loftwright`), including `precedents`, `stability`, and `fair`.
 - `data/precedents/` holds `schema.json`, the 48-vessel `seed_vessels.json` seed, and the provenance policy for Stage 0 research.
 - `src/rhino/` holds the Rhino 8 C# plug-in, the Rhino-independent Core library, and xUnit tests. See `src/rhino/README.md`.
-- `docs/adr/002-agentic-fairing-loop.md` records the three-layer fairing architecture and the ORC exclusion.
+- `docs/SPEC.md` and `docs/BUILD_PLAN.md` are the planning lock for work after Phase 1 Unit 8. `docs/adr/002-agentic-fairing-loop.md` records the three-layer fairing architecture and the ORC exclusion.
 - `tests/` holds Phase 1 unit tests for the contracts, revision store, hull generator, classical SAC construction, B08 parameter variations, Rabl fairing, yacht ratios, staged edits, GZ / AVS stability, the Stage 0 precedents study, and the NURBS fairing optimizer.
 - `scripts/render_hull_preview.py` writes the default 39 ft lines plan with Rabl diagonals, a contracted 2x fairing view, and 3D preview PNGs. Pass `--contracted` to redraw the primary lines plan in the compressed view.
 - `scripts/render_faired_hull.py` writes high-resolution 3D, Rabl lines-plan, contracted, and GZ stability PNGs of the faired 39 ft hull.
@@ -61,6 +66,12 @@ Run the adapter suite from the repository root.
 
 ```sh
 .venv/bin/python -m pytest spikes/shipshape-adapter/tests
+```
+
+Run the B09 wall-sided GZ check (not currently a CI job):
+
+```sh
+.venv/bin/python benchmarks/b09_wall_sided_gz.py
 ```
 
 Build the Rhino workbench libraries and run the Core tests:
