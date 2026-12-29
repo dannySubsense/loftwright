@@ -202,8 +202,14 @@ native station 7 port half-breadths of 2-11-5 at the 22 in waterline and
 1-11-5 at the 16 in waterline. Dataset station 3 then moves from 0.590 m
 radius and 0.401 m girth to 0.877 m radius and 0.831 m girth. Station 0
 starts at the FWL on the centreline. Midship Kathleen radius stays 0.426 m.
-Overlays plot stations 1, 2, 4, 5, 7, and 8, so those figures stay unchanged
-by the station 3 correction.
+A later starboard re-read corrected station 6 at the 22 in and 10 in
+waterlines to 3-8-5 and 1-8-7, and station 10 at the 46 in waterline to
+4-1-5. Those three cells move dataset stations 4 and 0 by at most 2.56 mm
+in half-breadth. Station 4 radius moves from 0.476 m to 0.475 m. Station 5
+starboard deck sheer is 6-5-4 in the forebody table and 6-5-5 in the
+afterbody table; the offsets keep 6-5-4. Overlays plot stations 1, 2, 4, 5,
+7, and 8. The station 3 correction does not appear on those figures, and
+the committed overlay files are unchanged by the 2.56 mm station 4 shift.
 
 The headline still holds. The current midship turn is about 0.25 m of radius
 over 0.25 m of girth. Sysser 46/47/48 still turn over about 0.89–0.95 m of

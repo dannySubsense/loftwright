@@ -31,7 +31,9 @@ blank half-siding on that sheet. HAER note 6 places station 10 at the
 horn-timber / FWL intersection, so a station with a blank rabbet starts at
 the FWL (34 in) on the centreline. Waterline offsets below that start, and
 blank waterline cells, are omitted. The first tabulated half-breadth on
-station 10 is the 40 in waterline.
+station 10 is the 40 in waterline. Station 5 starboard deck sheer is 6-5-4
+in the forebody table and 6-5-5 in the afterbody table; the offsets use
+6-5-4.
 
 The Delft IGES files and HAER scans are not committed. No ORC data are used.
 

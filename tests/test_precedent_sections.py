@@ -317,6 +317,7 @@ def test_kathleen_offsets_match_sheet3_corrected_cells() -> None:
     assert stations[6]["wl_in"]["22"] == ["3-5-4", "3-8-5"]
     assert stations[6]["wl_in"]["10"] == ["1-6-3", "1-8-7"]
     assert stations[10]["wl_in"]["46"] == ["4-1-3", "4-1-5"]
+    assert stations[5]["sheer_y"] == ["6-6-4", "6-5-4"]
     assert stations[10]["half_siding"] == [None, None]
 
 

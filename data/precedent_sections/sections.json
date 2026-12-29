@@ -28733,7 +28733,7 @@
           ]
         }
       ],
-      "notes": "HAER note 6: Station 0 is the rabbet/FWL intersection forward and Station 10 is the horn-timber/FWL intersection aft. FWL is the 34 inch waterline. Port and starboard offsets are averaged. Native station 0 is the bow; the dataset remaps to station 0 = AP and station 10 = FP. Native station 10 has a blank rabbet and blank half-siding on the sheet; the section starts at the FWL on the centreline. Station 7 port half-breadths at the 22 inch and 16 inch waterlines are 2-11-5 and 1-11-5 on sheet 3. HAER note 11 gives about 23,500 lb displacement from the scanned volume below the scum line.",
+      "notes": "HAER note 6: Station 0 is the rabbet/FWL intersection forward and Station 10 is the horn-timber/FWL intersection aft. FWL is the 34 inch waterline. Port and starboard offsets are averaged. Native station 0 is the bow; the dataset remaps to station 0 = AP and station 10 = FP. Native station 10 has a blank rabbet and blank half-siding on the sheet; the section starts at the FWL on the centreline. Station 7 port half-breadths at the 22 inch and 16 inch waterlines are 2-11-5 and 1-11-5 on sheet 3. Station 5 starboard deck sheer is 6-5-4 in the forebody table and 6-5-5 in the afterbody table; the transcription uses 6-5-4. HAER note 11 gives about 23,500 lb displacement from the scanned volume below the scum line.",
       "haer_sheet": "HAER CA-2299 sheet 3, As-Is Body Plan (2012)"
     }
   ]
