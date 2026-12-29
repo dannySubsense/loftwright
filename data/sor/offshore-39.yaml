@@ -51,9 +51,9 @@ target_sources:
   draft_m: Kept at 2.20 m total draft. Peer drafts span 2.00-2.40 m. No appendage geometry is generated.
   bwl_m: Production BWL is unpublished. Sysser 46/47/48 BWL/LWL is 0.300-0.301 at 10 m LWL; scaled to 10.80 m that is 3.242 m.
   canoe_body_draft_m: Production canoe draft is unpublished. Mean Sysser 46/47/48 BWL/Tc is 5.82, so Tc = 3.242 / 5.82 = 0.557 m.
-  prismatic_target: Production Cp is unpublished. Mean recorded Cp of Sysser 46/47/48 is 0.553 (0.553, 0.548, 0.557).
+  prismatic_target: Production Cp is unpublished. Mean recorded Cp of Sysser 46/47/48 is 0.553 (0.553, 0.548, 0.557). The measured SAC shape Cp is 0.558, and the loft gates Cp against that shape. 0.553 remains the recorded mean and the displacement scale.
   midship_coeff_target: Production Cm is unpublished. Mean recorded Cm of Sysser 46/47/48 is 0.729 (0.712, 0.749, 0.725).
-  lcb_pct_lwl: Production LCB is unpublished. Station integrals of Sysser 46/47/48 give 53.27, 55.86 and 50.66 percent of LWL from the FP. The loft uses 55.4, inside that spread and next to Sysser 47, because this planform carries more aft waterline beam than a closed Delft canoe stern.
+  lcb_pct_lwl: Production LCB is unpublished. The earlier study value 55.4 sits inside the measured SAC spread. The default loft now uses the equal-weight Sysser 46/47/48 SAC shape, whose integral gives LCB 53.09 percent of LWL from the FP. Measured shape integrals are 53.11, 55.95 and 50.28. A fixed shape cannot be scaled onto 55.4.
   deadrise_mid_deg: Sysser 46/47/48 midship deadrise is 0.41-0.50 deg. A nearly flat floor is the family character; the turn that follows is the long generous curve.
   displacement_and_dl: Derived from the form targets above, about 8059 kg and D/L 178. Mid-class peer D/L is 160-201; Sysser 46/47/48 D/L is 174-184. J/121 and JPK 1180 are the lighter bound; Hallberg-Rassy 370 and X4 are the heavier bound.
   sa_d_ratio: Recorded for the study only. Mid-class SA/D with a seed sail area is 22.8-25.2 (Solaris 40, Arcona 385/415). J/121 is 23.5. Hallberg-Rassy 370 is 19.6. JPK 1180 is 27.7. Sail area itself stays blank.

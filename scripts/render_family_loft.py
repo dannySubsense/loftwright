@@ -312,13 +312,43 @@ def render_curvature(path: Path, current: dict, target_hulls) -> None:
 def render_sac(path: Path, params, ratios) -> None:
     fig, ax = plt.subplots(figsize=(10.5, 5.6))
     xs = np.linspace(hull_layout(params).x_ap, hull_layout(params).x_fp, 161)
-    ax.plot(xs, [sac_area_at(params, float(x)) for x in xs], color="#1d3557", lw=2.0, label="Target SAC")
+    ax.plot(xs, [sac_area_at(params, float(x)) for x in xs], color="#1d3557", lw=2.0, label="Family SAC target")
     ax.plot(ratios.sectional_area_x_m, ratios.sectional_area_m2, color="#c0392b", lw=1.6, label="Mesh SAC")
     ax.set_xlabel("X (m)")
     ax.set_ylabel("immersed area (m²)")
-    ax.set_title("Sectional area curve, target and mesh")
+    ax.set_title("Sectional area curve, family target and mesh")
     ax.grid(True, alpha=0.25)
     ax.legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def render_family_sac_overlay(path: Path, params, ratios) -> None:
+    """Overlay the mesh SAC on Sysser 46/47/48 curves scaled to the design LWL."""
+    from loftwright.hull.family_sac import scaled_hull_areas
+    from loftwright.hull.parametric import build_sectional_area_curve, primary_targets
+
+    layout = hull_layout(params)
+    targets = primary_targets(params)
+    sac = build_sectional_area_curve(params)
+    fig, ax = plt.subplots(figsize=(10.5, 5.6))
+    colors = {"dsyhs-sysser-46": "#2a6f97", "dsyhs-sysser-47": "#52796f", "dsyhs-sysser-48": "#bc6c25"}
+    for hull_id, color in colors.items():
+        areas = np.asarray(scaled_hull_areas(hull_id, params.lwl_m), dtype=np.float64)
+        # Scale each measured curve to the same displacement as the target so
+        # the overlay compares shape. Cp and LCB stay those of the measured curve.
+        xi = np.arange(11, dtype=np.float64) / 10.0
+        volume = float(np.trapezoid(areas, xi * params.lwl_m))
+        areas *= targets.volume_m3 / max(volume, 1e-9)
+        ax.plot(layout.x_ap + xi * params.lwl_m, areas, color=color, lw=1.3, label=hull_id)
+    ax.plot(sac.x_m, sac.area_m2, color="#1d3557", lw=2.2, label="family target")
+    ax.plot(ratios.sectional_area_x_m, ratios.sectional_area_m2, color="#c0392b", lw=1.6, label="rebuilt 39 ft")
+    ax.set_xlabel("X (m)")
+    ax.set_ylabel("immersed area (m²)")
+    ax.set_title("SAC overlay, Sysser curves scaled to LWL 10.80 m and the target volume")
+    ax.grid(True, alpha=0.25)
+    ax.legend(frameon=False, fontsize=8)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
@@ -357,6 +387,7 @@ def main() -> None:
         "before_after": RENDER_DIR / "body_plan_before_after.png",
         "curvature": RENDER_DIR / "curvature_rebuilt_vs_family.png",
         "sac": RENDER_DIR / "sac_target_vs_actual.png",
+        "sac_overlay": RENDER_DIR / "sac_family_overlay.png",
         "gz": RENDER_DIR / "gz_curve_rebuilt.png",
     }
     render_3d(paths["3d"], generated)
@@ -366,6 +397,7 @@ def main() -> None:
     render_before_after(paths["before_after"], before, current)
     render_curvature(paths["curvature"], current, target)
     render_sac(paths["sac"], params, ratios)
+    render_family_sac_overlay(paths["sac_overlay"], params, ratios)
     render_gz(paths["gz"], generated, hydro)
     print("wrote", ", ".join(str(path.relative_to(ROOT)) for path in paths.values()))
 

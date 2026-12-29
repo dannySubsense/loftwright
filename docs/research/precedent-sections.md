@@ -342,38 +342,48 @@ tangent schedules. Family choice and blending are available; the default
 family is `modern_performance_cruiser`. Curvature used by the generator is
 taken on an arc-length resample.
 
-Primary targets, from the peer set and those relatives, are in
-`data/sor/offshore-39.yaml`: LWL 10.80 m, BWL 3.242 m, Tc 0.557 m, Cp 0.553,
-Cm 0.729, LCB 55.4% of LWL from the FP, derived displacement about 8059 kg,
-D/L about 178. SA/D 24.3 is recorded from the mid-class peers that publish
-sail area. Sail area, ballast, and VCG stay blank.
+The default SAC is the Sysser 46/47/48 area curve. Each hull is scaled
+uniformly to LWL 10.80 m, the station areas are divided by that hull's peak,
+and the three nondimensional curves are averaged with equal weights. The
+shape is then scaled so its integral equals the SOR displacement, 8059 kg.
+Scaling cannot change Cp or LCB. The beta-curve SAC remains available as
+`sac_model="beta"`.
 
-Gates and descriptor numbers below are provisional. PR #12 is still correcting
-the curvature estimator and the Kathleen offsets, and this branch will be
-rebased onto that head before the gates are finalized. Curvature computed on
-this branch uses a non-looping centripetal spline on arc-length-resampled
-points.
+Measured SAC integrals of the scaled offsets:
 
-On the rebuilt hull, station 5 radius / girth / flare is 0.994 m / 1.203 m /
-35.7 deg, against the verified scaled family 0.957–1.024 m / 1.099–1.319 m /
-35.0–37.4 deg.
+| Hull | Cp | LCB % LWL from FP |
+|---|---|---|
+| Sysser 46 | 0.538 | 53.11 |
+| Sysser 47 | 0.541 | 55.95 |
+| Sysser 48 | 0.555 | 50.28 |
+| Equal-weight shape | 0.558 | 53.09 |
 
-Station area was moved at the ends only. Stations 1–3 are deepened, stations
-8–9 are eased, the run is widened slightly, and the entrance is narrowed as
-far as the waterline stays convex. Midship beam and draft stay on the scaled
-family.
+Recorded Cp 0.553 is within 0.005 of the shape Cp 0.558. SOR LCB 55.4% sits
+inside the measured spread, but it is not the blended shape. The loft uses
+the shape values: Cp 0.558 and LCB 53.09%.
 
-Still outside the raw family envelope, inside the stated tolerance:
+Sysser station 0 is a closed cut. This design has a transom aft of the AP,
+so the AP target area is a fair ending: the station-1 section coefficient
+applied to the AP beam and draft.
 
-- Station 3 girth 1.108 m against 0.853–1.100 m.
-- Station 4 girth 1.227 m against 0.844–1.155 m.
-- Station 7 girth 1.456 m against 1.150–1.394 m.
+This branch is rebased onto PR #12 `c031e4a`. Descriptors use that head's
+centripetal Catmull-Rom, arc-length resample, and Gaussian smoothing. The
+family mean station-7 girth is 1.466 m against a three-hull maximum of
+1.381 m, so the girth gate allows 0.10 m. Radius allows 0.03 m and flare
+allows 0.5 deg.
 
-Mesh Cp is 0.558 against 0.553, inside the ±0.005 band. LCB is 54.3% LWL
-against 55.4%. SAC RMS is 0.059 m² and max error is 0.116 m². The RMS target
-of 0.02 m² is not met: further end redistribution pulls radius or girth out
-of the current envelope, and the family station areas do not follow the beta
-curve through the middle body. Displacement is 7991 kg. Cm is 0.695.
+Station 1 is eased and station 6 keel is deepened so the mesh follows the
+family SAC. Midship beam stays on the scaled family.
+
+Gates on the canonical mesh:
+
+- SAC RMS 0.018 m², at or under 0.02 m².
+- Mesh Cp 0.558 against the family target 0.558.
+- Mesh LCB 53.58% against 53.09%, inside ±0.5%.
+- Stations 1–9 sit inside the descriptor gate above.
+
+Displacement is 7992 kg. Cm is 0.695. The recorded Cm 0.729 is the published
+DSYHS mean; the station integrals of the scaled offsets are lower.
 
 Renders, all section views in metres with equal aspect:
 
@@ -384,4 +394,5 @@ Renders, all section views in metres with equal aspect:
 - `docs/renders/body_plan_before_after.png`
 - `docs/renders/curvature_rebuilt_vs_family.png`
 - `docs/renders/sac_target_vs_actual.png`
+- `docs/renders/sac_family_overlay.png`
 - `docs/renders/gz_curve_rebuilt.png`

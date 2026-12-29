@@ -72,7 +72,7 @@ class PrimaryTargets:
 
 @dataclass(frozen=True)
 class SectionalAreaCurve:
-    """Unimodal SAC matching target Cp and LCB on stations 0..10."""
+    """Target SAC on stations 0..10. Family curves leave alpha and beta at 0."""
 
     x_m: tuple[float, ...]
     x_norm: tuple[float, ...]
@@ -83,6 +83,7 @@ class SectionalAreaCurve:
     alpha: float
     beta: float
     volume_m3: float
+    model: str = "family"
 
 
 @dataclass(frozen=True)
@@ -169,21 +170,46 @@ def design_bwl_m(params: HullParameters) -> float:
 
 
 @lru_cache(maxsize=64)
-def primary_targets(params: HullParameters) -> PrimaryTargets:
-    """Return Ax, volume, and coefficient targets for the classical loft."""
+def primary_targets(params: HullParameters, sac_model: str = "family") -> PrimaryTargets:
+    """Return Ax, volume, and coefficient targets for the classical loft.
+
+    The family SAC keeps the precedent area-curve shape. Its Cp and LCB are
+    the integrals of that curve, because a fixed shape cannot be scaled onto
+    a different Cp or LCB. The beta curve still uses the recorded Cp and the
+    55.4% LCB.
+    """
     canoe = effective_canoe_body_draft_m(params)
     bwl = design_bwl_m(params)
-    cp = float(params.prismatic_target)
-    cm = float(params.midship_coeff_target)
-    ax = cm * bwl * canoe
-    volume = cp * ax * params.lwl_m
+    if sac_model == "beta":
+        cp = float(params.prismatic_target)
+        cm = float(params.midship_coeff_target)
+        ax = cm * bwl * canoe
+        volume = cp * ax * params.lwl_m
+        lcb = DESIGN_LCB_PCT_LWL
+    elif sac_model == "family":
+        from loftwright.hull.family_sac import blend_station_areas, sac_coefficients
+
+        # Keep the SOR displacement. The family shape then fixes Cp, LCB,
+        # and the master-section area. Scaling cannot move Cp or LCB.
+        volume = float(params.prismatic_target) * float(params.midship_coeff_target) * bwl * canoe * params.lwl_m
+        areas = blend_station_areas(
+            DEFAULT_SECTION_FAMILY,
+            params.lwl_m,
+            bwl,
+            canoe,
+            volume_m3=volume,
+        )
+        volume, ax, cp, lcb = sac_coefficients(areas, params.lwl_m)
+        cm = ax / max(bwl * canoe, 1e-9)
+    else:
+        raise ValueError(f"unknown SAC model {sac_model!r}")
     return PrimaryTargets(
         lwl_m=params.lwl_m,
         bwl_m=bwl,
         canoe_draft_m=canoe,
         cp=cp,
         cm=cm,
-        lcb_pct_lwl=DESIGN_LCB_PCT_LWL,
+        lcb_pct_lwl=lcb,
         volume_m3=volume,
         ax_m2=ax,
         displacement_kg=volume * 1025.0,
@@ -249,15 +275,58 @@ def _solve_sac_exponents(cp: float, lcb_pct_lwl: float) -> tuple[float, float]:
 
 
 @lru_cache(maxsize=64)
-def build_sectional_area_curve(params: HullParameters) -> SectionalAreaCurve:
-    """Build the ten-station SAC from Cp, LCB, and the master section Ax."""
+def build_sectional_area_curve(
+    params: HullParameters,
+    sac_model: str = "family",
+    family: str = DEFAULT_SECTION_FAMILY,
+    blend_family: str | None = None,
+    blend: float = 0.0,
+) -> SectionalAreaCurve:
+    """Build the ten-station SAC. The family curve is the default."""
     layout = hull_layout(params)
-    targets = primary_targets(params)
-    alpha, beta = _solve_sac_exponents(targets.cp, targets.lcb_pct_lwl)
+    targets = primary_targets(params, sac_model)
     xi = np.linspace(0.0, 1.0, N_SAC_STATIONS)
+    xs = layout.x_ap + xi * params.lwl_m
+    if sac_model == "family":
+        from loftwright.hull.family_sac import blend_station_areas
+
+        areas = blend_station_areas(
+            family,
+            params.lwl_m,
+            targets.bwl_m,
+            targets.canoe_draft_m,
+            blend_family=blend_family,
+            blend=blend,
+            volume_m3=targets.volume_m3,
+        )
+        areas = np.array(areas, dtype=np.float64, copy=True)
+        # Sysser station 0 is a closed cut. This design ends on a transom aft
+        # of the AP, so the AP area is a fair ending: the station-1 section
+        # coefficient applied to the AP beam and draft.
+        x1 = float(xs[1])
+        y1 = waterline_half_beam(params, x1)
+        z1 = -keel_z(params, x1)
+        coeff = float(areas[1]) / max(2.0 * y1 * z1, 1e-9)
+        yap = waterline_half_beam(params, layout.x_ap)
+        zap = -keel_z(params, layout.x_ap)
+        areas[0] = max(0.0, coeff * 2.0 * yap * zap)
+        return SectionalAreaCurve(
+            x_m=tuple(float(x) for x in xs),
+            x_norm=tuple(float(v) for v in xi),
+            area_m2=tuple(float(a) for a in areas),
+            ax_m2=float(np.max(areas)),
+            cp=targets.cp,
+            lcb_pct_lwl=targets.lcb_pct_lwl,
+            alpha=0.0,
+            beta=0.0,
+            volume_m3=targets.volume_m3,
+            model="family",
+        )
+    if sac_model != "beta":
+        raise ValueError(f"unknown SAC model {sac_model!r}")
+    alpha, beta = _solve_sac_exponents(float(params.prismatic_target), DESIGN_LCB_PCT_LWL)
     shape = _beta_shape(xi, alpha, beta)
     areas = targets.ax_m2 * shape
-    xs = layout.x_ap + xi * params.lwl_m
     got_cp, got_lcb_ap, _ = _sac_integrals(alpha, beta)
     return SectionalAreaCurve(
         x_m=tuple(float(x) for x in xs),
@@ -269,34 +338,45 @@ def build_sectional_area_curve(params: HullParameters) -> SectionalAreaCurve:
         alpha=alpha,
         beta=beta,
         volume_m3=float(got_cp * targets.ax_m2 * params.lwl_m),
+        model="beta",
     )
 
 
-def classical_design(params: HullParameters) -> ClassicalDesign:
+def classical_design(params: HullParameters, sac_model: str = "family") -> ClassicalDesign:
     """Resolve layout, primary targets, and the SAC for one hull."""
     return ClassicalDesign(
         parameters=params,
         layout=hull_layout(params),
-        targets=primary_targets(params),
-        sac=build_sectional_area_curve(params),
+        targets=primary_targets(params, sac_model),
+        sac=build_sectional_area_curve(params, sac_model),
     )
 
 
-def sac_area_at(params: HullParameters, x: float) -> float:
+def sac_area_at(
+    params: HullParameters,
+    x: float,
+    sac_model: str = "family",
+    family: str = DEFAULT_SECTION_FAMILY,
+    blend_family: str | None = None,
+    blend: float = 0.0,
+) -> float:
     """Evaluate the continuous target SAC at longitudinal station ``x``."""
     layout = hull_layout(params)
-    if x <= layout.x_ap or x >= layout.x_fp:
+    sac = build_sectional_area_curve(params, sac_model, family, blend_family, blend)
+    if x < layout.x_ap or x > layout.x_fp:
         if layout.x_stern < x < layout.x_ap:
             # Short immersed transom run: taper from the AP station area.
-            sac = build_sectional_area_curve(params)
             t = (x - layout.x_stern) / max(layout.x_ap - layout.x_stern, 1e-9)
             return float(sac.area_m2[0] * _smootherstep(t) * 0.35 + sac.area_m2[1] * 0.15 * t)
         return 0.0
-    targets = primary_targets(params)
-    alpha, beta = _solve_sac_exponents(targets.cp, targets.lcb_pct_lwl)
+    if x >= layout.x_fp:
+        return 0.0
+    if sac_model == "family":
+        return float(np.interp(x, sac.x_m, sac.area_m2))
+    alpha, beta = sac.alpha, sac.beta
     xi = (x - layout.x_ap) / max(params.lwl_m, 1e-9)
     shape = float(_beta_shape(np.array([xi]), alpha, beta)[0])
-    return targets.ax_m2 * shape
+    return sac.ax_m2 * shape
 
 
 def _smootherstep(t: float) -> float:

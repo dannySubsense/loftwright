@@ -59,22 +59,16 @@ def family_boundary_stations(
     z_keel *= z_scale
     y_deck = np.maximum(y_deck, y_wl)
     if family == DEFAULT_SECTION_FAMILY:
-        # Move station area toward the SAC at the ends only. Midship beam and
-        # draft stay on the scaled family. The amounts keep stations 1-9
-        # inside the current descriptor envelope and the waterline convex.
+        # The scaled family sections run fuller aft than the measured family
+        # SAC, and the entrance closes early. Ease station 1 and carry the
+        # entrance a little farther forward. Midship beam stays pinned.
         beam_max = float(np.max(y_wl[1:10]))
-        for station in (1, 2, 3):
-            z_keel[station] *= 1.035
-        for station in (8, 9):
-            z_keel[station] *= 0.94
-        y_wl[1] *= 1.009
-        y_wl[2] *= 1.003
-        y_wl[8] *= 0.974
-        y_wl[9] *= 0.942
-        y_deck[1] *= 1.009
-        y_deck[2] *= 1.003
-        y_deck[8] *= 0.974
-        y_deck[9] *= 0.942
+        y_wl[1] *= 0.93
+        y_deck[1] *= 0.93
+        y_wl[9] *= 1.04
+        y_deck[9] *= 1.04
+        z_keel[1] *= 0.97
+        z_keel[6] *= 1.04
         pin = beam_max / max(float(np.max(y_wl[1:10])), 1e-9)
         y_wl[1:10] *= pin
         y_deck[1:10] *= pin
@@ -210,8 +204,6 @@ def _curves(params: HullParameters, family: str) -> dict[str, np.ndarray]:
         targets=[(float(x_st[i] - x_mid), float(z_keel[i])) for i in range(5, 10)],
         z_end=0.0,
         tc=tc,
-        # Hold stations 5-7 on the family rocker while stations 8-9 ease.
-        weights=[8.0, 8.0, 8.0, 1.0, 1.0],
     )
     aft = _fit_convex_rocker(
         span=x_mid - layout.x_stern,
