@@ -226,6 +226,8 @@ def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
         raise ValueError("n_stations must be >= 4 for a cubic loft")
     layout = _layout(params)
     x_fp = float(layout["x_fp"])
+    if getattr(params, "section_family", "") == "nd41_performance_cruiser":
+        return _nd41_station_abscissae(params, n_stations, x_fp)
     span = float(params.loa_m) - x_fp
     # Sample the stem from its own span. Five segments is the minimum that
     # keeps the canonical rise on the design profile; finer grids add more.
@@ -235,6 +237,33 @@ def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
     after = x_fp + np.linspace(0.0, span, n_stem + 1)[1:]
     xs = np.concatenate([before, after])
     xs[0] = 0.0
+    xs[-1] = float(params.loa_m)
+    return xs
+
+
+def _nd41_station_abscissae(params: HullParameters, n_stations: int, x_fp: float) -> np.ndarray:
+    """Keep the body spacing, and put stations on the forefoot circle and the stem."""
+    radius = 0.15
+    x_join = x_fp - radius
+    span = float(params.loa_m) - x_fp
+    # Stem samples keep the steep rise. Forefoot samples stay on the circle.
+    # The rest stay on the canoe body, including the forward rocker.
+    n_stem = 5 if n_stations < 32 else 6
+    n_stem = min(n_stem, n_stations - 8)
+    n_fore = 4 if n_stations < 41 else 7
+    n_body = n_stations - n_stem - n_fore
+    body = np.linspace(0.0, x_join, n_body)
+    # Cluster samples at the start of the circle, where it leaves the keel.
+    fore_t = np.linspace(0.0, 1.0, n_fore + 1)[1:] ** 1.8
+    fore = x_join + radius * fore_t
+    stem_t = np.linspace(0.0, 1.0, n_stem + 1)[1:] ** 1.8
+    stem = x_fp + span * stem_t
+    xs = np.concatenate([body, fore, stem])
+    xs[0] = 0.0
+    xs[-1] = float(params.loa_m)
+    for i in range(1, len(xs)):
+        if xs[i] <= xs[i - 1]:
+            xs[i] = float(xs[i - 1]) + 1e-4
     xs[-1] = float(params.loa_m)
     return xs
 

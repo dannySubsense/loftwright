@@ -89,9 +89,10 @@ def test_nd41_displacement_converges(n_stations, n_points):
     # inside 1 percent; 21 is checked at 1.5 percent and must sit below 41.
     rel = 0.015 if n_stations == 21 else 0.01
     assert hydro.displacement_kg == pytest.approx(8059.0, rel=rel)
-    # Coarse 21x13 reads Cp high. The 41 and 81 grids are the Cp gate.
+    # Coarse 21x13 reads Cp high. The 41 and 81 grids are the Cp and Cm gates.
     if n_stations >= 41:
         assert 0.53 <= hydro.cp <= 0.57
+        assert hydro.cm == pytest.approx(0.762, abs=0.02)
     assert 53.0 <= ratios.lcb_pct_lwl <= 55.5
 
 
@@ -111,6 +112,42 @@ def test_nd41_deadrise_sweep_stays_continuous():
         moved = section_at(0.5 + fine, station)
         jump = float(np.max(np.hypot(base[:, 0] - moved[:, 0], base[:, 1] - moved[:, 1])))
         assert jump < limit
+
+
+@pytest.mark.parametrize("xi", (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9))
+def test_nd41_flare_follows_the_schedule_along_the_length(xi):
+    params = HullParameters.nd41_39ft()
+    layout = hull_layout(params)
+    row = _lerp_station(params, xi)
+    section = half_section_yz(params, float(layout.x_ap + xi * params.lwl_m))
+    desc = describe_half_section(section[:, 0], section[:, 1])
+    assert abs(desc.flare_dwl_deg - row.flare_deg) <= row.flare_uncertainty_deg + 2.0
+
+
+@pytest.mark.parametrize(
+    "n_stations, n_points",
+    ((21, 13), (41, 25), (81, 49)),
+)
+def test_nd41_forefoot_stays_on_the_design_profile(n_stations, n_points):
+    from loftwright.hull.nurbs import evaluate_surface
+
+    params = HullParameters.nd41_39ft()
+    layout = hull_layout(params)
+    generated = generate_hull(params, n_stations=n_stations, n_points_per_half_station=n_points)
+    worst = 0.0
+    previous = None
+    reverse = 0.0
+    for u in np.linspace(0.0, 1.0, 2001):
+        x, _y, z = evaluate_surface(generated.surfaces["port"], float(u), 0.0)
+        if x < layout.x_fp - 0.8:
+            previous = float(z)
+            continue
+        worst = max(worst, keel_z(params, float(x)) - float(z))
+        if x + 1e-9 >= layout.x_fp and previous is not None and float(z) < previous - 1e-4:
+            reverse = max(reverse, previous - float(z))
+        previous = float(z)
+    assert worst <= 0.030
+    assert reverse <= 0.005
 
 
 def test_sysser_cross_check_is_reported_not_gated():

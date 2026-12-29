@@ -77,7 +77,14 @@
     "z_scale_below_dwl": 1.1154,
     "canoe_draft_m": 0.524,
     "displacement_kg": 8059,
-    "note": "Published ND41 volume is scaled in x to LWL 10.80 m and in y to SOR BWL 3.242 m. Canoe depth is then scaled so displacement is 8059 kg. A uniform immersed vertical scale keeps Cp, Cm, and LCB. Topsides above the DWL are not part of this draft scale."
+    "note": "Published ND41 volume is scaled in x to LWL 10.80 m and in y to SOR BWL 3.242 m. The 0.524 m draft is the uniform-scale starting value. The built canoe draft is solved after the lower sections are reconstructed, so displacement is 8059 kg."
+  },
+  "lower_section_reconstruction": {
+    "kind": "estimated",
+    "method": "The measured DWL half-breadth and DWL tangent stay fixed. Below the traced region each station is a deadrise floor, a circular bilge, and the measured flare. Floor angle is solved so station area matches the local Cm. Midship Cm is the published-implied 0.762.",
+    "uncertainty": "Deadrise was not measurable on the traces. Bilge radius keeps the two-zoom spread of about 0.5 m. Station Cm from the incomplete traces is not used.",
+    "cm_target": 0.762,
+    "cm_tolerance": 0.02
   },
   "profile": {
     "keel_z_m": null,

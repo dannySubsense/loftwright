@@ -45,4 +45,12 @@ The ND41 family data shape, to be filled when the generator is written:
 
 Use option B as a second family, and make it the default for this SOR. Keep the Sysser path selectable. PR #13 is on main. The ND41 generator is `nd41_performance_cruiser`.
 
-The mapped sections are fuller than the published Cm, so holding 8059 kg needs a canoe draft of about 0.450 m rather than 0.524 m. On the 41x25 grid, Cp is 0.551 and LCB is 53.24 percent from the FP, against the published 54.3. The SOR LCB field stays 55.4.
+## Lower-section reconstruction
+
+The ND41 body-plan traces stopped above the keel. A flat floor drawn under those traces made the sections about 12 percent too full: Cm read 0.853 against the 0.762 implied by the published displacement, Cp, LWL, BWL, and canoe draft.
+
+The reconstruction keeps the measured DWL half-breadth and the measured DWL tangent. Below that, each station is a deadrise floor, a circular bilge, and a flare that meets the waterline. The floor angle is solved so the station area matches a local Cm. Midship Cm is 0.762. The run is slacker, and the entrance is a little fuller, so the SAC stays near the published Cp and the LCB stays near 54.3 percent from the FP.
+
+The garboard angle is estimated. The traces did not support a measured deadrise. The bilge radius stays inside the two-zoom measurement spread of about 0.5 m. Canoe draft is not locked at 0.524 m. It is solved so displacement is 8059 kg, and the built draft is reported from that solve.
+
+LCB and LCF are measured from the ND41 forward perpendicular, the same mark the loft uses. The earlier Sysser bow mark is not used for this family. The SOR LCB field stays 55.4.

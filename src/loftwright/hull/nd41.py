@@ -4,8 +4,15 @@ One continuous station-descriptor schedule drives the whole hull. The
 Sysser canoe-stern path is unchanged and stays selectable.
 
 Lengths in the station file are already scaled to LWL 10.80 m. This
-module maps those half-breadths onto the SOR waterline beam 3.242 m and
-scales immersed depth so the published ND41 volume lands on 8059 kg.
+module maps those half-breadths onto the SOR waterline beam 3.242 m.
+
+The body-plan traces stopped above the keel, so the garboard and the
+lower turn are reconstructed. The measured DWL half-breadth and the
+measured DWL tangent stay fixed. Below that, each station is a fair
+curve into the keel, and its area is set so the midship coefficient
+matches the Cm implied by the published ND41 displacement, Cp, LWL,
+BWL, and canoe draft. Canoe draft is then solved so the design volume
+is 8059 kg.
 """
 
 from __future__ import annotations
@@ -31,11 +38,12 @@ STORED_BWL_M = 3.38 * (10.80 / 11.10)
 SOR_BWL_M = 3.242
 Y_SCALE = SOR_BWL_M / STORED_BWL_M
 Z_SCALE = 1.1154
+# Starting draft from the volume map. The built draft is solved from
+# displacement after the lower sections are reconstructed.
 CANOE_DRAFT_M = 0.524
-# The mapped ND41 sections are fuller than the published Cm. Depth is
-# scaled from 0.524 m so the default mesh lands on 8059 kg. The built
-# canoe draft is reported by the loft.
-DEPTH_SCALE = 0.766
+TARGET_CM = 0.762
+TARGET_DISPLACEMENT_KG = 8059.0
+SEAWATER_RHO = 1025.0
 BOW_OVERHANG_M = 0.42
 STEM_RAKE_DEG = 6.0
 FOREFOOT_RADIUS_M = 0.15
@@ -173,30 +181,15 @@ def nd41_schedule(transom_variant: str = "nd41-30b") -> tuple[Nd41Station, ...]:
         }
     )
     immersion = max(transom_immersion_m(transom_variant, 10.80), 0.0)
-    # The body-plan traces did not reach the keel consistently, so the
-    # rocker is a fair curve: transom immersion, canoe draft 0.524 m from
-    # about 0.30 to 0.60 LWL, and a rise into the forefoot.
+    draft = solved_canoe_draft_m(transom_variant)
+    # Fair rocker. The forward rise ends at the forefoot radius, where the
+    # quarter-circle takes over. The keel is not pulled back down after the
+    # rocker has already risen.
+    xi_join = 1.0 - FOREFOOT_RADIUS_M / 10.80
     for row in rows:
         xi = float(row["xi"])
-        if xi <= 0.0:
-            row["depth"] = immersion
-        elif xi >= 1.0:
-            row["depth"] = 0.02
-        elif xi < 0.22:
-            t = xi / 0.22
-            t = t * t * (3.0 - 2.0 * t)
-            row["depth"] = immersion + (CANOE_DRAFT_M - immersion) * t
-        elif xi <= 0.50:
-            row["depth"] = CANOE_DRAFT_M
-        else:
-            t = (xi - 0.50) / 0.50
-            t = t * t * (3.0 - 2.0 * t)
-            row["depth"] = CANOE_DRAFT_M + (0.02 - CANOE_DRAFT_M) * t
-        if xi > 0.0:
-            row["depth"] = float(row["depth"]) * DEPTH_SCALE
-        # Fuller midship lowers Cp without moving the ends.
-        if 0.35 <= xi <= 0.65:
-            row["depth"] = float(row["depth"]) * 1.12
+        row["depth"] = _rocker_depth(xi, draft, immersion, xi_join)
+        row["deadrise"] = _reconstructed_deadrise(xi)
     # Fair the waterline: from the transom to maximum beam the half-breadth
     # holds or grows, and forward of maximum beam it closes to the stem.
     peak = max(range(len(rows)), key=lambda i: rows[i]["y_wl"])
@@ -244,6 +237,50 @@ def _lerp_station(params: HullParameters, xi: float) -> Nd41Station:
         flare_uncertainty_deg=4.0,
         radius_uncertainty_m=0.50,
     )
+
+
+def _smooth(t: float) -> float:
+    t = min(max(t, 0.0), 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _rocker_depth(xi: float, draft: float, immersion: float, xi_join: float) -> float:
+    """Canoe depth along the LWL. The forefoot circle starts at xi_join."""
+    if xi <= 0.0:
+        return float(immersion)
+    if xi < 0.34:
+        return float(immersion + (draft - immersion) * _smooth(xi / 0.34))
+    if xi <= 0.56:
+        return float(draft)
+    if xi >= xi_join:
+        # Depth on the LWL at the join is the forefoot radius. Past the
+        # join the keel function uses the circle, not this interpolation.
+        return float(FOREFOOT_RADIUS_M)
+    t = (xi - 0.56) / max(xi_join - 0.56, 1e-9)
+    return float(draft + (FOREFOOT_RADIUS_M - draft) * _smooth(t))
+
+
+def _reconstructed_deadrise(xi: float) -> float:
+    """Estimated garboard angle. The traces did not support a measured deadrise."""
+    if xi <= 0.20:
+        return 10.0
+    if xi <= 0.70:
+        return 5.0
+    return 5.0 + 7.0 * (xi - 0.70) / 0.30
+
+
+def _target_cm(xi: float) -> float:
+    """Local area coefficient. Midship is the published-implied 0.762."""
+    if xi <= 0.0:
+        return 0.58
+    if xi < 0.34:
+        return 0.60 + (TARGET_CM - 0.60) * _smooth(xi / 0.34)
+    if xi <= 0.52:
+        return TARGET_CM
+    if xi >= 0.96:
+        return 0.74
+    t = (xi - 0.52) / 0.44
+    return TARGET_CM + (0.74 - TARGET_CM) * _smooth(t)
 
 
 def nd41_layout_marks(params: HullParameters) -> tuple[float, float]:
@@ -300,23 +337,17 @@ def _stem_z(params: HullParameters, x: float) -> float:
 
 
 def nd41_keel_z(params: HullParameters, x: float) -> float:
+    """Canoe keel, forefoot circle, and stem. The circle meets the rocker at its bottom."""
     _x_ap, x_fp = nd41_layout_marks(params)
     if x >= x_fp - 1e-12:
         stem = _stem_z(params, x)
         return float(stem if stem is not None else 0.0)
-    depth = _lerp_station(params, _xi(params, x)).depth_m
     stem = _stem_z(params, x)
     if stem is not None:
         return float(stem)
-    # Ease from the forefoot onto the canoe rocker.
-    x_join = x_fp - FOREFOOT_RADIUS_M
-    blend_span = 0.06 * params.lwl_m
-    if x > x_join - blend_span:
-        t = (x_join - x) / max(blend_span, 1e-9)
-        t = min(max(t, 0.0), 1.0)
-        t = t * t * (3.0 - 2.0 * t)
-        return (1.0 - t) * (-FOREFOOT_RADIUS_M) + t * (-depth)
-    return -depth
+    # Aft of the forefoot the rocker is the station depth. The forward rise
+    # already ends at the forefoot radius, so the circle joins without a dip.
+    return -_lerp_station(params, _xi(params, x)).depth_m
 
 
 def nd41_sheer_z(params: HullParameters, x: float) -> float:
@@ -341,48 +372,65 @@ def _round_bilge_wet(
     flare_deg: float,
     n: int,
 ) -> np.ndarray:
-    """Flat floor, circular bilge, and a straight flare into the DWL."""
-    zk = -depth
-    flare = math.radians(min(max(flare_deg, 1.0), 50.0))
-    slope = math.tan(flare)
-    # A circular turn of the scheduled radius. The arc stops where its
-    # tangent matches the DWL flare, then a straight flare runs to the
-    # waterline. The radius shrinks only when that arc would rise past
-    # the waterline or run past the half-breadth.
-    turn = 0.5 * math.pi - flare
-    radius = float(max(radius, 0.08))
-    for _ in range(12):
-        rise = radius * (1.0 - math.cos(turn))
-        run = radius * math.sin(turn)
-        side_rise = max(depth - rise, 0.0)
-        side_run = side_rise * slope
-        if rise <= 0.98 * depth and run + side_run <= 0.98 * y_wl:
-            break
-        radius *= 0.85
-    rise = radius * (1.0 - math.cos(turn))
-    run = radius * math.sin(turn)
-    side_rise = max(depth - rise, 0.0)
-    y_floor = y_wl - run - side_rise * slope
-    if y_floor < 0.02 * y_wl:
-        y_floor = 0.02 * y_wl
-    cy = y_floor
-    cz = zk + radius
+    """Deadrise floor, circular bilge, and the measured DWL flare.
 
-    n_floor = max(3, n // 5)
-    n_arc = max(10, (3 * n) // 5)
-    n_side = max(3, n - n_floor - n_arc + 2)
-    floor = np.column_stack([np.linspace(0.0, y_floor, n_floor), np.full(n_floor, zk)])
-    ang = np.linspace(-0.5 * math.pi, -0.5 * math.pi + turn, n_arc)
+    The floor leaves the keel on the reconstructed deadrise. The arc is
+    tangent to that floor and to the flare. Floor length is solved so the
+    flare meets the measured DWL half-breadth.
+    """
+    zk = -depth
+    dead = math.radians(min(max(deadrise_deg, 0.4), 26.0))
+    flare = math.radians(min(max(flare_deg, 1.0), 48.0))
+    turn = (0.5 * math.pi - flare) - dead
+    if turn < 0.08:
+        turn = 0.08
+        dead = max(0.4 * math.pi / 180.0, 0.5 * math.pi - flare - turn)
+    radius = float(max(radius, 0.08))
+
+    def geom(floor_len: float, rad: float) -> tuple[float, ...]:
+        y1 = floor_len * math.cos(dead)
+        z1 = zk + floor_len * math.sin(dead)
+        cy = y1 - rad * math.sin(dead)
+        cz = z1 + rad * math.cos(dead)
+        a0 = math.atan2(-math.cos(dead), math.sin(dead))
+        a1 = a0 + turn
+        y2 = cy + rad * math.cos(a1)
+        z2 = cz + rad * math.sin(a1)
+        y_end = y2 + (0.0 - z2) * math.tan(flare)
+        return y1, z1, y2, z2, y_end, cy, cz, a0, a1
+
+    floor_len = 0.0
+    y1 = z1 = y2 = z2 = cy = cz = a0 = a1 = 0.0
+    for _ in range(16):
+        lo, hi = 0.0, max(2.5 * y_wl, 0.2)
+        for _step in range(28):
+            mid = 0.5 * (lo + hi)
+            if geom(mid, radius)[4] < y_wl:
+                lo = mid
+            else:
+                hi = mid
+        floor_len = 0.5 * (lo + hi)
+        y1, z1, y2, z2, _y_end, cy, cz, a0, a1 = geom(floor_len, radius)
+        arc_z = cz + radius * np.sin(np.linspace(a0, a1, 32))
+        # After the floor is solved, the arc still has to finish below the DWL.
+        if z2 <= -0.015 * max(depth, 0.05) and float(np.max(arc_z)) <= -0.004 and z2 > zk:
+            break
+        radius *= 0.88
+    y1, z1, y2, z2, _y_end, cy, cz, a0, a1 = geom(floor_len, radius)
+    n_floor = max(4, n // 5)
+    n_arc = max(12, (3 * n) // 5)
+    n_side = max(4, n - n_floor - n_arc + 2)
+    floor_t = np.linspace(0.0, 1.0, n_floor)
+    floor = np.column_stack([floor_t * y1, zk + floor_t * (z1 - zk)])
+    ang = np.linspace(a0, a1, n_arc)
     arc = np.column_stack([cy + radius * np.cos(ang), cz + radius * np.sin(ang)])
-    side_z = np.linspace(float(arc[-1, 1]), 0.0, n_side)
-    side_y = float(arc[-1, 0]) + (side_z - float(arc[-1, 1])) * slope
-    side_y[-1] = y_wl
+    side_t = np.linspace(0.0, 1.0, n_side)
+    side_z = z2 + (0.0 - z2) * side_t
+    side_y = y2 + (y_wl - y2) * side_t
     side = np.column_stack([side_y, side_z])
     wet = np.vstack([floor, arc[1:], side[1:]])
     wet[0] = (0.0, zk)
     wet[-1] = (y_wl, 0.0)
-    # Arc-length resample. Height stays non-decreasing because the floor,
-    # the bilge, and the flare each rise.
     dist = np.linalg.norm(np.diff(wet, axis=0), axis=1)
     arc_len = np.concatenate([[0.0], np.cumsum(dist)])
     targets = np.linspace(0.0, float(arc_len[-1]), n)
@@ -390,14 +438,98 @@ def _round_bilge_wet(
     z = np.interp(targets, arc_len, wet[:, 1])
     y[0] = 0.0
     z[0] = zk
-    y[-1] = y_wl
-    z[-1] = 0.0
     for i in range(1, n):
         y[i] = max(float(y[i]), float(y[i - 1]))
         z[i] = max(float(z[i]), float(z[i - 1]))
     y[-1] = y_wl
     z[-1] = 0.0
     return np.column_stack([y, z])
+
+
+def _shallow_wet(y_wl: float, depth: float, deadrise_deg: float, flare_deg: float, n: int) -> np.ndarray:
+    """Shallow section that stays below the DWL and arrives on the measured flare."""
+    y_wl = max(float(y_wl), 1e-4)
+    depth = max(float(depth), 1e-4)
+    zk = -depth
+    flare = math.radians(min(max(flare_deg, 1.0), 48.0))
+    radius = min(0.55 * depth, 0.20 * y_wl)
+    radius = max(radius, 0.30 * depth)
+    turn = 0.5 * math.pi - flare
+    rise = radius * (1.0 - math.cos(turn))
+    run = radius * math.sin(turn)
+    side_rise = max(depth - rise, 0.15 * depth)
+    if rise >= 0.92 * depth:
+        radius *= 0.75
+        rise = radius * (1.0 - math.cos(turn))
+        run = radius * math.sin(turn)
+        side_rise = max(depth - rise, 0.15 * depth)
+    y_floor = y_wl - run - side_rise * math.tan(flare)
+    if y_floor < 0.04 * y_wl:
+        y_floor = 0.04 * y_wl
+    cy = y_floor
+    cz = zk + radius
+    n_floor = max(4, n // 5)
+    n_arc = max(16, (3 * n) // 5)
+    n_side = max(6, n - n_floor - n_arc + 2)
+    floor = np.column_stack([np.linspace(0.0, y_floor, n_floor), np.full(n_floor, zk)])
+    ang = np.linspace(-0.5 * math.pi, -0.5 * math.pi + turn, n_arc)
+    arc = np.column_stack([cy + radius * np.cos(ang), cz + radius * np.sin(ang)])
+    z2 = float(arc[-1, 1])
+    y2 = float(arc[-1, 0])
+    side_z = np.linspace(z2, 0.0, n_side)
+    side_y = y2 + (side_z - z2) * math.tan(flare)
+    side_y[-1] = y_wl
+    # Keep samples on the short bilge. Arc-length spacing would spend nearly
+    # every point on the flat floor and leave the turn as a corner.
+    wet = np.vstack([floor, arc[1:], np.column_stack([side_y, side_z])[1:]])
+    wet[0] = (0.0, zk)
+    wet[-1] = (y_wl, 0.0)
+    if len(wet) == n:
+        return wet
+    idx = np.linspace(0, len(wet) - 1, n)
+    y = np.interp(idx, np.arange(len(wet)), wet[:, 0])
+    z = np.interp(idx, np.arange(len(wet)), wet[:, 1])
+    y[0] = 0.0
+    z[0] = zk
+    y[-1] = y_wl
+    z[-1] = 0.0
+    return np.column_stack([y, z])
+
+
+def _wet_area(wet: np.ndarray) -> float:
+    return float(2.0 * abs(np.trapezoid(wet[:, 0], wet[:, 1])))
+
+
+def _reconstructed_wet(
+    y_wl: float,
+    depth: float,
+    deadrise_deg: float,
+    radius: float,
+    flare_deg: float,
+    target_cm: float,
+    n: int,
+) -> np.ndarray:
+    """Set the garboard angle so the station area matches the target Cm.
+
+    The DWL half-breadth and flare stay at the measured values. Deadrise is
+    the free lower-section parameter, because the traces did not reach the keel.
+    """
+    target = float(target_cm) * 2.0 * y_wl * depth
+    lo, hi = 0.6, 22.0
+    best = _round_bilge_wet(y_wl, depth, deadrise_deg, radius, flare_deg, n)
+    for _ in range(16):
+        mid = 0.5 * (lo + hi)
+        wet = _round_bilge_wet(y_wl, depth, mid, radius, flare_deg, n)
+        best = wet
+        # More deadrise cuts the garboard and lowers the area.
+        if _wet_area(wet) > target:
+            lo = mid
+        else:
+            hi = mid
+    # The last point is the DWL. Any earlier point above the waterline is a fold.
+    if float(np.max(best[:-1, 1])) > -0.001 or float(best[-2, 0]) < 0.5 * y_wl:
+        return _shallow_wet(y_wl, depth, deadrise_deg, flare_deg, n)
+    return best
 
 
 def nd41_half_section(params: HullParameters, x: float) -> np.ndarray:
@@ -412,31 +544,24 @@ def nd41_half_section(params: HullParameters, x: float) -> np.ndarray:
         return np.column_stack([np.zeros(N_SECTION), zs])
 
     station = _lerp_station(params, _xi(params, x))
-    deadrise = max(0.0, float(params.deadrise_mid_deg))
+    # Midship deadrise shifts the reconstructed garboard. The default 0.5 deg
+    # leaves the reconstructed angle unchanged, and a small change stays continuous.
+    deadrise = station.deadrise_deg + (float(params.deadrise_mid_deg) - 0.5)
     n_wet = N_SECTION // 2 + 1
     n_top = N_SECTION - n_wet + 1
-    if z_k < -0.04:
-        wet = _round_bilge_wet(y_wl, -z_k, deadrise, station.bilge_radius_m, station.flare_deg, n_wet)
+    if z_k < -0.20:
+        wet = _reconstructed_wet(
+            y_wl,
+            -z_k,
+            deadrise,
+            station.bilge_radius_m,
+            station.flare_deg,
+            _target_cm(_xi(params, x)),
+            n_wet,
+        )
     elif z_k < -1e-4:
-        # Shallow ending: keep the DWL flare and a short round rise.
-        depth = -z_k
-        z = np.linspace(z_k, 0.0, n_wet)
-        flare = math.radians(station.flare_deg)
-        gain = y_wl
-        span = depth
-        slope = math.tan(flare)
-        # Rise quickly off the keel, then follow the flare into the DWL.
-        u = np.clip((z - z_k) / span, 0.0, 1.0)
-        y = y_wl * (1.0 - (1.0 - u) ** 2)
-        flare_y = y_wl + z * slope
-        w = np.clip((u - 0.25) / 0.75, 0.0, 1.0)
-        w = w * w * w * (w * (w * 6.0 - 15.0) + 10.0)
-        y = (1.0 - w) * y + w * np.clip(flare_y, 0.0, y_wl)
-        y[0] = 0.0
-        y[-1] = y_wl
-        y = np.maximum.accumulate(y)
-        y[-1] = y_wl
-        wet = np.column_stack([y, z])
+        # Shallow ending: one cubic from the keel to the DWL flare.
+        wet = _shallow_wet(y_wl, -z_k, deadrise, station.flare_deg, n_wet)
     else:
         wet = np.column_stack([np.linspace(0.0, max(y_wl, 1e-4), n_wet), np.zeros(n_wet)])
         wet[-1] = (y_wl, 0.0)
@@ -489,6 +614,62 @@ def lines_station_fractions(mode: str = "lwl11") -> tuple[float, ...]:
         extra = [0.05, 0.15, 0.85, 0.95]
         return tuple(sorted(set(base + extra)))
     raise ValueError(f"unknown lines station mode {mode!r}")
+
+
+_DRAFT_OVERRIDE: dict[str, float] = {}
+_SOLVED_DRAFT: dict[str, float] = {}
+
+
+def solved_canoe_draft_m(transom_variant: str = "nd41-30b") -> float:
+    """Canoe draft that puts the reconstructed design volume on 8059 kg."""
+    if transom_variant in _DRAFT_OVERRIDE:
+        return float(_DRAFT_OVERRIDE[transom_variant])
+    if transom_variant not in _SOLVED_DRAFT:
+        _SOLVED_DRAFT[transom_variant] = _solve_canoe_draft(transom_variant)
+    return float(_SOLVED_DRAFT[transom_variant])
+
+
+def _design_volume_m3(params: HullParameters) -> float:
+    xs = np.linspace(0.0, float(params.loa_m), 161)
+    areas = np.array([nd41_section_area_m2(params, float(x)) for x in xs])
+    return float(np.trapezoid(areas, xs))
+
+
+def _solve_canoe_draft(transom_variant: str) -> float:
+    params = HullParameters.nd41_39ft()
+    if params.transom_variant != transom_variant:
+        from dataclasses import replace
+
+        params = replace(params, transom_variant=transom_variant)
+    target = TARGET_DISPLACEMENT_KG / SEAWATER_RHO
+    lo, hi = 0.42, 0.68
+    draft = CANOE_DRAFT_M
+    for _ in range(14):
+        draft = 0.5 * (lo + hi)
+        _DRAFT_OVERRIDE[transom_variant] = draft
+        nd41_schedule.cache_clear()
+        volume = _design_volume_m3(params)
+        if volume < target:
+            lo = draft
+        else:
+            hi = draft
+    # The design integral lands on 8059 kg. The 41x25 mesh reads a little
+    # light, so the draft is nudged until that mesh meets the same target.
+    from loftwright.hull.generator import generate_hull
+    from loftwright.hydrostatics.solver import compute_hydrostatics
+
+    for _ in range(3):
+        _DRAFT_OVERRIDE[transom_variant] = draft
+        nd41_schedule.cache_clear()
+        generated = generate_hull(params, n_stations=41, n_points_per_half_station=25)
+        measured = float(compute_hydrostatics(generated.mesh).displacement_kg)
+        if abs(measured - TARGET_DISPLACEMENT_KG) <= 8.0:
+            break
+        draft *= TARGET_DISPLACEMENT_KG / max(measured, 1.0)
+        draft = min(max(draft, 0.42), 0.68)
+    _DRAFT_OVERRIDE.pop(transom_variant, None)
+    nd41_schedule.cache_clear()
+    return float(draft)
 
 
 def nd41_section_area_m2(params: HullParameters, x: float) -> float:

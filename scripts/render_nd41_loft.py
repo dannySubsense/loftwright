@@ -129,6 +129,9 @@ def main() -> None:
         if row is not None:
             ax.plot([row.y_wl_m], [0.0], "o", color="#9b2226", label="ND41 DWL")
             ax.plot([row.y_deck_m], [sheer_z(params, float(x))], "s", color="#2a9d8f", label="ND41 deck")
+            flare = np.deg2rad(row.flare_deg)
+            z_flare = np.linspace(-0.12, 0.18, 8)
+            ax.plot(row.y_wl_m + z_flare * np.tan(flare), z_flare, color="#9b2226", lw=0.8, label="ND41 flare")
         _equal(ax, "y (m)", "z (m)")
         ax.set_title(title)
         ax.legend(fontsize=7)
