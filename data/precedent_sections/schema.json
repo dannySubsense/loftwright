@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Loftwright precedent section dataset",
+  "type": "object",
+  "required": ["schema_version", "station_convention", "hulls"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "station_convention": {"type": "string"},
+    "nondimensional": {"type": "string"},
+    "hulls": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "hull_id",
+          "name",
+          "family",
+          "role",
+          "license",
+          "source",
+          "geometry_method",
+          "lwl_m",
+          "bwl_m",
+          "tc_m",
+          "stations"
+        ],
+        "properties": {
+          "hull_id": {"type": "string"},
+          "name": {"type": "string"},
+          "family": {"type": "string"},
+          "role": {"type": "string"},
+          "license": {"type": "string"},
+          "source": {"type": "string"},
+          "geometry_method": {"type": "string"},
+          "lwl_m": {"type": "number"},
+          "bwl_m": {"type": "number"},
+          "tc_m": {"type": "number"},
+          "stations": {
+            "type": "array",
+            "minItems": 11,
+            "maxItems": 11,
+            "items": {
+              "type": "object",
+              "required": ["station", "half_breadth_m", "z_m"],
+              "properties": {
+                "station": {"type": "integer", "minimum": 0, "maximum": 10},
+                "half_breadth_m": {"type": "array", "items": {"type": "number"}},
+                "z_m": {"type": "array", "items": {"type": "number"}}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

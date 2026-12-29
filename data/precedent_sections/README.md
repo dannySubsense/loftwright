@@ -1,0 +1,40 @@
+# Precedent section geometry
+
+This directory holds real canoe-body stations used to judge whether a generated
+hull looks like a boat of a stated type. It is research data for the classical
+sequence, not a generator input.
+
+## Contents
+
+- `schema.json` — dataset contract
+- `sections.json` — stations 0..10 of LWL, station 0 aft, with half-breadth and
+  `z` in metres and nondimensional `y/BWL`, `z/Tc`
+- `offsets/` — transcribed public-domain HAER offset tables used to build the
+  historic hulls
+
+## Licenses
+
+| Hull | Source | License | Geometry |
+|---|---|---|---|
+| DSYHS Sysser 01, 25, 32, 44, 46, 47, 48, 50 | 4TU.ResearchData, DOI 10.4121/21501375 | CC0-1.0 | IGES NURBS stations, scaled to 10 m LWL |
+| R-Boat *Pirate*, HAER WA-187 | Library of Congress HAER | US federal public domain | Transcribed offset table |
+| Sloop *Kathleen*, HAER CA-2299 | Library of Congress HAER | US federal public domain | Transcribed as-is offset table |
+
+The Delft IGES files and HAER scans are not committed. No ORC data are used.
+
+## Families
+
+Sections vary. The dataset keeps families separate:
+
+- `modern_performance_cruiser` — DSYHS Series 4 relatives with D/L about 174–184
+- `light_modern_cruiser_racer` — DSYHS Sysser 25
+- `ims_cruiser_racer` — DSYHS Sysser 44
+- `ior_cruiser_racer` — DSYHS Sysser 01
+- `firm_bilge_performance` — DSYHS Sysser 50
+- `shallow_firm_bilge` — DSYHS Sysser 32
+- `wineglass_r_class` — *Pirate*
+- `shoal_centerboard` — *Kathleen*
+
+Published lines for Arcona, X-Yachts, Solaris, J/121, JPK 1180, and
+Hallberg-Rassy 370 are not openly available here. Those boats set the
+parametric peer set. The section overlay uses the closest open geometry.

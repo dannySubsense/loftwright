@@ -1,0 +1,85 @@
+# DRAFT Statement of Requirements for the current 39 ft reference hull.
+# The owner should edit this file. Fields that are not already recorded in
+# this repository are left blank. Nothing below is an invented requirement.
+
+status: DRAFT
+owner_edit_required: true
+hull_id: offshore-cruiser-39ft
+name: Loftwright 39 ft offshore performance cruiser
+source_facts:
+  hull_definition: HullDefinition.reference_39ft()
+  parameters: HullParameters.reference_39ft()
+  vessel_type: offshore_performance_cruiser_monohull
+
+identity:
+  purpose: offshore_performance_cruiser_monohull
+  offshore_category: 
+  crew: 
+  accommodation: 
+  operating_area: 
+
+dimensions:
+  loa_m: 11.90
+  lwl_m: 10.80
+  beam_m: 3.90
+  draft_m: 2.20
+  canoe_body_draft_m: 0.62
+  freeboard_bow_m: 1.38
+  freeboard_mid_m: 1.08
+  freeboard_stern_m: 0.98
+
+form_targets_recorded_in_repo:
+  prismatic_target: 0.55
+  midship_coeff_target: 0.68
+  deadrise_mid_deg: 14.0
+  bow_entry_half_angle_deg: 21.0
+  transom_beam_ratio: 0.74
+  lcb_pct_lwl_constant: 55.4
+  notes: Displacement is derived today as volume = Cp * Cm * BWL * Tc * LWL. BWL is the design helper 0.795 * beam, clamped.
+
+derived_from_repo_parameters:
+  design_bwl_m: 3.1005
+  volume_m3: 7.765
+  displacement_kg: 7958.7
+  displacement_lb: 17546
+  dl_ratio: 176.1
+  notes: These figures follow the classical identities already implemented for the reference hull. They are not an owner-approved displacement target.
+
+performance:
+  target_speeds_kts: 
+  speed_length_regime: 
+  upwind_vmg_target: 
+
+mass_and_stability:
+  displacement_target_kg: 
+  ballast_kg: 
+  ballast_ratio: 
+  vcg_m: 
+  avs_deg: 
+  gz_targets: 
+
+rig:
+  sail_area_m2: 
+  sa_d_ratio: 
+  rig_type: 
+
+open_questions:
+  - Which displacement, ballast, sail area, and stability numbers should govern the next loft?
+  - Which offshore category and crew/accommodation brief should select the precedent family?
+
+study_peer_set_used_until_owner_edit:
+  note: Working comparison set for this research unit only. It is not an owner-approved SOR.
+  mid_class_examples:
+    - arcona-385
+    - arcona-415
+    - x-yachts-x4-0
+    - solaris-40
+  lighter_bound:
+    - j-121
+    - jpk-1180
+  cruiser_bound:
+    - hallberg-rassy-370
+  working_bands_from_those_seed_records:
+    dl_ratio: 160-200
+    sa_d_ratio: 22-25
+    displacement_lb: 15000-21000

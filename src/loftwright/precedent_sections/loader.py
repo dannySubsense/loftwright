@@ -24,6 +24,10 @@ class PrecedentSectionHull:
     tc_m: float
     stations: list[dict[str, Any]]
     notes: str
+    cm: float | None = None
+    cp: float | None = None
+    dl_ratio: float | None = None
+    bwl_over_tc: float | None = None
 
 
 def load_precedent_sections(path: str | Path | None = None) -> list[PrecedentSectionHull]:
@@ -45,6 +49,10 @@ def load_precedent_sections(path: str | Path | None = None) -> list[PrecedentSec
                 tc_m=float(raw["tc_m"]),
                 stations=raw["stations"],
                 notes=raw.get("notes", ""),
+                cm=None if raw.get("cm") is None else float(raw["cm"]),
+                cp=None if raw.get("cp") is None else float(raw["cp"]),
+                dl_ratio=None if raw.get("dl_ratio") is None else float(raw["dl_ratio"]),
+                bwl_over_tc=float(raw["bwl_m"]) / float(raw["tc_m"]),
             )
         )
     return hulls
