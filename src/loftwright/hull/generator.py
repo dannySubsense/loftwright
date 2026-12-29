@@ -163,12 +163,16 @@ def half_station_points(
         # A millimetre-scale stem thickness keeps the interpolating NURBS
         # from undershooting the centreplane between the FP and the stem head.
         at_fp = abs(x - _layout(params)["x_fp"]) <= 1e-9
+        # Stem thickness is a small fraction of LWL, so the interpolating
+        # NURBS stays off the centreplane on any hull size. On the 10.80 m
+        # reference these fractions are 6, 14, and 10 mm.
+        stem_scale = params.lwl_m / 10.80
         if x >= params.loa_m - 1e-12:
-            sampled_sub[:, 0] = 0.006
+            sampled_sub[:, 0] = 0.006 * stem_scale
         elif at_fp:
-            sampled_sub[:, 0] = 0.014
+            sampled_sub[:, 0] = 0.014 * stem_scale
         else:
-            sampled_sub[:, 0] = 0.010
+            sampled_sub[:, 0] = 0.010 * stem_scale
         sampled_sub[:, 1] = z_k
         topside = section.copy()
         topside[0] = (0.0, z_k)

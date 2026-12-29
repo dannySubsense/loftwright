@@ -389,15 +389,15 @@ sections nest.
 
 | Grid | Displacement | Cp | LCB | SAC RMS |
 |---|---|---|---|---|
-| 21×13 | 8049 kg | 0.563 | 53.87% | 0.0168 m² |
-| 41×25 | 8150 kg | 0.562 | 53.88% | 0.0177 m² |
-| 81×49 | 8178 kg | 0.566 | 53.88% | 0.0194 m² |
+| 21×13 | 7982 kg | 0.563 | 53.80% | 0.0191 m² |
+| 41×25 | 8082 kg | 0.562 | 53.80% | 0.0160 m² |
+| 81×49 | 8110 kg | 0.566 | 53.80% | 0.0168 m² |
 
 The built SAC, including the AP ending, integrates to 8098 kg and has LCB
-53.47%. The closed family shape without that ending is Cp 0.566 and LCB
+53.48%. The closed family shape without that ending is Cp 0.566 and LCB
 53.25%. Mesh Cp is gated against 0.566. Mesh LCB is gated against the built
-curve. Forefoot keel stays within 20 mm of the design stem at LOA 11.90 m
-and 11.76 m, with no reverse.
+curve. The lofted centreline stays within 30 mm of the design stem at LOA
+11.90 m and 11.76 m, with no reverse.
 
 Renders, all section views in metres with equal aspect:
 

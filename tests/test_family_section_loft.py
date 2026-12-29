@@ -331,28 +331,48 @@ def test_default_section_path_is_continuous_in_deadrise():
     assert abs(r1 - r0) < 0.02
 
 
-def test_station_6_section_points_stay_continuous_through_deadrise():
+def test_section_points_stay_continuous_through_deadrise():
     from dataclasses import replace
 
     params = HullParameters.reference_39ft()
     layout = hull_layout(params)
-    x = float(layout.x_ap + 0.6 * params.lwl_m)
 
-    def section(deadrise: float) -> np.ndarray:
+    def section(deadrise: float, station: int) -> np.ndarray:
+        x = float(layout.x_ap + station / 10.0 * params.lwl_m)
         return half_section_yz(replace(params, deadrise_mid_deg=float(deadrise)), x)
 
-    def jump(step: float) -> float:
-        left = section(0.393 - 0.5 * step)
-        right = section(0.393 + 0.5 * step)
+    def jump(station: int, centre: float, step: float) -> float:
+        left = section(centre - 0.5 * step, station)
+        right = section(centre + 0.5 * step, station)
         return float(np.max(np.hypot(left[:, 0] - right[:, 0], left[:, 1] - right[:, 1])))
 
-    coarse = jump(0.01)
-    fine = jump(0.002)
-    finer = jump(0.0004)
-    # A jump stays the same size as the step shrinks. A continuous map shrinks.
-    assert fine < 0.5 * coarse
-    assert finer < 0.5 * fine
-    assert finer < 0.001
+    # Larry's round 4 points, plus the earlier station 6 point.
+    for station, centre in (
+        (6, 0.393),
+        (8, 0.634725),
+        (5, 0.039725),
+        (7, 1.730225),
+        (5, 2.245025),
+        (7, 2.4649),
+        (8, 0.1477),
+        (6, 2.245025),
+    ):
+        coarse = jump(station, centre, 0.01)
+        fine = jump(station, centre, 0.001)
+        assert fine < 0.5 * coarse
+        assert fine < 0.001
+
+    previous = {station: section(0.0, station) for station in range(1, 10)}
+    for deadrise in np.linspace(0.05, 3.0, 60):
+        for station in range(1, 10):
+            current = section(float(deadrise), station)
+            moved = float(
+                np.max(np.hypot(current[:, 0] - previous[station][:, 0], current[:, 1] - previous[station][:, 1]))
+            )
+            if moved > 0.001:
+                centre = float(deadrise) - 0.025
+                assert jump(station, centre, 0.01) < 0.6 * moved
+            previous[station] = current
 
 
 def test_canonical_forefoot_follows_the_design_stem():

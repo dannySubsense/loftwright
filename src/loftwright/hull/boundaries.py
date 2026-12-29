@@ -61,6 +61,44 @@ def family_boundary_stations(
     return y_wl, y_deck, z_keel, np.array([y_scale, z_scale], dtype=np.float64)
 
 
+def _fair_convex_knots(xs: np.ndarray, ys: np.ndarray, tol: float = 1e-4) -> tuple[np.ndarray, np.ndarray]:
+    """Move interior knots until every spline moment is at most ``tol``.
+
+    Moments of a natural cubic are linear in the knot values. The correction
+    is the least-norm solve of that linear residual, not a fixed lift, so a
+    tiny change in the knots cannot add one more discrete increment.
+    """
+    ys = np.array(ys, dtype=np.float64, copy=True)
+    n = len(xs)
+    h = np.diff(xs)
+    moment_matrix = np.zeros((n, n), dtype=np.float64)
+    moment_matrix[0, 0] = 1.0
+    moment_matrix[-1, -1] = 1.0
+    rhs_jac = np.zeros((n, n), dtype=np.float64)
+    for i in range(1, n - 1):
+        moment_matrix[i, i - 1] = h[i - 1]
+        moment_matrix[i, i] = 2.0 * (h[i - 1] + h[i])
+        moment_matrix[i, i + 1] = h[i]
+        rhs_jac[i, i - 1] = 6.0 / h[i - 1]
+        rhs_jac[i, i] = -6.0 / h[i] - 6.0 / h[i - 1]
+        rhs_jac[i, i + 1] = 6.0 / h[i]
+    moment_jac = np.linalg.solve(moment_matrix, rhs_jac)
+    for _ in range(80):
+        moments = _natural_cubic_moments(xs, ys)
+        bad = np.flatnonzero(moments[1:-1] > tol + 1e-12) + 1
+        if len(bad) == 0:
+            return ys, moments
+        jacobian = moment_jac[np.ix_(bad, np.arange(1, n - 1))]
+        delta, *_ = np.linalg.lstsq(jacobian, tol - moments[bad], rcond=None)
+        # Lift only. Stop when the remaining lift is below a micron, so the
+        # iteration cannot halt at a different point for a tiny input change.
+        lift = np.maximum(delta, 0.0)
+        if float(np.max(lift)) < 1e-9:
+            return ys, moments
+        ys[1:-1] += lift
+    return ys, _natural_cubic_moments(xs, ys)
+
+
 def _natural_cubic_moments(xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
     """Second derivatives of the natural cubic spline through ``(xs, ys)``."""
     n = len(xs)
@@ -194,55 +232,33 @@ def _curves_from_stations(
     xi = np.arange(11, dtype=np.float64) / 10.0
     x_st = layout.x_ap + xi * params.lwl_m
     y_transom = min(params.transom_beam_ratio * float(y_wl[1]), 0.80 * float(y_wl[1]))
-    y_deck_transom = max(y_transom + 0.06, max(params.transom_beam_ratio, 0.78) * float(y_deck[1]))
-    z_transom = -min(0.05, max(0.02, 0.45 * params.rocker_stern_m))
+    # Transom deck flare follows the station-1 deck, with a floor set by the
+    # local waterline rather than a fixed metre offset.
+    y_deck_transom = max(y_transom, max(params.transom_beam_ratio, 0.78) * float(y_deck[1]))
+    draft = effective_canoe_body_draft_m(params)
+    z_transom = -min(0.09 * draft, max(0.036 * draft, 0.45 * params.rocker_stern_m))
 
     x_wl = np.concatenate([[layout.x_stern], x_st[1:10], [layout.x_fp]])
     y_wl_pts = np.concatenate([[y_transom], y_wl[1:10], [0.0]])
-    wl_m = _natural_cubic_moments(x_wl, y_wl_pts)
     # A natural cubic can hollow where the SAC scales narrow one station.
-    # Lift the stations beside the hollow until the forward waterline is convex.
-    for _ in range(30):
-        xs = np.linspace(float(x_wl[3]), float(x_wl[-1]), 241)
-        ys = np.array([_eval_cubic(x_wl, y_wl_pts, wl_m, float(x)) for x in xs])
-        d2 = np.gradient(np.gradient(ys, xs), xs)
-        if float(np.max(d2)) <= 1e-4:
-            break
-        x_bad = float(xs[int(np.argmax(d2))])
-        knot = int(np.argmin(np.abs(x_wl - x_bad)))
-        knot = min(max(knot, 1), len(y_wl_pts) - 2)
-        y_wl_pts[knot] += 0.003
-        wl_m = _natural_cubic_moments(x_wl, y_wl_pts)
+    y_wl_pts, wl_m = _fair_convex_knots(x_wl, y_wl_pts)
     x_deck = np.concatenate([[layout.x_stern], x_st[1:], [layout.x_bow]])
     y_deck_pts = np.concatenate([[y_deck_transom], y_deck[1:], [0.0]])
-    deck_m = _natural_cubic_moments(x_deck, y_deck_pts)
-    for _ in range(16):
-        bad = np.flatnonzero(deck_m[1:-1] > 1e-4) + 1
-        if len(bad) == 0:
-            break
-        y_deck_pts[bad] += 0.01
-        deck_m = _natural_cubic_moments(x_deck, y_deck_pts)
+    y_deck_pts, deck_m = _fair_convex_knots(x_deck, y_deck_pts)
+    y_deck_pts = np.maximum(y_deck_pts, np.concatenate([[y_transom], y_wl[1:10], [0.0, 0.0]]))
+    y_deck_pts, deck_m = _fair_convex_knots(x_deck, y_deck_pts)
     # Fairing can lift station 3 past station 4. Station 4 is the family
     # maximum-beam station, so raise only that knot and refair.
     if float(y_wl_pts[4]) < float(y_wl_pts[3]):
         y_wl_pts[4] = float(y_wl_pts[3])
-        wl_m = _natural_cubic_moments(x_wl, y_wl_pts)
+        y_wl_pts, wl_m = _fair_convex_knots(x_wl, y_wl_pts)
+    for _ in range(8):
+        if float(y_deck_pts[4]) + 1e-12 >= float(y_deck_pts[3]):
+            break
+        y_deck_pts[4] = float(y_deck_pts[3])
+        y_deck_pts, deck_m = _fair_convex_knots(x_deck, y_deck_pts)
     if float(y_deck_pts[4]) < float(y_deck_pts[3]):
         y_deck_pts[4] = float(y_deck_pts[3])
-        deck_m = _natural_cubic_moments(x_deck, y_deck_pts)
-    # A steep drop after the held station 6 waterline can reverse deck
-    # curvature. Lift the knot at the reversal until the deck stays convex.
-    for _ in range(20):
-        xs = np.linspace(float(x_deck[4]), float(x_deck[-1]), 241)
-        ys = np.array([_eval_cubic(x_deck, y_deck_pts, deck_m, float(x)) for x in xs])
-        d2 = np.gradient(np.gradient(ys, xs), xs)
-        sign = np.sign(d2)
-        changes = np.flatnonzero(sign[1:] * sign[:-1] < 0.0)
-        if len(changes) == 0:
-            break
-        knot = int(np.argmin(np.abs(x_deck - float(xs[int(changes[0])]))))
-        knot = min(max(knot, 1), len(y_deck_pts) - 2)
-        y_deck_pts[knot] += 0.002
         deck_m = _natural_cubic_moments(x_deck, y_deck_pts)
 
     x_mid = layout.x_ap + 0.46 * params.lwl_m
@@ -301,6 +317,12 @@ def _match_family_sac(
     # Deck flare is a topside dimension. The immersed-area scale applies
     # only below the DWL, to the waterline and the keel.
     flare = np.maximum(y_deck - y_wl, 0.0)
+    # Station 6 bilge radius leaves the family band when the area scale
+    # widens that waterline. The limit is the family station-6 half-beam
+    # after the same LWL and BWL scale, which is 0.830 of this hull's
+    # design half-beam.
+    family_wl, _, _, _ = family_boundary_stations(family, params.lwl_m, bwl, tc)
+    station6_limit = float(family_wl[6])
     _SOLVING_SAC = True
     try:
         for _ in range(8):
@@ -335,15 +357,22 @@ def _match_family_sac(
         # wide as its neighbours after the immersed-area scale.
         y_wl[4] = max(float(y_wl[4]), float(y_wl[3]), float(y_wl[5]))
         y_deck[4] = max(float(y_deck[4]), float(y_deck[3]), float(y_deck[5]), float(y_wl[4]))
-        # The area scale widens station 6 past the waterline that keeps its
-        # bilge radius inside the family band. Hold that station and pin the
-        # design beam again.
-        y_wl[6] = min(float(y_wl[6]), 1.365)
+        y_wl[6] = min(float(y_wl[6]), station6_limit)
         y_deck = np.maximum(y_deck, y_wl)
         beam_pin = (0.5 * bwl) / max(float(np.max(y_wl[1:10])), 1e-9)
         y_wl *= beam_pin
         y_deck *= beam_pin
         y_deck = np.maximum(y_deck, y_wl)
+        # Holding station 6 on the family waterline leaves that station and
+        # station 7 short of the SAC. Recover the missing area with draft.
+        for _ in range(2):
+            _CURVE_OVERRIDE = _curves_from_stations(params, y_wl, y_deck, z_keel)
+            for station in (6, 7):
+                x = layout.x_ap + (station / 10.0) * params.lwl_m
+                section = half_section_yz(params, float(x), family=family)
+                area = immersed_area_m2(section[:, 0], section[:, 1])
+                target = sac_area_at(params, float(x))
+                z_keel[station] *= (target / max(area, 1e-9)) ** 0.45
     finally:
         _CURVE_OVERRIDE = None
         _SOLVING_SAC = False
