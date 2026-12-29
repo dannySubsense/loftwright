@@ -38,7 +38,8 @@ are not in this dataset.
 
 The closest openly licensed section geometry in the same D/L and Cp region is
 the Delft Systematic Yacht Hull Series, Series 4, Sysser 46, 47, and 48
-(CC0-1.0, DOI 10.4121/21501375). They are relatives, not copies of the named
+(CC0-1.0). The IGES geometry is DOI 10.4121/21501330. The hydrostatics
+workbook is DOI 10.4121/21501375. They are relatives, not copies of the named
 production boats.
 
 | Peer | LWL m | Disp. kg | D/L | SA/D |
@@ -101,6 +102,28 @@ firm generous turn favour speed and form stability. Full round sections favour
 volume and a slower roll. A tight bilge corner adds neither the speed of a
 fair performance section nor the volume of a slack cruising section.
 
+## How the section plots are scaled
+
+The descriptors stay in native metres. Radius, girth, deadrise, and flare are
+scale-correct on each hull as recorded. Curvature is measured after a
+Catmull-Rom fairing, an arc-length resample, and a short Gaussian smooth, then
+a circle fit in a 0.18 m window. Straight windows are treated as infinite
+radius. A circular section reports the median fitted radius. Turn location is
+undefined when that radius is nearly constant; otherwise ties go to the point
+closest to the DWL.
+
+The drawings use one length scale on both axes. Each precedent is multiplied
+by `10.80 / LWL`, the current hull LWL divided by that hull’s LWL. Half-breadth
+and `z` are both multiplied by that same factor. The axes are equal-aspect.
+A plot that divided `y` by BWL and `z` by Tc stretched the sections vertically
+by about BWL/Tc and made a wide canoe body look tall and narrow.
+
+Family overlays and the target overlay are therefore in metres at the 39 ft
+LWL. The body plans are true-scale metres: the current hull at its own size,
+and Sysser 46, 47, and 48 after the same uniform LWL scale. Forward stations
+are on the right half, aft stations on the left half, with the centreline,
+the DWL, and a few waterlines.
+
 ## Precedent families
 
 Stations run from 0 at the aft end of the LWL to 10 at the forward end.
@@ -114,26 +137,47 @@ overlay does not invent a centreline closure.
 
 | Family | Hull | BWL/Tc | Cm | Deadrise deg | Turn z/depth | Min bilge radius m | Turn girth m | Flare at WL deg | Section fullness |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Modern performance cruiser | Sysser 46 | 5.57 | 0.712 | 0.4 | +0.04 | 0.899 | 1.238 | 37.4 | 0.730 |
-| Modern performance cruiser | Sysser 47 | 6.08 | 0.749 | 0.5 | -0.36 | 0.954 | 0.938 | 35.0 | 0.748 |
-| Modern performance cruiser | Sysser 48 | 5.81 | 0.725 | 0.5 | -0.14 | 0.920 | 1.007 | 35.2 | 0.755 |
-| Light modern cruiser-racer | Sysser 25 | 5.35 | 0.727 | 0.8 | -0.33 | 0.577 | 0.543 | 30.8 | 0.743 |
-| IMS cruiser-racer | Sysser 44 | 4.42 | 0.712 | 0.4 | +0.01 | 1.139 | 1.766 | 32.0 | 0.731 |
-| IOR cruiser-racer | Sysser 01 | 4.01 | 0.646 | 12.9 | +0.04 | 1.125 | 1.461 | 36.8 | 0.641 |
-| Firm-bilge performance | Sysser 50 | 6.37 | 0.777 | 1.5 | -0.45 | 0.953 | 0.946 | 37.1 | 0.742 |
-| Shallow firm bilge | Sysser 32 | 10.94 | 0.751 | 0.2 | -0.09 | 0.398 | 0.396 | 45.5 | 0.764 |
-| Wineglass R-class | Pirate | 1.32 | 0.264 | 79.9 | -0.41 | 0.401 | 0.161 | 36.0 | 0.316 |
-| Shoal centerboard | Kathleen | 4.12 | 0.508 | 29.9 | +0.04 | 0.419 | 0.200 | 46.5 | 0.496 |
-| Current 39 ft | reference loft | 5.00 | 0.68 target | 14.9 | -0.32 | 0.240 | 0.236 | 18.3 | 0.655 |
+| Modern performance cruiser | Sysser 46 | 5.57 | 0.712 | 0.4 | +0.02 | 0.886 | 0.946 | 37.4 | 0.730 |
+| Modern performance cruiser | Sysser 47 | 6.08 | 0.749 | 0.5 | -0.00 | 0.952 | 1.017 | 35.0 | 0.748 |
+| Modern performance cruiser | Sysser 48 | 5.81 | 0.725 | 0.5 | -0.10 | 0.917 | 1.084 | 35.2 | 0.755 |
+| Light modern cruiser-racer | Sysser 25 | 5.35 | 0.727 | 0.8 | -0.33 | 0.569 | 0.596 | 30.8 | 0.743 |
+| IMS cruiser-racer | Sysser 44 | 4.42 | 0.712 | 0.4 | +0.00 | 1.471 | 2.066 | 32.0 | 0.731 |
+| IOR cruiser-racer | Sysser 01 | 4.01 | 0.646 | 12.9 | +0.02 | 1.110 | 1.521 | 36.8 | 0.641 |
+| Firm-bilge performance | Sysser 50 | 6.37 | 0.777 | 1.5 | -0.10 | 0.951 | 1.012 | 37.1 | 0.742 |
+| Shallow firm bilge | Sysser 32 | 10.94 | 0.751 | 0.2 | -0.11 | 0.398 | 0.420 | 45.5 | 0.764 |
+| Wineglass R-class | Pirate | 1.32 | 0.274 | 79.9 | -0.41 | 0.390 | 0.225 | 36.0 | 0.316 |
+| Shoal centerboard | Kathleen | 4.12 | 0.471 | 29.9 | +0.02 | 0.426 | 0.215 | 46.5 | 0.496 |
+| Current 39 ft | reference loft | 5.00 | 0.68 target | 14.9 | -0.31 | 0.253 | 0.252 | 18.3 | 0.655 |
 
 `turn z/depth` is 0 at the DWL and -1 at the local keel. A positive value means
 the tightest part of the turn sits above the waterline.
 
 The modern performance-cruiser relatives are wide and nearly flat in the floor,
-then turn over about 0.9–1.2 m of girth with a radius near 0.9 m. The turn
-finishes near the waterline. Flare at the DWL is about 35–37°. That is a
+then turn over about 0.95–1.08 m of girth with a radius near 0.89–0.95 m. The
+turn finishes near the waterline. Flare at the DWL is about 35–37°. That is a
 speed-oriented canoe body with enough fullness for a cruiser-racer, not a
 slack wineglass and not a hard chine.
+
+## Old versus recomputed headline numbers
+
+The first descriptor pass used raw sample curvature. Those values moved when
+the same section was resampled. The table below is the midship comparison
+before and after the sampling-stable measurement. Flare and deadrise did not
+use that curvature path, and they did not move.
+
+| Quantity | Old current | New current | Old Sysser 46/47/48 | New Sysser 46/47/48 |
+|---|---:|---:|---:|---:|
+| Min bilge radius m | 0.240 | 0.253 | 0.899–0.954 | 0.886–0.952 |
+| Turn girth m | 0.236 | 0.252 | 0.938–1.238 | 0.946–1.084 |
+| WL flare deg | 18.3 | 18.3 | 35.0–37.4 | 35.0–37.4 |
+| Curvature spike ratio | 16.5 | 3.6 | 2.2–2.9 | 2.0–2.4 |
+
+The headline still holds. The current midship turn is about 0.25 m of radius
+over 0.25 m of girth. Sysser 46/47/48 still turn over about 0.89–0.95 m of
+radius and 0.95–1.08 m of girth. Waterline flare is still 18° against 35–37°.
+The old spike ratio of 16.5 was inflated by sample corners; the faired ratio
+is 3.6 against 2.0–2.4, and the curvature plot still shows a narrow bilge
+peak on the current hull.
 
 Sysser 01 is the older IOR pole: more deadrise, lower BWL/Tc, lower fullness,
 and still a generous radius. Pirate is a deep wineglass with a hollow garboard
@@ -146,17 +190,21 @@ match them either.
 
 Overlay: `docs/renders/overlay_target_performance_cruiser.png` and
 `docs/renders/overlay_modern_performance_cruiser.png`.
+Body plans: `docs/renders/body_plan_current_39ft.png`,
+`docs/renders/body_plan_sysser_46_scaled.png`,
+`docs/renders/body_plan_sysser_47_scaled.png`,
+`docs/renders/body_plan_sysser_48_scaled.png`.
 Curvature: `docs/renders/curvature_along_girth.png`.
 
 The current midship is not a performance-cruiser section of the Sysser 46/47/48
 type.
 
-- **Bilge radius.** Current station 5 radius is 0.240 m. The target family
-  spans 0.899–0.954 m. The current turn is about one quarter of that radius.
-- **Turn length.** Current turn girth is 0.236 m. The target family spans
-  0.938–1.238 m. The current curve is a short corner, not a long turn.
-- **Curvature spike.** Current station 5 spike ratio is 16.5. The target family
-  spans 2.2–2.9. The curvature plot shows a narrow spike where the Delft
+- **Bilge radius.** Current station 5 radius is 0.253 m. The target family
+  spans 0.886–0.952 m. The current turn is about one quarter of that radius.
+- **Turn length.** Current turn girth is 0.252 m. The target family spans
+  0.946–1.084 m. The current curve is a short corner, not a long turn.
+- **Curvature spike.** Current station 5 spike ratio is 3.6. The target family
+  spans 2.0–2.4. The curvature plot shows a narrow spike where the Delft
   sections carry a broad, low hump.
 - **Floor.** Current deadrise is 14.9°. The target relatives are essentially
   flat, 0.4–0.5°. A 14° floor could still be legitimate if the turn were
@@ -170,10 +218,10 @@ type.
   station 9. The target family is about 35–37° at midship. The current topside
   then stiffens toward the sheer, which is the flare break the owner marked on
   the forward stations.
-- **Forward stations.** At station 8 the current radius falls to 0.122 m and
-  the spike ratio rises to 28.3. The target relatives still turn over 0.6 m or
+- **Forward stations.** At station 8 the current radius falls to 0.148 m and
+  the spike ratio rises to 5.8. The target relatives still turn over 0.67 m or
   more of girth. The knuckle is stronger forward, not only at midship.
-- **Ends.** Station 0 spike ratio is 917 because the aft station collapses onto
+- **Ends.** Station 0 spike ratio is 38 because the aft station collapses onto
   a tiny immersed corner. That is a generator end condition, not a canoe-body
   family trait.
 
@@ -234,9 +282,14 @@ family.
 
 | Hull | Source | License | How geometry was obtained |
 |---|---|---|---|
-| DSYHS Sysser 01, 25, 32, 44, 46, 47, 48, 50 | 4TU.ResearchData DOI 10.4121/21501375 | CC0-1.0 | IGES NURBS evaluation and station cuts, scaled to 10 m LWL |
-| R-Boat Pirate, HAER WA-187 | Library of Congress | US federal public domain | Transcribed table of offsets |
-| Sloop Kathleen, HAER CA-2299 | Library of Congress | US federal public domain | Transcribed as-is offset table |
+| DSYHS Sysser 01, 25, 32, 44, 46, 47, 48, 50 | IGES geometry DOI 10.4121/21501330; hydrostatics DOI 10.4121/21501375 | CC0-1.0 | IGES NURBS evaluation and station cuts, scaled to 10 m LWL |
+| R-Boat Pirate, HAER WA-187 | [LoC wa0864](https://www.loc.gov/item/wa0864/) | US federal public domain | HAER WA-187 sheet 2 of 8, table of offsets |
+| Sloop Kathleen, HAER CA-2299 | [LoC ca3967](https://www.loc.gov/pictures/item/ca3967/) | US federal public domain | HAER CA-2299 sheet 3, As-Is Body Plan (2012) |
+
+Pirate dataset LWL is the offset-table rabbet length, 7.080 m. The rated LWL
+is 23 ft 7 in, 7.188 m. `cm_measured` is the maximum immersed section area
+divided by BWL times Tc, clipped at the waterline. On the eight Delft hulls
+that value lies within 3% of the published Cm.
 
 No ORC files, rating data, or copyrighted production lines drawings are in this
 dataset.

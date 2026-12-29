@@ -1,7 +1,8 @@
 {
   "hull_id": "haer-wa-187-pirate",
   "source": "HAER WA-187, R-Boat Pirate lines, sheet 2 of 8, table of offsets",
-  "source_url": "https://www.loc.gov/pictures/item/wa0875/",
+  "source_url": "https://www.loc.gov/item/wa0864/",
+  "haer_sheet": "HAER WA-187 sheet 2 of 8, table of offsets",
   "license": "public-domain-us-federal",
   "units": "feet-inches-eighths; trailing + means plus one-sixteenth inch",
   "native_station_origin": "drawing x-positions increase from the forward end of the offset grid toward the stern",

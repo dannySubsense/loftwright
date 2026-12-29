@@ -60,6 +60,20 @@ def current_hull_stations(params: HullParameters | None = None) -> dict[str, Any
     }
 
 
+def scale_factor_to_lwl(lwl_m: float, target_lwl_m: float) -> float:
+    """Uniform scale that brings a hull to ``target_lwl_m``. Both axes use this factor."""
+    if lwl_m <= 0.0 or target_lwl_m <= 0.0:
+        raise ValueError("LWL values must be positive")
+    return float(target_lwl_m) / float(lwl_m)
+
+
+def scaled_station_yz(station: dict, scale: float) -> tuple[np.ndarray, np.ndarray]:
+    """Return half-breadth and z after one uniform length scale."""
+    y = np.asarray(station["half_breadth_m"], dtype=float) * float(scale)
+    z = np.asarray(station["z_m"], dtype=float) * float(scale)
+    return y, z
+
+
 def family_groups(hulls: list[PrecedentSectionHull] | None = None) -> dict[str, list[PrecedentSectionHull]]:
     groups: dict[str, list[PrecedentSectionHull]] = defaultdict(list)
     for hull in hulls or load_precedent_sections():

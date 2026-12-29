@@ -17,6 +17,8 @@ from loftwright.precedent_sections.analysis import (
     family_envelope,
     family_groups,
     hull_descriptor_table,
+    scale_factor_to_lwl,
+    scaled_station_yz,
 )
 from loftwright.precedent_sections.descriptors import signed_curvature_along_girth
 from loftwright.precedent_sections.loader import load_precedent_sections
@@ -45,36 +47,66 @@ FAMILY_COLORS = {
 }
 
 
-def _plot_section(ax, station: dict, *, color: str, label: str | None, lw: float, alpha: float = 1.0) -> None:
-    y = np.asarray(station["half_breadth_m"], dtype=float)
-    z = np.asarray(station["z_m"], dtype=float)
-    ax.plot(y, z, color=color, lw=lw, alpha=alpha, label=label)
-    ax.plot(-y, z, color=color, lw=lw, alpha=alpha)
+def _plot_scaled_section(
+    ax,
+    station: dict,
+    *,
+    scale: float,
+    color: str,
+    label: str | None,
+    lw: float,
+    alpha: float = 1.0,
+    side: str = "both",
+) -> None:
+    y, z = scaled_station_yz(station, scale)
+    if side in ("both", "starboard"):
+        ax.plot(y, z, color=color, lw=lw, alpha=alpha, label=label)
+    if side in ("both", "port"):
+        ax.plot(-y, z, color=color, lw=lw, alpha=alpha, label=None if side == "both" else label)
+
+
+def _equal_section_axes(ax, *, xlabel: str, ylabel: str | None = None) -> None:
+    ax.axhline(0.0, color="#444444", lw=0.7)
+    ax.axvline(0.0, color="#888888", lw=0.5)
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlabel(xlabel)
+    if ylabel:
+        ax.set_ylabel(ylabel)
+    ax.grid(True, alpha=0.25)
 
 
 def render_family_overlays(current: dict, groups: dict) -> list[Path]:
+    target_lwl = float(current["lwl_m"])
+    xlabel = f"half-breadth (m) at {target_lwl:.2f} m LWL"
     paths = []
     for family, hulls in groups.items():
-        fig, axes = plt.subplots(1, 3, figsize=(12.5, 4.6), sharey=True)
+        fig, axes = plt.subplots(1, 3, figsize=(12.8, 5.2), sharey=True)
         for ax, station_id, title in zip(axes, (2, 5, 8), ("Station 2", "Station 5", "Station 8")):
             for hull in hulls:
-                _plot_section(
+                _plot_scaled_section(
                     ax,
                     hull.stations[station_id],
+                    scale=scale_factor_to_lwl(hull.lwl_m, target_lwl),
                     color=FAMILY_COLORS.get(family, "#333333"),
                     label=hull.hull_id,
                     lw=1.4,
                     alpha=0.9,
                 )
-            _plot_section(ax, current["stations"][station_id], color="#c0392b", label="current 39 ft", lw=2.2)
-            ax.axhline(0.0, color="#444444", lw=0.6)
-            ax.set_aspect("equal", adjustable="box")
+            _plot_scaled_section(
+                ax,
+                current["stations"][station_id],
+                scale=1.0,
+                color="#c0392b",
+                label="current 39 ft",
+                lw=2.2,
+            )
+            _equal_section_axes(ax, xlabel=xlabel, ylabel="z (m), DWL = 0" if ax is axes[0] else None)
             ax.set_title(title)
-            ax.set_xlabel("half-breadth (m)")
-            ax.grid(True, alpha=0.25)
-        axes[0].set_ylabel("z (m), DWL = 0")
         axes[-1].legend(fontsize=7, loc="lower right")
-        fig.suptitle(f"Current 39 ft sections vs {family.replace('_', ' ')}")
+        fig.suptitle(
+            f"Current 39 ft sections vs {family.replace('_', ' ')}\n"
+            f"Uniform scale to {target_lwl:.2f} m LWL; equal aspect"
+        )
         fig.tight_layout()
         path = RENDER_DIR / f"overlay_{family}.png"
         fig.savefig(path, dpi=140)
@@ -84,31 +116,145 @@ def render_family_overlays(current: dict, groups: dict) -> list[Path]:
 
 
 def render_target_overlay(current: dict, groups: dict) -> Path:
-    fig, axes = plt.subplots(2, 3, figsize=(12.5, 8.2))
+    target_lwl = float(current["lwl_m"])
+    fig, axes = plt.subplots(2, 3, figsize=(12.8, 8.6))
     target = groups["modern_performance_cruiser"]
     for ax, station_id in zip(axes.ravel(), (1, 2, 4, 5, 7, 8)):
         for hull in target:
-            y = np.asarray(hull.stations[station_id]["half_breadth_m"]) / hull.bwl_m
-            z = np.asarray(hull.stations[station_id]["z_m"]) / hull.tc_m
-            ax.plot(y, z, color="#1f4e79", lw=1.3, alpha=0.85, label=hull.hull_id)
-            ax.plot(-y, z, color="#1f4e79", lw=1.3, alpha=0.85)
-        y = np.asarray(current["stations"][station_id]["half_breadth_m"]) / current["bwl_m"]
-        z = np.asarray(current["stations"][station_id]["z_m"]) / current["tc_m"]
-        ax.plot(y, z, color="#c0392b", lw=2.2, label="current 39 ft")
-        ax.plot(-y, z, color="#c0392b", lw=2.2)
-        ax.axhline(0.0, color="#444444", lw=0.6)
-        ax.set_aspect("equal", adjustable="box")
+            _plot_scaled_section(
+                ax,
+                hull.stations[station_id],
+                scale=scale_factor_to_lwl(hull.lwl_m, target_lwl),
+                color="#1f4e79",
+                label=hull.hull_id,
+                lw=1.3,
+                alpha=0.85,
+            )
+        _plot_scaled_section(
+            ax,
+            current["stations"][station_id],
+            scale=1.0,
+            color="#c0392b",
+            label="current 39 ft",
+            lw=2.2,
+        )
+        _equal_section_axes(
+            ax,
+            xlabel=f"half-breadth (m) at {target_lwl:.2f} m LWL",
+            ylabel="z (m), DWL = 0",
+        )
         ax.set_title(f"Station {station_id}")
-        ax.set_xlabel("y / BWL")
-        ax.set_ylabel("z / Tc")
-        ax.grid(True, alpha=0.25)
     axes[0, -1].legend(fontsize=7)
-    fig.suptitle("Do the current sections look like a modern performance cruiser?\nNondimensional overlay vs DSYHS Series 4 relatives, Sysser 46/47/48")
+    fig.suptitle(
+        "Do the current sections look like a modern performance cruiser?\n"
+        f"Sysser 46/47/48 scaled uniformly to {target_lwl:.2f} m LWL; equal aspect"
+    )
     fig.tight_layout()
     path = RENDER_DIR / "overlay_target_performance_cruiser.png"
     fig.savefig(path, dpi=140)
     plt.close(fig)
     return path
+
+
+def _body_plan_waterlines(stations: list[dict], scale: float) -> list[float]:
+    zs = []
+    for station in stations:
+        _, z = scaled_station_yz(station, scale)
+        zs.extend(z.tolist())
+    z_min = float(min(zs))
+    z_max = float(max(zs))
+    # A few equally spaced waterlines through the canoe body, plus one above DWL.
+    immersed = [z_min * frac for frac in (0.75, 0.50, 0.25)]
+    above = 0.40 * z_max if z_max > 0.2 else 0.20
+    return immersed + [above]
+
+
+def render_body_plan(
+    *,
+    stations: list[dict],
+    scale: float,
+    title: str,
+    path: Path,
+    color: str,
+) -> Path:
+    fig, ax = plt.subplots(figsize=(10.4, 6.4))
+    half_ys: list[float] = []
+    zs: list[float] = []
+    for station in stations:
+        station_id = int(station["station"])
+        y, z = scaled_station_yz(station, scale)
+        half_ys.extend(y.tolist())
+        zs.extend(z.tolist())
+        label_dz = 0.035 * (station_id % 3)
+        if station_id < 5:
+            _plot_scaled_section(ax, station, scale=scale, color=color, label=None, lw=1.3, side="port")
+            ax.annotate(
+                str(station_id),
+                (-float(y[-1]), float(z[-1]) + label_dz),
+                fontsize=7,
+                ha="right",
+                va="bottom",
+                color=color,
+            )
+        elif station_id > 5:
+            _plot_scaled_section(ax, station, scale=scale, color=color, label=None, lw=1.3, side="starboard")
+            ax.annotate(
+                str(station_id),
+                (float(y[-1]), float(z[-1]) + label_dz),
+                fontsize=7,
+                ha="left",
+                va="bottom",
+                color=color,
+            )
+        else:
+            _plot_scaled_section(ax, station, scale=scale, color=color, label="station 5", lw=1.8, side="both")
+            ax.annotate("5", (float(y[-1]) + 0.04, float(z[-1]) + 0.08), fontsize=7, ha="left", va="bottom", color=color)
+            ax.annotate("5", (-float(y[-1]) - 0.04, float(z[-1]) + 0.08), fontsize=7, ha="right", va="bottom", color=color)
+    beam = max(half_ys) if half_ys else 1.0
+    for z_wl in _body_plan_waterlines(stations, scale):
+        ax.axhline(z_wl, color="#7a8aa0", lw=0.6, linestyle=":")
+    ax.axhline(0.0, color="#1f4e79", lw=1.0)
+    ax.axvline(0.0, color="#222222", lw=0.9)
+    ax.set_xlim(-beam * 1.18, beam * 1.18)
+    ax.set_ylim(min(zs) - 0.12, max(zs) + 0.18)
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlabel("half-breadth (m); aft stations left, forward stations right")
+    ax.set_ylabel("z (m), DWL = 0")
+    ax.set_title(title)
+    ax.grid(True, alpha=0.20)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    return path
+
+
+def render_body_plans(current: dict, groups: dict) -> list[Path]:
+    target_lwl = float(current["lwl_m"])
+    paths = [
+        render_body_plan(
+            stations=current["stations"],
+            scale=1.0,
+            title=f"Current 39 ft body plan, true scale, LWL {target_lwl:.2f} m",
+            path=RENDER_DIR / "body_plan_current_39ft.png",
+            color="#c0392b",
+        )
+    ]
+    for hull in groups["modern_performance_cruiser"]:
+        scale = scale_factor_to_lwl(hull.lwl_m, target_lwl)
+        sysser = hull.hull_id.rsplit("-", 1)[-1]
+        paths.append(
+            render_body_plan(
+                stations=hull.stations,
+                scale=scale,
+                title=(
+                    f"{hull.name} body plan, scaled uniformly to {target_lwl:.2f} m LWL\n"
+                    f"native LWL {hull.lwl_m:.2f} m, scale {scale:.3f}"
+                ),
+                path=RENDER_DIR / f"body_plan_sysser_{sysser}_scaled.png",
+                color="#1f4e79",
+            )
+        )
+    return paths
 
 
 def render_curvature(current: dict, groups: dict) -> Path:
@@ -226,6 +372,7 @@ def main() -> None:
     paths = []
     paths.extend(render_family_overlays(current, groups))
     paths.append(render_target_overlay(current, groups))
+    paths.extend(render_body_plans(current, groups))
     paths.append(render_curvature(current, groups))
     scatter, scatter2, study = render_parametric_study()
     paths.extend([scatter, scatter2])

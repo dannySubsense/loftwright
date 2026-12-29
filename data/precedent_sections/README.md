@@ -8,7 +8,8 @@ sequence, not a generator input.
 
 - `schema.json` — dataset contract
 - `sections.json` — stations 0..10 of LWL, station 0 aft, with half-breadth and
-  `z` in metres and nondimensional `y/BWL`, `z/Tc`
+  `z` in metres. Overlay drawings scale each hull uniformly to the 39 ft LWL
+  and keep equal aspect. They do not divide `y` by BWL and `z` by Tc.
 - `offsets/` — transcribed public-domain HAER offset tables used to build the
   historic hulls
 
@@ -16,9 +17,9 @@ sequence, not a generator input.
 
 | Hull | Source | License | Geometry |
 |---|---|---|---|
-| DSYHS Sysser 01, 25, 32, 44, 46, 47, 48, 50 | 4TU.ResearchData, DOI 10.4121/21501375 | CC0-1.0 | IGES NURBS stations, scaled to 10 m LWL |
-| R-Boat *Pirate*, HAER WA-187 | Library of Congress HAER | US federal public domain | Transcribed offset table |
-| Sloop *Kathleen*, HAER CA-2299 | Library of Congress HAER | US federal public domain | Transcribed as-is offset table |
+| DSYHS Sysser 01, 25, 32, 44, 46, 47, 48, 50 | IGES geometry DOI 10.4121/21501330; hydrostatics DOI 10.4121/21501375 | CC0-1.0 | IGES NURBS stations, scaled to 10 m LWL |
+| R-Boat *Pirate*, HAER WA-187 | [LoC wa0864](https://www.loc.gov/item/wa0864/) | US federal public domain | HAER WA-187 sheet 2 of 8, table of offsets |
+| Sloop *Kathleen*, HAER CA-2299 | [LoC ca3967](https://www.loc.gov/pictures/item/ca3967/) | US federal public domain | HAER CA-2299 sheet 3, As-Is Body Plan (2012) |
 
 The Delft IGES files and HAER scans are not committed. No ORC data are used.
 

@@ -1,7 +1,8 @@
 {
   "hull_id": "haer-ca-2299-kathleen",
-  "source": "HAER CA-2299, Sloop Kathleen as-is body plan (2012), offset tables",
-  "source_url": "https://www.loc.gov/pictures/collection/hh/item/ca3961/",
+  "source": "HAER CA-2299, Sloop Kathleen, sheet 3, As-Is Body Plan (2012), offset tables",
+  "source_url": "https://www.loc.gov/pictures/item/ca3967/",
+  "haer_sheet": "HAER CA-2299 sheet 3, As-Is Body Plan (2012)",
   "license": "public-domain-us-federal",
   "units": "feet-inches-eighths",
   "notes": "HAER note 6: Station 0 is the rabbet/FWL intersection forward and Station 10 is the horn-timber/FWL intersection aft. FWL is the 34 inch waterline. Port and starboard offsets are averaged. Native station 0 is the bow; the dataset remaps to station 0 = AP and station 10 = FP.",

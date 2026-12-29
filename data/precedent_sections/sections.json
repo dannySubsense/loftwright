@@ -9,8 +9,8 @@
       "family": "ior_cruiser_racer",
       "role": "family_example",
       "license": "CC0-1.0",
-      "source": "Delft Systematic Yacht Hull Series, 4TU.ResearchData DOI 10.4121/21501375, IGES canoe-body surfaces and full-scale hydrostatics",
-      "source_url": "https://doi.org/10.4121/21501375",
+      "source": "Delft Systematic Yacht Hull Series IGES geometries, 4TU.ResearchData DOI 10.4121/21501330; hydrostatics DOI 10.4121/21501375",
+      "source_url": "https://doi.org/10.4121/21501330",
       "geometry_method": "Clean-room IGES NURBS evaluation and plane-station intersection, scaled to 10 m LWL",
       "designer": "Frans Maas",
       "year": 1973,
@@ -19,7 +19,7 @@
       "tc_m": 0.794,
       "bwl_over_tc": 4.015,
       "cm": 0.646,
-      "cm_measured": 0.613,
+      "cm_measured": 0.634,
       "cp": 0.564,
       "dl_ratio": 262.3,
       "stations": [
@@ -2873,7 +2873,8 @@
           ]
         }
       ],
-      "notes": "IOR-era moderate-displacement cruiser-racer parent. Not the 39 ft performance-cruiser target."
+      "notes": "IOR-era moderate-displacement cruiser-racer parent. Not the 39 ft performance-cruiser target.",
+      "hydrostatics_url": "https://doi.org/10.4121/21501375"
     },
     {
       "hull_id": "dsyhs-sysser-25",
@@ -2881,8 +2882,8 @@
       "family": "light_modern_cruiser_racer",
       "role": "lighter_bound_relative",
       "license": "CC0-1.0",
-      "source": "Delft Systematic Yacht Hull Series, 4TU.ResearchData DOI 10.4121/21501375, IGES canoe-body surfaces and full-scale hydrostatics",
-      "source_url": "https://doi.org/10.4121/21501375",
+      "source": "Delft Systematic Yacht Hull Series IGES geometries, 4TU.ResearchData DOI 10.4121/21501330; hydrostatics DOI 10.4121/21501375",
+      "source_url": "https://doi.org/10.4121/21501330",
       "geometry_method": "Clean-room IGES NURBS evaluation and plane-station intersection, scaled to 10 m LWL",
       "designer": "Van de Stadt / Cees van Tongeren",
       "year": 1978,
@@ -2891,7 +2892,7 @@
       "tc_m": 0.4631,
       "bwl_over_tc": 5.353,
       "cm": 0.727,
-      "cm_measured": 0.71,
+      "cm_measured": 0.719,
       "cp": 0.548,
       "dl_ratio": 132.1,
       "stations": [
@@ -5745,7 +5746,8 @@
           ]
         }
       ],
-      "notes": "Light modern cruiser-racer. Geometry relative for the J/121 / JPK 1180 lighter bound; published lines of those boats are not in this dataset."
+      "notes": "Light modern cruiser-racer. Geometry relative for the J/121 / JPK 1180 lighter bound; published lines of those boats are not in this dataset.",
+      "hydrostatics_url": "https://doi.org/10.4121/21501375"
     },
     {
       "hull_id": "dsyhs-sysser-32",
@@ -5753,8 +5755,8 @@
       "family": "shallow_firm_bilge",
       "role": "extreme_bound",
       "license": "CC0-1.0",
-      "source": "Delft Systematic Yacht Hull Series, 4TU.ResearchData DOI 10.4121/21501375, IGES canoe-body surfaces and full-scale hydrostatics",
-      "source_url": "https://doi.org/10.4121/21501375",
+      "source": "Delft Systematic Yacht Hull Series IGES geometries, 4TU.ResearchData DOI 10.4121/21501330; hydrostatics DOI 10.4121/21501375",
+      "source_url": "https://doi.org/10.4121/21501330",
       "geometry_method": "Clean-room IGES NURBS evaluation and plane-station intersection, scaled to 10 m LWL",
       "designer": "Delft Systematic Yacht Hull Series",
       "year": null,
@@ -5763,7 +5765,7 @@
       "tc_m": 0.2296,
       "bwl_over_tc": 10.937,
       "cm": 0.751,
-      "cm_measured": 0.656,
+      "cm_measured": 0.74,
       "cp": 0.549,
       "dl_ratio": 67.8,
       "stations": [
@@ -8617,7 +8619,8 @@
           ]
         }
       ],
-      "notes": "Extreme shallow, high BWL/Tc canoe body. Included to show the firm-bilge end of the Delft range, not as a 39 ft cruiser."
+      "notes": "Extreme shallow, high BWL/Tc canoe body. Included to show the firm-bilge end of the Delft range, not as a 39 ft cruiser.",
+      "hydrostatics_url": "https://doi.org/10.4121/21501375"
     },
     {
       "hull_id": "dsyhs-sysser-44",
@@ -8625,8 +8628,8 @@
       "family": "ims_cruiser_racer",
       "role": "family_example",
       "license": "CC0-1.0",
-      "source": "Delft Systematic Yacht Hull Series, 4TU.ResearchData DOI 10.4121/21501375, IGES canoe-body surfaces and full-scale hydrostatics",
-      "source_url": "https://doi.org/10.4121/21501375",
+      "source": "Delft Systematic Yacht Hull Series IGES geometries, 4TU.ResearchData DOI 10.4121/21501330; hydrostatics DOI 10.4121/21501375",
+      "source_url": "https://doi.org/10.4121/21501330",
       "geometry_method": "Clean-room IGES NURBS evaluation and plane-station intersection, scaled to 10 m LWL",
       "designer": "Sparkman & Stephens / Jim Teeters",
       "year": 1988,
@@ -8635,7 +8638,7 @@
       "tc_m": 0.6808,
       "bwl_over_tc": 4.423,
       "cm": 0.712,
-      "cm_measured": 0.629,
+      "cm_measured": 0.702,
       "cp": 0.554,
       "dl_ratio": 231.0,
       "stations": [
@@ -11489,7 +11492,8 @@
           ]
         }
       ],
-      "notes": "IMS cruiser-racer parent, heavier than the mid-class 39 ft target."
+      "notes": "IMS cruiser-racer parent, heavier than the mid-class 39 ft target.",
+      "hydrostatics_url": "https://doi.org/10.4121/21501375"
     },
     {
       "hull_id": "dsyhs-sysser-46",
@@ -11497,8 +11501,8 @@
       "family": "modern_performance_cruiser",
       "role": "target_relative",
       "license": "CC0-1.0",
-      "source": "Delft Systematic Yacht Hull Series, 4TU.ResearchData DOI 10.4121/21501375, IGES canoe-body surfaces and full-scale hydrostatics",
-      "source_url": "https://doi.org/10.4121/21501375",
+      "source": "Delft Systematic Yacht Hull Series IGES geometries, 4TU.ResearchData DOI 10.4121/21501330; hydrostatics DOI 10.4121/21501375",
+      "source_url": "https://doi.org/10.4121/21501330",
       "geometry_method": "Clean-room IGES NURBS evaluation and plane-station intersection, scaled to 10 m LWL",
       "designer": "Delft Systematic Yacht Hull Series, Series 4",
       "year": 1988,
@@ -11507,7 +11511,7 @@
       "tc_m": 0.5408,
       "bwl_over_tc": 5.566,
       "cm": 0.712,
-      "cm_measured": 0.639,
+      "cm_measured": 0.702,
       "cp": 0.553,
       "dl_ratio": 183.5,
       "stations": [
@@ -14361,7 +14365,8 @@
           ]
         }
       ],
-      "notes": "Closest openly licensed section geometry to the mid-class target: D/L 183.5, Cp 0.553. Not an Arcona, X-Yachts, or Solaris hull."
+      "notes": "Closest openly licensed section geometry to the mid-class target: D/L 183.5, Cp 0.553. Not an Arcona, X-Yachts, or Solaris hull.",
+      "hydrostatics_url": "https://doi.org/10.4121/21501375"
     },
     {
       "hull_id": "dsyhs-sysser-47",
@@ -14369,8 +14374,8 @@
       "family": "modern_performance_cruiser",
       "role": "target_relative",
       "license": "CC0-1.0",
-      "source": "Delft Systematic Yacht Hull Series, 4TU.ResearchData DOI 10.4121/21501375, IGES canoe-body surfaces and full-scale hydrostatics",
-      "source_url": "https://doi.org/10.4121/21501375",
+      "source": "Delft Systematic Yacht Hull Series IGES geometries, 4TU.ResearchData DOI 10.4121/21501330; hydrostatics DOI 10.4121/21501375",
+      "source_url": "https://doi.org/10.4121/21501330",
       "geometry_method": "Clean-room IGES NURBS evaluation and plane-station intersection, scaled to 10 m LWL",
       "designer": "Delft Systematic Yacht Hull Series, Series 4",
       "year": 1988,
@@ -14379,7 +14384,7 @@
       "tc_m": 0.4925,
       "bwl_over_tc": 6.084,
       "cm": 0.749,
-      "cm_measured": 0.653,
+      "cm_measured": 0.751,
       "cp": 0.548,
       "dl_ratio": 174.1,
       "stations": [
@@ -17233,7 +17238,8 @@
           ]
         }
       ],
-      "notes": "Series 4 variant inside the target D/L band, with a firmer midship coefficient than Sysser 46."
+      "notes": "Series 4 variant inside the target D/L band, with a firmer midship coefficient than Sysser 46.",
+      "hydrostatics_url": "https://doi.org/10.4121/21501375"
     },
     {
       "hull_id": "dsyhs-sysser-48",
@@ -17241,8 +17247,8 @@
       "family": "modern_performance_cruiser",
       "role": "target_relative",
       "license": "CC0-1.0",
-      "source": "Delft Systematic Yacht Hull Series, 4TU.ResearchData DOI 10.4121/21501375, IGES canoe-body surfaces and full-scale hydrostatics",
-      "source_url": "https://doi.org/10.4121/21501375",
+      "source": "Delft Systematic Yacht Hull Series IGES geometries, 4TU.ResearchData DOI 10.4121/21501330; hydrostatics DOI 10.4121/21501375",
+      "source_url": "https://doi.org/10.4121/21501330",
       "geometry_method": "Clean-room IGES NURBS evaluation and plane-station intersection, scaled to 10 m LWL",
       "designer": "Delft Systematic Yacht Hull Series, Series 4",
       "year": 1988,
@@ -17251,7 +17257,7 @@
       "tc_m": 0.5158,
       "bwl_over_tc": 5.815,
       "cm": 0.725,
-      "cm_measured": 0.67,
+      "cm_measured": 0.719,
       "cp": 0.557,
       "dl_ratio": 178.8,
       "stations": [
@@ -20105,7 +20111,8 @@
           ]
         }
       ],
-      "notes": "Series 4 variant inside the target D/L and Cp band."
+      "notes": "Series 4 variant inside the target D/L and Cp band.",
+      "hydrostatics_url": "https://doi.org/10.4121/21501375"
     },
     {
       "hull_id": "dsyhs-sysser-50",
@@ -20113,8 +20120,8 @@
       "family": "firm_bilge_performance",
       "role": "family_example",
       "license": "CC0-1.0",
-      "source": "Delft Systematic Yacht Hull Series, 4TU.ResearchData DOI 10.4121/21501375, IGES canoe-body surfaces and full-scale hydrostatics",
-      "source_url": "https://doi.org/10.4121/21501375",
+      "source": "Delft Systematic Yacht Hull Series IGES geometries, 4TU.ResearchData DOI 10.4121/21501330; hydrostatics DOI 10.4121/21501375",
+      "source_url": "https://doi.org/10.4121/21501330",
       "geometry_method": "Clean-room IGES NURBS evaluation and plane-station intersection, scaled to 10 m LWL",
       "designer": "Delft Systematic Yacht Hull Series, Series 4",
       "year": 1988,
@@ -20123,7 +20130,7 @@
       "tc_m": 0.4712,
       "bwl_over_tc": 6.368,
       "cm": 0.777,
-      "cm_measured": 0.62,
+      "cm_measured": 0.759,
       "cp": 0.539,
       "dl_ratio": 169.7,
       "stations": [
@@ -22977,7 +22984,8 @@
           ]
         }
       ],
-      "notes": "D/L sits in the target band, but Cm 0.777 and a flatter floor mark a firmer, more race-oriented section than the mid-class cruiser target."
+      "notes": "D/L sits in the target band, but Cm 0.777 and a flatter floor mark a firmer, more race-oriented section than the mid-class cruiser target.",
+      "hydrostatics_url": "https://doi.org/10.4121/21501375"
     },
     {
       "hull_id": "haer-wa-187-pirate",
@@ -22986,7 +22994,7 @@
       "role": "family_example",
       "license": "public-domain-us-federal",
       "source": "HAER WA-187, R-Boat Pirate lines, sheet 2 of 8, table of offsets",
-      "source_url": "https://www.loc.gov/pictures/item/wa0875/",
+      "source_url": "https://www.loc.gov/item/wa0864/",
       "geometry_method": "Transcribed HAER offset table; native stations interpolated onto the drawn LWL",
       "designer": "L. E. Ted Geary",
       "year": 1926,
@@ -22995,8 +23003,8 @@
       "bwl_m": 2.2048,
       "tc_m": 1.6718,
       "bwl_over_tc": 1.319,
-      "cm": 0.264,
-      "cm_measured": 0.264,
+      "cm": 0.274,
+      "cm_measured": 0.274,
       "cp": null,
       "dl_ratio": 371.0,
       "displacement_kg": 4944.2,
@@ -25851,7 +25859,8 @@
           ]
         }
       ],
-      "notes": "LWL height from the HAER profile grid (PWL coincides with WL 5-8-2; LWL is 51 px / 2.0 in below PWL). Drawing FP/AP were measured at 8.10 ft and 31.92 ft. Dataset stations use the offset-table rabbet intersections with that LWL, 8.427 ft and 31.656 ft, so stations 0 and 10 sit on the immersed canoe body. Rated LWL is 23 ft 7 in. HAER descriptive data lists LOA 40 ft 3 in, beam 8 ft 6 in, draft 5 ft 5 in, displacement 10,900 lb. The 1927 certificate rates LWL 23 ft 7 in."
+      "notes": "LWL height from the HAER profile grid (PWL coincides with WL 5-8-2; LWL is 51 px / 2.0 in below PWL). Drawing FP/AP were measured at 8.10 ft and 31.92 ft. Dataset stations use the offset-table rabbet intersections with that LWL, 8.427 ft and 31.656 ft, so stations 0 and 10 sit on the immersed canoe body. Rated LWL is 23 ft 7 in. HAER descriptive data lists LOA 40 ft 3 in, beam 8 ft 6 in, draft 5 ft 5 in, displacement 10,900 lb. The 1927 certificate rates LWL 23 ft 7 in.",
+      "haer_sheet": "HAER WA-187 sheet 2 of 8, table of offsets"
     },
     {
       "hull_id": "haer-ca-2299-kathleen",
@@ -25859,8 +25868,8 @@
       "family": "shoal_centerboard",
       "role": "family_example",
       "license": "public-domain-us-federal",
-      "source": "HAER CA-2299, Sloop Kathleen as-is body plan (2012), offset tables",
-      "source_url": "https://www.loc.gov/pictures/collection/hh/item/ca3961/",
+      "source": "HAER CA-2299, Sloop Kathleen, sheet 3, As-Is Body Plan (2012), offset tables",
+      "source_url": "https://www.loc.gov/pictures/item/ca3967/",
       "geometry_method": "Transcribed HAER as-is offset table; port/starboard averaged; stations remapped to LWL",
       "designer": "Salvatore Pasquinucci",
       "year": 1904,
@@ -25868,8 +25877,8 @@
       "bwl_m": 3.483,
       "tc_m": 0.8461,
       "bwl_over_tc": 4.116,
-      "cm": 0.508,
-      "cm_measured": 0.508,
+      "cm": 0.471,
+      "cm_measured": 0.471,
       "cp": null,
       "dl_ratio": 279.1,
       "displacement_kg": 10659.4,
@@ -28724,7 +28733,8 @@
           ]
         }
       ],
-      "notes": "HAER note 6: Station 0 is the rabbet/FWL intersection forward and Station 10 is the horn-timber/FWL intersection aft. FWL is the 34 inch waterline. Port and starboard offsets are averaged. Native station 0 is the bow; the dataset remaps to station 0 = AP and station 10 = FP. HAER note 11 gives about 23,500 lb displacement from the scanned volume below the scum line."
+      "notes": "HAER note 6: Station 0 is the rabbet/FWL intersection forward and Station 10 is the horn-timber/FWL intersection aft. FWL is the 34 inch waterline. Port and starboard offsets are averaged. Native station 0 is the bow; the dataset remaps to station 0 = AP and station 10 = FP. HAER note 11 gives about 23,500 lb displacement from the scanned volume below the scum line.",
+      "haer_sheet": "HAER CA-2299 sheet 3, As-Is Body Plan (2012)"
     }
   ]
 }

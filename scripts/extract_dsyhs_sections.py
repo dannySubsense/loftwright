@@ -18,6 +18,7 @@ from loftwright.precedent_sections.iges import NurbsSurface, evaluate_surface, l
 
 # Model-scale upright hydrostatics from the CC0 4TU workbook
 # DSYHS_hydrostatics_modelscale.xlsx (DOI 10.4121/21501375).
+# The IGES geometry itself is DOI 10.4121/21501330.
 MODEL_HYDRO = {
     1: {"lwl_m": 1.6, "bwl_m": 0.5072, "tc_m": 0.12704, "cm": 0.6464, "cp": 0.5644, "series": 1},
     25: {"lwl_m": 2.0, "bwl_m": 0.5000, "tc_m": 0.0928, "cm": 0.7267, "cp": 0.5484, "series": 2},
@@ -79,14 +80,14 @@ def _crossings(grid: np.ndarray, x_target: float) -> list[np.ndarray]:
     return hits
 
 
-def _order_section(points_mm: np.ndarray) -> np.ndarray:
+def _order_section(points_m: np.ndarray) -> np.ndarray:
     """Order a station slice from centreline keel toward the sheer."""
-    if len(points_mm) < 4:
+    if len(points_m) < 4:
         raise RuntimeError("station slice has too few points")
-    y = np.maximum(-points_mm[:, 1], 0.0)
-    z = points_mm[:, 2]
+    y = np.maximum(-points_m[:, 1], 0.0)
+    z = points_m[:, 2]
     # Drop near-duplicates.
-    keyed = np.round(np.column_stack([y, z]), 3)
+    keyed = np.round(np.column_stack([y, z]), 6)
     _, idx = np.unique(keyed, axis=0, return_index=True)
     y, z = y[idx], z[idx]
     # Start at the lowest centreline-near point, then walk by nearest neighbour
@@ -101,7 +102,7 @@ def _order_section(points_mm: np.ndarray) -> np.ndarray:
         dist = np.hypot(y[cand] - y[last], z[cand] - z[last])
         nxt = int(cand[int(np.argmin(dist))])
         # Stop if the nearest unused point is a jump across the hull.
-        if float(np.min(dist)) > 40.0 and len(order) > 8:
+        if float(np.min(dist)) > 0.040 and len(order) > 8:
             break
         order.append(nxt)
         remaining.remove(nxt)
@@ -130,7 +131,7 @@ def _centreline_profile(grids: list[np.ndarray]) -> np.ndarray:
     pts = []
     for grid in grids:
         flat = grid.reshape(-1, 3)
-        near = np.abs(flat[:, 1]) <= 3.0
+        near = np.abs(flat[:, 1]) <= 0.003
         if np.any(near):
             pts.append(flat[near])
     if not pts:
@@ -149,14 +150,14 @@ def _centreline_profile(grids: list[np.ndarray]) -> np.ndarray:
     return np.asarray(profile)
 
 
-def _lwl_ends(profile: np.ndarray, z_dwl_mm: float) -> tuple[float, float]:
+def _lwl_ends(profile: np.ndarray, z_dwl_m: float) -> tuple[float, float]:
     x = profile[:, 0]
     z = profile[:, 2]
     order = np.argsort(x)
     x, z = x[order], z[order]
     crossings = []
     for i in range(len(x) - 1):
-        z0, z1 = float(z[i] - z_dwl_mm), float(z[i + 1] - z_dwl_mm)
+        z0, z1 = float(z[i] - z_dwl_m), float(z[i + 1] - z_dwl_m)
         if z0 == 0.0:
             crossings.append(float(x[i]))
         elif z0 * z1 < 0.0:
@@ -164,7 +165,7 @@ def _lwl_ends(profile: np.ndarray, z_dwl_mm: float) -> tuple[float, float]:
             crossings.append(float(x[i] + t * (x[i + 1] - x[i])))
     if len(crossings) < 2:
         # Fallback: x-range of centreline points below DWL.
-        wet = x[z <= z_dwl_mm + 1.0]
+        wet = x[z <= z_dwl_m + 0.001]
         if len(wet) < 2:
             raise RuntimeError("could not locate LWL ends")
         return float(wet.min()), float(wet.max())
@@ -176,24 +177,23 @@ def extract_hull(iges_path: Path, sysser: int) -> dict:
     surfaces = load_nurbs_surfaces(iges_path)
     grids = [_sample_grid(surf, N_U, N_V) for surf in surfaces]
     profile = _centreline_profile(grids)
-    z_keel_mm = float(np.min(profile[:, 2]))
-    z_dwl_mm = z_keel_mm + hydro["tc_m"] * 1000.0
-    x_ap, x_fp = _lwl_ends(profile, z_dwl_mm)
-    measured_lwl = (x_fp - x_ap) / 1000.0
+    z_keel_m = float(np.min(profile[:, 2]))
+    z_dwl_m = z_keel_m + hydro["tc_m"]
+    x_ap, x_fp = _lwl_ends(profile, z_dwl_m)
+    measured_lwl = x_fp - x_ap
     scale = FULLSCALE_LWL_M / hydro["lwl_m"]
     stations = []
     for i in range(N_STATIONS):
-        x_mm = x_ap + (i / 10.0) * (x_fp - x_ap)
+        x_m = x_ap + (i / 10.0) * (x_fp - x_ap)
         hits: list[np.ndarray] = []
         for grid in grids:
-            hits.extend(_crossings(grid, x_mm))
+            hits.extend(_crossings(grid, x_m))
         if len(hits) < 6:
             raise RuntimeError(f"sysser {sysser} station {i}: only {len(hits)} hits")
-        section_mm = _order_section(np.vstack(hits))
-        section_m = section_mm / 1000.0
+        section_m = _order_section(np.vstack(hits))
         section_m = _resample_section(section_m, N_SECTION_SAMPLES)
         y = section_m[:, 0] * scale
-        z = (section_m[:, 1] - z_dwl_mm / 1000.0) * scale
+        z = (section_m[:, 1] - z_dwl_m) * scale
         stations.append(
             {
                 "station": i,
@@ -223,8 +223,8 @@ def extract_hull(iges_path: Path, sysser: int) -> dict:
         "published_cp": hydro["cp"],
         "series": hydro["series"],
         "scale_to_10m_lwl": scale,
-        "z_dwl_model_m": z_dwl_mm / 1000.0,
-        "z_keel_model_m": z_keel_mm / 1000.0,
+        "z_dwl_model_m": z_dwl_m,
+        "z_keel_model_m": z_keel_m,
         "measured_bwl_m_at_10m_lwl": bwl,
         "measured_tc_m_at_10m_lwl": tc,
         "stations": stations,

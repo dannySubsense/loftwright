@@ -235,13 +235,14 @@ def _measure_bwl_tc(stations_yz: list[tuple[np.ndarray, np.ndarray]]) -> tuple[f
     return 2.0 * max_half, tc
 
 
-def _midship_cm(y: np.ndarray, z: np.ndarray, bwl: float, tc: float) -> float:
-    immersed = z <= 1e-9
-    if int(np.count_nonzero(immersed)) < 2 or bwl <= 0 or tc <= 0:
-        return 0.0
-    order = np.argsort(z[immersed])
-    area = float(np.trapezoid(y[immersed][order], z[immersed][order]))
-    return float((2.0 * area) / (bwl * tc))
+def _max_area_cm(stations_yz: list[tuple[np.ndarray, np.ndarray]], bwl: float, tc: float) -> float:
+    from loftwright.precedent_sections.descriptors import max_area_cm
+
+    stations = [
+        {"half_breadth_m": y.tolist(), "z_m": z.tolist()}
+        for y, z in stations_yz
+    ]
+    return max_area_cm(stations, bwl, tc)
 
 
 def build_dsyhs(dsyhs_json: Path) -> list[dict]:
@@ -256,7 +257,6 @@ def build_dsyhs(dsyhs_json: Path) -> list[dict]:
                 (np.asarray(st["half_breadth_m"], dtype=float), np.asarray(st["z_m"], dtype=float))
             )
         bwl, tc = _measure_bwl_tc(stations_yz)
-        mid_y, mid_z = stations_yz[5]
         stations = [
             _station_payload(i, y, z, bwl, tc) for i, (y, z) in enumerate(stations_yz)
         ]
@@ -267,8 +267,8 @@ def build_dsyhs(dsyhs_json: Path) -> list[dict]:
                 "family": meta["family"],
                 "role": meta["role"],
                 "license": "CC0-1.0",
-                "source": "Delft Systematic Yacht Hull Series, 4TU.ResearchData DOI 10.4121/21501375, IGES canoe-body surfaces and full-scale hydrostatics",
-                "source_url": "https://doi.org/10.4121/21501375",
+                "source": "Delft Systematic Yacht Hull Series IGES geometries, 4TU.ResearchData DOI 10.4121/21501330; hydrostatics DOI 10.4121/21501375",
+                "source_url": "https://doi.org/10.4121/21501330",
                 "geometry_method": "Clean-room IGES NURBS evaluation and plane-station intersection, scaled to 10 m LWL",
                 "designer": meta["designer"],
                 "year": meta["year"],
@@ -277,7 +277,7 @@ def build_dsyhs(dsyhs_json: Path) -> list[dict]:
                 "tc_m": round(tc, 4),
                 "bwl_over_tc": round(bwl / tc, 3),
                 "cm": meta["cm"],
-                "cm_measured": round(_midship_cm(mid_y, mid_z, bwl, tc), 3),
+                "cm_measured": round(_max_area_cm(stations_yz, bwl, tc), 3),
                 "cp": meta["cp"],
                 "dl_ratio": meta["dl"],
                 "stations": stations,
@@ -322,7 +322,6 @@ def build_kathleen() -> dict:
         native_id = 10 - dataset_station
         stations_yz.append(_kathleen_native_polyline(native[native_id], fwl_ft))
     bwl, tc = _measure_bwl_tc(stations_yz)
-    mid_y, mid_z = stations_yz[5]
     stations = [_station_payload(i, y, z, bwl, tc) for i, (y, z) in enumerate(stations_yz)]
     lwl = float(raw["fwl_length_ft"]) * FT
     disp_kg = float(raw["displacement_lb_approx"]) * 0.45359237
@@ -343,8 +342,8 @@ def build_kathleen() -> dict:
         "bwl_m": round(bwl, 4),
         "tc_m": round(tc, 4),
         "bwl_over_tc": round(bwl / tc, 3),
-        "cm": round(_midship_cm(mid_y, mid_z, bwl, tc), 3),
-        "cm_measured": round(_midship_cm(mid_y, mid_z, bwl, tc), 3),
+        "cm": round(_max_area_cm(stations_yz, bwl, tc), 3),
+        "cm_measured": round(_max_area_cm(stations_yz, bwl, tc), 3),
         "cp": None,
         "dl_ratio": round(dl, 1),
         "displacement_kg": round(disp_kg, 1),
@@ -431,7 +430,6 @@ def build_pirate() -> dict:
                 stations_yz.append(_interp_polyline(p0, p1, t))
                 break
     bwl, tc = _measure_bwl_tc(stations_yz)
-    mid_y, mid_z = stations_yz[5]
     stations = [_station_payload(i, y, z, bwl, tc) for i, (y, z) in enumerate(stations_yz)]
     lwl_ft = float(mapping["ap_x_ft"]) - float(mapping["fp_x_ft"])
     disp_lb = 10900.0
@@ -452,8 +450,8 @@ def build_pirate() -> dict:
         "bwl_m": round(bwl, 4),
         "tc_m": round(tc, 4),
         "bwl_over_tc": round(bwl / tc, 3),
-        "cm": round(_midship_cm(mid_y, mid_z, bwl, tc), 3),
-        "cm_measured": round(_midship_cm(mid_y, mid_z, bwl, tc), 3),
+        "cm": round(_max_area_cm(stations_yz, bwl, tc), 3),
+        "cm_measured": round(_max_area_cm(stations_yz, bwl, tc), 3),
         "cp": None,
         "dl_ratio": round(dl, 1),
         "displacement_kg": round(disp_lb * 0.45359237, 1),
