@@ -59,7 +59,7 @@ def test_primary_targets_and_master_section_follow_classical_identities():
     beta = classical_design(params, sac_model="beta")
     assert beta.sac.model == "beta"
     assert beta.sac.area_m2[0] == pytest.approx(0.0)
-    assert beta.targets.lcb_pct_lwl == pytest.approx(53.47561151386415)
+    assert beta.targets.lcb_pct_lwl == pytest.approx(53.741448469552)
     assert 0.50 <= design.sac.cp <= 0.58
     assert 52.0 <= design.sac.lcb_pct_lwl <= 58.5
     areas = np.array(design.sac.area_m2)

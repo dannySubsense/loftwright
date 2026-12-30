@@ -50,8 +50,8 @@ def test_lcb_is_a_banded_parameter_with_family_default():
     params = HullParameters.reference_39ft()
     assert LCB_BAND_PCT == (53.0, 55.5)
     assert params.lcb_pct_lwl == pytest.approx(family_lcb_target("modern_performance_cruiser"))
-    assert params.lcb_pct_lwl == pytest.approx(53.47561151386415)
-    assert "Sysser 46/47/48" in family_lcb_source("modern_performance_cruiser")
+    assert params.lcb_pct_lwl == pytest.approx(53.741448469552)
+    assert "81x49" in family_lcb_source("modern_performance_cruiser")
     HullParameters(lcb_pct_lwl=53.0)
     HullParameters(lcb_pct_lwl=55.5)
     with pytest.raises(ValueError, match="lcb_pct_lwl"):
@@ -95,8 +95,7 @@ def test_lcb_handle_does_not_reshape_the_family_loft():
     from dataclasses import replace
     from loftwright.domain.family_lcb import lcb_target_warning
     from loftwright.hull.generator import generate_hull
-    from loftwright.hydrostatics.ratios import compute_yacht_ratios
-    from loftwright.hydrostatics.solver import compute_hydrostatics
+    from loftwright.hydrostatics.ratios import report_built_lcb
 
     base = HullParameters.reference_39ft()
     default = generate_hull(base, n_stations=41, n_points_per_half_station=25)
@@ -106,18 +105,18 @@ def test_lcb_handle_does_not_reshape_the_family_loft():
         generated = generate_hull(params, n_stations=41, n_points_per_half_station=25)
         grid = np.asarray(generated.station_grids["port"], dtype=np.float64)
         np.testing.assert_allclose(grid, default_grid, rtol=0.0, atol=1e-9)
-        hydro = compute_hydrostatics(generated.mesh)
-        ratios = compute_yacht_ratios(params, hydro, generated.mesh)
-        warning = lcb_target_warning(lcb, ratios.lcb_pct_lwl)
-        if abs(ratios.lcb_pct_lwl - lcb) > 0.5:
+        report = report_built_lcb(params)
+        assert report["grid"] == "81x49"
+        warning = lcb_target_warning(lcb, float(report["built"]))
+        if abs(float(report["built"]) - lcb) > 0.5:
             assert warning is not None
             assert warning["requested"] == lcb
-            assert warning["used"] == pytest.approx(ratios.lcb_pct_lwl)
+            assert warning["used"] == pytest.approx(float(report["built"]))
         else:
             assert warning is None
 
 
-@pytest.mark.parametrize("lcb", (53.0, 53.47561151386415, 54.3, 55.5))
+@pytest.mark.parametrize("lcb", (53.0, 53.741448469552, 54.3, 55.5))
 def test_lcb_requests_keep_the_default_fairness_gate(lcb):
     from dataclasses import replace
     from loftwright.fairing.baseline import compare_to_baseline, measure_hull_fairness
@@ -155,4 +154,4 @@ def test_reference_hull_round_trip_keeps_new_fields():
     restored = type(hull).from_dict(hull.to_dict())
     assert restored.parameters.section_family == "modern_performance_cruiser"
     assert restored.parameters.transom_variant == "family"
-    assert restored.parameters.lcb_pct_lwl == pytest.approx(53.47561151386415)
+    assert restored.parameters.lcb_pct_lwl == pytest.approx(53.741448469552)

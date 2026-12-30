@@ -40,6 +40,7 @@ from loftwright.fairing.rabl import (
     stations_from_generated,
 )
 from loftwright.hull.forefoot import bow_profile_warnings
+from loftwright.hydrostatics.ratios import report_built_lcb
 from loftwright.hull.generator import (
     DEFAULT_N_POINTS_PER_HALF_STATION,
     DEFAULT_N_STATIONS,
@@ -123,19 +124,21 @@ def inspect_payload(store_dir: str, revision_id: str) -> dict[str, object]:
     inspection = inspect_revision(_store(store_dir), revision_id)
     revision = inspection.revision
     hull_3dm = _hull_3dm_path(store_dir, revision)
+    lcb_report = report_built_lcb(inspection.parameters)
     return {
         "ok": True,
         "revision": revision.to_dict(),
         "parameters": inspection.parameters.to_dict(),
         "hydrostatics": inspection.hydrostatics.to_dict(),
         "ratios": _plain(inspection.ratios),
+        "lcb": lcb_report,
         "fairness": inspection.fairness.to_dict(),
         "fairness_report": _plain(inspection.fairness_report),
         "envelope": _plain(inspection.envelope),
         "hull_3dm": hull_3dm,
         "content_sha256": revision.content_sha256,
         "sha256_verified": True,
-        "warnings": _hull_warnings(inspection.parameters, inspection.ratios.lcb_pct_lwl),
+        "warnings": _hull_warnings(inspection.parameters, float(lcb_report["built"])),
     }
 
 
@@ -277,13 +280,15 @@ def accept_payload(store_dir: str, proposal_file: str) -> dict[str, object]:
     proposal = staged_proposal_from_dict(raw)
     revision = accept_staged_edit(_store(store_dir), proposal)
     inspection = inspect_revision(_store(store_dir), revision.revision_id)
+    lcb_report = report_built_lcb(revision.hull.parameters)
     return {
         "ok": True,
         "revision": revision.to_dict(),
         "revision_id": revision.revision_id,
         "parent_revision_id": revision.parent_revision_id,
         "content_sha256": revision.content_sha256,
-        "warnings": _hull_warnings(revision.hull.parameters, inspection.ratios.lcb_pct_lwl),
+        "lcb": lcb_report,
+        "warnings": _hull_warnings(revision.hull.parameters, float(lcb_report["built"])),
     }
 
 

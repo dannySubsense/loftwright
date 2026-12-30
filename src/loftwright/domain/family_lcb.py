@@ -9,8 +9,8 @@ LCB_BAND_PCT = (53.0, 55.5)
 # integrals sit outside the band use the near edge of that band.
 FAMILY_LCB = {
     "modern_performance_cruiser": (
-        53.47561151386415,
-        "Natural LCB of the built family SAC at LWL 10.80 m, including the AP ending: 53.4756% LWL from the FP. The closed Sysser 46/47/48 integrals alone give 53.25%.",
+        53.741448469552,
+        "Built mesh LCB of the default family hull on the 81x49 grid: 53.7414% LWL from the FP. The 41x25 grid builds 53.7443%, a convergence difference of 0.0029%.",
     ),
     "ims_cruiser_racer": (
         53.25,
