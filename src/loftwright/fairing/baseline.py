@@ -452,9 +452,11 @@ def _end_features(params, generated, keel_x, keel_zs) -> dict[str, float]:
         sheer_g1 = max(sheer_g1, _g1_worst_angle_deg(row[-3:, 1], row[-3:, 2]))
     bow = keel_x >= layout.x_fp - 1.8
     bow_sample = curve_fairness_sample("forefoot", "keel", keel_x[bow], keel_zs[bow])
-    # Heading is measured on the dense profile samples. Independent x/z
-    # interpolation against arc length was kinking the near-vertical stem.
-    heading_jump = _heading_jump_deg(keel_x[bow], keel_zs[bow])
+    # 360 samples over the whole hull step about 31 mm, which skips the
+    # fillet and reports a heading jump the 2 mm profile does not have.
+    bow_x = np.linspace(float(layout.x_fp) - 1.8, float(layout.x_bow), 1200)
+    bow_z = np.array([keel_z(params, float(x)) for x in bow_x], dtype=np.float64)
+    heading_jump = _heading_jump_deg(bow_x, bow_z)
     return {
         "forefoot_max_abs_curvature_1_m": bow_sample.max_abs_curvature_1_m,
         "forefoot_max_slope_jump": heading_jump,

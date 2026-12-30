@@ -155,6 +155,10 @@ def half_station_points(
     section = _fair_half_section(params, x)
     join = None
     n_sub = min(max(3, (n_points + 1) // 2), n_points - 2)
+    # Nearly closed bow stations need the spare samples on the lower topside.
+    # Otherwise the section cubic overshoots across the centreplane at the DWL.
+    if z_k < DWL_Z_M and 0.0 < y_wl < 0.08:
+        n_sub = 5
     n_top = n_points - n_sub + 1
     if z_k < DWL_Z_M and y_wl > 1e-6:
         join = _dwl_join_index(section, y_wl)
@@ -171,6 +175,15 @@ def half_station_points(
         topside[-1] = (y_deck, z_s)
         sampled_sub = _sample_polyline(submerged, n_sub)
         sampled_top = _sample_polyline(topside, n_top)
+        if 0.0 < y_wl < 0.08:
+            # Leave the DWL on a short first step so the section cubic
+            # cannot overshoot back across the centreplane.
+            frac = np.linspace(0.0, 1.0, n_top) ** 2.2
+            top_z = frac * float(z_s)
+            sampled_top = np.column_stack([
+                np.interp(top_z, topside[:, 1], topside[:, 0]),
+                top_z,
+            ])
         sampled_sub[0] = (0.0, z_k)
         sampled_sub[-1] = (y_wl, 0.0)
         sampled_top[0] = (y_wl, 0.0)
