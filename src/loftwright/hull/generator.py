@@ -80,6 +80,7 @@ class GeneratedHull:
     sha256_mesh_stl: str | None
     surfaces: dict[str, rhino.NurbsSurface]
     station_grids: dict[str, np.ndarray]
+    trim_blend: object | None = None
 
 
 def _layout(params: HullParameters) -> dict[str, float]:
@@ -705,6 +706,13 @@ def generate_hull(
         "deck": nurbs_surface_from_grid(grids["deck"]),
         "transom": nurbs_surface_from_grid(grids["transom"]),
     }
+    # Local bow edit on the already-faired default surfaces. The default
+    # loft path above is unchanged when bow_method is "loft".
+    trim_blend = None
+    if params.bow_method == "trim_blend":
+        from loftwright.hull.trim_blend import apply_trim_blend
+
+        trim_blend = apply_trim_blend(params, surfaces["port"])
 
     _, _, _, u_port, v_port = interpolate_surface_monotone_u(grids["port"])
     _, _, _, u_deck, v_deck = interpolate_surface(grids["deck"])
@@ -733,6 +741,10 @@ def generate_hull(
         directory = Path(output_dir)
         directory.mkdir(parents=True, exist_ok=True)
         path_3dm = write_hull_3dm(directory / f"{stem}.3dm", params, surfaces, dwl_points)
+        if trim_blend is not None:
+            from loftwright.hull.trim_blend import write_trim_blend_layers
+
+            write_trim_blend_layers(path_3dm, surfaces, trim_blend)
         path_json = write_mesh_json(mesh, directory / f"{stem}.mesh.json")
         path_stl = write_mesh_stl(mesh, directory / f"{stem}.stl")
         sha_3dm = file_sha256(path_3dm)
@@ -757,4 +769,5 @@ def generate_hull(
         sha256_mesh_stl=sha_stl,
         surfaces=surfaces,
         station_grids=grids,
+        trim_blend=trim_blend,
     )

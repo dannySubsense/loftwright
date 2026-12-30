@@ -10,6 +10,7 @@ perpendicular, matching the usual yacht-design convention.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
@@ -235,6 +236,7 @@ LCB_REPORT_GRID = (81, 49)
 LCB_CONVERGENCE_GRID = (41, 25)
 
 
+@lru_cache(maxsize=32)
 def report_built_lcb(params: HullParameters) -> dict[str, object]:
     """Measure built LCB on the 81x49 grid and the 41x25 convergence grid."""
     from loftwright.hull.generator import generate_hull

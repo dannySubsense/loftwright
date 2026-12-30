@@ -85,6 +85,18 @@ class HullParameters(CanonicalRecord):
     forefoot_depth_m: float = 0.15
     # Opt-in forefoot radius bow. Default hull stays the main 5e980f4 geometry.
     experimental_forefoot: bool = False
+    # Opt-in local bow edit on the already-faired default hull.
+    bow_method: str = "loft"
+    # Distance aft of the FP where the tapered wedge starts. Default, not precedent.
+    wedge_start_aft_of_fp_m: float = 0.45
+    # Plan opening of the wedge at the sheer, metres. Default, not precedent.
+    wedge_offset_sheer_m: float = 0.045
+    # Profile offset from the stem at the sheer, metres. Default, not precedent.
+    profile_offset_m: float = 0.070
+    # Height where the profile offset tapers to zero, metres. Default, not precedent.
+    profile_taper_end_z_m: float = -0.16
+    # Waterplane spacing through the cut zone, metres. Default, not precedent.
+    blend_section_spacing_m: float = 0.040
 
     def __post_init__(self) -> None:
         loa = require_positive("loa_m", self.loa_m)
@@ -174,6 +186,35 @@ class HullParameters(CanonicalRecord):
         object.__setattr__(self, "forefoot_depth_m", depth)
         if not isinstance(self.experimental_forefoot, bool):
             raise ValueError("experimental_forefoot must be a bool.")
+        method = require_choice("bow_method", self.bow_method, ("loft", "trim_blend"))
+        object.__setattr__(self, "bow_method", method)
+        if method == "trim_blend" and self.experimental_forefoot:
+            raise ValueError("bow_method trim_blend cannot be combined with experimental_forefoot.")
+        object.__setattr__(
+            self,
+            "wedge_start_aft_of_fp_m",
+            require_range("wedge_start_aft_of_fp_m", self.wedge_start_aft_of_fp_m, 0.25, 0.50),
+        )
+        object.__setattr__(
+            self,
+            "wedge_offset_sheer_m",
+            require_range("wedge_offset_sheer_m", self.wedge_offset_sheer_m, 0.020, 0.045),
+        )
+        object.__setattr__(
+            self,
+            "profile_offset_m",
+            require_range("profile_offset_m", self.profile_offset_m, 0.040, 0.070),
+        )
+        object.__setattr__(
+            self,
+            "profile_taper_end_z_m",
+            require_range("profile_taper_end_z_m", self.profile_taper_end_z_m, -0.25, 0.40),
+        )
+        object.__setattr__(
+            self,
+            "blend_section_spacing_m",
+            require_range("blend_section_spacing_m", self.blend_section_spacing_m, 0.040, 0.060),
+        )
 
     def to_dict(self) -> dict[str, object]:
         payload = {item.name: to_plain(getattr(self, item.name)) for item in fields(self)}
@@ -206,6 +247,12 @@ class HullParameters(CanonicalRecord):
                 "stem_rake_deg",
                 "forefoot_depth_m",
                 "experimental_forefoot",
+                "bow_method",
+                "wedge_start_aft_of_fp_m",
+                "wedge_offset_sheer_m",
+                "profile_offset_m",
+                "profile_taper_end_z_m",
+                "blend_section_spacing_m",
             )
             if name not in data
         )
