@@ -1,0 +1,98 @@
+{
+  "title": "ND41 station descriptors scaled to LWL 10.80 m",
+  "citation": "Allroth and Wu, 2013, Chalmers MSc thesis, New Design 41, lines plan Figure 3.4.1.2. https://publications.lib.chalmers.se/records/fulltext/203795/203795.pdf",
+  "note": "Numbers only. The lines plan was measured and not committed. The body plan is unlabeled, so station fractions are estimated from curve order, bow to stern, and carry about 0.05 LWL uncertainty. Scale is isotropic from the published waterline beam, 3.38 m, then multiplied by 10.80/11.10. A descriptor the trace could not support is null.",
+  "scale_to_lwl_10_80": 0.9730,
+  "published": {
+    "loa_m": 12.29,
+    "lwl_m": 11.10,
+    "beam_m": 3.90,
+    "bwl_m": 3.38,
+    "canoe_draft_m": 0.47,
+    "displacement_kg": 7742,
+    "cp": 0.562,
+    "lcb_frac_lwl_from_ap": 0.457,
+    "lcf_frac_lwl_from_ap": 0.422,
+    "kind": "published"
+  },
+  "scaled_published": {
+    "lwl_m": 10.80,
+    "bwl_m": 3.289,
+    "canoe_draft_m": 0.457,
+    "displacement_kg": 7132,
+    "displacement_note": "Published displacement scaled by the cube of 10.80/11.10. This is a geometric scale, not a new weighing.",
+    "lcb_pct_lwl_from_fp": 54.3,
+    "lcb_note": "Published LCB is 0.457 LWL from the AP, which is 54.3 percent from the FP."
+  },
+  "method": {
+    "body_plan": "Each separable body-plan curve was followed from below the DWL to the sheer. Half-breadth and height were read in pixels and scaled from the waterline beam. Flare is the chord angle from vertical between 0.04 m and 0.18 m above the DWL. Cm is the immersed half-area divided by DWL half-breadth times local depth.",
+    "bilge_radius": "Pixel curvature on the scan was not stable. Radius and turn height are estimated from a three-point fit on the smoothed immersed curve, uncertainty about 0.15 m.",
+    "profile": "The profile station curves cross the keel and sheer, so a keel or sheer height could not be read at every station. Published canoe draft, scaled, is the depth reference. Sheer and rocker offsets are null.",
+    "sac": "A sectional-area curve was not integrated. Station spacing on the unlabeled plan is estimated, and several immersed traces stopped at the DWL. Published Cp, displacement, and LCB are the SAC constraints that the drawing supports."
+  },
+  "stations": [
+    {"order_from_bow": 1, "station_frac_lwl": 0.95, "station_kind": "estimated", "dwl_half_breadth_m": {"value": 0.376, "kind": "measured", "uncertainty_m": 0.03}, "deck_half_breadth_m": {"value": 0.489, "kind": "measured", "uncertainty_m": 0.03}, "deck_over_dwl": {"value": 1.30, "kind": "measured", "uncertainty": 0.08}, "canoe_depth_m": {"value": 0.367, "kind": "measured", "uncertainty_m": 0.04}, "dwl_flare_deg": {"value": 8.7, "kind": "measured", "uncertainty_deg": 3.0}, "cm": {"value": 0.795, "kind": "measured", "uncertainty": 0.04}, "deadrise_deg": {"value": null, "kind": "estimated", "note": "The keel trace was too short for a deadrise."}, "bilge_radius_m": {"value": 0.25, "kind": "estimated", "uncertainty_m": 0.15}, "turn_z_m": {"value": -0.34, "kind": "estimated", "uncertainty_m": 0.06}, "girth_m": {"value": null}},
+    {"order_from_bow": 2, "station_frac_lwl": 0.85, "station_kind": "estimated", "dwl_half_breadth_m": {"value": 0.712, "kind": "measured", "uncertainty_m": 0.03}, "deck_half_breadth_m": {"value": 0.858, "kind": "measured", "uncertainty_m": 0.03}, "deck_over_dwl": {"value": 1.21, "kind": "measured", "uncertainty": 0.08}, "canoe_depth_m": {"value": 0.440, "kind": "measured", "uncertainty_m": 0.04}, "dwl_flare_deg": {"value": 9.7, "kind": "measured", "uncertainty_deg": 3.0}, "cm": {"value": 0.826, "kind": "measured", "uncertainty": 0.04}, "deadrise_deg": {"value": null, "kind": "estimated", "note": "The keel trace did not support a deadrise."}, "bilge_radius_m": {"value": 0.24, "kind": "estimated", "uncertainty_m": 0.15}, "turn_z_m": {"value": -0.42, "kind": "estimated", "uncertainty_m": 0.06}, "girth_m": {"value": null}},
+    {"order_from_bow": 3, "station_frac_lwl": 0.75, "station_kind": "estimated", "dwl_half_breadth_m": {"value": 1.027, "kind": "measured", "uncertainty_m": 0.03}, "deck_half_breadth_m": {"value": 1.151, "kind": "measured", "uncertainty_m": 0.03}, "deck_over_dwl": {"value": 1.12, "kind": "measured", "uncertainty": 0.06}, "canoe_depth_m": {"value": 0.487, "kind": "measured", "uncertainty_m": 0.04}, "dwl_flare_deg": {"value": 9.9, "kind": "measured", "uncertainty_deg": 3.0}, "cm": {"value": 0.848, "kind": "measured", "uncertainty": 0.04}, "deadrise_deg": {"value": null, "kind": "estimated", "note": "The keel trace did not support a deadrise."}, "bilge_radius_m": {"value": 0.45, "kind": "estimated", "uncertainty_m": 0.20}, "turn_z_m": {"value": -0.28, "kind": "estimated", "uncertainty_m": 0.06}, "girth_m": {"value": null}},
+    {"order_from_bow": 4, "station_frac_lwl": 0.65, "station_kind": "estimated", "dwl_half_breadth_m": {"value": 1.493, "kind": "measured", "uncertainty_m": 0.04}, "deck_half_breadth_m": {"value": 1.612, "kind": "measured", "uncertainty_m": 0.04}, "deck_over_dwl": {"value": 1.08, "kind": "measured", "uncertainty": 0.05}, "canoe_depth_m": {"value": 0.440, "kind": "measured", "uncertainty_m": 0.04}, "dwl_flare_deg": {"value": 8.9, "kind": "measured", "uncertainty_deg": 3.0}, "cm": {"value": 0.902, "kind": "measured", "uncertainty": 0.04}, "deadrise_deg": {"value": null, "kind": "estimated", "note": "The keel trace did not support a deadrise."}, "bilge_radius_m": {"value": 0.20, "kind": "estimated", "uncertainty_m": 0.15}, "turn_z_m": {"value": -0.42, "kind": "estimated", "uncertainty_m": 0.08}, "girth_m": {"value": null}},
+    {"order_from_bow": 5, "station_frac_lwl": 0.55, "station_kind": "estimated", "dwl_half_breadth_m": {"value": 1.607, "kind": "measured", "uncertainty_m": 0.04}, "deck_half_breadth_m": {"value": 1.732, "kind": "measured", "uncertainty_m": 0.04}, "deck_over_dwl": {"value": 1.08, "kind": "measured", "uncertainty": 0.05}, "canoe_depth_m": {"value": 0.440, "kind": "measured", "uncertainty_m": 0.04}, "dwl_flare_deg": {"value": 9.7, "kind": "measured", "uncertainty_deg": 3.0}, "cm": {"value": 0.897, "kind": "measured", "uncertainty": 0.04}, "deadrise_deg": {"value": null, "kind": "estimated", "note": "The keel trace did not support a deadrise."}, "bilge_radius_m": {"value": 0.16, "kind": "estimated", "uncertainty_m": 0.15}, "turn_z_m": {"value": -0.08, "kind": "estimated", "uncertainty_m": 0.08}, "girth_m": {"value": null}},
+    {"order_from_bow": 6, "station_frac_lwl": 0.50, "station_kind": "estimated", "dwl_half_breadth_m": {"value": 1.640, "kind": "measured", "uncertainty_m": 0.04}, "deck_half_breadth_m": {"value": 1.770, "kind": "measured", "uncertainty_m": 0.04}, "deck_over_dwl": {"value": 1.08, "kind": "measured", "uncertainty": 0.05}, "canoe_depth_m": {"value": 0.457, "kind": "estimated", "uncertainty_m": 0.04, "note": "Widest curve. Depth taken from the scaled published canoe draft where the trace depth disagreed."}, "dwl_flare_deg": {"value": 11.5, "kind": "measured", "uncertainty_deg": 3.0}, "cm": {"value": 0.884, "kind": "measured", "uncertainty": 0.04}, "deadrise_deg": {"value": null, "kind": "estimated", "note": "The keel trace did not support a deadrise."}, "bilge_radius_m": {"value": 0.25, "kind": "estimated", "uncertainty_m": 0.15}, "turn_z_m": {"value": -0.28, "kind": "estimated", "uncertainty_m": 0.08}, "girth_m": {"value": null}},
+    {"order_from_bow": 7, "station_frac_lwl": 0.40, "station_kind": "estimated", "dwl_half_breadth_m": {"value": 1.606, "kind": "measured", "uncertainty_m": 0.04}, "deck_half_breadth_m": {"value": 1.764, "kind": "measured", "uncertainty_m": 0.04}, "deck_over_dwl": {"value": 1.10, "kind": "measured", "uncertainty": 0.05}, "canoe_depth_m": {"value": 0.470, "kind": "measured", "uncertainty_m": 0.04}, "dwl_flare_deg": {"value": 14.5, "kind": "measured", "uncertainty_deg": 3.0}, "cm": {"value": 0.874, "kind": "estimated", "uncertainty": 0.06}, "deadrise_deg": {"value": null, "kind": "estimated", "note": "The keel trace did not support a deadrise."}, "bilge_radius_m": {"value": 0.24, "kind": "estimated", "uncertainty_m": 0.15}, "turn_z_m": {"value": -0.26, "kind": "estimated", "uncertainty_m": 0.08}, "girth_m": {"value": null}},
+    {"order_from_bow": 8, "station_frac_lwl": 0.30, "station_kind": "estimated", "dwl_half_breadth_m": {"value": 1.523, "kind": "measured", "uncertainty_m": 0.04}, "deck_half_breadth_m": {"value": 1.623, "kind": "measured", "uncertainty_m": 0.04}, "deck_over_dwl": {"value": 1.07, "kind": "measured", "uncertainty": 0.05}, "canoe_depth_m": {"value": 0.436, "kind": "measured", "uncertainty_m": 0.04}, "dwl_flare_deg": {"value": 19.3, "kind": "measured", "uncertainty_deg": 4.0}, "cm": {"value": 0.845, "kind": "estimated", "uncertainty": 0.06}, "deadrise_deg": {"value": null, "kind": "estimated", "note": "The keel trace did not support a deadrise."}, "bilge_radius_m": {"value": 0.24, "kind": "estimated", "uncertainty_m": 0.15}, "turn_z_m": {"value": -0.26, "kind": "estimated", "uncertainty_m": 0.08}, "girth_m": {"value": null}},
+    {"order_from_bow": 9, "station_frac_lwl": 0.20, "station_kind": "estimated", "dwl_half_breadth_m": {"value": 1.520, "kind": "measured", "uncertainty_m": 0.04}, "deck_half_breadth_m": {"value": 1.710, "kind": "measured", "uncertainty_m": 0.04}, "deck_over_dwl": {"value": 1.13, "kind": "measured", "uncertainty": 0.06}, "canoe_depth_m": {"value": null, "kind": "estimated", "note": "The immersed trace stopped above the keel."}, "dwl_flare_deg": {"value": 19.4, "kind": "measured", "uncertainty_deg": 4.0}, "cm": {"value": null, "kind": "estimated", "note": "The immersed trace did not stay on one curve."}, "deadrise_deg": {"value": null}, "bilge_radius_m": {"value": null}, "turn_z_m": {"value": null}, "girth_m": {"value": null}},
+    {"order_from_bow": 10, "station_frac_lwl": 0.10, "station_kind": "estimated", "dwl_half_breadth_m": {"value": 1.501, "kind": "measured", "uncertainty_m": 0.04}, "deck_half_breadth_m": {"value": 1.725, "kind": "measured", "uncertainty_m": 0.04}, "deck_over_dwl": {"value": 1.15, "kind": "measured", "uncertainty": 0.06}, "canoe_depth_m": {"value": null}, "dwl_flare_deg": {"value": 29.1, "kind": "measured", "uncertainty_deg": 4.0}, "cm": {"value": null}, "deadrise_deg": {"value": 12.0, "kind": "estimated", "uncertainty_deg": 4.0}, "bilge_radius_m": {"value": 0.66, "kind": "estimated", "uncertainty_m": 0.25}, "turn_z_m": {"value": -0.13, "kind": "estimated", "uncertainty_m": 0.05}, "girth_m": {"value": null}},
+    {"order_from_bow": 11, "station_frac_lwl": 0.00, "station_kind": "estimated", "dwl_half_breadth_m": {"value": 1.553, "kind": "measured", "uncertainty_m": 0.04}, "deck_half_breadth_m": {"value": 1.725, "kind": "measured", "uncertainty_m": 0.04}, "deck_over_dwl": {"value": 1.11, "kind": "measured", "uncertainty": 0.06}, "canoe_depth_m": {"value": null, "note": "Transom immersion depends on the variant. The base lines plan is the boxy starting transom."}, "dwl_flare_deg": {"value": 22.0, "kind": "measured", "uncertainty_deg": 4.0}, "cm": {"value": null}, "deadrise_deg": {"value": null}, "bilge_radius_m": {"value": null}, "turn_z_m": {"value": null}, "girth_m": {"value": null}}
+  ],
+  "flare_definition": {
+    "name": "section tangent at the DWL, degrees from vertical",
+    "note": "Same definition as flare_dwl_deg in the Sysser descriptor. Positive when half-breadth grows upward. The earlier 9-15 deg values were a chord from 0.04 m to 0.18 m above the DWL, not this tangent.",
+    "sysser_stations_3_to_7_deg": [31.8, 45.0],
+    "nd41_tangent_flare_deg": {
+      "zoom_140dpi": [24.1, 25.6, 26.4, 26.3, 26.7, 32.3, 35.6],
+      "zoom_280dpi": [21.1, 24.5, 25.4, 25.2, 25.9, 28.2, 36.3],
+      "kind": "measured",
+      "uncertainty_deg": 4.0,
+      "note": "Forward and midship curves, bow toward midship. The two zooms differ by about 1 to 4 deg on most curves."
+    }
+  },
+  "bilge_radius_remeasure_m": {
+    "kind": "estimated",
+    "zoom_140dpi_widest": [1.021, 0.803, 0.706],
+    "zoom_280dpi_widest": [0.683, 0.530, 1.026],
+    "spread_m": 0.50,
+    "note": "Circle fit on the immersed turn of the widest curves. The two zooms differ by up to about 0.5 m, and the traces did not reach the published canoe draft. The earlier 0.16-0.25 m radii were pixel fits and are withdrawn."
+  },
+  "coefficient_check": {
+    "published_cm": null,
+    "implied_cm": 0.762,
+    "implied_cm_note": "ND41 does not publish Cm. Displacement 7742 kg, Cp 0.562, LWL 11.10 m, BWL 3.38 m, and Tc 0.47 m imply Cm 0.762.",
+    "measured_station_cm": null,
+    "measured_station_cm_note": "Station traces did not reach the keel consistently, so a measured Cm was not used as a check.",
+    "lcb_pct_lwl_from_fp": 54.3,
+    "cp": 0.562
+  },
+  "volume_scale_to_sor": {
+    "x_scale_to_lwl_10_80": 0.9730,
+    "y_scale_to_sor_bwl_3_242": 0.9592,
+    "z_scale_below_dwl": 1.1154,
+    "canoe_draft_m": 0.524,
+    "displacement_kg": 8059,
+    "note": "Published ND41 volume is scaled in x to LWL 10.80 m and in y to SOR BWL 3.242 m. The 0.524 m draft is the uniform-scale starting value. The built canoe draft is solved after the lower sections are reconstructed, so displacement is 8059 kg."
+  },
+  "lower_section_reconstruction": {
+    "kind": "estimated",
+    "method": "The measured DWL half-breadth and DWL tangent stay fixed. Below the traced region each station is a deadrise floor, a circular bilge, and the measured flare. Floor angle is solved so station area matches the local Cm. Midship Cm is the published-implied 0.762.",
+    "uncertainty": "Deadrise was not measurable on the traces. Bilge radius keeps the two-zoom spread of about 0.5 m. Station Cm from the incomplete traces is not used.",
+    "cm_target": 0.762,
+    "cm_tolerance": 0.02
+  },
+  "profile": {
+    "keel_z_m": null,
+    "sheer_z_m": null,
+    "note": "Station curves cross the profile, so keel and sheer heights were not separated. Use the scaled published canoe draft, 0.457 m."
+  },
+  "sac": {
+    "derived": false,
+    "note": "Not integrated. Station spacing is estimated and several immersed traces stopped at the DWL."
+  }
+}

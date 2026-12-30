@@ -44,6 +44,8 @@ class HullParameters(CanonicalRecord):
         - rocker offsets are >= 0 and strictly less than ``draft_m``
         - when set, ``canoe_body_draft_m`` is > 0 and <= ``draft_m``
         - form-coefficient targets lie in (0, 1)
+        - ``lcb_pct_lwl`` lies in the 53.0-55.5 band when set; ``None``
+          selects the family precedent target
 
     ``draft_m`` is the total vessel draft, including a future fin-keel
     appendage. ``canoe_body_draft_m`` is the immersed canoe-body depth
@@ -70,6 +72,10 @@ class HullParameters(CanonicalRecord):
     prismatic_target: float = 0.553
     midship_coeff_target: float = 0.729
     canoe_body_draft_m: float | None = 0.557
+    section_family: str = "modern_performance_cruiser"
+    transom_variant: str = "family"
+    # Percent of LWL from the FP. None means the selected family's precedent target.
+    lcb_pct_lwl: float | None = None
 
     def __post_init__(self) -> None:
         loa = require_positive("loa_m", self.loa_m)
@@ -126,11 +132,39 @@ class HullParameters(CanonicalRecord):
         object.__setattr__(self, "prismatic_target", cp)
         object.__setattr__(self, "midship_coeff_target", cm)
         object.__setattr__(self, "canoe_body_draft_m", canoe)
+        from loftwright.domain.family_lcb import LCB_BAND_PCT, family_lcb_target
+
+        family = require_choice(
+            "section_family",
+            self.section_family,
+            (
+                "modern_performance_cruiser",
+                "ims_cruiser_racer",
+                "wineglass_r_class",
+                "ior_cruiser_racer",
+                "light_modern_cruiser_racer",
+                "firm_bilge_performance",
+                "shallow_firm_bilge",
+                "shoal_centerboard",
+            ),
+        )
+        object.__setattr__(self, "section_family", family)
+        if not isinstance(self.transom_variant, str) or not self.transom_variant:
+            raise ValueError("transom_variant must be a non-empty string.")
+        if self.lcb_pct_lwl is None:
+            lcb = family_lcb_target(family)
+        else:
+            lcb = require_range("lcb_pct_lwl", self.lcb_pct_lwl, LCB_BAND_PCT[0], LCB_BAND_PCT[1])
+        object.__setattr__(self, "lcb_pct_lwl", lcb)
 
     def to_dict(self) -> dict[str, object]:
         payload = {item.name: to_plain(getattr(self, item.name)) for item in fields(self)}
         if self.canoe_body_draft_m is None:
             payload.pop("canoe_body_draft_m", None)
+        # Legacy revisions predate these fields. Omitting them keeps the
+        # stored content hash valid.
+        for name in getattr(self, "_legacy_absent", ()):
+            payload.pop(name, None)
         return payload
 
     @classmethod
@@ -144,6 +178,13 @@ class HullParameters(CanonicalRecord):
         restored = from_plain(cls, payload)
         if not isinstance(restored, cls):
             raise TypeError("HullParameters.from_dict did not return HullParameters.")
+        absent = tuple(
+            name
+            for name in ("section_family", "transom_variant", "lcb_pct_lwl")
+            if name not in data
+        )
+        if absent:
+            object.__setattr__(restored, "_legacy_absent", absent)
         return restored
 
     @classmethod

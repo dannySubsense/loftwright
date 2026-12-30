@@ -29,9 +29,9 @@ DESIGN_HALF_ENTRY_DEG = 21.0
 # BWL / beam from the Sysser 46/47/48 BWL/LWL of 0.300, scaled to LWL 10.80 m
 # and the reference beam 3.90 m: BWL 3.242 m.
 DESIGN_BWL_OVER_BEAM = 0.8313
-# LCB percent of LWL from the FP. Closed Sysser 46/47/48 station integrals
-# give 53.27, 55.86 and 50.66, and the blended shape is 53.25. The SOR value
-# stays 55.4 until that difference is signed off. The family loft uses 53.25.
+# Beta-curve fallback when a caller asks for the historical 55.4% study LCB.
+# The family loft reports the family SAC integral. The designer parameter
+# ``HullParameters.lcb_pct_lwl`` defaults to the family precedent target.
 DESIGN_LCB_PCT_LWL = 55.4
 DEFAULT_SECTION_FAMILY = "modern_performance_cruiser"
 SHEER_LOW_FRACTION_LOA = 0.40
@@ -184,7 +184,7 @@ def primary_targets(params: HullParameters, sac_model: str = "family") -> Primar
         cm = float(params.midship_coeff_target)
         ax = cm * bwl * canoe
         volume = cp * ax * params.lwl_m
-        lcb = DESIGN_LCB_PCT_LWL
+        lcb = float(params.lcb_pct_lwl if params.lcb_pct_lwl is not None else DESIGN_LCB_PCT_LWL)
     elif sac_model == "family":
         from loftwright.hull.family_sac import blend_station_areas, sac_coefficients
 
@@ -327,7 +327,10 @@ def build_sectional_area_curve(
         )
     if sac_model != "beta":
         raise ValueError(f"unknown SAC model {sac_model!r}")
-    alpha, beta = _solve_sac_exponents(float(params.prismatic_target), DESIGN_LCB_PCT_LWL)
+    alpha, beta = _solve_sac_exponents(
+        float(params.prismatic_target),
+        float(params.lcb_pct_lwl if params.lcb_pct_lwl is not None else DESIGN_LCB_PCT_LWL),
+    )
     shape = _beta_shape(xi, alpha, beta)
     areas = targets.ax_m2 * shape
     got_cp, got_lcb_ap, _ = _sac_integrals(alpha, beta)

@@ -326,15 +326,32 @@ def _diagonal_payload(curve: DiagonalCurve, *, contracted: bool, starboard: bool
     }
 
 
-def rabl_lines_payload(store_dir: str, revision_id: str, *, contracted: bool) -> dict[str, object]:
+def rabl_lines_payload(
+    store_dir: str,
+    revision_id: str,
+    *,
+    contracted: bool,
+    stations_mode: str = "lwl11",
+) -> dict[str, object]:
     store = _store(store_dir)
     revision = store.load(revision_id)
+    params = revision.hull.parameters
     generated = generate_hull(
-        revision.hull.parameters,
+        params,
         n_stations=DEFAULT_N_STATIONS,
         n_points_per_half_station=DEFAULT_N_POINTS_PER_HALF_STATION,
     )
-    stations = stations_from_generated(generated)
+    from loftwright.hull.lines_stations import lines_station_fractions
+    from loftwright.hull.parametric import half_section_yz, hull_layout
+
+    layout = hull_layout(params)
+    stations = []
+    for frac in lines_station_fractions(stations_mode):
+        x = float(layout.x_ap + frac * params.lwl_m)
+        section = half_section_yz(params, x)
+        points = tuple((x, float(y), float(z)) for y, z in section)
+        stations.append(SectionCurve(kind="station", offset_m=x, points=points))
+    stations = tuple(stations)
     waterlines = extract_waterlines(stations, WATERLINE_LEVELS_M)
     buttocks = extract_buttocks(stations, BUTTOCK_LEVELS_M)
     diagonals = extract_diagonal_curves(stations, DEFAULT_DIAGONALS)
@@ -559,6 +576,7 @@ def _build_parser() -> JsonArgumentParser:
     lines.add_argument("--store", required=True)
     lines.add_argument("--revision", required=True)
     lines.add_argument("--contracted", action="store_true")
+    lines.add_argument("--stations", default="lwl11", choices=("lwl11", "ends_half", "lwl21"))
 
     precedents = sub.add_parser("precedents", help="Run a Stage 0 Parametric Study against built-vessel precedents.")
     precedents.add_argument("--class", dest="vessel_class", default=None)
@@ -609,7 +627,14 @@ def dispatch(argv: list[str] | None = None) -> tuple[int, str]:
         if args.command == "accept":
             return 0, _dump(accept_payload(args.store, args.proposal_file))
         if args.command == "rabl-lines":
-            return 0, _dump(rabl_lines_payload(args.store, args.revision, contracted=args.contracted))
+            return 0, _dump(
+                rabl_lines_payload(
+                    args.store,
+                    args.revision,
+                    contracted=args.contracted,
+                    stations_mode=args.stations,
+                )
+            )
         if args.command == "precedents":
             return 0, _dump(precedents_payload(args))
         if args.command == "stability":

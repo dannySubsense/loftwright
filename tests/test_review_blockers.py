@@ -34,6 +34,9 @@ def _legacy_v1_payload(*, draft_m: float, revision_id: str) -> dict[str, object]
     hull = reference_hull().to_dict()
     parameters = dict(hull["parameters"])
     parameters.pop("canoe_body_draft_m", None)
+    parameters.pop("section_family", None)
+    parameters.pop("transom_variant", None)
+    parameters.pop("lcb_pct_lwl", None)
     parameters["draft_m"] = draft_m
     if parameters["rocker_bow_m"] >= draft_m:
         parameters["rocker_bow_m"] = 0.05

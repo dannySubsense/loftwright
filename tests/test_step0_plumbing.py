@@ -1,0 +1,94 @@
+"""STEP 0 plumbing: hashes, LCB parameter, lines stations, main offsets."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from loftwright.domain.family_lcb import (
+    LCB_BAND_PCT,
+    family_lcb_source,
+    family_lcb_target,
+)
+from loftwright.domain.hull import HullParameters
+from loftwright.domain.serialize import compute_sha256
+from loftwright.hull.generator import generate_hull, station_abscissae
+from loftwright.hull.lines_stations import lines_station_fractions
+from loftwright.revisions import RevisionStore
+from tests.helpers import reference_hull
+from tests.test_review_blockers import _legacy_v1_payload, _write_legacy
+
+MAIN_OFFSETS = Path(__file__).resolve().parent / "fixtures" / "main_5e980f4_offsets.json"
+
+
+def test_legacy_revision_without_new_hull_fields_keeps_hash(tmp_path: Path):
+    payload = _legacy_v1_payload(draft_m=2.20, revision_id="legacy-fields")
+    params = payload["hull"]["parameters"]
+    assert "section_family" not in params
+    assert "transom_variant" not in params
+    assert "lcb_pct_lwl" not in params
+    _write_legacy(tmp_path, payload)
+    store = RevisionStore(tmp_path)
+    loaded = store.load("legacy-fields")
+    assert loaded.content_sha256 == payload["content_sha256"]
+    restored = loaded.hull.parameters.to_dict()
+    assert "section_family" not in restored
+    assert "transom_variant" not in restored
+    assert "lcb_pct_lwl" not in restored
+    assert store.verify("legacy-fields") is True
+    assert compute_sha256({k: v for k, v in payload.items() if k != "content_sha256"}) == payload[
+        "content_sha256"
+    ]
+
+
+def test_lcb_is_a_banded_parameter_with_family_default():
+    params = HullParameters.reference_39ft()
+    assert LCB_BAND_PCT == (53.0, 55.5)
+    assert params.lcb_pct_lwl == pytest.approx(family_lcb_target("modern_performance_cruiser"))
+    assert params.lcb_pct_lwl == pytest.approx(53.25)
+    assert "Sysser 46/47/48" in family_lcb_source("modern_performance_cruiser")
+    HullParameters(lcb_pct_lwl=53.0)
+    HullParameters(lcb_pct_lwl=55.5)
+    with pytest.raises(ValueError, match="lcb_pct_lwl"):
+        HullParameters(lcb_pct_lwl=52.9)
+    with pytest.raises(ValueError, match="lcb_pct_lwl"):
+        HullParameters(lcb_pct_lwl=55.6)
+
+
+def test_lines_station_modes():
+    assert lines_station_fractions() == tuple(i / 10.0 for i in range(11))
+    assert lines_station_fractions("lwl21") == tuple(i / 20.0 for i in range(21))
+    ends = lines_station_fractions("ends_half")
+    assert ends[0] == 0.0 and ends[-1] == 1.0
+    assert 0.05 in ends and 0.95 in ends
+    assert len(ends) == 15
+    with pytest.raises(ValueError, match="unknown lines station mode"):
+        lines_station_fractions("loa21")
+
+
+def test_main_hull_offsets_are_bit_identical():
+    golden = json.loads(MAIN_OFFSETS.read_text(encoding="utf-8"))
+    params = HullParameters.reference_39ft()
+    generated = generate_hull(
+        params,
+        n_stations=int(golden["n_stations"]),
+        n_points_per_half_station=int(golden["n_points_per_half_station"]),
+    )
+    xs = station_abscissae(params, int(golden["n_stations"]))
+    port = np.asarray(generated.station_grids["port"], dtype=np.float64)
+    assert xs.tolist() == golden["station_x_m"]
+    for i, row in enumerate(golden["port_yz_m"]):
+        got = port[i, :, 1:]
+        expect = np.asarray(row, dtype=np.float64)
+        np.testing.assert_array_equal(got, expect)
+
+
+def test_reference_hull_round_trip_keeps_new_fields():
+    hull = reference_hull()
+    restored = type(hull).from_dict(hull.to_dict())
+    assert restored.parameters.section_family == "modern_performance_cruiser"
+    assert restored.parameters.transom_variant == "family"
+    assert restored.parameters.lcb_pct_lwl == pytest.approx(53.25)

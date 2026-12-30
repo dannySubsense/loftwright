@@ -228,7 +228,7 @@ def test_rabl_lines_exports_stations_waterlines_buttocks_and_diagonals(tmp_path:
     assert payload["contracted"] is False
     assert payload["x_scale"] == pytest.approx(1.0)
     assert payload["diagonal_names"] == ["D1", "D2", "D3", "D4"]
-    assert len(payload["stations"]) == 42  # 21 port + 21 starboard
+    assert len(payload["stations"]) == 22  # 11 LWL stations, port and starboard
     assert {curve["kind"] for curve in payload["stations"]} == {"station"}
     assert {curve["kind"] for curve in payload["waterlines"]} == {"waterline"}
     assert {curve["kind"] for curve in payload["buttocks"]} == {"buttock"}
