@@ -76,8 +76,10 @@ class HullParameters(CanonicalRecord):
     transom_variant: str = "family"
     # Percent of LWL from the FP. None means the selected family's precedent target.
     lcb_pct_lwl: float | None = None
-    # Stem-to-rocker transition radius, metres.
-    forefoot_radius_m: float = 0.16
+    # Stem-to-rocker transition radius, metres. Default is the YD-41 value scaled to LWL 10.80.
+    forefoot_radius_m: float = 0.18
+    # Stem rake from vertical, degrees. Default is the modern_ends median, 6 deg.
+    stem_rake_deg: float = 6.0
 
     def __post_init__(self) -> None:
         loa = require_positive("loa_m", self.loa_m)
@@ -160,6 +162,8 @@ class HullParameters(CanonicalRecord):
         object.__setattr__(self, "lcb_pct_lwl", lcb)
         radius = require_range("forefoot_radius_m", self.forefoot_radius_m, 0.08, 0.28)
         object.__setattr__(self, "forefoot_radius_m", radius)
+        rake = require_range("stem_rake_deg", self.stem_rake_deg, 0.0, 15.0)
+        object.__setattr__(self, "stem_rake_deg", rake)
 
     def to_dict(self) -> dict[str, object]:
         payload = {item.name: to_plain(getattr(self, item.name)) for item in fields(self)}
@@ -184,7 +188,13 @@ class HullParameters(CanonicalRecord):
             raise TypeError("HullParameters.from_dict did not return HullParameters.")
         absent = tuple(
             name
-            for name in ("section_family", "transom_variant", "lcb_pct_lwl", "forefoot_radius_m")
+            for name in (
+                "section_family",
+                "transom_variant",
+                "lcb_pct_lwl",
+                "forefoot_radius_m",
+                "stem_rake_deg",
+            )
             if name not in data
         )
         if absent:

@@ -122,8 +122,8 @@ class ClassicalDesign:
 
 
 @lru_cache(maxsize=64)
-def hull_layout(params: HullParameters) -> HullLayout:
-    """Return AP, FP, max-beam station, and half-beam landmarks."""
+def placement_layout(params: HullParameters) -> HullLayout:
+    """Return AP, FP, and LWL marks from the recorded placement length."""
     overhang = params.loa_m - params.lwl_m
     x_stern = 0.0
     x_bow = params.loa_m
@@ -145,6 +145,37 @@ def hull_layout(params: HullParameters) -> HullLayout:
         half_beam=0.5 * params.beam_m,
         lwl_m=params.lwl_m,
         loa_m=params.loa_m,
+    )
+
+
+def hull_layout(params: HullParameters) -> HullLayout:
+    """Return AP, FP, and the built stem head.
+
+    LWL marks stay on the recorded placement length. The bow ends at the
+    stem head, so built LOA is an output of the rake and fillet.
+    """
+    from loftwright.hull.boundaries import _BUILDING_CURVES, _CURVE_OVERRIDE
+
+    if _BUILDING_CURVES or _CURVE_OVERRIDE is not None:
+        return placement_layout(params)
+    return _built_layout(params)
+
+
+@lru_cache(maxsize=64)
+def _built_layout(params: HullParameters) -> HullLayout:
+    placed = placement_layout(params)
+    from loftwright.hull.forefoot import bow_profile
+
+    bow = bow_profile(params)
+    return HullLayout(
+        x_stern=placed.x_stern,
+        x_bow=bow.x_head,
+        x_ap=placed.x_ap,
+        x_fp=placed.x_fp,
+        x_beam=placed.x_beam,
+        half_beam=placed.half_beam,
+        lwl_m=placed.lwl_m,
+        loa_m=bow.loa_m,
     )
 
 
@@ -908,7 +939,7 @@ def half_section_yz(
     z_s = sheer_z(params, x)
     y_wl = waterline_half_beam(params, x)
     y_deck = deck_half_beam(params, x)
-    if x >= params.loa_m - 1e-12:
+    if x >= hull_layout(params).x_bow - 1e-12:
         return np.array([[0.0, z_s], [0.0, z_s]], dtype=np.float64)
     layout = hull_layout(params)
     if x >= layout.x_fp - 1e-12:

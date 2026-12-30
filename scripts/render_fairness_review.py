@@ -71,7 +71,8 @@ def render_lines(params: HullParameters, out_dir: Path) -> None:
     fig, axes = plt.subplots(2, 2, figsize=(14.5, 10.5))
     ax_p, ax_h, ax_b, ax_d = axes[0, 0], axes[0, 1], axes[1, 0], axes[1, 1]
 
-    xs = np.linspace(0.0, params.loa_m, 241)
+    bow_x = float(layout.x_bow)
+    xs = np.linspace(0.0, bow_x, 241)
     ax_p.plot(xs, [keel_z(params, float(x)) for x in xs], color="#1d3557", lw=1.4, label="keel")
     ax_p.plot(xs, [sheer_z(params, float(x)) for x in xs], color="#9b2226", lw=1.4, label="sheer")
     ax_p.axhline(0.0, color="#1f4e79", lw=0.8)
@@ -144,41 +145,104 @@ def render_combs(params: HullParameters, out_dir: Path) -> None:
     plt.close(fig)
 
 
+def _surface_normals(grid: np.ndarray) -> np.ndarray:
+    """Unit normals from central differences on a dense surface grid."""
+    du = np.gradient(grid, axis=0)
+    dv = np.gradient(grid, axis=1)
+    normals = np.cross(du, dv)
+    length = np.linalg.norm(normals, axis=2, keepdims=True)
+    length = np.maximum(length, 1e-12)
+    return normals / length
+
+
 def render_zebra(params: HullParameters, out_dir: Path) -> None:
     generated = generate_hull(params, n_stations=41, n_points_per_half_station=25)
-    grid = sample_surface(generated.surfaces["port"], 140, 70)
-    fig, ax = plt.subplots(figsize=(12.5, 4.6))
-    light = np.array([0.20, -0.85, 0.48], dtype=np.float64)
+    grid = sample_surface(generated.surfaces["port"], 220, 72)
+    normals = _surface_normals(grid)
+    light = np.array([0.15, -0.80, 0.58], dtype=np.float64)
     light /= np.linalg.norm(light)
-    nu, nv, _ = grid.shape
-    for i in range(nu - 1):
-        for j in range(nv - 1):
-            p00, p10 = grid[i, j], grid[i + 1, j]
-            p01, p11 = grid[i, j + 1], grid[i + 1, j + 1]
-            nrm = np.cross(p10 - p00, p01 - p00)
-            nn = float(np.linalg.norm(nrm))
-            ndot = 0.0 if nn <= 1e-12 else float(np.dot(nrm / nn, light))
-            stripe = 0.5 + 0.5 * np.sin(56.0 * ndot)
-            ax.fill(
-                [p00[0], p10[0], p11[0], p01[0]],
-                [p00[2], p10[2], p11[2], p01[2]],
-                color=(stripe, stripe, stripe),
-                lw=0.0,
-            )
+    shade = 0.5 + 0.5 * np.sin(48.0 * np.tensordot(normals, light, axes=([2], [0])))
+
+    fig, ax = plt.subplots(figsize=(12.5, 4.8))
+    ax.pcolormesh(grid[:, :, 0], grid[:, :, 2], shade, shading="gouraud", cmap="gray", vmin=0.0, vmax=1.0)
     _equal(ax, "x (m)", "z (m)")
-    ax.set_title("Port zebra, fine stripes, true scale")
+    ax.set_title("Port zebra from abeam, 220 x 72, true scale")
     fig.tight_layout()
     fig.savefig(out_dir / "fairness_zebra.png", dpi=150)
     plt.close(fig)
 
-    # Profile and bow close-up of the keel, equal aspect.
-    fig, ax = plt.subplots(figsize=(10.5, 4.2))
-    xs = np.linspace(layout_fp_window(params), params.loa_m, 180)
-    ax.plot(xs, [keel_z(params, float(x)) for x in xs], color="#1d3557", lw=1.5)
+    fig = plt.figure(figsize=(8.4, 6.2))
+    ax = fig.add_subplot(111, projection="3d")
+    ax.plot_surface(
+        grid[:, :, 0],
+        grid[:, :, 1],
+        grid[:, :, 2],
+        facecolors=plt.cm.gray(shade),
+        rstride=1,
+        cstride=1,
+        linewidth=0,
+        antialiased=False,
+        shade=False,
+    )
+    ax.view_init(elev=-28, azim=128)
+    ax.set_box_aspect((np.ptp(grid[:, :, 0]), max(np.ptp(grid[:, :, 1]), 0.4), np.ptp(grid[:, :, 2])))
+    ax.set_xlabel("x (m)")
+    ax.set_ylabel("y (m)")
+    ax.set_zlabel("z (m)")
+    ax.set_title("Port zebra from below-forward")
+    fig.tight_layout()
+    fig.savefig(out_dir / "fairness_zebra_below.png", dpi=140)
+    plt.close(fig)
+
+    from loftwright.hull.forefoot import bow_profile
+
+    bow = bow_profile(params)
+    layout = hull_layout(params)
+    fig, ax = plt.subplots(figsize=(10.8, 5.2))
+    xs = np.linspace(layout.x_fp - 1.2, bow.x_head, 320)
+    zs = np.array([keel_z(params, float(x)) for x in xs])
+    rocker = xs <= bow.x_start
+    blend = (xs >= bow.x_start) & (xs <= bow.x_join)
+    stem = xs >= bow.x_join
+    ax.plot(xs[rocker], zs[rocker], color="#1d3557", lw=2.0, label="rocker")
+    ax.plot(xs[blend], zs[blend], color="#c45c26", lw=2.2, label="forefoot blend")
+    ax.plot(xs[stem], zs[stem], color="#2a6f4e", lw=2.0, label="straight stem")
+    ax.axhline(0.0, color="#1f4e79", lw=0.7)
+    ax.axvline(layout.x_fp, color="#888", lw=0.6, ls=":")
+    ax.annotate("rocker", (bow.x_start - 0.55, keel_z(params, bow.x_start - 0.55) + 0.06), color="#1d3557")
+    ax.annotate("blend R=0.18 m", (bow.x_start + 0.01, 0.04), color="#c45c26")
+    ax.annotate("stem 6 deg", (bow.x_join + 0.01, bow.z_join + 0.18), color="#2a6f4e")
+    ax.text(
+        0.02,
+        0.98,
+        "YD-41 measured: rake 2.9 +/- 1.5 deg, radius 0.20 m\n"
+        "scaled to LWL 10.80 m: rake 2.9 deg, radius 0.18 m\n"
+        f"built: rake {bow.rake_deg:.1f} deg, R {bow.radius_m:.2f} m, LOA {bow.loa_m:.3f} m",
+        transform=ax.transAxes,
+        va="top",
+        fontsize=8,
+        bbox={"facecolor": "#fbfaf6", "edgecolor": "#d9d3c5"},
+    )
     _equal(ax, "x (m)", "z (m)")
     ax.set_title("Forefoot profile, true scale")
+    ax.legend(loc="lower right", fontsize=8)
     fig.tight_layout()
     fig.savefig(out_dir / "fairness_forefoot.png", dpi=140)
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(12.2, 4.6))
+    xs = np.linspace(0.0, bow.x_head, 400)
+    ax.plot(xs, [keel_z(params, float(x)) for x in xs], color="#1d3557", lw=1.5, label="keel and stem")
+    ax.plot(xs, [sheer_z(params, float(x)) for x in xs], color="#9b2226", lw=1.3, label="sheer")
+    ax.axhline(0.0, color="#1f4e79", lw=0.7)
+    ax.axvline(layout.x_fp, color="#888", lw=0.6, ls=":")
+    ax.annotate("FP", (layout.x_fp, 0.05), fontsize=8)
+    ax.annotate("stem head", (bow.x_head - 0.35, bow.z_head + 0.04), fontsize=8)
+    _equal(ax, "x (m)", "z (m)")
+    ax.set_title(f"Profile, true scale, built LOA {bow.loa_m:.3f} m")
+    ax.legend(loc="lower right", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(out_dir / "fairness_profile.png", dpi=140)
     plt.close(fig)
 
 
@@ -198,7 +262,14 @@ def main() -> None:
     render_combs(params, out_dir)
     render_zebra(params, out_dir)
     if args.prefix:
-        for name in ("fairness_lines.png", "fairness_combs.png", "fairness_zebra.png", "fairness_forefoot.png"):
+        for name in (
+            "fairness_lines.png",
+            "fairness_combs.png",
+            "fairness_zebra.png",
+            "fairness_zebra_below.png",
+            "fairness_forefoot.png",
+            "fairness_profile.png",
+        ):
             src = out_dir / name
             src.replace(out_dir / f"{args.prefix}{name}")
 

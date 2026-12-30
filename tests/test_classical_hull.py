@@ -187,6 +187,6 @@ def test_station_abscissae_include_forward_perpendicular():
     xs = station_abscissae(params, 21)
     assert np.any(np.isclose(xs, hull_layout(params).x_fp))
     assert xs[0] == pytest.approx(0.0)
-    assert xs[-1] == pytest.approx(params.loa_m)
+    assert xs[-1] == pytest.approx(hull_layout(params).x_bow)
     assert np.all(np.diff(xs) > 0.0)
     assert math.isfinite(float(xs[10]))

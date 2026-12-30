@@ -82,20 +82,22 @@ def test_main_hull_offsets_are_bit_identical():
     )
     xs = station_abscissae(params, int(golden["n_stations"]))
     port = np.asarray(generated.station_grids["port"], dtype=np.float64)
-    assert xs.tolist() == golden["station_x_m"]
     from loftwright.hull.parametric import hull_layout
 
     x_fp = hull_layout(params).x_fp
     for i, row in enumerate(golden["port_yz_m"]):
+        if float(golden["station_x_m"][i]) >= x_fp - 1e-9:
+            continue
+        assert float(xs[i]) == float(golden["station_x_m"][i])
         got = port[i, :, 1:]
         expect = np.asarray(row, dtype=np.float64)
-        if float(xs[i]) < x_fp - 1e-9:
-            np.testing.assert_array_equal(got, expect)
+        np.testing.assert_array_equal(got, expect)
 
 
 def test_forefoot_radius_is_a_bounded_parameter():
     params = HullParameters.reference_39ft()
-    assert params.forefoot_radius_m == pytest.approx(0.16)
+    assert params.forefoot_radius_m == pytest.approx(0.18)
+    assert params.stem_rake_deg == pytest.approx(6.0)
     HullParameters(forefoot_radius_m=0.08)
     HullParameters(forefoot_radius_m=0.28)
     with pytest.raises(ValueError, match="forefoot_radius_m"):

@@ -328,6 +328,7 @@ def _eval_cubic(xs: np.ndarray, ys: np.ndarray, moments: np.ndarray, xq: float) 
 
 _CURVE_OVERRIDE: dict[str, np.ndarray] | None = None
 _SOLVING_SAC = False
+_BUILDING_CURVES = False
 
 
 def _curves_from_stations(
@@ -336,9 +337,9 @@ def _curves_from_stations(
     y_deck: np.ndarray,
     z_keel: np.ndarray,
 ) -> dict[str, np.ndarray]:
-    from loftwright.hull.parametric import hull_layout
+    from loftwright.hull.parametric import placement_layout
 
-    layout = hull_layout(params)
+    layout = placement_layout(params)
     y_wl = np.asarray(y_wl, dtype=np.float64)
     y_deck = np.asarray(y_deck, dtype=np.float64)
     z_keel = np.asarray(z_keel, dtype=np.float64)
@@ -423,9 +424,9 @@ def _match_family_sac(
     """Scale family stations so the fitted sections follow the closed family SAC."""
     global _CURVE_OVERRIDE, _SOLVING_SAC
     from loftwright.hull.family_sac import immersed_area_m2
-    from loftwright.hull.parametric import design_bwl_m, half_section_yz, hull_layout, sac_area_at
+    from loftwright.hull.parametric import design_bwl_m, half_section_yz, placement_layout, sac_area_at
 
-    layout = hull_layout(params)
+    layout = placement_layout(params)
     bwl = design_bwl_m(params)
     tc = effective_canoe_body_draft_m(params)
     y_wl = np.array(y_wl, dtype=np.float64, copy=True)
@@ -507,12 +508,17 @@ def _curves(params: HullParameters, family: str) -> dict[str, np.ndarray]:
 def _curves_cached(params: HullParameters, family: str) -> dict[str, np.ndarray]:
     from loftwright.hull.parametric import design_bwl_m
 
-    y_wl, y_deck, z_keel, _ = family_boundary_stations(
-        family, params.lwl_m, design_bwl_m(params), effective_canoe_body_draft_m(params)
-    )
-    if family == DEFAULT_SECTION_FAMILY and not _SOLVING_SAC:
-        y_wl, y_deck, z_keel = _match_family_sac(params, family, y_wl, y_deck, z_keel)
-    return _curves_from_stations(params, y_wl, y_deck, z_keel)
+    global _BUILDING_CURVES
+    _BUILDING_CURVES = True
+    try:
+        y_wl, y_deck, z_keel, _ = family_boundary_stations(
+            family, params.lwl_m, design_bwl_m(params), effective_canoe_body_draft_m(params)
+        )
+        if family == DEFAULT_SECTION_FAMILY and not _SOLVING_SAC:
+            y_wl, y_deck, z_keel = _match_family_sac(params, family, y_wl, y_deck, z_keel)
+        return _curves_from_stations(params, y_wl, y_deck, z_keel)
+    finally:
+        _BUILDING_CURVES = False
 
 
 def _raw_waterline(params: HullParameters, x: float, family: str) -> float:
@@ -523,9 +529,9 @@ def _raw_waterline(params: HullParameters, x: float, family: str) -> float:
 
 
 def _raw_keel(params: HullParameters, x: float, family: str) -> float:
-    from loftwright.hull.parametric import hull_layout
+    from loftwright.hull.parametric import placement_layout
 
-    layout = hull_layout(params)
+    layout = placement_layout(params)
     curves = _curves(params, family)
     tc = float(curves["tc"][0])
     x_mid = float(curves["x_mid"][0])
@@ -551,9 +557,9 @@ def family_deck_half_beam(params: HullParameters, x: float, family: str = DEFAUL
 def _forward_rocker_z_slope(
     params: HullParameters, x: float, family: str
 ) -> tuple[float, float]:
-    from loftwright.hull.parametric import hull_layout
+    from loftwright.hull.parametric import placement_layout
 
-    layout = hull_layout(params)
+    layout = placement_layout(params)
     curves = _curves(params, family)
     tc = float(curves["tc"][0])
     x_mid = float(curves["x_mid"][0])
@@ -567,17 +573,19 @@ def _forward_rocker_z_slope(
 
 
 def family_keel_z(params: HullParameters, x: float, family: str = DEFAULT_SECTION_FAMILY) -> float:
-    from loftwright.hull.forefoot import stem_z
-    from loftwright.hull.parametric import hull_layout
+    from loftwright.hull.parametric import placement_layout
 
-    layout = hull_layout(params)
+    layout = placement_layout(params)
     x = float(x)
     curves = _curves(params, family)
     tc = float(curves["tc"][0])
     x_mid = float(curves["x_mid"][0])
-    if x >= layout.x_fp:
-        _z, slope_fp = _forward_rocker_z_slope(params, layout.x_fp - 1e-6, family)
-        return stem_z(params, x, rocker_slope_fp=slope_fp)
+    from loftwright.hull.forefoot import profile_z
+
+    if not _BUILDING_CURVES:
+        bow_z = profile_z(params, x)
+        if bow_z is not None:
+            return bow_z
     if x <= x_mid:
         return _eval_rocker(curves["aft_rocker"], x_mid - max(x, layout.x_stern), tc)
     return _eval_rocker(curves["fwd_rocker"], x - x_mid, tc)

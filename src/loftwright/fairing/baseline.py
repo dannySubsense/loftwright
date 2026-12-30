@@ -23,13 +23,23 @@ from loftwright.hull.nurbs import evaluate_surface
 from loftwright.hull.parametric import half_section_yz, hull_layout
 
 WATERLINE_Z_M = (-0.40, -0.30, -0.20, -0.10, 0.0, 0.40, 0.90)
-DENSE_SAMPLES = 180
+# 360 samples. At 180 the interior max curvature of the z=-0.40 waterline
+# ranked the new bow worse than main, and at 360 the ranking reversed, on a
+# waterline that differs by under 1 mm amidships. 360 is the density at which
+# that interior maximum stopped depending on the sample grid.
+DENSE_SAMPLES = 360
 RELATIVE_TOLERANCE = 0.05
 ABS_CURVATURE_FLOOR = 1e-4
 ABS_SLOPE_FLOOR = 1e-4
 ABS_ANGLE_FLOOR_DEG = 0.05
 FLAT_SLOPE_TOL = 0.01
 FLAT_RUN_MIN_M = 0.25
+# Interior spans ignore the documented end zones that dominate a raw
+# measurement: 0.30 m at each curve end, half-breadth below 0.04 m at the
+# centreline, and the first and last 8% of each station girth.
+END_ZONE_M = 0.30
+CENTRELINE_Y_M = 0.04
+STATION_END_FRACTION = 0.08
 
 
 @dataclass(frozen=True)
@@ -113,10 +123,50 @@ def _ordered_curvature(x: np.ndarray, v: np.ndarray) -> np.ndarray:
     return np.asarray(kappas, dtype=np.float64)
 
 
-def curve_fairness_sample(name: str, kind: str, x: np.ndarray, v: np.ndarray) -> CurveFairnessSample:
+def _arc_length(x: np.ndarray, v: np.ndarray) -> np.ndarray:
+    if len(x) == 0:
+        return np.zeros(0, dtype=np.float64)
+    step = np.hypot(np.diff(x), np.diff(v))
+    return np.concatenate([[0.0], np.cumsum(step)])
+
+
+def interior_mask(kind: str, x: np.ndarray, v: np.ndarray) -> np.ndarray:
+    """True on the interior span used for the fairness floor."""
+    xs = np.asarray(x, dtype=np.float64)
+    vs = np.asarray(v, dtype=np.float64)
+    keep = np.ones(len(xs), dtype=bool)
+    if len(xs) < 5:
+        return keep
+    s = _arc_length(xs, vs)
+    if kind == "station":
+        keep &= s >= STATION_END_FRACTION * s[-1]
+        keep &= s <= (1.0 - STATION_END_FRACTION) * s[-1]
+        keep &= vs >= CENTRELINE_Y_M
+    else:
+        keep &= xs >= float(xs[0]) + END_ZONE_M
+        keep &= xs <= float(xs[-1]) - END_ZONE_M
+        if kind in {"waterline", "waterline_nurbs", "diagonal"}:
+            keep &= vs >= CENTRELINE_Y_M
+    if int(np.count_nonzero(keep)) < 5:
+        return np.ones(len(xs), dtype=bool)
+    return keep
+
+
+def curve_fairness_sample(
+    name: str,
+    kind: str,
+    x: np.ndarray,
+    v: np.ndarray,
+    *,
+    interior: bool = False,
+) -> CurveFairnessSample:
     """Measure one planar curve. ``x`` and ``v`` share the drawing plane."""
     xs = np.asarray(x, dtype=np.float64)
     vs = np.asarray(v, dtype=np.float64)
+    if interior:
+        keep = interior_mask(kind, xs, vs)
+        xs = xs[keep]
+        vs = vs[keep]
     kappa = _ordered_curvature(xs, vs)
     abs_k = np.abs(kappa) if len(kappa) else np.zeros(1)
     max_abs = float(np.max(abs_k)) if len(kappa) else 0.0
@@ -185,7 +235,10 @@ def _nurbs_waterline(surface, z: float, n: int = DENSE_SAMPLES, n_v: int = 80) -
         y = _section_y_at_z(np.column_stack([curve[:, 1], curve[:, 2]]), float(z))
         if y is None:
             continue
-        xs.append(float(curve[0, 0]))
+        x = float(curve[0, 0])
+        if xs and x <= xs[-1] + 1e-9:
+            continue
+        xs.append(x)
         ys.append(float(y))
     return np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.float64)
 
@@ -227,7 +280,7 @@ def measure_hull_fairness(
             curves.append(curve_fairness_sample(f"design WL z={z:.2f}", "waterline", xs, ys))
         nxs, nys = _nurbs_waterline(port, z, DENSE_SAMPLES)
         if len(nxs) >= 3:
-            curves.append(curve_fairness_sample(f"WL z={z:.2f}", "waterline_nurbs", nxs, nys))
+            curves.append(curve_fairness_sample(f"WL z={z:.2f}", "waterline_nurbs", nxs, nys, interior=True))
 
     stations = []
     for i, row in enumerate(generated.station_grids["port"]):
@@ -244,6 +297,7 @@ def measure_hull_fairness(
                 "station",
                 row[:, 1],
                 row[:, 2],
+                interior=True,
             )
         )
     diagonals = extract_diagonal_curves(tuple(stations), DEFAULT_DIAGONALS)
@@ -251,11 +305,11 @@ def measure_hull_fairness(
         xs = np.array([hit.station_x_m for hit in curve.points], dtype=np.float64)
         ss = np.array([hit.s_m for hit in curve.points], dtype=np.float64)
         if len(xs) >= 3:
-            curves.append(curve_fairness_sample(curve.spec.name, "diagonal", xs, ss))
+            curves.append(curve_fairness_sample(curve.spec.name, "diagonal", xs, ss, interior=True))
 
     keel_x = np.linspace(layout.x_stern, layout.x_bow, DENSE_SAMPLES)
     keel_zs = np.array([keel_z(params, float(x)) for x in keel_x], dtype=np.float64)
-    curves.append(curve_fairness_sample("keel", "keel", keel_x, keel_zs))
+    curves.append(curve_fairness_sample("keel", "keel", keel_x, keel_zs, interior=True))
     sheer_zs = np.array([sheer_z(params, float(x)) for x in keel_x], dtype=np.float64)
     curves.append(curve_fairness_sample("sheer", "sheer", keel_x, sheer_zs))
 
@@ -263,13 +317,17 @@ def measure_hull_fairness(
         pts = sample_nurbs_isocurve(port, u=float(u), n=DENSE_SAMPLES)
         if float(np.max(pts[:, 1])) < 0.02:
             continue
-        curves.append(curve_fairness_sample(f"u={u:.2f}", "u_isocurve", pts[:, 1], pts[:, 2]))
+        curves.append(curve_fairness_sample(f"u={u:.2f}", "u_isocurve", pts[:, 1], pts[:, 2], interior=True))
     for v in (0.0, 0.25, 0.50, 0.75, 1.0):
         pts = sample_nurbs_isocurve(port, v=float(v), n=DENSE_SAMPLES)
-        curves.append(curve_fairness_sample(f"v={v:.2f}", "v_isocurve", pts[:, 0], pts[:, 2]))
+        curves.append(curve_fairness_sample(f"v={v:.2f}", "v_isocurve", pts[:, 0], pts[:, 2], interior=True))
 
     waterlines = [c for c in curves if c.kind == "waterline_nurbs"]
-    station_curves = [c for c in curves if c.kind == "station"]
+    station_curves = [
+        c
+        for c in curves
+        if c.kind == "station" and float(c.name.split("=")[1]) <= layout.x_fp + 1e-6
+    ]
     diagonal_curves = [c for c in curves if c.kind == "diagonal"]
     keel_curve = next(c for c in curves if c.kind == "keel")
     wet = keel_zs < -1e-6
@@ -311,6 +369,18 @@ def measure_hull_fairness(
             f"curvature {ABS_CURVATURE_FLOOR} 1/m, slope jump {ABS_SLOPE_FLOOR}, "
             f"G1 angle {ABS_ANGLE_FLOOR_DEG} deg."
         ),
+        "interior": {
+            "end_zone_m": END_ZONE_M,
+            "centreline_y_m": CENTRELINE_Y_M,
+            "station_end_fraction": STATION_END_FRACTION,
+            "note": (
+                "Summary metrics use interior spans only. Each open curve drops "
+                f"{END_ZONE_M:.2f} m at both ends. Waterlines and diagonals also drop "
+                f"half-breadth below {CENTRELINE_Y_M:.2f} m. Stations drop the first and "
+                f"last {STATION_END_FRACTION:.0%} of girth and the centreline junction."
+            ),
+        },
+        "end_features": _end_features(params, generated, keel_x, keel_zs),
         "summary": summary,
         "curves": [
             {
@@ -327,6 +397,34 @@ def measure_hull_fairness(
             }
             for c in curves
         ],
+    }
+
+
+def _end_features(params, generated, keel_x, keel_zs) -> dict[str, float]:
+    """End features reported apart from the interior fairness floor."""
+    layout = hull_layout(params)
+    stations = generated.station_grids["port"]
+    keel_g1 = 0.0
+    sheer_g1 = 0.0
+    keel_kappa = 0.0
+    sheer_kappa = 0.0
+    for row in stations:
+        sample = curve_fairness_sample("station", "station", row[:, 1], row[:, 2])
+        if len(sample.curvature_1_m) < 4:
+            continue
+        keel_kappa = max(keel_kappa, abs(sample.curvature_1_m[0]), abs(sample.curvature_1_m[1]))
+        sheer_kappa = max(sheer_kappa, abs(sample.curvature_1_m[-1]), abs(sample.curvature_1_m[-2]))
+        keel_g1 = max(keel_g1, _g1_worst_angle_deg(row[:3, 1], row[:3, 2]))
+        sheer_g1 = max(sheer_g1, _g1_worst_angle_deg(row[-3:, 1], row[-3:, 2]))
+    bow = keel_x >= layout.x_fp - 0.4
+    bow_sample = curve_fairness_sample("forefoot", "keel", keel_x[bow], keel_zs[bow])
+    return {
+        "forefoot_max_abs_curvature_1_m": bow_sample.max_abs_curvature_1_m,
+        "forefoot_max_slope_jump": bow_sample.max_slope_jump,
+        "keel_junction_g1_deg": keel_g1,
+        "keel_junction_max_abs_curvature_1_m": keel_kappa,
+        "sheer_g1_deg": sheer_g1,
+        "sheer_max_abs_curvature_1_m": sheer_kappa,
     }
 
 

@@ -147,7 +147,8 @@ def half_station_points(
     z_s = sheer_z(params, x)
     y_wl = waterline_half_beam(params, x)
     y_deck = deck_half_beam(params, x)
-    if x >= params.loa_m - 1e-12:
+    bow_x = float(_layout(params)["x_bow"])
+    if x >= bow_x - 1e-12:
         z_k = z_s
         y_wl = 0.0
         y_deck = 0.006
@@ -167,17 +168,25 @@ def half_station_points(
         # NURBS stays off the centreplane on any hull size. On the 10.80 m
         # reference these fractions are 6, 14, and 10 mm.
         stem_scale = params.lwl_m / 10.80
-        if x >= params.loa_m - 1e-12:
-            sampled_sub[:, 0] = 0.006 * stem_scale
+        if x >= bow_x - 1e-12:
+            stem_y = 0.006 * stem_scale
         elif at_fp:
-            sampled_sub[:, 0] = 0.014 * stem_scale
+            stem_y = 0.014 * stem_scale
         else:
-            sampled_sub[:, 0] = 0.010 * stem_scale
+            stem_y = 0.010 * stem_scale
+        # Two stem points are enough to hold the centreplane. The remaining
+        # points follow the dry section, so a diagonal is not forced across
+        # one long jump from the stem to the first topside sample.
+        # The FP station keeps the previous stem sample so the LWL ending
+        # stays put. Stations forward of the FP follow the dry section.
+        n_stem_pts = n_sub if n_points < 8 else (n_sub if at_fp else 2)
+        sampled_sub = np.zeros((n_stem_pts, 2), dtype=np.float64)
+        sampled_sub[:, 0] = stem_y
         sampled_sub[:, 1] = z_k
         topside = section.copy()
         topside[0] = (0.0, z_k)
         topside[-1] = (y_deck, z_s)
-        sampled_top = _sample_polyline(topside, n_top)
+        sampled_top = _sample_polyline(topside, n_points - n_stem_pts + 1)
         sampled_top[0] = (float(sampled_sub[-1, 0]), z_k)
         sampled_top[-1] = (y_deck, z_s)
         sampled = np.vstack([sampled_sub, sampled_top[1:]])
@@ -226,16 +235,38 @@ def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
         raise ValueError("n_stations must be >= 4 for a cubic loft")
     layout = _layout(params)
     x_fp = float(layout["x_fp"])
-    span = float(params.loa_m) - x_fp
-    # Sample the stem from its own span. Five segments is the minimum that
-    # keeps the canonical rise on the design profile; finer grids add more.
-    n_stem = max(5, int(round((n_stations - 1) * span / max(params.loa_m, 1e-9))))
+    bow_x = float(layout["x_bow"])
+    # Keep the main-hull station spacing aft of the FP. Only the stem
+    # stations are rebuilt, from the FP to the new stem head.
+    placed_loa = float(params.loa_m)
+    placed_span = placed_loa - x_fp
+    n_stem = max(5, int(round((n_stations - 1) * placed_span / max(placed_loa, 1e-9))))
     n_stem = min(max(n_stem, 2), n_stations - 5)
     before = np.linspace(0.0, x_fp, n_stations - n_stem)
-    after = x_fp + np.linspace(0.0, span, n_stem + 1)[1:]
+    from loftwright.hull.forefoot import bow_profile
+
+    bow = bow_profile(params)
+    # Put stations on the blend start, the FP, and the stem join so the
+    # loft follows the forefoot turn instead of cutting the corner.
+    # The body grid already ends at the FP. Stem stations sit on the blend
+    # and just after the join, where the curvature changes onto the straight stem.
+    join = float(bow.x_join)
+    if n_stem == 5:
+        # Bracket the blend and the straight stem without a sub-30 mm gap.
+        after = np.array(
+            [x_fp + 0.045, x_fp + 0.085, min(join + 0.016, bow_x - 0.08), bow_x - 0.045, bow_x],
+            dtype=np.float64,
+        )
+    else:
+        after = np.linspace(x_fp, bow_x, n_stem + 1)[1:]
     xs = np.concatenate([before, after])
     xs[0] = 0.0
-    xs[-1] = float(params.loa_m)
+    xs[-1] = bow_x
+    # Keep stations strictly increasing if a mark landed on the FP.
+    for i in range(1, len(xs)):
+        if xs[i] <= xs[i - 1]:
+            xs[i] = xs[i - 1] + 1e-4
+    xs[-1] = bow_x
     return xs
 
 

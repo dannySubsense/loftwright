@@ -550,6 +550,12 @@ def fair_hull_surface(
     accepted = 0
     step = _STEP0
     movable = _movable_mask(current.shape[0], current.shape[1], pin_ends=cfg.pin_ends)
+    # The stem is a designed profile. Fairing may move the canoe body, but
+    # moving controls at or forward of the FP kinks the bow diagonals.
+    from loftwright.hull.parametric import hull_layout
+
+    x_fp = float(hull_layout(generated.parameters).x_fp)
+    movable[current[:, 0, 0] >= x_fp - 1e-6, :] = False
     lcb_tol = cfg.lcb_drift_tol_frac_lwl * float(generated.parameters.lwl_m)
 
     for _ in range(cfg.iterations):

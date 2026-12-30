@@ -14,7 +14,9 @@ def test_fairness_baseline_file_documents_the_tolerance():
     payload = json.loads(BASELINE.read_text(encoding="utf-8"))
     assert payload["schema"] == "loftwright.fairness.baseline.v1"
     assert payload["relative_tolerance"] == RELATIVE_TOLERANCE
-    assert payload["dense_samples"] == 180
+    assert payload["dense_samples"] == 360
+    assert payload["interior"]["end_zone_m"] == 0.30
+    assert "end_features" in payload
     assert payload["waterline_z_m"] == [-0.40, -0.30, -0.20, -0.10, 0.0, 0.40, 0.90]
     kinds = {curve["kind"] for curve in payload["curves"]}
     assert {"waterline", "waterline_nurbs", "station", "u_isocurve", "v_isocurve", "diagonal", "keel"} <= kinds
