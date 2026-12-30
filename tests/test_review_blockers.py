@@ -37,6 +37,7 @@ def _legacy_v1_payload(*, draft_m: float, revision_id: str) -> dict[str, object]
     parameters.pop("section_family", None)
     parameters.pop("transom_variant", None)
     parameters.pop("lcb_pct_lwl", None)
+    parameters.pop("forefoot_radius_m", None)
     parameters["draft_m"] = draft_m
     if parameters["rocker_bow_m"] >= draft_m:
         parameters["rocker_bow_m"] = 0.05

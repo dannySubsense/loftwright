@@ -910,6 +910,19 @@ def half_section_yz(
     y_deck = deck_half_beam(params, x)
     if x >= params.loa_m - 1e-12:
         return np.array([[0.0, z_s], [0.0, z_s]], dtype=np.float64)
+    layout = hull_layout(params)
+    if x >= layout.x_fp - 1e-12:
+        # Dry bow stations: one rising curve, no flat garboard and no sheer hook.
+        n = 97
+        t = np.linspace(0.0, 1.0, n)
+        ease = t * t * (3.0 - 2.0 * t)
+        y = y_deck * ease
+        z = z_k + (z_s - z_k) * (0.35 * t + 0.65 * ease)
+        y[0] = 0.0
+        z[0] = z_k
+        y[-1] = y_deck
+        z[-1] = z_s
+        return np.column_stack([y, z])
     target = sac_area_at(params, x)
     xi = _station_xi(params, x)
     handles = station_handles(xi, family=family, lwl_m=params.lwl_m)

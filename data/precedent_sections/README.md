@@ -13,8 +13,8 @@ sequence, not a generator input.
 - `offsets/` — transcribed public-domain HAER offset tables used to build the
   historic hulls
 - `ends.json`, `end_sections.json`, `modern_ends.json`, `nd41_stations.json`,
-  `yd41_closing_slopes.json` — measure-only bow, stern, and family numbers.
-  They are reference data, not generator inputs.
+  `yd41_closing_slopes.json`, `yd41_forefoot.json` — measure-only bow, stern,
+  and family numbers. They are reference data, not generator inputs.
 
 ## Licenses
 

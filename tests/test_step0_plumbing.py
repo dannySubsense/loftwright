@@ -30,6 +30,7 @@ def test_legacy_revision_without_new_hull_fields_keeps_hash(tmp_path: Path):
     assert "section_family" not in params
     assert "transom_variant" not in params
     assert "lcb_pct_lwl" not in params
+    assert "forefoot_radius_m" not in params
     _write_legacy(tmp_path, payload)
     store = RevisionStore(tmp_path)
     loaded = store.load("legacy-fields")
@@ -38,6 +39,7 @@ def test_legacy_revision_without_new_hull_fields_keeps_hash(tmp_path: Path):
     assert "section_family" not in restored
     assert "transom_variant" not in restored
     assert "lcb_pct_lwl" not in restored
+    assert "forefoot_radius_m" not in restored
     assert store.verify("legacy-fields") is True
     assert compute_sha256({k: v for k, v in payload.items() if k != "content_sha256"}) == payload[
         "content_sha256"
@@ -70,6 +72,7 @@ def test_lines_station_modes():
 
 
 def test_main_hull_offsets_are_bit_identical():
+    """STEP 0 pin. After the bow edit, stations aft of the FP stay identical."""
     golden = json.loads(MAIN_OFFSETS.read_text(encoding="utf-8"))
     params = HullParameters.reference_39ft()
     generated = generate_hull(
@@ -80,10 +83,25 @@ def test_main_hull_offsets_are_bit_identical():
     xs = station_abscissae(params, int(golden["n_stations"]))
     port = np.asarray(generated.station_grids["port"], dtype=np.float64)
     assert xs.tolist() == golden["station_x_m"]
+    from loftwright.hull.parametric import hull_layout
+
+    x_fp = hull_layout(params).x_fp
     for i, row in enumerate(golden["port_yz_m"]):
         got = port[i, :, 1:]
         expect = np.asarray(row, dtype=np.float64)
-        np.testing.assert_array_equal(got, expect)
+        if float(xs[i]) < x_fp - 1e-9:
+            np.testing.assert_array_equal(got, expect)
+
+
+def test_forefoot_radius_is_a_bounded_parameter():
+    params = HullParameters.reference_39ft()
+    assert params.forefoot_radius_m == pytest.approx(0.16)
+    HullParameters(forefoot_radius_m=0.08)
+    HullParameters(forefoot_radius_m=0.28)
+    with pytest.raises(ValueError, match="forefoot_radius_m"):
+        HullParameters(forefoot_radius_m=0.07)
+    with pytest.raises(ValueError, match="forefoot_radius_m"):
+        HullParameters(forefoot_radius_m=0.29)
 
 
 def test_reference_hull_round_trip_keeps_new_fields():

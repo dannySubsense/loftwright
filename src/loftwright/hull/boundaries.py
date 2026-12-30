@@ -548,8 +548,27 @@ def family_deck_half_beam(params: HullParameters, x: float, family: str = DEFAUL
     return max(float(y), family_waterline_half_beam(params, float(x), family), 0.0)
 
 
+def _forward_rocker_z_slope(
+    params: HullParameters, x: float, family: str
+) -> tuple[float, float]:
+    from loftwright.hull.parametric import hull_layout
+
+    layout = hull_layout(params)
+    curves = _curves(params, family)
+    tc = float(curves["tc"][0])
+    x_mid = float(curves["x_mid"][0])
+    u = max(float(x) - x_mid, 0.0)
+    z = _eval_rocker(curves["fwd_rocker"], u, tc)
+    a, b, c = (float(v) for v in curves["fwd_rocker"])
+    slope = 2.0 * a * u + 3.0 * b * u ** 2 + 4.0 * c * u ** 3
+    if float(x) >= layout.x_fp:
+        z = 0.0
+    return float(z), float(slope)
+
+
 def family_keel_z(params: HullParameters, x: float, family: str = DEFAULT_SECTION_FAMILY) -> float:
-    from loftwright.hull.parametric import hull_layout, sheer_z
+    from loftwright.hull.forefoot import stem_z
+    from loftwright.hull.parametric import hull_layout
 
     layout = hull_layout(params)
     x = float(x)
@@ -557,17 +576,8 @@ def family_keel_z(params: HullParameters, x: float, family: str = DEFAULT_SECTIO
     tc = float(curves["tc"][0])
     x_mid = float(curves["x_mid"][0])
     if x >= layout.x_fp:
-        z_stem = sheer_z(params, layout.x_bow)
-        span = max(layout.x_bow - layout.x_fp, 1e-9)
-        t = min(1.0, max(0.0, (x - layout.x_fp) / span))
-        # Continue the forefoot slope, then ease to the stem head.
-        a, b, c = (float(v) for v in curves["fwd_rocker"])
-        u_fp = layout.x_fp - x_mid
-        slope_fp = 2.0 * a * u_fp + 3.0 * b * u_fp ** 2 + 4.0 * c * u_fp ** 3
-        # Hermite from z=0 to the stem, starting on the forefoot tangent.
-        t2 = t * t
-        t3 = t2 * t
-        return float((t3 - 2.0 * t2 + t) * slope_fp * span + (-2.0 * t3 + 3.0 * t2) * z_stem)
+        _z, slope_fp = _forward_rocker_z_slope(params, layout.x_fp - 1e-6, family)
+        return stem_z(params, x, rocker_slope_fp=slope_fp)
     if x <= x_mid:
         return _eval_rocker(curves["aft_rocker"], x_mid - max(x, layout.x_stern), tc)
     return _eval_rocker(curves["fwd_rocker"], x - x_mid, tc)

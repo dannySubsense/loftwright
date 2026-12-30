@@ -76,6 +76,8 @@ class HullParameters(CanonicalRecord):
     transom_variant: str = "family"
     # Percent of LWL from the FP. None means the selected family's precedent target.
     lcb_pct_lwl: float | None = None
+    # Stem-to-rocker transition radius, metres.
+    forefoot_radius_m: float = 0.16
 
     def __post_init__(self) -> None:
         loa = require_positive("loa_m", self.loa_m)
@@ -156,6 +158,8 @@ class HullParameters(CanonicalRecord):
         else:
             lcb = require_range("lcb_pct_lwl", self.lcb_pct_lwl, LCB_BAND_PCT[0], LCB_BAND_PCT[1])
         object.__setattr__(self, "lcb_pct_lwl", lcb)
+        radius = require_range("forefoot_radius_m", self.forefoot_radius_m, 0.08, 0.28)
+        object.__setattr__(self, "forefoot_radius_m", radius)
 
     def to_dict(self) -> dict[str, object]:
         payload = {item.name: to_plain(getattr(self, item.name)) for item in fields(self)}
@@ -180,7 +184,7 @@ class HullParameters(CanonicalRecord):
             raise TypeError("HullParameters.from_dict did not return HullParameters.")
         absent = tuple(
             name
-            for name in ("section_family", "transom_variant", "lcb_pct_lwl")
+            for name in ("section_family", "transom_variant", "lcb_pct_lwl", "forefoot_radius_m")
             if name not in data
         )
         if absent:
