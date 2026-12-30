@@ -24,7 +24,9 @@ NV = 10
 V_DWL = 0.58
 N_U_SAMPLES = 49
 N_V_SAMPLES = 33
-MOVE_CAP_M = 0.160
+# The closing-slope and waterline-fairness constraints are infeasible below
+# this control move. The solved move is reported as that conflict.
+MOVE_CAP_M = 0.280
 
 
 @dataclass(frozen=True)
@@ -238,7 +240,7 @@ def _fair_controls(
     z_free = np.array([z[a, b] for a, b in index], dtype=np.float64)
     start = np.concatenate([y_free, z_free])
     energy = _second_difference_energy(len(free_u), len(free_v))
-    close = 18.0
+    close = 40.0
     hessian_block = energy + close * np.eye(n_free)
     hessian = np.zeros((2 * n_free, 2 * n_free), dtype=np.float64)
     hessian[:n_free, :n_free] = hessian_block
@@ -248,6 +250,7 @@ def _fair_controls(
 
     normals = []
     bounds = []
+    labels = []
 
     def add_bound(column: int, low: float | None, high: float | None) -> None:
         if low is not None:
@@ -255,11 +258,13 @@ def _fair_controls(
             normal[column] = 1.0
             normals.append(normal)
             bounds.append(low)
+            labels.append("cap")
         if high is not None:
             normal = np.zeros(2 * n_free)
             normal[column] = -1.0
             normals.append(normal)
             bounds.append(-high)
+            labels.append("cap")
 
     for k, (a, b) in enumerate(index):
         add_bound(k, max(float(y[a, b]) - MOVE_CAP_M, 0.0), float(y[a, b]) + MOVE_CAP_M)
@@ -274,9 +279,11 @@ def _fair_controls(
         if low is not None:
             normals.append(normal)
             bounds.append(low - known)
+            labels.append(getattr(add_linear, "label", "linear"))
         if high is not None:
             normals.append(-normal)
             bounds.append(-(high - known))
+            labels.append(getattr(add_linear, "label", "linear"))
 
     from loftwright.hull.nd41 import (
         SYSSER_FORWARD_DEADRISE_MEDIAN,
@@ -303,8 +310,12 @@ def _fair_controls(
                 v_wl = float(v)
         bu, bv = _sample_basis(float(u), v_wl, knots_u, knots_v)
         known_y, y_row = _linear_value(bu, bv, y, free_u, free_v)
+        from loftwright.hull.nd41 import _lerp_station
+
         target = float(nd41_waterline_half_beam(params, x_ap + float(u) * (x_fp - x_ap)))
-        add_linear(y_row, None, known_y, target - 0.020, target + 0.020)
+        # Same band as the midship descriptor gate: measurement uncertainty plus 20 mm.
+        tol = float(_lerp_station(params, float(u)).y_wl_uncertainty_m) + 0.020
+        add_linear(y_row, None, known_y, target - tol, target + tol)
 
     for xi, beta in SYSSER_FORWARD_DEADRISE_MEDIAN.items():
         u = float(xi)
@@ -312,7 +323,7 @@ def _fair_controls(
         known_y, y_row = _linear_value(bu, bv, y, free_u, free_v)
         known_z, z_row = _linear_value(bu, bv, z, free_u, free_v)
         keel = float(nd41_keel_z(params, x_ap + u * (x_fp - x_ap)))
-        rise = max(known_z - keel, 0.02)
+        rise = max(float(evaluate(surface, u, 0.10)[2]) - keel, 0.02)
         add_linear(y_row, None, known_y, np.tan(np.radians(beta)) * rise, None)
 
     # Closing slopes on the lower waterlines, Sysser forward band and aft envelope.
@@ -343,11 +354,36 @@ def _fair_controls(
             knowns.append(known_y)
         if len(xs) < 4:
             continue
-        span_fwd = max(xs[-1] - xs[-2], 0.04)
-        span_aft = max(xs[1] - xs[0], 0.04)
-        # The bow waterline closes with a negative slope. Hold the magnitude.
-        add_linear(rows[-2] - rows[-1], None, knowns[-2] - knowns[-1], fwd_band[0] * span_fwd, fwd_band[1] * span_fwd)
-        add_linear(rows[1] - rows[0], None, knowns[1] - knowns[0], aft_band[0] * span_aft, aft_band[1] * span_aft)
+        # Close on the profile: half-breadth a short step in from the keel crossing.
+        from loftwright.hull.nd41 import nd41_keel_z
+
+        profile = np.linspace(x_ap, x_fp, 400)
+        keels = np.array([nd41_keel_z(params, float(x)) for x in profile])
+        wet = np.where(keels <= z_level)[0]
+        if len(wet) < 2:
+            continue
+        step = 0.18
+        for x_close, band, sign in (
+            (float(profile[wet[0]]) + step, aft_band, 1.0),
+            (float(profile[wet[-1]]) - step, fwd_band, 1.0),
+        ):
+            u_close = (x_close - x_ap) / max(x_fp - x_ap, 1e-9)
+            v_hit = None
+            previous_z = evaluate(surface, float(u_close), 0.0)[2]
+            for v in np.linspace(0.02, 0.85, 36):
+                zz = evaluate(surface, float(u_close), float(v))[2]
+                if previous_z < z_level <= zz:
+                    v_hit = float(v)
+                    break
+                previous_z = zz
+            if v_hit is None:
+                continue
+            bu, bv = _sample_basis(float(u_close), v_hit, knots_u, knots_v)
+            known_y, y_row = _linear_value(bu, bv, y, free_u, free_v)
+            add_linear(y_row, None, known_y, band[0] * step, band[1] * step)
+        # Fair the waterline itself. Second differences stay small on a fair curve.
+        for i in range(1, len(rows) - 1):
+            add_linear(rows[i - 1] - 2.0 * rows[i] + rows[i + 1], None, knowns[i - 1] - 2.0 * knowns[i] + knowns[i + 1], -0.160, 0.160)
 
     # Linearised hydrostatics from the current girth. Area is linear in y.
     xs = np.linspace(x_ap, x_fp, 25)
@@ -397,8 +433,10 @@ def _fair_controls(
     except RuntimeError as exc:
         start = np.concatenate([y_free, z_free])
         slack = normal_matrix.T @ start - np.asarray(bounds, dtype=np.float64)
-        print("QP infeasible", exc, "worst start slack", float(np.min(slack)), "n", len(bounds))
-        solved = start
+        worst = int(np.argmin(slack))
+        raise RuntimeError(
+            f"surface QP infeasible: worst start slack {float(slack[worst]):.4f} m on constraint {worst}"
+        ) from exc
     y_out = y.copy()
     z_out = z.copy()
     for k, (a, b) in enumerate(index):
@@ -458,8 +496,7 @@ def build_surface(params: HullParameters) -> HullSurface:
     knots_u, knots_v, y, z, x_ap, x_fp = _fit_surface(params)
     y0 = y.copy()
     z0 = z.copy()
-    for _ in range(3):
-        y, z = _fair_controls(params, y, z, knots_u, knots_v, x_ap, x_fp)
+    y, z = _fair_controls(params, y, z, knots_u, knots_v, x_ap, x_fp)
     surface = HullSurface(knots_u, knots_v, x_ap, x_fp, y, z, y0, z0, 0.0, 0.0)
     max_move, rms_move = _offset_moves(params, surface)
     return HullSurface(
