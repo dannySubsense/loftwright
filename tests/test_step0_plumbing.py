@@ -108,6 +108,25 @@ def test_lcb_handle_moves_the_family_loft():
     assert values[0] < values[1] < values[2]
 
 
+@pytest.mark.parametrize("n_stations, n_points", ((41, 25), (81, 49)))
+@pytest.mark.parametrize("lcb", (53.0, 53.25, 54.25, 55.5))
+def test_lcb_handle_hits_the_request_at_sor_displacement(n_stations, n_points, lcb):
+    from dataclasses import replace
+    from loftwright.hull.generator import generate_hull
+    from loftwright.hull.parametric import primary_targets
+    from loftwright.hydrostatics.ratios import compute_yacht_ratios
+    from loftwright.hydrostatics.solver import compute_hydrostatics
+
+    params = replace(HullParameters.reference_39ft(), lcb_pct_lwl=lcb)
+    generated = generate_hull(params, n_stations=n_stations, n_points_per_half_station=n_points)
+    hydro = compute_hydrostatics(generated.mesh)
+    ratios = compute_yacht_ratios(params, hydro, generated.mesh)
+    sor_kg = primary_targets(HullParameters.reference_39ft()).displacement_kg
+    built_kg = hydro.displacement_m3 * 1025.0
+    assert ratios.lcb_pct_lwl == pytest.approx(lcb, abs=0.5)
+    assert built_kg == pytest.approx(sor_kg, rel=0.01)
+
+
 def test_forefoot_radius_is_a_bounded_parameter():
     params = HullParameters.reference_39ft()
     assert params.forefoot_radius_m == pytest.approx(0.18)

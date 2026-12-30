@@ -490,12 +490,8 @@ def _solve_bow_profile(params: HullParameters) -> BowProfile:
             f"the DWL crossing {fp:.4f} m is not forward of the blend at {x_local:.4f} m"
         )
 
-    solved = None
-    requested_failure = None
-    for depth_try in np.arange(requested_depth, FOREFOOT_DEPTH_RANGE_M[0] - 1e-9, -0.01):
-        if depth_try < FOREFOOT_DEPTH_RANGE_M[0] - 1e-9:
-            continue
-        candidate, reason = _try_depth(
+    def solve_depth(depth_try: float):
+        return _try_depth(
             params,
             fp=fp,
             x_local=x_local,
@@ -504,12 +500,27 @@ def _solve_bow_profile(params: HullParameters) -> BowProfile:
             theta_stem=theta_stem,
             depth_try=float(depth_try),
         )
-        if candidate is None:
-            if requested_failure is None:
-                requested_failure = reason
-            continue
-        solved = candidate
-        break
+
+    solved, requested_failure = solve_depth(requested_depth)
+    if solved is None:
+        # Deepest feasible depth at or below the request. Feasibility is
+        # monotone on this stem: a depth that fails stays failed when deepened.
+        lo = float(FOREFOOT_DEPTH_RANGE_M[0])
+        hi = float(requested_depth)
+        solved, low_reason = solve_depth(lo)
+        if solved is None:
+            raise RuntimeError(
+                "forefoot fillet could not be joined to the rocker and stem"
+                + (f": {low_reason}" if low_reason else "")
+            )
+        while hi - lo > 1.0e-4:
+            mid = 0.5 * (lo + hi)
+            candidate, _reason = solve_depth(mid)
+            if candidate is None:
+                hi = mid
+            else:
+                lo = mid
+                solved = candidate
     if solved is None:
         raise RuntimeError("forefoot fillet could not be joined to the rocker and stem")
 

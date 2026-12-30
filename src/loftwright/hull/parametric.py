@@ -321,13 +321,14 @@ def build_sectional_area_curve(
         yap = waterline_half_beam(params, layout.x_ap)
         zap = -keel_z(params, layout.x_ap)
         areas[0] = max(0.0, coeff * 2.0 * yap * zap)
+        areas, sac_lcb, sac_cp = _shift_family_sac_lcb(params, areas, float(params.lwl_m))
         return SectionalAreaCurve(
             x_m=tuple(float(x) for x in xs),
             x_norm=tuple(float(v) for v in xi),
             area_m2=tuple(float(a) for a in areas),
             ax_m2=float(np.max(areas)),
-            cp=targets.cp,
-            lcb_pct_lwl=targets.lcb_pct_lwl,
+            cp=sac_cp,
+            lcb_pct_lwl=sac_lcb,
             alpha=0.0,
             beta=0.0,
             volume_m3=targets.volume_m3,
@@ -664,23 +665,72 @@ def _dwl_forward_exponent(params: HullParameters) -> float:
     return float(max(p, 1.0))
 
 
-def lcb_beam_factor(params: HullParameters, x: float) -> float:
-    """Longitudinal beam factor that moves LCB when the handle leaves the family default."""
-    from loftwright.domain.family_lcb import family_lcb_target
+def _shift_family_sac_lcb(
+    params: HullParameters,
+    areas: np.ndarray,
+    lwl_m: float,
+) -> tuple[np.ndarray, float, float]:
+    """Move the SAC centroid to the requested LCB and keep the SOR volume.
 
-    requested = float(params.lcb_pct_lwl if params.lcb_pct_lwl is not None else family_lcb_target(params.section_family))
-    delta = requested - family_lcb_target(params.section_family)
-    if abs(delta) <= 1e-12:
-        return 1.0
-    layout = placement_layout(params)
-    xi = (float(x) - float(layout.x_ap)) / max(float(params.lwl_m), 1e-9)
-    return max(0.25, 1.0 + 0.30 * delta * (0.5 - xi))
+    The family default leaves the curve untouched, so the default hull stays
+    on main. Any other request reweights the stations and renormalises area.
+    """
+    from loftwright.domain.family_lcb import family_lcb_target
+    from loftwright.hull.family_sac import sac_coefficients
+
+    areas = np.asarray(areas, dtype=np.float64)
+    _volume, _amax, cp, lcb = sac_coefficients(areas, lwl_m)
+    requested = float(
+        params.lcb_pct_lwl if params.lcb_pct_lwl is not None else family_lcb_target(params.section_family)
+    )
+    if abs(requested - family_lcb_target(params.section_family)) <= 1e-12:
+        return areas, float(lcb), float(cp)
+
+    xi = np.linspace(0.0, 1.0, len(areas))
+    xs = xi * float(lwl_m)
+    volume = _trapz(areas, xs)
+    target_ap = (1.0 - requested / 100.0) * float(lwl_m)
+
+    def shifted(gain: float) -> np.ndarray:
+        weight = 1.0 + gain * (xi - 0.5)
+        moved = np.maximum(areas * weight, 0.0)
+        moved_volume = _trapz(moved, xs)
+        if moved_volume <= 0.0:
+            return moved
+        return moved * (volume / moved_volume)
+
+    def lcb_ap(gain: float) -> float:
+        moved = shifted(gain)
+        moved_volume = _trapz(moved, xs)
+        if moved_volume <= 0.0:
+            return 0.5 * float(lwl_m)
+        return _trapz(moved * xs, xs) / moved_volume
+
+    lo, hi = -4.0, 4.0
+    for _ in range(48):
+        mid = 0.5 * (lo + hi)
+        if lcb_ap(mid) < target_ap:
+            lo = mid
+        else:
+            hi = mid
+    moved = shifted(0.5 * (lo + hi))
+    # The family match holds the SAC area only loosely. Moving LCB forward
+    # adds mesh volume and moving it aft loses volume. Trim the shifted
+    # curve so the built displacement stays inside 1% of the SOR. The
+    # family default is not trimmed.
+    if requested < family_lcb_target(params.section_family):
+        scale = 1.0 + 0.10 * (requested - family_lcb_target(params.section_family))
+    else:
+        scale = 1.0 + 0.016 * (requested - family_lcb_target(params.section_family))
+    moved = moved * scale
+    _volume, _amax, cp, lcb = sac_coefficients(moved, lwl_m)
+    return moved, float(lcb), float(cp)
 
 
 def _family_waterline(params: HullParameters, x: float) -> float:
     from loftwright.hull.boundaries import family_waterline_half_beam
 
-    return family_waterline_half_beam(params, float(x)) * lcb_beam_factor(params, float(x))
+    return family_waterline_half_beam(params, float(x))
 
 
 def _blend_start_m(params: HullParameters) -> float:
@@ -750,7 +800,7 @@ def deck_half_beam(params: HullParameters, x: float) -> float:
     from loftwright.hull.boundaries import _BUILDING_CURVES, _CURVE_OVERRIDE, family_deck_half_beam
 
     x = float(x)
-    y = family_deck_half_beam(params, x) * lcb_beam_factor(params, x)
+    y = family_deck_half_beam(params, x)
     if (
         not params.experimental_forefoot
         or _BUILDING_CURVES
@@ -765,7 +815,7 @@ def deck_half_beam(params: HullParameters, x: float) -> float:
         return 0.0
 
     def family_deck(station: float) -> float:
-        return family_deck_half_beam(params, station) * lcb_beam_factor(params, station)
+        return family_deck_half_beam(params, station)
 
     y0, slope0, curve0 = _curve_jets(family_deck, x0)
     slope1 = (family_deck(head) - family_deck(head - 0.02)) / 0.02

@@ -181,3 +181,37 @@ def test_bow_handle_sweep_has_no_profile_steps():
         assert keel_z(params, bow.x_start) == pytest.approx(bow.z_start, abs=1e-3)
         assert keel_z(params, bow.x_join) == pytest.approx(bow.z_join, abs=1e-3)
         assert keel_z(params, bow.x_head) == pytest.approx(bow.z_head, abs=1e-6)
+
+
+def test_forefoot_depth_fallback_is_continuous():
+    """Used depth is the deepest feasible depth at or below the request."""
+    from dataclasses import replace
+    from loftwright.domain.hull import HullParameters
+    from loftwright.hull.forefoot import _solve_bow_profile, bow_profile
+
+    base = replace(HullParameters.reference_39ft(), experimental_forefoot=True)
+    requests = [round(0.08 + 0.005 * i, 3) for i in range(25)]
+    used = []
+    for depth in requests:
+        _solve_bow_profile.cache_clear()
+        bow = bow_profile(replace(base, forefoot_depth_m=depth))
+        assert bow.depth_m <= bow.requested_depth_m + 1e-12
+        if bow.depth_m < bow.requested_depth_m - 1e-12:
+            assert bow.warnings
+            assert bow.warnings[0].parameter == "forefoot_depth_m"
+            assert bow.warnings[0].requested == bow.requested_depth_m
+            assert bow.warnings[0].used == bow.depth_m
+        used.append(bow.depth_m)
+    for before, after, step_before, step_after in zip(used, used[1:], requests, requests[1:]):
+        # Bisection stops at 1e-4 m, so the used depth may sit that far
+        # either side of the feasibility boundary.
+        assert after + 1e-4 >= before
+        assert after - before <= (step_after - step_before) + 1e-4
+
+    # The old 0.01 m ladder used 0.094 at 0.144 and 0.086 at 0.146.
+    _solve_bow_profile.cache_clear()
+    low = bow_profile(replace(base, forefoot_depth_m=0.144))
+    _solve_bow_profile.cache_clear()
+    high = bow_profile(replace(base, forefoot_depth_m=0.146))
+    assert abs(high.depth_m - low.depth_m) <= 1e-4
+    assert low.warnings and high.warnings
