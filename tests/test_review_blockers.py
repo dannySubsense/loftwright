@@ -46,7 +46,6 @@ def _legacy_v1_payload(*, draft_m: float, revision_id: str) -> dict[str, object]
     parameters.pop("wedge_offset_sheer_m", None)
     parameters.pop("profile_offset_m", None)
     parameters.pop("profile_taper_end_z_m", None)
-    parameters.pop("blend_section_spacing_m", None)
     parameters["draft_m"] = draft_m
     if parameters["rocker_bow_m"] >= draft_m:
         parameters["rocker_bow_m"] = 0.05

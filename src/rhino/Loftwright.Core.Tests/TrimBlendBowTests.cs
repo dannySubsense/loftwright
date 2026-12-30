@@ -7,15 +7,43 @@ namespace Loftwright.Core.Tests;
 public sealed class TrimBlendBowTests
 {
     [Fact]
-    public void Cut_and_patch_samples_satisfy_the_headless_contract()
+    public void Cut_samples_satisfy_the_headless_contract()
     {
         var payload = LoadLivePayload();
-        var report = TrimBlendBowContract.Validate(payload);
+        var report = TrimBlendBowContract.ValidateCut(payload);
         Assert.True(report.SetbackMonotone, "girth setback s(z) must be monotone");
-        Assert.Equal(0, report.PlanHalfBreadthLocalMinima);
+        Assert.Equal(0, report.ForefootLocalMinima);
+        Assert.Equal(0, report.ClosingRises);
         Assert.True(report.StemHeadOnLoa, "stem head must stay on LOA");
-        Assert.True(report.PatchReachesStemHead, "bow patch must reach the stem head");
         Assert.True(report.CutSampleCount >= 40);
+    }
+
+    [Fact]
+    public void Ribbon_inputs_leave_the_stem_normal_to_the_centreplane()
+    {
+        var stem = new (double X, double Y, double Z)[]
+        {
+            (11.70, 0.0, 1.10),
+            (11.90, 0.0, 1.38),
+        };
+        var port = TrimBlendBowContract.RibbonInputs(stem, 0.020, 1);
+        var starboard = TrimBlendBowContract.RibbonInputs(stem, 0.020, -1);
+        Assert.Equal(0.020, port[0].EdgeY, 12);
+        Assert.Equal(-0.020, starboard[1].EdgeY, 12);
+        Assert.Equal(stem[1].X, port[1].EdgeX, 12);
+        Assert.Equal(stem[1].Z, port[1].EdgeZ, 12);
+    }
+
+    [Fact]
+    public void Report_text_names_the_three_measurements()
+    {
+        var text = TrimBlendBowContract.FormatReport(
+            new TrimBlendBuildReport("Curvature", 1.0, 1.0, 0.25, 0.4, 0.0));
+        Assert.Contains("max seam normal-angle jump deg: 0.25", text);
+        Assert.Contains("max seam curvature mismatch 1/m: 0.4", text);
+        Assert.Contains("max reference deviation outside cut m: 0", text);
+        Assert.Contains("Not verified by CI", text);
+        Assert.Contains("bulge applied: no", text);
     }
 
     private static JsonElement LoadLivePayload()

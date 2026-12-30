@@ -1,21 +1,23 @@
+using System.Globalization;
+using System.Text;
 using System.Text.Json;
 
 namespace Loftwright.Core;
 
 /// <summary>
-/// Headless checks for the trim-blend cut and patch samples.
-/// RhinoCommon trimming cannot run in the CI agent, so this contract is
-/// what the dotnet job actually exercises.
+/// Headless checks for the trim-blend cut, ribbon inputs, and report text.
+/// RhinoCommon cannot run on the CI agent, so the blend surface itself is
+/// not exercised here.
 /// </summary>
 public static class TrimBlendBowContract
 {
-    public static TrimBlendBowReport Validate(JsonElement payload)
+    public static TrimBlendBowReport ValidateCut(JsonElement payload)
     {
         var loa = payload.GetProperty("loa_m").GetDouble();
         var setback = ReadDoubles(payload.GetProperty("setback_s_m"));
         var cut = ReadPoints(payload.GetProperty("cut_port"));
         var stemHead = ReadPoint(payload.GetProperty("stem_head"));
-        var patch = payload.GetProperty("patch_port");
+        var peakZ = payload.GetProperty("peak_z_m").GetDouble();
 
         var setbackMonotone = true;
         for (var i = 1; i < setback.Count; i++)
@@ -26,37 +28,86 @@ public static class TrimBlendBowContract
             }
         }
 
-        var localMinima = 0;
-        for (var i = 1; i < cut.Count - 1; i++)
+        var peak = 0;
+        for (var i = 1; i < cut.Count; i++)
         {
-            if (cut[i].Y < cut[i - 1].Y - 2e-4 && cut[i].Y < cut[i + 1].Y - 2e-4)
+            if (cut[i].Y > cut[peak].Y)
             {
-                localMinima++;
+                peak = i;
             }
         }
 
-        var patchMaxX = double.NegativeInfinity;
-        var patchMaxZ = double.NegativeInfinity;
-        foreach (var row in patch.EnumerateArray())
+        var forefootMinima = 0;
+        for (var i = 1; i < peak; i++)
         {
-            foreach (var point in row.EnumerateArray())
+            if (cut[i].Y < cut[i - 1].Y - 1e-4 && cut[i].Y < cut[i + 1].Y - 1e-4)
             {
-                var xyz = ReadPoint(point);
-                patchMaxX = Math.Max(patchMaxX, xyz.X);
-                patchMaxZ = Math.Max(patchMaxZ, xyz.Z);
+                forefootMinima++;
+            }
+        }
+
+        var closingRises = 0;
+        for (var i = peak + 1; i < cut.Count; i++)
+        {
+            if (cut[i].Y > cut[i - 1].Y + 1e-4)
+            {
+                closingRises++;
             }
         }
 
         var stemHeadOnLoa = Math.Abs(stemHead.X - loa) <= 1e-6 && Math.Abs(stemHead.Y) <= 1e-9;
-        var patchReachesStemHead = patchMaxX + 1e-4 >= loa;
         return new TrimBlendBowReport(
             setbackMonotone,
-            localMinima,
+            forefootMinima,
+            closingRises,
             stemHeadOnLoa,
-            patchReachesStemHead,
-            patchMaxX,
-            patchMaxZ,
+            peakZ,
             cut.Count);
+    }
+
+    public static IReadOnlyList<RibbonStation> RibbonInputs(
+        IReadOnlyList<(double X, double Y, double Z)> stem,
+        double widthM,
+        int side)
+    {
+        if (widthM <= 0.0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(widthM), "ribbon width must be positive");
+        }
+
+        if (side != 1 && side != -1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(side), "side must be +1 for port or -1 for starboard");
+        }
+
+        var stations = new List<RibbonStation>(stem.Count);
+        foreach (var point in stem)
+        {
+            stations.Add(new RibbonStation(
+                point.X,
+                point.Y,
+                point.Z,
+                point.X,
+                point.Y + side * widthM,
+                point.Z));
+        }
+
+        return stations;
+    }
+
+    public static string FormatReport(TrimBlendBuildReport report)
+    {
+        var text = new StringBuilder();
+        text.AppendLine("Loftwright trim-blend bow report");
+        text.AppendLine($"continuity: {report.Continuity}");
+        text.AppendLine($"bulge trimmed edge requested: {report.BulgeTrimmed.ToString("0.###", CultureInfo.InvariantCulture)}");
+        text.AppendLine($"bulge ribbon edge requested: {report.BulgeRibbon.ToString("0.###", CultureInfo.InvariantCulture)}");
+        text.AppendLine("bulge applied: no. RhinoCommon 8.36 CreateBlendSurface has no bulge argument.");
+        text.AppendLine($"max seam normal-angle jump deg: {report.MaxSeamAngleDeg.ToString("0.###", CultureInfo.InvariantCulture)}");
+        text.AppendLine($"max seam curvature mismatch 1/m: {report.MaxCurvatureMismatch.ToString("0.###", CultureInfo.InvariantCulture)}");
+        text.AppendLine($"max reference deviation outside cut m: {report.MaxReferenceDeviationM.ToString("0.######", CultureInfo.InvariantCulture)}");
+        text.Append("RhinoCommon measurement. Not verified by CI.");
+        return text.ToString();
     }
 
     private static List<double> ReadDoubles(JsonElement array)
@@ -75,7 +126,7 @@ public static class TrimBlendBowContract
         var points = new List<(double X, double Y, double Z)>();
         foreach (var item in array.EnumerateArray())
         {
-            points.Add(ReadPoint(item));
+            points.Add((item[0].GetDouble(), item[1].GetDouble(), item[2].GetDouble()));
         }
 
         return points;
@@ -83,23 +134,30 @@ public static class TrimBlendBowContract
 
     private static (double X, double Y, double Z) ReadPoint(JsonElement point)
     {
-        if (point.ValueKind == JsonValueKind.Array)
-        {
-            return (point[0].GetDouble(), point[1].GetDouble(), point[2].GetDouble());
-        }
-
-        return (
-            point.GetProperty("x").GetDouble(),
-            point.GetProperty("y").GetDouble(),
-            point.GetProperty("z").GetDouble());
+        return (point[0].GetDouble(), point[1].GetDouble(), point[2].GetDouble());
     }
 }
 
 public sealed record TrimBlendBowReport(
     bool SetbackMonotone,
-    int PlanHalfBreadthLocalMinima,
+    int ForefootLocalMinima,
+    int ClosingRises,
     bool StemHeadOnLoa,
-    bool PatchReachesStemHead,
-    double PatchMaxX,
-    double PatchMaxZ,
+    double PeakZM,
     int CutSampleCount);
+
+public sealed record RibbonStation(
+    double StemX,
+    double StemY,
+    double StemZ,
+    double EdgeX,
+    double EdgeY,
+    double EdgeZ);
+
+public sealed record TrimBlendBuildReport(
+    string Continuity,
+    double BulgeTrimmed,
+    double BulgeRibbon,
+    double MaxSeamAngleDeg,
+    double MaxCurvatureMismatch,
+    double MaxReferenceDeviationM);

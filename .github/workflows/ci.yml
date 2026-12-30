@@ -43,11 +43,6 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Build Loftwright.Core and Loftwright.Rhino
         run: dotnet build src/rhino/Loftwright.sln --configuration Release
-      - name: Trim-blend cut and patch contract
-        env:
-          LOFTWRIGHT_PYTHON: python
-          PYTHONPATH: src
-        run: python -c "from loftwright.hull.trim_blend import trim_blend_export_payload; print('trim-blend export ready')"
       - name: Core unit tests
         env:
           LOFTWRIGHT_PYTHON: python

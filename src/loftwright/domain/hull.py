@@ -95,8 +95,6 @@ class HullParameters(CanonicalRecord):
     profile_offset_m: float = 0.100
     # Height where the profile offset tapers to zero, metres. Default, not precedent.
     profile_taper_end_z_m: float = -0.16
-    # Waterplane spacing through the cut zone, metres. Default, not precedent.
-    blend_section_spacing_m: float = 0.040
 
     def __post_init__(self) -> None:
         loa = require_positive("loa_m", self.loa_m)
@@ -208,12 +206,7 @@ class HullParameters(CanonicalRecord):
         object.__setattr__(
             self,
             "profile_taper_end_z_m",
-            require_range("profile_taper_end_z_m", self.profile_taper_end_z_m, -0.25, 0.40),
-        )
-        object.__setattr__(
-            self,
-            "blend_section_spacing_m",
-            require_range("blend_section_spacing_m", self.blend_section_spacing_m, 0.040, 0.060),
+            require_range("profile_taper_end_z_m", self.profile_taper_end_z_m, -0.16, 0.40),
         )
 
     def to_dict(self) -> dict[str, object]:
@@ -252,7 +245,6 @@ class HullParameters(CanonicalRecord):
                 "wedge_offset_sheer_m",
                 "profile_offset_m",
                 "profile_taper_end_z_m",
-                "blend_section_spacing_m",
             )
             if name not in data
         )
