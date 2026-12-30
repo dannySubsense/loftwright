@@ -284,8 +284,10 @@ def measure_hull_fairness(
 
     stations = []
     # Diagonals and station G1 are measured on the baseline station spacing.
-    # Extra forefoot loft stations stay in the surface, but they are not new
-    # samples in this floor.
+    # Rabl diagonals intersect the station planes, so extra forefoot stations
+    # add cuts through the tight forefoot and change the diagonal polyline
+    # even when those sections match the design. The extra stations stay in
+    # the surface. They are not new samples in this floor.
     baseline_x = station_abscissae_for_fairness(params, n_stations)
     for i, row in enumerate(generated.station_grids["port"]):
         if not np.any(np.abs(baseline_x - float(row[0, 0])) < 1e-4):

@@ -776,20 +776,15 @@ def generate_hull(
 
     _, _, _, u_port, v_port = interpolate_surface_monotone_u(grids["port"], slopes)
     _, _, _, u_deck, v_deck = interpolate_surface(grids["deck"])
-    # Sample the mesh more densely than the station grid so hydrostatics
-    # follow the forefoot instead of the chord between stations.
-    # The 21-station mesh is too coarse through the forefoot for the SAC
-    # gate. Denser grids already follow the surface.
-    mesh_stations = 81 if n_stations == 21 else n_stations
-    mesh_points = 25 if n_stations == 21 else n_points_per_half_station
-    u_mesh = np.linspace(0.0, 1.0, mesh_stations)
-    v_mesh = np.linspace(0.0, 1.0, mesh_points)
+    # Mesh the loft stations themselves. Those stations already include the
+    # profile-driven forefoot marks, so every requested grid samples the
+    # fillet the same way and a finer request stays a finer mesh.
     mesh, tolerance = tessellate_surfaces(
         surfaces,
-        len(u_mesh),
-        len(v_mesh),
-        port_params=(u_mesh, v_mesh),
-        deck_params=(u_mesh, v_mesh),
+        len(u_port),
+        len(v_port),
+        port_params=(u_port, v_port),
+        deck_params=(u_deck, v_deck),
     )
 
     dwl = []
