@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Surface-quality renders of the faired ND41 canoe body."""
+"""Surface-quality renders of the ND41 canoe body.
+
+Cameras are orthographic and equal-aspect. Zebra bands come from per-pixel
+normals interpolated across the projected surface. If the fairing QP is
+infeasible, the fitted start surface is rendered and the title says so.
+"""
 
 from __future__ import annotations
 
@@ -13,23 +18,30 @@ import numpy as np
 from matplotlib.colors import TwoSlopeNorm
 
 from loftwright.domain.hull import HullParameters
-from loftwright.hull.nd41_fair import evaluate, faired_surface
-from loftwright.hull.parametric import hull_layout
+from loftwright.hull.nd41_fair import HullSurface, _fit_surface, evaluate, faired_surface
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "renders"
+N_ZEBRA = 24
+IMAGE_WIDTH = 1600
 
 
-def _surface(params: HullParameters):
-    return faired_surface(
-        float(params.loa_m),
-        float(params.lwl_m),
-        str(params.transom_variant),
-        float(params.deadrise_mid_deg),
-    )
+def _surface(params: HullParameters) -> tuple[HullSurface, str]:
+    try:
+        surface = faired_surface(
+            float(params.loa_m),
+            float(params.lwl_m),
+            str(params.transom_variant),
+            float(params.deadrise_mid_deg),
+        )
+        return surface, "faired"
+    except RuntimeError as exc:
+        knots_u, knots_v, y, z, x_ap, x_fp = _fit_surface(params)
+        surface = HullSurface(knots_u, knots_v, x_ap, x_fp, y, z, y, z, 0.0, 0.0)
+        return surface, "start surface, fairing infeasible at 70 mm"
 
 
-def _point(surface, u: float, v: float) -> np.ndarray:
+def _point(surface: HullSurface, u: float, v: float) -> np.ndarray:
     x, y, z = evaluate(surface, float(u), float(v))
     return np.array([x, y, z], dtype=np.float64)
 
@@ -47,8 +59,7 @@ def _curve_comb(points: np.ndarray, scale: float) -> tuple[np.ndarray, np.ndarra
     return tips, kappa
 
 
-def render_combs(params: HullParameters, surface) -> None:
-    layout = hull_layout(params)
+def render_combs(surface: HullSurface, label: str) -> None:
     fig, axes = plt.subplots(2, 1, figsize=(11.0, 8.5))
     for i in range(11):
         u = i / 10.0
@@ -58,7 +69,7 @@ def render_combs(params: HullParameters, surface) -> None:
         for p, tip in zip(pts[::3], tips[::3]):
             axes[0].plot([p[1], tip[1]], [p[2], tip[2]], color="#bb3e03", lw=0.6)
     axes[0].set_aspect("equal", adjustable="box")
-    axes[0].set_title("Station curvature combs")
+    axes[0].set_title(f"Station curvature combs ({label})")
     axes[0].set_xlabel("y (m)")
     axes[0].set_ylabel("z (m)")
     axes[0].grid(True, alpha=0.25)
@@ -97,55 +108,59 @@ def render_combs(params: HullParameters, surface) -> None:
     axes[1].legend(fontsize=8)
     axes[1].grid(True, alpha=0.25)
     fig.tight_layout()
-    fig.savefig(OUT / "nd41_combs.png", dpi=140)
+    fig.savefig(OUT / "nd41_combs.png", dpi=160)
     plt.close(fig)
-    _ = layout
 
 
-def _derivatives(surface, u: float, v: float, du: float = 1e-3, dv: float = 1e-3):
-    p = _point(surface, u, v)
-    pu = (_point(surface, min(u + du, 1.0), v) - _point(surface, max(u - du, 0.0), v)) / (
-        min(u + du, 1.0) - max(u - du, 0.0)
-    )
-    pv = (_point(surface, u, min(v + dv, 1.0)) - _point(surface, u, max(v - dv, 0.0))) / (
-        min(v + dv, 1.0) - max(v - dv, 0.0)
-    )
-    puu = (
-        _point(surface, min(u + du, 1.0), v)
-        - 2.0 * p
-        + _point(surface, max(u - du, 0.0), v)
-    ) / (du * du)
-    pvv = (
-        _point(surface, u, min(v + dv, 1.0))
-        - 2.0 * p
-        + _point(surface, u, max(v - dv, 0.0))
-    ) / (dv * dv)
-    puv = (
-        _point(surface, min(u + du, 1.0), min(v + dv, 1.0))
-        - _point(surface, min(u + du, 1.0), max(v - dv, 0.0))
-        - _point(surface, max(u - du, 0.0), min(v + dv, 1.0))
-        + _point(surface, max(u - du, 0.0), max(v - dv, 0.0))
-    ) / (4.0 * du * dv)
-    return p, pu, pv, puu, puv, pvv
-
-
-def _curvatures(surface, nu: int = 70, nv: int = 36):
-    us = np.linspace(0.02, 0.98, nu)
-    vs = np.linspace(0.04, 0.96, nv)
+def _sample(surface: HullSurface, nu: int = 160, nv: int = 80):
+    us = np.linspace(0.0, 1.0, nu)
+    vs = np.linspace(0.0, 1.0, nv)
     xyz = np.zeros((nu, nv, 3))
+    normals = np.zeros((nu, nv, 3))
     gaussian = np.zeros((nu, nv))
     mean = np.zeros((nu, nv))
-    normals = np.zeros((nu, nv, 3))
+    du = 1.0 / (nu - 1)
+    dv = 1.0 / (nv - 1)
     for i, u in enumerate(us):
         for j, v in enumerate(vs):
-            p, pu, pv, puu, puv, pvv = _derivatives(surface, float(u), float(v))
+            p = _point(surface, float(u), float(v))
+            pu = (_point(surface, min(float(u) + du, 1.0), float(v)) - _point(surface, max(float(u) - du, 0.0), float(v))) / (
+                min(float(u) + du, 1.0) - max(float(u) - du, 0.0)
+            )
+            pv = (_point(surface, float(u), min(float(v) + dv, 1.0)) - _point(surface, float(u), max(float(v) - dv, 0.0))) / (
+                min(float(v) + dv, 1.0) - max(float(v) - dv, 0.0)
+            )
             xyz[i, j] = p
             normal = np.cross(pu, pv)
             norm = np.linalg.norm(normal)
-            if norm < 1e-12:
-                continue
-            normal = normal / norm
-            normals[i, j] = normal
+            normals[i, j] = normal / norm if norm > 1e-12 else np.array([0.0, -1.0, 0.0])
+    # Second derivatives for curvature, same stencil.
+    for i, u in enumerate(us):
+        for j, v in enumerate(vs):
+            p = xyz[i, j]
+            pu = (_point(surface, min(float(u) + du, 1.0), float(v)) - _point(surface, max(float(u) - du, 0.0), float(v))) / (
+                min(float(u) + du, 1.0) - max(float(u) - du, 0.0)
+            )
+            pv = (_point(surface, float(u), min(float(v) + dv, 1.0)) - _point(surface, float(u), max(float(v) - dv, 0.0))) / (
+                min(float(v) + dv, 1.0) - max(float(v) - dv, 0.0)
+            )
+            puu = (
+                _point(surface, min(float(u) + du, 1.0), float(v))
+                - 2.0 * p
+                + _point(surface, max(float(u) - du, 0.0), float(v))
+            ) / (du * du)
+            pvv = (
+                _point(surface, float(u), min(float(v) + dv, 1.0))
+                - 2.0 * p
+                + _point(surface, float(u), max(float(v) - dv, 0.0))
+            ) / (dv * dv)
+            puv = (
+                _point(surface, min(float(u) + du, 1.0), min(float(v) + dv, 1.0))
+                - _point(surface, min(float(u) + du, 1.0), max(float(v) - dv, 0.0))
+                - _point(surface, max(float(u) - du, 0.0), min(float(v) + dv, 1.0))
+                + _point(surface, max(float(u) - du, 0.0), max(float(v) - dv, 0.0))
+            ) / (4.0 * du * dv)
+            normal = normals[i, j]
             e = float(pu @ pu)
             f = float(pu @ pv)
             g = float(pv @ pv)
@@ -157,79 +172,147 @@ def _curvatures(surface, nu: int = 70, nv: int = 36):
                 continue
             gaussian[i, j] = (ell * n - m * m) / denom
             mean[i, j] = (e * n + g * ell - 2.0 * f * m) / (2.0 * denom)
-    return xyz, gaussian, mean, normals
+    return xyz, normals, gaussian, mean
 
 
-def _plot_curvature(xyz, values, path: Path, title: str) -> None:
-    fig = plt.figure(figsize=(10.5, 6.2))
-    ax = fig.add_subplot(111, projection="3d")
-    limit = float(np.nanpercentile(np.abs(values), 98))
-    limit = max(limit, 1e-4)
-    norm = TwoSlopeNorm(vmin=-limit, vcenter=0.0, vmax=limit)
-    surf = ax.plot_surface(
-        xyz[:, :, 0],
-        xyz[:, :, 1],
-        xyz[:, :, 2],
-        facecolors=plt.cm.coolwarm(norm(values)),
-        linewidth=0,
-        antialiased=False,
-        shade=False,
+def _cameras() -> tuple[tuple[str, np.ndarray, np.ndarray], ...]:
+    """Orthographic cameras: abeam, below 30 deg forward, aft quarter below."""
+    abeam_dir = np.array([0.0, -1.0, 0.0])
+    # Below the hull, 30 deg toward the bow, and enough outboard that the half hull stays broadside.
+    below_fwd = np.array([np.sin(np.radians(30.0)), -0.45, -np.cos(np.radians(30.0))])
+    below_fwd = below_fwd / np.linalg.norm(below_fwd)
+    aft_quarter = np.array([-0.50, -0.62, -0.60])
+    aft_quarter = aft_quarter / np.linalg.norm(aft_quarter)
+    return (
+        ("abeam", abeam_dir, np.array([0.0, 0.0, 1.0])),
+        ("below 30 deg forward", below_fwd, np.array([0.0, 0.0, 1.0])),
+        ("aft quarter below", aft_quarter, np.array([0.0, 0.0, 1.0])),
     )
-    mapped = plt.cm.ScalarMappable(norm=norm, cmap="coolwarm")
-    mapped.set_array(values)
-    fig.colorbar(mapped, ax=ax, shrink=0.7, label="1/m" if "Mean" in title else "1/m^2")
-    ax.set_xlabel("x (m)")
-    ax.set_ylabel("y (m)")
-    ax.set_zlabel("z (m)")
-    ax.set_title(title)
-    ax.set_box_aspect((np.ptp(xyz[:, :, 0]), max(np.ptp(xyz[:, :, 1]), 0.2), max(np.ptp(xyz[:, :, 2]), 0.2)))
-    ax.view_init(elev=22, azim=-38)
-    fig.tight_layout()
-    fig.savefig(path, dpi=140)
-    plt.close(fig)
-    _ = surf
 
 
-def render_zebra(xyz, normals) -> None:
-    light = np.array([0.2, -0.7, 0.7])
+def _basis(view_from_hull: np.ndarray, up_hint: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    forward = -view_from_hull / np.linalg.norm(view_from_hull)
+    right = np.cross(forward, up_hint)
+    if np.linalg.norm(right) < 1e-8:
+        right = np.cross(forward, np.array([1.0, 0.0, 0.0]))
+    right = right / np.linalg.norm(right)
+    up = np.cross(right, forward)
+    up = up / np.linalg.norm(up)
+    return right, up, forward
+
+
+def _raster(xyz, normals, values, view_from_hull, up_hint):
+    right, up, forward = _basis(view_from_hull, up_hint)
+    pts = xyz.reshape(-1, 3)
+    sx = pts @ right
+    sy = pts @ up
+    depth = pts @ forward
+    pad = 0.04 * max(float(np.ptp(sx)), float(np.ptp(sy)), 0.2)
+    xmin, xmax = float(sx.min()) - pad, float(sx.max()) + pad
+    ymin, ymax = float(sy.min()) - pad, float(sy.max()) + pad
+    span = max(xmax - xmin, ymax - ymin)
+    width = IMAGE_WIDTH
+    height = max(int(round(width * (ymax - ymin) / max(xmax - xmin, 1e-6))), 240)
+    # Equal aspect: metres per pixel identical on both axes.
+    scale = width / (xmax - xmin)
+    height = max(int(round((ymax - ymin) * scale)), 240)
+    image_n = np.zeros((height, width, 3))
+    image_v = np.full((height, width), np.nan)
+    zbuf = np.full((height, width), -np.inf)
+    nu, nv = xyz.shape[:2]
+    nrm = normals.reshape(-1, 3)
+    val = None if values is None else values.reshape(-1)
+
+    def pix(i: int) -> tuple[float, float, float]:
+        return (sx[i] - xmin) * scale, (ymax - sy[i]) * scale, depth[i]
+
+    for i in range(nu - 1):
+        for j in range(nv - 1):
+            ids = (
+                i * nv + j,
+                i * nv + j + 1,
+                (i + 1) * nv + j,
+                (i + 1) * nv + j + 1,
+            )
+            for tri in ((ids[0], ids[1], ids[2]), (ids[1], ids[3], ids[2])):
+                p0, p1, p2 = pix(tri[0]), pix(tri[1]), pix(tri[2])
+                minx = max(int(np.floor(min(p0[0], p1[0], p2[0]))), 0)
+                maxx = min(int(np.ceil(max(p0[0], p1[0], p2[0]))), width - 1)
+                miny = max(int(np.floor(min(p0[1], p1[1], p2[1]))), 0)
+                maxy = min(int(np.ceil(max(p0[1], p1[1], p2[1]))), height - 1)
+                denom = (p1[1] - p2[1]) * (p0[0] - p2[0]) + (p2[0] - p1[0]) * (p0[1] - p2[1])
+                if abs(denom) < 1e-9:
+                    continue
+                for py in range(miny, maxy + 1):
+                    for px in range(minx, maxx + 1):
+                        w0 = ((p1[1] - p2[1]) * (px - p2[0]) + (p2[0] - p1[0]) * (py - p2[1])) / denom
+                        w1 = ((p2[1] - p0[1]) * (px - p2[0]) + (p0[0] - p2[0]) * (py - p2[1])) / denom
+                        w2 = 1.0 - w0 - w1
+                        if w0 < -1e-4 or w1 < -1e-4 or w2 < -1e-4:
+                            continue
+                        z = w0 * p0[2] + w1 * p1[2] + w2 * p2[2]
+                        if z < zbuf[py, px]:
+                            continue
+                        zbuf[py, px] = z
+                        normal = w0 * nrm[tri[0]] + w1 * nrm[tri[1]] + w2 * nrm[tri[2]]
+                        nn = np.linalg.norm(normal)
+                        image_n[py, px] = normal / nn if nn > 1e-12 else normal
+                        if val is not None:
+                            image_v[py, px] = w0 * val[tri[0]] + w1 * val[tri[1]] + w2 * val[tri[2]]
+    _ = span
+    return image_n, image_v, np.isfinite(image_v) if values is not None else np.linalg.norm(image_n, axis=2) > 0.5
+
+
+def _save_views(xyz, normals, values, path: Path, title: str, zebra: bool) -> None:
+    fig, axes = plt.subplots(3, 1, figsize=(14.5, 12.5))
+    light = np.array([0.25, -0.55, 0.80])
     light = light / np.linalg.norm(light)
-    band = np.sin(28.0 * (normals @ light))
-    stripe = band >= 0.0
-    fig = plt.figure(figsize=(11.0, 5.2))
-    views = ((6, -78, "abeam"), (-18, -32, "below-forward"))
-    for index, (elev, azim, title) in enumerate(views, start=1):
-        ax = fig.add_subplot(1, 2, index, projection="3d")
-        colors = np.where(stripe[:, :, None], 0.15, 0.92)
-        colors = np.repeat(colors, 3, axis=2)
-        ax.plot_surface(
-            xyz[:, :, 0],
-            xyz[:, :, 1],
-            xyz[:, :, 2],
-            facecolors=colors,
-            linewidth=0,
-            antialiased=False,
-            shade=False,
-        )
-        ax.view_init(elev=elev, azim=azim)
-        ax.set_title(title)
-        ax.set_xlabel("x (m)")
-        ax.set_ylabel("y (m)")
-        ax.set_zlabel("z (m)")
-        ax.set_box_aspect((np.ptp(xyz[:, :, 0]), max(np.ptp(xyz[:, :, 1]), 0.2), max(np.ptp(xyz[:, :, 2]), 0.2)))
+    last = None
+    for ax, (name, view, up) in zip(axes, _cameras()):
+        image_n, image_v, mask = _raster(xyz, normals, values, view, up)
+        if zebra:
+            nd = image_n @ light
+            visible = nd[mask]
+            lo = float(np.min(visible)) if visible.size else -1.0
+            hi = float(np.max(visible)) if visible.size else 1.0
+            span_nd = max(hi - lo, 1e-6)
+            band = np.floor(N_ZEBRA * (nd - lo) / span_nd)
+            stripe = np.mod(band, 2.0) < 1.0
+            rgb = np.ones((*mask.shape, 3))
+            rgb[mask & stripe] = 0.08
+            rgb[mask & ~stripe] = 0.93
+            rgb[~mask] = 1.0
+            ax.imshow(rgb, interpolation="nearest")
+        else:
+            finite = image_v[mask]
+            limit = float(np.nanpercentile(np.abs(finite), 98)) if finite.size else 1.0
+            limit = max(limit, 1e-4)
+            norm = TwoSlopeNorm(vmin=-limit, vcenter=0.0, vmax=limit)
+            rgba = plt.cm.coolwarm(norm(np.nan_to_num(image_v, nan=0.0)))
+            rgba[~mask] = (1.0, 1.0, 1.0, 1.0)
+            ax.imshow(rgba, interpolation="nearest")
+            last = plt.cm.ScalarMappable(norm=norm, cmap="coolwarm")
+            last.set_array(finite)
+        ax.set_title(name)
+        ax.set_axis_off()
+        ax.set_aspect("equal")
+    if last is not None:
+        fig.colorbar(last, ax=axes.ravel().tolist(), shrink=0.72, label="1/m" if "Mean" in title else "1/m^2")
     fig.tight_layout()
-    fig.savefig(OUT / "nd41_zebra.png", dpi=140)
+    fig.suptitle(title)
+    fig.savefig(path, dpi=140)
     plt.close(fig)
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     params = HullParameters.nd41_39ft()
-    surface = _surface(params)
-    render_combs(params, surface)
-    xyz, gaussian, mean, normals = _curvatures(surface, nu=110, nv=56)
-    _plot_curvature(xyz, gaussian, OUT / "nd41_gaussian.png", "Gaussian curvature")
-    _plot_curvature(xyz, mean, OUT / "nd41_mean_curvature.png", "Mean curvature")
-    render_zebra(xyz, normals)
+    surface, label = _surface(params)
+    render_combs(surface, label)
+    xyz, normals, gaussian, mean = _sample(surface)
+    _save_views(xyz, normals, None, OUT / "nd41_zebra.png", f"Zebra, {N_ZEBRA} bands ({label})", True)
+    _save_views(xyz, normals, gaussian, OUT / "nd41_gaussian.png", f"Gaussian curvature ({label})", False)
+    _save_views(xyz, normals, mean, OUT / "nd41_mean_curvature.png", f"Mean curvature ({label})", False)
 
 
 if __name__ == "__main__":

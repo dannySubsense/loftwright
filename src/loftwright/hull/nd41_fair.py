@@ -286,8 +286,6 @@ def _fair_controls(
         add_bound(k, max(float(y[a, b]) - MOVE_CAP_M, 0.0), float(y[a, b]) + MOVE_CAP_M)
         add_bound(n_free + k, float(z[a, b]) - MOVE_CAP_M, float(z[a, b]) + MOVE_CAP_M)
 
-    add_linear.label = "linear"
-
     def add_linear(y_row: np.ndarray | None, z_row: np.ndarray | None, known: float, low: float | None, high: float | None) -> None:
         normal = np.zeros(2 * n_free)
         if y_row is not None:
@@ -302,6 +300,8 @@ def _fair_controls(
             normals.append(-normal)
             bounds.append(-(high - known))
             labels.append(getattr(add_linear, "label", "linear"))
+
+    add_linear.label = "linear"
 
     from loftwright.hull.nd41 import (
         SYSSER_FORWARD_DEADRISE_MEDIAN,
