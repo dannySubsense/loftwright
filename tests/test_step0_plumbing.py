@@ -85,7 +85,7 @@ def test_main_hull_offsets_are_bit_identical():
     from loftwright.hull.parametric import hull_layout
 
     layout = hull_layout(params)
-    x_local = layout.x_ap + 0.78 * params.lwl_m
+    x_local = layout.x_ap + 0.85 * params.lwl_m
     for i, row in enumerate(golden["port_yz_m"]):
         if float(golden["station_x_m"][i]) >= x_local - 1e-9:
             continue

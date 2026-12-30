@@ -208,27 +208,31 @@ def render_zebra(params: HullParameters, out_dir: Path) -> None:
 
     bow = bow_profile(params)
     layout = hull_layout(params)
-    fig, ax = plt.subplots(figsize=(10.8, 5.2))
-    xs = np.linspace(layout.x_fp - 1.2, bow.x_head, 320)
+    fig, ax = plt.subplots(figsize=(8.6, 6.4))
+    xs = np.linspace(10.80, 11.30, 500)
     zs = np.array([keel_z(params, float(x)) for x in xs])
     rocker = xs <= bow.x_start
     blend = (xs >= bow.x_start) & (xs <= bow.x_join)
     stem = xs >= bow.x_join
     ax.plot(xs[rocker], zs[rocker], color="#1d3557", lw=2.0, label="rocker")
-    ax.plot(xs[blend], zs[blend], color="#c45c26", lw=2.2, label="forefoot blend")
+    ax.plot(xs[blend], zs[blend], color="#c45c26", lw=2.4, label="fillet")
     ax.plot(xs[stem], zs[stem], color="#2a6f4e", lw=2.0, label="straight stem")
+    ax.plot([bow.x_p], [bow.z_p], "o", color="#9b2226", label="P")
+    ax.plot([bow.x_start, bow.x_join], [bow.z_start, bow.z_join], "o", color="#c45c26")
+    ax.annotate("P", (bow.x_p + 0.008, bow.z_p - 0.025), color="#9b2226")
+    ax.annotate("rocker tangent", (bow.x_start - 0.07, bow.z_start - 0.03), color="#c45c26", fontsize=8)
+    ax.annotate("stem tangent", (bow.x_join + 0.008, bow.z_join + 0.02), color="#c45c26", fontsize=8)
     ax.axhline(0.0, color="#1f4e79", lw=0.7)
     ax.axvline(layout.x_fp, color="#888", lw=0.6, ls=":")
-    ax.annotate("rocker", (bow.x_start - 0.55, keel_z(params, bow.x_start - 0.55) + 0.06), color="#1d3557")
-    ax.annotate("blend R=0.18 m", (bow.x_start + 0.01, bow.z_start + 0.04), color="#c45c26")
-    ax.annotate("stem 6 deg", (bow.x_fp + 0.01, 0.18), color="#2a6f4e")
-    ax.annotate("forefoot depth 0.15 m", (bow.x_join - 0.35, bow.z_join - 0.06), color="#2a6f4e", fontsize=8)
+    ax.set_xlim(10.80, 11.30)
+    ax.set_ylim(-0.40, 0.30)
     ax.text(
         0.02,
         0.98,
         "YD-41 measured: rake 2.9 +/- 1.5 deg, radius 0.20 m\n"
         "scaled to LWL 10.80 m: rake 2.9 deg, radius 0.18 m\n"
-        f"built: rake {bow.rake_deg:.1f} deg, R {bow.radius_m:.2f} m, LOA {bow.loa_m:.3f} m",
+        f"built: rake {bow.rake_deg:.1f} deg, R {bow.radius_m:.2f} m, "
+        f"Rmin {bow.min_radius_m:.3f} m, P depth {bow.depth_m:.2f} m",
         transform=ax.transAxes,
         va="top",
         fontsize=8,

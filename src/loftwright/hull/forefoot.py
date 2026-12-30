@@ -1,10 +1,12 @@
-"""Bow profile: local rocker, underwater forefoot blend, straight raked stem.
+"""Bow profile: local rocker, forefoot fillet, straight raked stem.
 
-The stem is a straight line raked ``stem_rake_deg`` from vertical. It
-crosses the design waterline at the FP and continues down to
-``forefoot_depth_m``. A G2 blend of radius ``forefoot_radius_m`` joins that
-stem foot to a locally reshaped rocker. The family rocker stays unchanged
-aft of 0.85 LWL. Built LOA is the stem head.
+The stem line passes through the FP on the DWL and is raked
+``stem_rake_deg`` from vertical. ``forefoot_depth_m`` is the depth of P,
+the intersection of that stem line and the rocker tangent. The fillet
+starts one tangent length back along the rocker and ends one tangent
+length up the stem. A clothoid-arc-clothoid turns through the same angle
+as the circular fillet of radius ``forefoot_radius_m``, with curvature
+zero at both ends.
 """
 
 from __future__ import annotations
@@ -23,9 +25,11 @@ DEFAULT_FOREFOOT_RADIUS_M = 0.18
 FOREFOOT_RADIUS_RANGE_M = (0.08, 0.28)
 DEFAULT_FOREFOOT_DEPTH_M = 0.15
 FOREFOOT_DEPTH_RANGE_M = (0.08, 0.36)
-# The reshape starts at 0.78 LWL. Starting at 0.85 LWL leaves the family
-# rocker too high for a rising-slope curve to meet the underwater blend.
-LOCAL_ROCKER_FRACTION_LWL = 0.78
+# 0.85 LWL keeps the reshape local. The quintic rocker can still reach the
+# fillet tangent point from there.
+LOCAL_ROCKER_FRACTION_LWL = 0.85
+# Reference approach heading. Stem heading is 84 deg, so the turn is 75 deg.
+APPROACH_HEADING_DEG = 9.0
 
 STEM_RAKE_NOTE = (
     "Default 6 deg from vertical: the modern_ends median of the measurable "
@@ -40,10 +44,8 @@ FOREFOOT_RADIUS_NOTE = (
     "YD-41 measurement uncertainty."
 )
 FOREFOOT_DEPTH_NOTE = (
-    "Default 0.15 m: the earlier forefoot-depth decision. It sits between "
-    "the YD-41 turn, which ends at the DWL stem intersection, and the "
-    "modern_ends median straight-stem depth of 0.36 m (Solaris 40 0.22, "
-    "X4.0 0.35, J/121 0.40, Arcona 415 0.55). Range 0.08-0.36 m."
+    "Default 0.15 m: the earlier forefoot-depth decision, taken as the depth "
+    "of the stem-rocker intersection P. Range 0.08-0.36 m."
 )
 
 
@@ -57,9 +59,16 @@ class BowProfile:
     z_start: float
     x_join: float
     z_join: float
+    x_p: float
+    z_p: float
     x_head: float
     z_head: float
     radius_m: float
+    min_radius_m: float
+    tangent_m: float
+    turn_deg: float
+    arc_length_m: float
+    analytic_arc_length_m: float
     rake_deg: float
     depth_m: float
     loa_m: float
@@ -88,20 +97,21 @@ def _family_rocker(params: HullParameters, x: float) -> tuple[float, float, floa
     return z, slope, d2
 
 
-def _smootherstep(t: float) -> float:
-    x = min(1.0, max(0.0, t))
-    return x * x * x * (x * (x * 6.0 - 15.0) + 10.0)
-
-
-def _quintic_point(
-    t: float,
-    p0: np.ndarray,
-    v0: np.ndarray,
-    a0: np.ndarray,
-    p1: np.ndarray,
-    v1: np.ndarray,
-    a1: np.ndarray,
-) -> np.ndarray:
+def _quintic(
+    x: float,
+    x0: float,
+    x1: float,
+    z0: float,
+    s0: float,
+    c0: float,
+    z1: float,
+    s1: float,
+    c1: float,
+) -> float:
+    span = max(x1 - x0, 1e-9)
+    t = min(1.0, max(0.0, (x - x0) / span))
+    zp0, zp1 = s0 * span, s1 * span
+    zpp0, zpp1 = c0 * span * span, c1 * span * span
     t2 = t * t
     t3 = t2 * t
     t4 = t3 * t
@@ -112,123 +122,199 @@ def _quintic_point(
     h01 = 10.0 * t3 - 15.0 * t4 + 6.0 * t5
     h11 = -4.0 * t3 + 7.0 * t4 - 3.0 * t5
     h21 = 0.5 * t3 - t4 + 0.5 * t5
-    return h00 * p0 + h10 * v0 + h20 * a0 + h01 * p1 + h11 * v1 + h21 * a1
+    return h00 * z0 + h10 * zp0 + h20 * zpp0 + h01 * z1 + h11 * zp1 + h21 * zpp1
 
 
-def _integrate_heading(
-    start: np.ndarray,
+def _clothoid_arc_clothoid(
+    start: tuple[float, float],
     theta0: float,
     theta1: float,
-    kappa0: float,
-    peak: float,
-    length: float,
-    n: int = 301,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Integrate a curvature bump that starts at kappa0 and ends at zero."""
-    span = max(float(length), 1e-6)
-    s = np.linspace(0.0, span, n)
-    t = s / span
-    # Smooth bump, zero slope at both ends, plus a linear ease from kappa0 to 0.
-    bump = 64.0 * t * t * t * (1.0 - t) * (1.0 - t) * (1.0 - t)
-    kappa = kappa0 * (1.0 - t) + peak * bump
-    # Force the heading integral to the stem heading by scaling the bump.
-    raw = float(np.trapezoid(kappa, s))
-    target = theta1 - theta0
-    bump_area = float(np.trapezoid(peak * bump, s))
-    if abs(bump_area) > 1e-12:
-        scale = (target - float(np.trapezoid(kappa0 * (1.0 - t), s))) / bump_area
-        kappa = kappa0 * (1.0 - t) + (peak * scale) * bump
+    radius_min: float,
+    clothoid_turn: float,
+    n: int = 481,
+) -> tuple[np.ndarray, np.ndarray, float] | None:
+    """Symmetric clothoid, circular arc, clothoid. Curvature is zero at both ends."""
+    delta = theta1 - theta0
+    if clothoid_turn <= 0.0 or 2.0 * clothoid_turn > delta + 1e-12:
+        return None
+    lc = 2.0 * radius_min * clothoid_turn
+    arc_turn = delta - 2.0 * clothoid_turn
+    larc = radius_min * arc_turn
+    length = 2.0 * lc + larc
+    s = np.linspace(0.0, length, n)
+    kappa = np.empty(n, dtype=np.float64)
+    for i, si in enumerate(s):
+        if si <= lc:
+            kappa[i] = (si / lc) / radius_min
+        elif si <= lc + larc:
+            kappa[i] = 1.0 / radius_min
+        else:
+            kappa[i] = max(0.0, (1.0 - (si - lc - larc) / lc) / radius_min)
     theta = theta0 + np.concatenate([[0.0], np.cumsum(0.5 * (kappa[1:] + kappa[:-1]) * np.diff(s))])
     xs = np.empty(n, dtype=np.float64)
     zs = np.empty(n, dtype=np.float64)
-    xs[0] = float(start[0])
-    zs[0] = float(start[1])
+    xs[0], zs[0] = start
     for i in range(1, n):
         ds = float(s[i] - s[i - 1])
         xs[i] = xs[i - 1] + 0.5 * (math.cos(theta[i - 1]) + math.cos(theta[i])) * ds
         zs[i] = zs[i - 1] + 0.5 * (math.sin(theta[i - 1]) + math.sin(theta[i])) * ds
-    return xs, zs, kappa
+    return xs, zs, float(length)
 
 
-def _blend_curve(
-    start: np.ndarray,
-    slope0: float,
-    kappa0: float,
-    end: np.ndarray,
-    slope1: float,
+def _solve_fillet(
+    start: tuple[float, float],
+    end: tuple[float, float],
+    theta0: float,
+    theta1: float,
     radius: float,
-) -> tuple[np.ndarray, np.ndarray]:
-    """G2 blend whose endpoint is the stem foot and whose end curvature is zero."""
-    theta0 = math.atan(slope0)
-    theta1 = math.atan(slope1)
-    peak = 1.0 / max(radius, 1e-6)
+) -> tuple[np.ndarray, np.ndarray, float, float, float] | None:
+    """Land the clothoid blend on the stem tangent point."""
+    delta = theta1 - theta0
+    best = None
+    for radius_min in np.linspace(0.80 * radius, radius, 11):
+        for fraction in np.linspace(0.04, 0.45, 14):
+            clothoid_turn = float(fraction) * delta / 2.0
+            built = _clothoid_arc_clothoid(start, theta0, theta1, float(radius_min), clothoid_turn, n=161)
+            if built is None:
+                continue
+            xs, zs, length = built
+            err = math.hypot(float(xs[-1]) - end[0], float(zs[-1]) - end[1])
+            if best is None or err < best[0]:
+                best = (err, float(radius_min), clothoid_turn, length)
+    if best is None:
+        return None
+    radius_min = best[1]
+    clothoid_turn = best[2]
+    for radius_step, turn_step_scale in ((0.004, 0.01), (0.001, 0.002), (0.0003, 0.0005)):
+      for _ in range(12):
+        improved = False
+        for radius_step_signed in (-radius_step, 0.0, radius_step):
+            for turn_step in (-turn_step_scale, 0.0, turn_step_scale):
+                candidate_r = min(radius, max(0.80 * radius, radius_min + radius_step_signed))
+                candidate_turn = min(0.49 * delta, max(0.01 * delta, clothoid_turn + turn_step))
+                built = _clothoid_arc_clothoid(start, theta0, theta1, candidate_r, candidate_turn, n=161)
+                if built is None:
+                    continue
+                xs, zs, length = built
+                err = math.hypot(float(xs[-1]) - end[0], float(zs[-1]) - end[1])
+                if err + 1e-9 < best[0]:
+                    best = (err, candidate_r, candidate_turn, length)
+                    radius_min = candidate_r
+                    clothoid_turn = candidate_turn
+                    improved = True
+        if not improved:
+            break
+    built = _clothoid_arc_clothoid(start, theta0, theta1, best[1], best[2], n=481)
+    if built is None or best[0] > 0.0006:
+        return None
+    xs, zs, length = built
+    analytic = best[2] * 2.0 * best[1] + best[1] * delta
+    return xs, zs, best[1], float(length), float(analytic)
 
-    def endpoint_error(length: float) -> float:
-        xs, zs, _k = _integrate_heading(start, theta0, theta1, kappa0, peak, length, n=121)
-        return math.hypot(float(xs[-1]) - float(end[0]), float(zs[-1]) - float(end[1]))
 
-    best = 0.28
-    best_err = endpoint_error(best)
-    for length in np.linspace(0.05, 0.55, 51):
-        err = endpoint_error(float(length))
-        if err < best_err:
-            best_err = err
-            best = float(length)
-    lo, hi = max(0.04, best - 0.03), best + 0.03
-    for _ in range(28):
-        m1 = lo + (hi - lo) / 3.0
-        m2 = hi - (hi - lo) / 3.0
-        if endpoint_error(m1) < endpoint_error(m2):
-            hi = m2
-        else:
-            lo = m1
-    # Also vary the peak curvature. Length alone does not always land on the foot.
-    best_state = (endpoint_error(0.5 * (lo + hi)), peak, 0.5 * (lo + hi))
-    for candidate_peak in np.linspace(0.6 * peak, 1.8 * peak, 7):
-        peak_save = peak
-        peak = float(candidate_peak)
-        err = endpoint_error(0.5 * (lo + hi))
-        if err < best_state[0]:
-            best_state = (err, peak, 0.5 * (lo + hi))
-        peak = peak_save
-    peak = best_state[1]
-    xs, zs, _k = _integrate_heading(start, theta0, theta1, kappa0, peak, best_state[2])
-    return xs, zs
+def _smootherstep(t: float) -> float:
+    x = min(1.0, max(0.0, t))
+    return x * x * x * (x * (x * 6.0 - 15.0) + 10.0)
 
 
-def _local_rocker_curve(
-    x0: float,
-    z0: float,
-    slope0: float,
-    x1: float,
-    z1: float,
-    slope1: float,
-    n: int = 241,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Fair local rocker to the blend start, with non-decreasing slope.
-
-    ``z1`` is unused when the integrated height is the one that keeps the
-    slope monotone. The caller reads the arrived height from the curve.
-    """
-    del z1
-    span = max(x1 - x0, 1e-6)
-    slope1 = max(slope1, slope0)
+def _rocker_to_fillet(
+    params: HullParameters,
+    x_local: float,
+    x_start: float,
+    z_start: float,
+    slope_start: float,
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """Local rocker with non-decreasing slope, arriving at the fillet start."""
+    z0, s0, _c0 = _family_rocker(params, x_local)
+    if x_start <= x_local + 0.20 or slope_start + 1e-6 < s0:
+        return None
+    span = x_start - x_local
 
     def slope_at(x: float) -> float:
-        t = (x - x0) / span
-        return slope0 + (slope1 - slope0) * _smootherstep(t)
+        t = (x - x_local) / span
+        return s0 + (slope_start - s0) * _smootherstep(t)
 
-    xs = np.linspace(x0, x1, n)
-    zs = np.empty(n, dtype=np.float64)
+    xs = np.linspace(x_local, x_start, 241)
+    zs = np.empty(len(xs), dtype=np.float64)
     zs[0] = z0
-    for i in range(1, n):
+    for i in range(1, len(xs)):
         zs[i] = zs[i - 1] + 0.5 * (slope_at(float(xs[i - 1])) + slope_at(float(xs[i]))) * (xs[i] - xs[i - 1])
+    if abs(float(zs[-1]) - z_start) > 0.004:
+        return None
+    # Close the residual along the span. A 4 mm correction changes the end
+    # slope by well under 0.2 deg on this rocker length.
+    zs = zs + (z_start - float(zs[-1])) * ((xs - x_local) / span)
+    zs[-1] = z_start
+    if np.any(np.diff(zs) < -1e-6):
+        return None
     return xs, zs
+
+
+def _solve_heading(
+    params: HullParameters,
+    x_local: float,
+    x_p: float,
+    z_p: float,
+    radius: float,
+    theta_stem: float,
+) -> float | None:
+    """Choose the rocker heading whose rising-slope curve meets the fillet start."""
+
+    def miss(heading_deg: float) -> float | None:
+        theta = math.radians(heading_deg)
+        delta = theta_stem - theta
+        if delta <= math.radians(20.0):
+            return None
+        tangent = radius * math.tan(0.5 * delta)
+        x_start = x_p - tangent * math.cos(theta)
+        z_start = z_p - tangent * math.sin(theta)
+        rocker = _rocker_to_fillet(params, x_local, x_start, z_start, math.tan(theta))
+        z0, s0, _c0 = _family_rocker(params, x_local)
+        if x_start <= x_local + 0.20 or math.tan(theta) + 1e-6 < s0:
+            return None
+        span = x_start - x_local
+        xs = np.linspace(x_local, x_start, 241)
+        z = z0
+        for i in range(1, len(xs)):
+            t0 = (xs[i - 1] - x_local) / span
+            t1 = (xs[i] - x_local) / span
+            slope0 = s0 + (math.tan(theta) - s0) * _smootherstep(t0)
+            slope1 = s0 + (math.tan(theta) - s0) * _smootherstep(t1)
+            z += 0.5 * (slope0 + slope1) * (xs[i] - xs[i - 1])
+        return float(z) - z_start
+
+    lo, hi = 4.0, 18.0
+    samples = []
+    for heading in np.linspace(lo, hi, 15):
+        value = miss(float(heading))
+        if value is not None:
+            samples.append((float(heading), value))
+    bracket = None
+    for (h0, m0), (h1, m1) in zip(samples, samples[1:]):
+        if m0 == 0.0:
+            return h0
+        if m0 * m1 <= 0.0:
+            bracket = (h0, h1)
+            break
+    if bracket is None:
+        return None
+    a, b = bracket
+    for _ in range(24):
+        mid = 0.5 * (a + b)
+        ma = miss(a)
+        mm = miss(mid)
+        if ma is None or mm is None:
+            return None
+        if ma * mm <= 0.0:
+            b = mid
+        else:
+            a = mid
+    return 0.5 * (a + b)
 
 
 @lru_cache(maxsize=32)
 def bow_profile(params: HullParameters) -> BowProfile:
-    """Solve the underwater forefoot and the straight stem."""
+    """Build the rocker, the forefoot fillet, and the straight stem."""
     from loftwright.hull.boundaries import _BUILDING_CURVES, _CURVE_OVERRIDE, _curves
     from loftwright.hull.parametric import placement_layout, sheer_z
 
@@ -239,145 +325,66 @@ def bow_profile(params: HullParameters) -> BowProfile:
     fp = float(layout.x_fp)
     rake = math.radians(float(params.stem_rake_deg))
     depth = float(params.forefoot_depth_m)
-    requested_depth = depth
     radius = float(params.forefoot_radius_m)
     x_local = float(layout.x_ap) + LOCAL_ROCKER_FRACTION_LWL * float(params.lwl_m)
-    z_local, slope_local, _d2_local = _family_rocker(params, x_local)
+    theta_stem = 0.5 * math.pi - rake
 
-    x_join = fp - depth * math.tan(rake)
-    z_join = -depth
-    slope_join = 1.0 / max(math.tan(rake), 1e-6)
-    slope_start = slope_local + 0.09
-
-    def trial_search(slope_try: float, join_x: float):
-        found = None
-        for x_try in np.linspace(join_x - 0.22, join_x - 0.04, 19):
-            item = trial(float(x_try), float(slope_try))
-            if found is None or item[0] < found[0]:
-                found = (item[0], float(x_try), float(slope_try), item)
-        return found
-
-    def trial(x_start: float, slope_start: float) -> tuple[float, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        rocker_x, rocker_z = _local_rocker_curve(
-            x_local, z_local, slope_local, x_start, z_join - 0.12, slope_start
+    solved = None
+    for depth_try in np.arange(depth, FOREFOOT_DEPTH_RANGE_M[0] - 1e-9, -0.01):
+        if depth_try < FOREFOOT_DEPTH_RANGE_M[0] - 1e-9:
+            continue
+        x_p = fp - depth_try * math.tan(rake)
+        z_p = -depth_try
+        heading_deg = _solve_heading(params, x_local, x_p, z_p, radius, theta_stem)
+        if heading_deg is None:
+            continue
+        theta_rocker = math.radians(heading_deg)
+        delta = theta_stem - theta_rocker
+        tangent = radius * math.tan(0.5 * delta)
+        x_start = x_p - tangent * math.cos(theta_rocker)
+        z_start = z_p - tangent * math.sin(theta_rocker)
+        x_join = x_p + tangent * math.sin(rake)
+        z_join = z_p + tangent * math.cos(rake)
+        rocker = _rocker_to_fillet(
+            params, x_local, x_start, z_start, math.tan(theta_rocker)
         )
-        z_start = float(rocker_z[-1])
-        slope_end = np.gradient(rocker_z, rocker_x)
-        d2_end = np.gradient(slope_end, rocker_x)
-        kappa0 = float(d2_end[-1] / (1.0 + float(slope_end[-1]) ** 2) ** 1.5)
-        blend_x, blend_z = _blend_curve(
-            np.array([x_start, z_start]),
-            slope_start,
-            kappa0,
-            np.array([x_join, z_join]),
-            slope_join,
+        if rocker is None:
+            continue
+        fillet = _solve_fillet(
+            (x_start, z_start),
+            (x_join, z_join),
+            theta_rocker,
+            theta_stem,
             radius,
         )
-        err = math.hypot(float(blend_x[-1]) - x_join, float(blend_z[-1]) - z_join)
-        return err, rocker_x, rocker_z, blend_x, blend_z
-
-    best = None
-    narrow = trial_search(slope_local + 0.09, x_join)
-    if narrow is not None and narrow[0] <= 0.0035:
-        best = narrow
-    for slope_try in np.linspace(slope_local + 0.01, slope_local + 0.22, 9):
-        if best is not None and best[0] <= 0.0035:
+        if fillet is None:
+            continue
+        solved = (
+                depth_try,
+                x_p,
+                z_p,
+                x_start,
+                z_start,
+                x_join,
+                z_join,
+                tangent,
+                delta,
+                rocker,
+                fillet,
+            )
+        if solved is not None:
             break
-        for x_start in np.linspace(x_join - 0.32, x_join - 0.03, 16):
-            if float(x_start) <= x_local + 0.25:
-                continue
-            item = trial(float(x_start), float(slope_try))
-            if best is None or item[0] < best[0]:
-                best = (item[0], float(x_start), float(slope_try), item)
-    if best is not None:
-        slope_start = best[2]
-        lo = best[1] - 0.015
-        hi = best[1] + 0.015
-        for _ in range(16):
-            m1 = lo + (hi - lo) / 3.0
-            m2 = hi - (hi - lo) / 3.0
-            if trial(m1, slope_start)[0] < trial(m2, slope_start)[0]:
-                hi = m2
-            else:
-                lo = m1
-        x_refined = 0.5 * (lo + hi)
-        item = trial(x_refined, slope_start)
-        if item[0] < best[0]:
-            best = (item[0], x_refined, slope_start, item)
-    if best is None or best[0] > 0.0025:
-        # A shallow canoe body can leave too little rise for the requested
-        # depth. Use the deepest depth that still joins the stem.
-        solved = False
-        for depth_try in np.arange(requested_depth - 0.01, 0.079, -0.01):
-            depth = float(depth_try)
-            x_join = fp - depth * math.tan(rake)
-            z_join = -depth
-            best = None
-            for slope_try in np.linspace(slope_local + 0.01, slope_local + 0.22, 9):
-                for x_try in np.linspace(x_join - 0.32, x_join - 0.03, 16):
-                    if float(x_try) <= x_local + 0.25:
-                        continue
-                    item = trial(float(x_try), float(slope_try))
-                    if best is None or item[0] < best[0]:
-                        best = (item[0], float(x_try), float(slope_try), item)
-            if best is not None and best[0] <= 0.0025:
-                solved = True
-                break
-        if not solved:
-            raise RuntimeError("forefoot blend could not reach the stem foot")
-    _err, x_start, slope_start, (_e, rocker_x, rocker_z, blend_x, blend_z) = best
-    z_start = float(rocker_z[-1])
-    # Rebuild the blend from the finished rocker curvature so the start is G2.
-    slope_end = np.gradient(rocker_z, rocker_x)
-    # Arc-length curvature at the rocker end, so the blend starts G2.
-    hdg0 = math.atan2(float(rocker_z[-1] - rocker_z[-2]), float(rocker_x[-1] - rocker_x[-2]))
-    hdg1 = math.atan2(float(rocker_z[-2] - rocker_z[-3]), float(rocker_x[-2] - rocker_x[-3]))
-    ds = math.hypot(float(rocker_x[-1] - rocker_x[-2]), float(rocker_z[-1] - rocker_z[-2]))
-    kappa0 = (hdg0 - hdg1) / max(ds, 1e-9)
-    blend_x, blend_z = _blend_curve(
-        np.array([float(x_start), z_start]),
-        float(slope_end[-1]),
-        kappa0,
-        np.array([x_join, z_join]),
-        slope_join,
-        radius,
-    )
-    miss = math.hypot(float(blend_x[-1]) - x_join, float(blend_z[-1]) - z_join)
-    if miss > 0.0004:
-        # The curvature rebuild can move the endpoint. Search the start again
-        # with the finished rocker slope and curvature.
-        slope_final = float(slope_end[-1])
+    if solved is None:
+        raise RuntimeError("forefoot fillet could not be joined to the rocker and stem")
 
-        def rebuilt(candidate: float):
-            rocker_x, rocker_z = _local_rocker_curve(
-                x_local, z_local, slope_local, candidate, min(z_join - 0.12, z_local + 0.12), slope_start
-            )
-            z_here = float(rocker_z[-1])
-            slope_here = np.gradient(rocker_z, rocker_x)
-            d2_here = np.gradient(slope_here, rocker_x)
-            kappa_here = float(d2_here[-1] / (1.0 + float(slope_here[-1]) ** 2) ** 1.5)
-            bx, bz = _blend_curve(
-                np.array([candidate, z_here]),
-                float(slope_here[-1]),
-                kappa_here,
-                np.array([x_join, z_join]),
-                slope_join,
-                radius,
-            )
-            return math.hypot(float(bx[-1]) - x_join, float(bz[-1]) - z_join), rocker_x, rocker_z, bx, bz
-
-        best_rebuild = None
-        for candidate in np.linspace(float(x_start) - 0.02, float(x_start) + 0.02, 17):
-            item = rebuilt(float(candidate))
-            if best_rebuild is None or item[0] < best_rebuild[0]:
-                best_rebuild = (item[0], float(candidate), item)
-        if best_rebuild is not None and best_rebuild[0] <= miss:
-            _miss, x_start, (_e, rocker_x, rocker_z, blend_x, blend_z) = best_rebuild
-            z_start = float(rocker_z[-1])
-        _ = slope_final
-    # Keep the blend strictly increasing in x so the profile stays a graph.
+    depth, x_p, z_p, x_start, z_start, x_join, z_join, tangent, delta, rocker, fillet = solved
+    rocker_x, rocker_z = rocker
+    blend_x, blend_z, radius_min, arc_length, analytic = fillet
+    # The stem starts at the solved fillet end, which lies on the stem line.
+    x_join = float(blend_x[-1])
+    z_join = float(blend_z[-1])
     if np.any(np.diff(blend_x) <= 0.0) or np.any(np.diff(blend_z) <= 0.0):
-        raise RuntimeError("forefoot blend is not monotone")
+        raise RuntimeError("forefoot fillet is not monotone")
 
     x_head = fp + float(params.freeboard_bow_m) * math.tan(rake)
     z_head = float(sheer_z(params, x_head))
@@ -391,11 +398,18 @@ def bow_profile(params: HullParameters) -> BowProfile:
         z_start=float(z_start),
         x_join=float(x_join),
         z_join=float(z_join),
+        x_p=float(x_p),
+        z_p=float(z_p),
         x_head=float(x_head),
         z_head=float(z_head),
         radius_m=radius,
+        min_radius_m=float(radius_min),
+        tangent_m=float(tangent),
+        turn_deg=float(math.degrees(delta)),
+        arc_length_m=float(arc_length),
+        analytic_arc_length_m=float(analytic),
         rake_deg=float(params.stem_rake_deg),
-        depth_m=depth,
+        depth_m=float(depth),
         loa_m=float(x_head),
         rocker_x=tuple(float(v) for v in rocker_x),
         rocker_z=tuple(float(v) for v in rocker_z),
@@ -405,7 +419,7 @@ def bow_profile(params: HullParameters) -> BowProfile:
 
 
 def profile_z(params: HullParameters, x: float) -> float | None:
-    """Return the reshaped bow profile, or None aft of 0.85 LWL."""
+    """Return the reshaped bow profile, or None aft of the local rocker."""
     bow = bow_profile(params)
     x = float(x)
     if x < bow.x_local - 1e-12:
@@ -415,7 +429,6 @@ def profile_z(params: HullParameters, x: float) -> float | None:
     if x < bow.x_join - 1e-12:
         return float(np.interp(x, bow.blend_x, bow.blend_z))
     rake = math.radians(bow.rake_deg)
-    # Stem line crosses the DWL at the FP.
     return float((x - bow.x_fp) / max(math.tan(rake), 1e-9))
 
 

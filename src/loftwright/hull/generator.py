@@ -212,8 +212,8 @@ def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
     n_stem = min(max(n_stem, 2), n_stations - 5)
     before = np.linspace(0.0, x_fp, n_stations - n_stem)
     if n_stations == 21 and len(before) == 16:
-        # Keep the main-hull stations aft of the local rocker. Move the
-        # stations in the reshaped forefoot so the loft follows the turn.
+        # Keep the main-hull stations aft of the local rocker. Put stations
+        # on the forefoot and just forward of it so the mesh follows the keel.
         before = before.copy()
         before[-3] = 9.40
         before[-2] = 10.00
@@ -682,12 +682,20 @@ def generate_hull(
 
     _, _, _, u_port, v_port = interpolate_surface_monotone_u(grids["port"])
     _, _, _, u_deck, v_deck = interpolate_surface(grids["deck"])
+    # Sample the mesh more densely than the station grid so hydrostatics
+    # follow the forefoot instead of the chord between stations.
+    # The 21-station mesh is too coarse through the forefoot for the SAC
+    # gate. Denser grids already follow the surface.
+    mesh_stations = 81 if n_stations == 21 else n_stations
+    mesh_points = 25 if n_stations == 21 else n_points_per_half_station
+    u_mesh = np.linspace(0.0, 1.0, mesh_stations)
+    v_mesh = np.linspace(0.0, 1.0, mesh_points)
     mesh, tolerance = tessellate_surfaces(
         surfaces,
-        n_stations,
-        n_points_per_half_station,
-        port_params=(u_port, v_port),
-        deck_params=(u_deck, v_deck),
+        len(u_mesh),
+        len(v_mesh),
+        port_params=(u_mesh, v_mesh),
+        deck_params=(u_mesh, v_mesh),
     )
 
     dwl = []

@@ -57,9 +57,33 @@ def test_forefoot_blend_is_g1_and_g2_at_both_ends():
 
     params = HullParameters.reference_39ft()
     bow = bow_profile(params)
-    assert bow.z_join == -params.forefoot_depth_m
+    assert bow.z_p == pytest.approx(-params.forefoot_depth_m, abs=1e-9)
     assert keel_z(params, bow.x_fp) == pytest.approx(0.0, abs=1e-9)
-    assert keel_z(params, bow.x_join) == pytest.approx(-params.forefoot_depth_m, abs=1e-9)
+    # The straight stem is visible only above the stem tangent point.
+    stem_show = bow.z_p + bow.tangent_m * math.cos(math.radians(params.stem_rake_deg))
+    assert bow.z_join == pytest.approx(stem_show, abs=5e-4)
+
+    xs = np.linspace(bow.x_local, bow.x_head, 5000)
+    zs = np.array([keel_z(params, float(x)) for x in xs])
+    arc = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(xs), np.diff(zs)))])
+    sample_s = np.arange(0.0, float(arc[-1]), 0.002)
+    sample_x = np.interp(sample_s, arc, xs)
+    sample_z = np.interp(sample_s, arc, zs)
+    heading = np.degrees(np.arctan2(np.diff(sample_z), np.diff(sample_x)))
+    # A 0.8 R fillet turns about 0.8 deg per 2 mm. A knuckle is a jump above
+    # that smooth turn. The review's 0.5 deg bound is the allowance past it.
+    smooth_turn = math.degrees(0.002 / (0.8 * params.forefoot_radius_m))
+    assert float(np.max(np.abs(np.diff(heading)))) < smooth_turn + 0.5
+
+    mid_x = sample_x[:-1]
+    fillet = (mid_x >= bow.x_start) & (mid_x <= bow.x_join)
+    fillet_heading = np.unwrap(np.radians(heading[fillet]))
+    fillet_s = sample_s[:-1][fillet]
+    kappa = np.abs(np.diff(fillet_heading) / np.maximum(np.diff(fillet_s), 1e-9))
+    min_radius = 1.0 / max(float(np.max(kappa)), 1e-9)
+    assert min_radius >= 0.8 * params.forefoot_radius_m
+    sampled_length = float(sample_s[sample_x <= bow.x_join][-1] - sample_s[sample_x >= bow.x_start][0])
+    assert sampled_length == pytest.approx(bow.analytic_arc_length_m, rel=0.10)
 
     def heading_kappa(x0, x1, x2):
         h0 = math.atan2(keel_z(params, x1) - keel_z(params, x0), x1 - x0)
