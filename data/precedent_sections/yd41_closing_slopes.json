@@ -1,0 +1,69 @@
+{
+  "title": "YD-41 waterline closing slopes, scaled to LWL 10.80 m",
+  "citation": "Larsson, Eliasson and Orych, Principles of Yacht Design, Forsatio YD-41 lines reproduced in Pedro Teixeira, thesis, Instituto Superior Tecnico. https://fenix.tecnico.ulisboa.pt/downloadFile/3378094857519920/Thesis_Pedro_Teixeira_104081_V3.pdf PDF page 132, printed page 112, Figure X-1.",
+  "note": "Numbers only. The lines plan is copyrighted and was measured, not committed. No image, traced curve, or offset table is stored.",
+  "published": {
+    "loa_m": 12.50,
+    "lwl_m": 11.90,
+    "bwl_m": 3.18,
+    "bmax_m": 4.20,
+    "canoe_draft_m": 0.40,
+    "kind": "published"
+  },
+  "scale": {
+    "px_per_m": 150.0,
+    "px_per_m_uncertainty": 4.0,
+    "method": "Profile draft from the DWL line to the keel baseline is 60 px for the published canoe draft 0.40 m. Half-breadth from the centerline to the deck edge at maximum beam is 316 px for Bmax/2 = 2.10 m. The two scales agree within the pixel uncertainty, so the closing slope dy/dx is read directly from the half-breadth plan.",
+    "scale_to_lwl_10_80": 0.9076,
+    "kind": "measured"
+  },
+  "chord": {
+    "length_m_on_lwl_10_80": 0.25,
+    "length_px_on_yd41": 41,
+    "definition": "Closing slope is the half-breadth, 0.25 m inboard of the profile closure on the LWL 10.80 m hull, divided by 0.25 m. On the YD-41 drawing that chord is 0.275 m, 41 px. The slope is dimensionless, so the uniform length scale does not change it."
+  },
+  "waterline_heights": {
+    "note": "Profile rows below the DWL. Heights are measured on the YD-41 and then multiplied by 10.80/11.90.",
+    "dwl_row_px": 666,
+    "keel_row_px": 726,
+    "wl1": {"profile_row_px": 713, "z_yd41_m": -0.313, "z_scaled_m": -0.284, "kind": "measured", "uncertainty_m": 0.015},
+    "wl2": {"profile_row_px": 697, "z_yd41_m": -0.207, "z_scaled_m": -0.188, "kind": "measured", "uncertainty_m": 0.015},
+    "wl3": {"profile_row_px": 681, "z_yd41_m": -0.100, "z_scaled_m": -0.091, "kind": "measured", "uncertainty_m": 0.015}
+  },
+  "measured_slopes": [
+    {
+      "waterline": "WL1",
+      "z_scaled_m": -0.284,
+      "aft": {"closure_x_px": 976, "half_breadth_px_at_chord": 106, "slope": 2.59, "kind": "measured", "uncertainty": 0.35},
+      "forward": {"closure_x_px": 1970, "half_breadth_px_at_chord": 46, "slope": 1.12, "kind": "measured", "uncertainty": 0.22}
+    },
+    {
+      "waterline": "WL2",
+      "z_scaled_m": -0.188,
+      "aft": {"closure_x_px": 776, "half_breadth_px_at_chord": 114, "slope": 2.78, "kind": "measured", "uncertainty": 0.35},
+      "forward": {"closure_x_px": 2110, "half_breadth_px_at_chord": 58, "slope": 1.41, "kind": "measured", "uncertainty": 0.22}
+    },
+    {
+      "waterline": "WL3",
+      "z_scaled_m": -0.091,
+      "aft": {"closure_x_px": 636, "half_breadth_px_at_chord": 132, "slope": 3.22, "kind": "measured", "uncertainty": 0.35},
+      "forward": {"closure_x_px": 2175, "half_breadth_px_at_chord": 66, "slope": 1.61, "kind": "measured", "uncertainty": 0.22}
+    }
+  ],
+  "bands_at_requested_z": {
+    "note": "Requested depths z = -0.30, -0.20, -0.15 m on the LWL 10.80 m hull correspond to YD-41 depths -0.331, -0.220, -0.165 m. WL1 and WL2 sit within 0.02 m of the two deeper targets. z = -0.15 is interpolated between WL2 and WL3. The margin is the reading uncertainty: about 4 px on the half-breadth and the closure, over the 41 px chord, plus 3 percent scale. That is 0.40 aft and 0.25 forward.",
+    "margin_aft": 0.40,
+    "margin_forward": 0.25,
+    "z_m30": {"aft": [2.19, 2.99], "forward": [0.87, 1.37], "source": "WL1"},
+    "z_m20": {"aft": [2.38, 3.18], "forward": [1.16, 1.66], "source": "WL2"},
+    "z_m15": {"aft": [2.55, 3.35], "forward": [1.24, 1.74], "source": "interpolated WL2 to WL3, fraction 0.39"}
+  },
+  "nd41_aft_run": {
+    "citation": "Allroth and Wu, 2013, Chalmers MSc thesis, New Design 41. Numbers already in nd41_stations.json.",
+    "note": "ND41 constrains the aft DWL run and does not constrain the lower-waterline closing slope. Scaled DWL half-breadth is 1.501 m at 0.10 LWL and 1.553 m at the transom, so the DWL stays broad aft. The body-plan traces do not give half-breadth at z = -0.30, -0.20, or -0.15 near the profile, so no ND41 closing slope is added.",
+    "dwl_half_breadth_0_10_m": 1.501,
+    "dwl_half_breadth_transom_m": 1.553,
+    "kind": "measured"
+  },
+  "sysser_scope": "Sysser 46-48 closing slopes stay with the Sysser canoe-stern family. They are not the nd41 closing-slope band."
+}

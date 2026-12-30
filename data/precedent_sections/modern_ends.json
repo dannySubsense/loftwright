@@ -1,0 +1,782 @@
+{
+  "title": "Modern ends precedents for 37-42 ft performance cruisers",
+  "note": "Numbers only. Builder drawings and photographs were measured and not committed. A value the source cannot support is null. kind is published, measured, or estimated. Transom rake is degrees from vertical, positive when the deck edge sits aft of the transom heel. Stem rake is degrees from vertical on the topside stem.",
+  "boats": [
+    {
+      "id": "hallberg-rassy-370",
+      "name": "Hallberg-Rassy 370",
+      "role": "heavy_bound",
+      "loa_m": {
+        "value": 11.32,
+        "kind": "published",
+        "source": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370",
+        "note": "Hull length without overhangs. Length with bowsprit is 12.13 m."
+      },
+      "lwl_m": {
+        "value": 10.59,
+        "kind": "published",
+        "source": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370"
+      },
+      "beam_m": {
+        "value": 3.75,
+        "kind": "published",
+        "source": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370"
+      },
+      "loa_minus_lwl_m": {
+        "value": 0.73,
+        "kind": "published",
+        "source": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370",
+        "note": "Hull length minus waterline. Bowsprit excluded."
+      },
+      "lwl_over_loa": {
+        "value": 0.936,
+        "kind": "published",
+        "source": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370"
+      },
+      "stem_rake_from_vertical_deg": {
+        "value": 25.0,
+        "kind": "measured",
+        "uncertainty": 3.0,
+        "method": "Chord from stem head to the drawn waterline on the builder sailplan, scaled from the drawing.",
+        "source": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370"
+      },
+      "bow_overhang_m": {
+        "value": null,
+        "kind": null,
+        "note": "DWL bow crossing is hidden by the stem fitting and pulpit on the sailplan."
+      },
+      "stern_overhang_m": {
+        "value": null,
+        "kind": null,
+        "note": "DWL stern crossing is not separable from the reverse transom heel on the sailplan."
+      },
+      "transom_beam_deck_over_bmax": {
+        "value": 0.84,
+        "kind": "measured",
+        "uncertainty": 0.04,
+        "method": "Deck-plan sheer span at the transom corners divided by maximum sheer span. The transom itself is curved in plan, so the corner span is the beam.",
+        "source": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370"
+      },
+      "transom_beam_wl_over_bmax": {
+        "value": null,
+        "kind": null,
+        "note": "No waterline plan published."
+      },
+      "transom_rake_deg": {
+        "value": -15.0,
+        "kind": "measured",
+        "uncertainty": 3.0,
+        "method": "Transom face from sheer to the drawn waterline on the sailplan. Negative because the heel sits aft of the deck edge.",
+        "source": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370"
+      },
+      "transom_immersion_m": {
+        "value": 0.03,
+        "kind": "estimated",
+        "uncertainty": 0.03,
+        "method": "Sailplan shows the transom heel meeting the drawn waterline. Immersion taken as a shallow skim.",
+        "source": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370"
+      },
+      "transom_shape": {
+        "value": "radiused_plan",
+        "kind": "measured",
+        "method": "Deck plan shows a curved transom in plan with rounded corners.",
+        "source": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370"
+      },
+      "stem_near_vertical_depth_m": {
+        "value": 0.28,
+        "kind": "estimated",
+        "uncertainty": 0.1,
+        "method": "Sailplan lower stem stays straighter than the 25 deg topside rake for about 0.28 m below the drawn waterline, then curves into the canoe body. Boot stripe and stem fitting limit the reading.",
+        "source": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370"
+      },
+      "forefoot_radius_m": {
+        "value": 0.28,
+        "kind": "estimated",
+        "uncertainty": 0.08,
+        "method": "Radius of the turn from the lower stem into the canoe body on the sailplan, scaled by hull length.",
+        "source": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370"
+      },
+      "forefoot_extent_m": {
+        "value": 0.3,
+        "kind": "estimated",
+        "uncertainty": 0.08,
+        "method": "Fore-and-aft run from the waterline stem to where the profile meets the flatter canoe bottom.",
+        "source": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370"
+      },
+      "forefoot_form": {
+        "value": "radius",
+        "kind": "estimated",
+        "method": "The turn is a curve, not a hard knuckle.",
+        "source": "https://www.hallberg-rassy.com/yachts/hallberg-rassy-370"
+      }
+    },
+    {
+      "id": "arcona-385",
+      "name": "Arcona 385",
+      "role": "class_peer",
+      "loa_m": {
+        "value": 11.3,
+        "kind": "published",
+        "source": "https://arconayachts.se/boats/arcona-385/",
+        "note": "Length overall excluding bowsprit. With bowsprit 12.03 m."
+      },
+      "lwl_m": {
+        "value": 10.6,
+        "kind": "published",
+        "source": "https://arconayachts.se/boats/arcona-385/"
+      },
+      "beam_m": {
+        "value": 3.8,
+        "kind": "published",
+        "source": "https://arconayachts.se/boats/arcona-385/"
+      },
+      "loa_minus_lwl_m": {
+        "value": 0.7,
+        "kind": "published",
+        "source": "https://arconayachts.se/boats/arcona-385/"
+      },
+      "lwl_over_loa": {
+        "value": 0.938,
+        "kind": "published",
+        "source": "https://arconayachts.se/boats/arcona-385/"
+      },
+      "stem_rake_from_vertical_deg": {
+        "value": null,
+        "kind": null,
+        "note": "No orthographic profile located. Deck plan only."
+      },
+      "bow_overhang_m": {
+        "value": null,
+        "kind": null,
+        "note": "No orthographic profile located."
+      },
+      "stern_overhang_m": {
+        "value": null,
+        "kind": null,
+        "note": "No orthographic profile located."
+      },
+      "transom_beam_deck_over_bmax": {
+        "value": 0.94,
+        "kind": "measured",
+        "uncertainty": 0.03,
+        "method": "Brochure deck-plan sheer span at the transom divided by maximum sheer span.",
+        "source": "https://arconayachts.se/boats/arcona-385/"
+      },
+      "transom_beam_wl_over_bmax": {
+        "value": null,
+        "kind": null,
+        "note": "No waterline plan published."
+      },
+      "transom_rake_deg": {
+        "value": null,
+        "kind": null,
+        "note": "No orthographic profile located."
+      },
+      "transom_immersion_m": {
+        "value": null,
+        "kind": null,
+        "note": "No orthographic profile located."
+      },
+      "transom_shape": {
+        "value": "flat",
+        "kind": "measured",
+        "method": "Deck plan shows a straight transom with a small corner radius.",
+        "source": "https://arconayachts.se/boats/arcona-385/"
+      },
+      "stem_near_vertical_depth_m": {
+        "value": null,
+        "kind": null,
+        "note": "No orthographic profile located."
+      },
+      "forefoot_radius_m": {
+        "value": null,
+        "kind": null,
+        "note": "No orthographic profile located."
+      },
+      "forefoot_extent_m": {
+        "value": null,
+        "kind": null,
+        "note": "No orthographic profile located."
+      },
+      "forefoot_form": {
+        "value": null,
+        "kind": null,
+        "note": "No orthographic profile located."
+      }
+    },
+    {
+      "id": "arcona-415",
+      "name": "Arcona 415",
+      "role": "class_peer",
+      "loa_m": {
+        "value": 12.2,
+        "kind": "published",
+        "source": "https://arconayachts.se/boats/arcona-415/",
+        "note": "Length overall excluding bowsprit. With bowsprit 12.91 m."
+      },
+      "lwl_m": {
+        "value": 11.2,
+        "kind": "published",
+        "source": "https://arconayachts.se/boats/arcona-415/"
+      },
+      "beam_m": {
+        "value": 3.9,
+        "kind": "published",
+        "source": "https://arconayachts.se/boats/arcona-415/"
+      },
+      "loa_minus_lwl_m": {
+        "value": 1.0,
+        "kind": "published",
+        "source": "https://arconayachts.se/boats/arcona-415/"
+      },
+      "lwl_over_loa": {
+        "value": 0.918,
+        "kind": "published",
+        "source": "https://arconayachts.se/boats/arcona-415/"
+      },
+      "stem_rake_from_vertical_deg": {
+        "value": 5.0,
+        "kind": "measured",
+        "uncertainty": 2.0,
+        "method": "Chord from stem head to the drawn waterline on the builder sailplan.",
+        "source": "https://arconayachts.se/boats/arcona-415/"
+      },
+      "bow_overhang_m": {
+        "value": 0.48,
+        "kind": "estimated",
+        "uncertainty": 0.08,
+        "method": "Sailplan stem-head to waterline crossing, scaled by published LOA. Bowsprit excluded.",
+        "source": "https://arconayachts.se/boats/arcona-415/"
+      },
+      "stern_overhang_m": {
+        "value": 0.52,
+        "kind": "estimated",
+        "uncertainty": 0.08,
+        "method": "Published LOA-LWL minus the estimated bow overhang.",
+        "source": "https://arconayachts.se/boats/arcona-415/"
+      },
+      "transom_beam_deck_over_bmax": {
+        "value": null,
+        "kind": null,
+        "note": "No deck plan with a measurable sheer located."
+      },
+      "transom_beam_wl_over_bmax": {
+        "value": null,
+        "kind": null,
+        "note": "No waterline plan published."
+      },
+      "transom_rake_deg": {
+        "value": -14.0,
+        "kind": "measured",
+        "uncertainty": 3.0,
+        "method": "Transom face from sheer to the drawn waterline. Negative because the heel sits aft of the deck edge.",
+        "source": "https://arconayachts.se/boats/arcona-415/"
+      },
+      "transom_immersion_m": {
+        "value": 0.03,
+        "kind": "estimated",
+        "uncertainty": 0.03,
+        "method": "Sailplan shows the transom heel at the drawn waterline.",
+        "source": "https://arconayachts.se/boats/arcona-415/"
+      },
+      "transom_shape": {
+        "value": "flat",
+        "kind": "estimated",
+        "method": "Sailplan stern is a straight raked face. Plan curvature not published.",
+        "source": "https://arconayachts.se/boats/arcona-415/"
+      },
+      "stem_near_vertical_depth_m": {
+        "value": 0.55,
+        "kind": "measured",
+        "uncertainty": 0.08,
+        "method": "Profile stem stays within about 5 deg of vertical from the drawn waterline to near the canoe bottom. Scaled by LOA 12.20 m.",
+        "source": "https://arconayachts.se/boats/arcona-415/"
+      },
+      "forefoot_radius_m": {
+        "value": 0.16,
+        "kind": "estimated",
+        "uncertainty": 0.05,
+        "method": "Small radius at the bottom of the near-vertical stem, where the profile turns into the keel line. Pixel scale limits the fit.",
+        "source": "https://arconayachts.se/boats/arcona-415/"
+      },
+      "forefoot_extent_m": {
+        "value": 0.18,
+        "kind": "estimated",
+        "uncertainty": 0.05,
+        "method": "Fore-and-aft run of that bottom turn.",
+        "source": "https://arconayachts.se/boats/arcona-415/"
+      },
+      "forefoot_form": {
+        "value": "radius",
+        "kind": "measured",
+        "method": "Profile shows a short radius at the stem foot, not a hard knuckle.",
+        "source": "https://arconayachts.se/boats/arcona-415/"
+      }
+    },
+    {
+      "id": "x-yachts-x4-0",
+      "name": "X-Yachts X4.0",
+      "role": "class_peer",
+      "loa_m": {
+        "value": 11.5,
+        "kind": "published",
+        "source": "https://www.x-yachts.com/en/yachts/x/x4-0/",
+        "note": "Hull length. LOA including optional bowsprit is 12.09 m."
+      },
+      "lwl_m": {
+        "value": 10.4,
+        "kind": "published",
+        "source": "https://www.x-yachts.com/en/yachts/x/x4-0/"
+      },
+      "beam_m": {
+        "value": 3.81,
+        "kind": "published",
+        "source": "https://www.x-yachts.com/en/yachts/x/x4-0/"
+      },
+      "loa_minus_lwl_m": {
+        "value": 1.1,
+        "kind": "published",
+        "source": "https://www.x-yachts.com/en/yachts/x/x4-0/"
+      },
+      "lwl_over_loa": {
+        "value": 0.904,
+        "kind": "published",
+        "source": "https://www.x-yachts.com/en/yachts/x/x4-0/"
+      },
+      "stem_rake_from_vertical_deg": {
+        "value": 6.0,
+        "kind": "estimated",
+        "uncertainty": 3.0,
+        "method": "Centreline overlay in the builder catalogue. The stem above the drawn waterline is nearly plumb.",
+        "source": "https://www.x-yachts.com/wp-content/uploads/2019/01/Produktkatalog_X40_online_LT.pdf"
+      },
+      "bow_overhang_m": {
+        "value": null,
+        "kind": null,
+        "note": "Catalogue centreline is not dimensioned."
+      },
+      "stern_overhang_m": {
+        "value": null,
+        "kind": null,
+        "note": "Catalogue centreline is not dimensioned."
+      },
+      "transom_beam_deck_over_bmax": {
+        "value": 0.87,
+        "kind": "estimated",
+        "uncertainty": 0.04,
+        "method": "Interior deck plan sheer at the transom versus maximum beam. The plan is a layout drawing, not a lines plan.",
+        "source": "https://www.x-yachts.com/wp-content/uploads/2019/01/Produktkatalog_X40_online_LT.pdf"
+      },
+      "transom_beam_wl_over_bmax": {
+        "value": null,
+        "kind": null,
+        "note": "Stern sections show a wide immersed transom; beam ratio not dimensioned."
+      },
+      "transom_rake_deg": {
+        "value": -4.0,
+        "kind": "estimated",
+        "uncertainty": 3.0,
+        "method": "Centreline overlay. Transom is nearly vertical with a slight reverse.",
+        "source": "https://www.x-yachts.com/wp-content/uploads/2019/01/Produktkatalog_X40_online_LT.pdf"
+      },
+      "transom_immersion_m": {
+        "value": 0.04,
+        "kind": "estimated",
+        "uncertainty": 0.03,
+        "method": "Centreline overlay shows the transom heel just below the drawn waterline.",
+        "source": "https://www.x-yachts.com/wp-content/uploads/2019/01/Produktkatalog_X40_online_LT.pdf"
+      },
+      "transom_shape": {
+        "value": "flat",
+        "kind": "measured",
+        "method": "Deck plan and stern photograph show a wide flat transom with eased corners. Stern sections show a soft turn, not a hard chine.",
+        "source": "https://www.x-yachts.com/en/yachts/x/x4-0/"
+      },
+      "stem_near_vertical_depth_m": {
+        "value": 0.35,
+        "kind": "estimated",
+        "uncertainty": 0.1,
+        "method": "Centreline overlay keeps the stem nearly vertical through the waterline and for roughly 0.35 m below it before the turn.",
+        "source": "https://www.x-yachts.com/en/x4-0/"
+      },
+      "forefoot_radius_m": {
+        "value": 0.15,
+        "kind": "estimated",
+        "uncertainty": 0.06,
+        "method": "Tight radius from the vertical stem into the rising keel line on the centreline overlay.",
+        "source": "https://www.x-yachts.com/en/x4-0/"
+      },
+      "forefoot_extent_m": {
+        "value": 0.16,
+        "kind": "estimated",
+        "uncertainty": 0.06,
+        "method": "Fore-and-aft run of that turn.",
+        "source": "https://www.x-yachts.com/en/x4-0/"
+      },
+      "forefoot_form": {
+        "value": "radius",
+        "kind": "estimated",
+        "method": "The overlay shows a short radius, not a knuckle.",
+        "source": "https://www.x-yachts.com/en/x4-0/"
+      }
+    },
+    {
+      "id": "solaris-40",
+      "name": "Solaris 40",
+      "role": "class_peer",
+      "loa_m": {
+        "value": 12.36,
+        "kind": "published",
+        "source": "https://www.solarisyachts.com/en/yachts/40/"
+      },
+      "lwl_m": {
+        "value": 11.7,
+        "kind": "published",
+        "source": "https://www.solarisyachts.com/en/yachts/40/"
+      },
+      "beam_m": {
+        "value": 4.1,
+        "kind": "published",
+        "source": "https://www.solarisyachts.com/en/yachts/40/"
+      },
+      "loa_minus_lwl_m": {
+        "value": 0.66,
+        "kind": "published",
+        "source": "https://www.solarisyachts.com/en/yachts/40/"
+      },
+      "lwl_over_loa": {
+        "value": 0.947,
+        "kind": "published",
+        "source": "https://www.solarisyachts.com/en/yachts/40/"
+      },
+      "stem_rake_from_vertical_deg": {
+        "value": 2.0,
+        "kind": "measured",
+        "uncertainty": 2.0,
+        "method": "Builder profile: stem face from deck edge to the top of the underwater band.",
+        "source": "https://www.solarisyachts.com/cms/wp-content/uploads/solaris2024_IT_EN.pdf"
+      },
+      "bow_overhang_m": {
+        "value": 0.2,
+        "kind": "estimated",
+        "uncertainty": 0.08,
+        "method": "Profile stem is nearly plumb, so most of the 0.66 m published overhang sits aft. Split scaled by LOA.",
+        "source": "https://www.solarisyachts.com/cms/wp-content/uploads/solaris2024_IT_EN.pdf"
+      },
+      "stern_overhang_m": {
+        "value": 0.46,
+        "kind": "estimated",
+        "uncertainty": 0.08,
+        "method": "Published LOA-LWL minus the estimated bow overhang.",
+        "source": "https://www.solarisyachts.com/cms/wp-content/uploads/solaris2024_IT_EN.pdf"
+      },
+      "transom_beam_deck_over_bmax": {
+        "value": 0.95,
+        "kind": "measured",
+        "uncertainty": 0.03,
+        "method": "Brochure deck-plan sheer span at the transom divided by maximum sheer span.",
+        "source": "https://www.solarisyachts.com/cms/wp-content/uploads/solaris2024_IT_EN.pdf"
+      },
+      "transom_beam_wl_over_bmax": {
+        "value": null,
+        "kind": null,
+        "note": "No waterline plan published."
+      },
+      "transom_rake_deg": {
+        "value": -2.0,
+        "kind": "measured",
+        "uncertainty": 2.0,
+        "method": "Transom face from deck edge to the underwater band on the builder profile.",
+        "source": "https://www.solarisyachts.com/cms/wp-content/uploads/solaris2024_IT_EN.pdf"
+      },
+      "transom_immersion_m": {
+        "value": 0.1,
+        "kind": "estimated",
+        "uncertainty": 0.06,
+        "method": "Profile underwater band at the transom, scaled by LOA. The band is the drawn bottom, so immersion is the lower edge below the band top.",
+        "source": "https://www.solarisyachts.com/cms/wp-content/uploads/solaris2024_IT_EN.pdf"
+      },
+      "transom_shape": {
+        "value": "flat",
+        "kind": "measured",
+        "method": "Deck plan shows a wide flat transom. The builder describes a subtle chine ending at mid-hull, not a chined transom.",
+        "source": "https://www.solarisyachts.com/en/yachts/40/"
+      },
+      "stem_near_vertical_depth_m": {
+        "value": 0.22,
+        "kind": "estimated",
+        "uncertainty": 0.08,
+        "method": "Profile underwater band stays vertical from the waterline to near the bottom of the band. The band is drawn shallow, so the depth is estimated.",
+        "source": "https://www.solarisyachts.com/"
+      },
+      "forefoot_radius_m": {
+        "value": 0.08,
+        "kind": "estimated",
+        "uncertainty": 0.04,
+        "method": "Small corner radius where the vertical stem meets the flat bottom of the underwater band.",
+        "source": "https://www.solarisyachts.com/"
+      },
+      "forefoot_extent_m": {
+        "value": 0.08,
+        "kind": "estimated",
+        "uncertainty": 0.04,
+        "method": "Fore-and-aft run of that corner.",
+        "source": "https://www.solarisyachts.com/"
+      },
+      "forefoot_form": {
+        "value": "radius",
+        "kind": "estimated",
+        "method": "The corner is radiused; the drawing resolution does not support a hard knuckle.",
+        "source": "https://www.solarisyachts.com/"
+      }
+    },
+    {
+      "id": "jpk-1180",
+      "name": "JPK 1180",
+      "role": "light_bound",
+      "loa_m": {
+        "value": 11.78,
+        "kind": "published",
+        "source": "https://www.jpk.fr/en/yachts/jpk-1180/"
+      },
+      "lwl_m": {
+        "value": 10.39,
+        "kind": "published",
+        "source": "https://www.jpk.fr/en/yachts/jpk-1180/"
+      },
+      "beam_m": {
+        "value": 3.95,
+        "kind": "published",
+        "source": "https://www.jpk.fr/en/yachts/jpk-1180/"
+      },
+      "loa_minus_lwl_m": {
+        "value": 1.39,
+        "kind": "published",
+        "source": "https://www.jpk.fr/en/yachts/jpk-1180/"
+      },
+      "lwl_over_loa": {
+        "value": 0.882,
+        "kind": "published",
+        "source": "https://www.jpk.fr/en/yachts/jpk-1180/"
+      },
+      "stem_rake_from_vertical_deg": {
+        "value": null,
+        "kind": null,
+        "note": "Published lines are a half-breadth plan. No dimensioned profile located."
+      },
+      "bow_overhang_m": {
+        "value": null,
+        "kind": null,
+        "note": "No dimensioned profile located."
+      },
+      "stern_overhang_m": {
+        "value": null,
+        "kind": null,
+        "note": "No dimensioned profile located."
+      },
+      "transom_beam_deck_over_bmax": {
+        "value": 0.87,
+        "kind": "measured",
+        "uncertainty": 0.03,
+        "method": "Builder deck-plan sheer span at the transom divided by maximum sheer span.",
+        "source": "https://www.jpk.fr/en/yachts/jpk-1180/"
+      },
+      "transom_beam_wl_over_bmax": {
+        "value": null,
+        "kind": null,
+        "note": "Lines plan waterlines reach the transom, but the half-breadth scale is not dimensioned on the published image."
+      },
+      "transom_rake_deg": {
+        "value": null,
+        "kind": null,
+        "note": "No dimensioned profile located."
+      },
+      "transom_immersion_m": {
+        "value": null,
+        "kind": null,
+        "note": "No dimensioned profile located."
+      },
+      "transom_shape": {
+        "value": "chined",
+        "kind": "measured",
+        "method": "Lines plan shows hard aft chines running into a wide transom.",
+        "source": "https://www.jpk.fr/en/yachts/jpk-1180/"
+      },
+      "stem_near_vertical_depth_m": {
+        "value": null,
+        "kind": null,
+        "note": "No orthographic profile with a readable underwater stem located."
+      },
+      "forefoot_radius_m": {
+        "value": null,
+        "kind": null,
+        "note": "No orthographic profile with a readable underwater stem located."
+      },
+      "forefoot_extent_m": {
+        "value": null,
+        "kind": null,
+        "note": "No orthographic profile with a readable underwater stem located."
+      },
+      "forefoot_form": {
+        "value": null,
+        "kind": null,
+        "note": "No orthographic profile with a readable underwater stem located."
+      }
+    },
+    {
+      "id": "j-121",
+      "name": "J/121",
+      "role": "light_bound",
+      "loa_m": {
+        "value": 12.19,
+        "kind": "published",
+        "source": "https://jboats.com/j121-tech-specs",
+        "note": "Published LOA. The boat carries a retractable bowsprit; the spec sheet does not say whether LOA includes it."
+      },
+      "lwl_m": {
+        "value": 11.03,
+        "kind": "published",
+        "source": "https://jboats.com/j121-tech-specs"
+      },
+      "beam_m": {
+        "value": 3.75,
+        "kind": "published",
+        "source": "https://jboats.com/j121-tech-specs"
+      },
+      "loa_minus_lwl_m": {
+        "value": 1.16,
+        "kind": "published",
+        "source": "https://jboats.com/j121-tech-specs"
+      },
+      "lwl_over_loa": {
+        "value": 0.905,
+        "kind": "published",
+        "source": "https://jboats.com/j121-tech-specs"
+      },
+      "stem_rake_from_vertical_deg": {
+        "value": 1.0,
+        "kind": "measured",
+        "uncertainty": 2.0,
+        "method": "Builder sailplan: black topside stem from sheer to the bottom of the hull band. Bowsprit excluded.",
+        "source": "https://jboats.com/j121"
+      },
+      "bow_overhang_m": {
+        "value": 0.35,
+        "kind": "estimated",
+        "uncertainty": 0.1,
+        "method": "Sailplan stem is nearly plumb. Bow overhang estimated from the hull ends versus the published LWL, with LOA treated as hull length.",
+        "source": "https://jboats.com/j121"
+      },
+      "stern_overhang_m": {
+        "value": 0.81,
+        "kind": "estimated",
+        "uncertainty": 0.12,
+        "method": "Published LOA-LWL minus the estimated bow overhang. Uncertainty includes whether LOA includes the sprit.",
+        "source": "https://jboats.com/j121-tech-specs"
+      },
+      "transom_beam_deck_over_bmax": {
+        "value": 0.8,
+        "kind": "measured",
+        "uncertainty": 0.04,
+        "method": "Builder deck-plan sheer span at the transom divided by maximum sheer span.",
+        "source": "https://jboatssouthwest.com/rss-j-121-line-drawing/"
+      },
+      "transom_beam_wl_over_bmax": {
+        "value": null,
+        "kind": null,
+        "note": "No waterline plan published."
+      },
+      "transom_rake_deg": {
+        "value": 0.0,
+        "kind": "measured",
+        "uncertainty": 2.0,
+        "method": "Sailplan transom face is vertical within the drawing resolution.",
+        "source": "https://jboats.com/j121"
+      },
+      "transom_immersion_m": {
+        "value": 0.02,
+        "kind": "estimated",
+        "uncertainty": 0.03,
+        "method": "Sailplan hull band ends at the drawn bottom line. Immersion taken as a shallow skim.",
+        "source": "https://jboats.com/j121"
+      },
+      "transom_shape": {
+        "value": "flat",
+        "kind": "measured",
+        "method": "Deck plan shows a flat transom with small corner radii.",
+        "source": "https://jboatssouthwest.com/rss-j-121-line-drawing/"
+      },
+      "stem_near_vertical_depth_m": {
+        "value": 0.4,
+        "kind": "estimated",
+        "uncertainty": 0.12,
+        "method": "Profile stem stays vertical through the waterline and down the underwater body. Vertical scale of the close image is less certain than the horizontal scale.",
+        "source": "https://jboats.com/j121"
+      },
+      "forefoot_radius_m": {
+        "value": 0.14,
+        "kind": "estimated",
+        "uncertainty": 0.06,
+        "method": "Small radius where the vertical stem meets the canoe bottom.",
+        "source": "https://jboats.com/j121"
+      },
+      "forefoot_extent_m": {
+        "value": 0.16,
+        "kind": "estimated",
+        "uncertainty": 0.06,
+        "method": "Fore-and-aft run of that turn.",
+        "source": "https://jboats.com/j121"
+      },
+      "forefoot_form": {
+        "value": "radius",
+        "kind": "estimated",
+        "method": "The stem foot turns on a short radius.",
+        "source": "https://jboats.com/j121"
+      }
+    }
+  ],
+  "defaults": {
+    "stem_rake_from_vertical_deg": 6.0,
+    "stem_rake_note": "Median of the performance-cruiser stems that could be measured or estimated: Arcona 415 5, X4.0 6, Solaris 40 2, J/121 1. Hallberg-Rassy 370 at 25 deg is the heavy-bound outlier and sets the top of the envelope.",
+    "stem_rake_envelope_deg": [
+      0.0,
+      28.0
+    ],
+    "transom_beam_deck_over_bmax": 0.87,
+    "transom_beam_deck_note": "Median of deck ratios: J/121 0.80, Hallberg-Rassy 370 0.84, JPK 1180 0.87, X4.0 0.87, Arcona 385 0.94, Solaris 40 0.95.",
+    "transom_beam_deck_envelope": [
+      0.78,
+      0.96
+    ],
+    "transom_beam_wl_over_bmax": 0.74,
+    "transom_beam_wl_note": "Waterline ratios were not measurable on the published plans. 0.74 of BMAX sits below the deck-ratio median and above the previous loft, which carried the transom at 0.28 of BMAX.",
+    "transom_beam_wl_envelope": [
+      0.62,
+      0.86
+    ],
+    "transom_rake_deg": -4.0,
+    "transom_rake_note": "Median of measured or estimated rakes: Hallberg-Rassy 370 -15, Arcona 415 -14, X4.0 -4, Solaris 40 -2, J/121 0.",
+    "transom_rake_envelope_deg": [
+      -18.0,
+      4.0
+    ],
+    "transom_immersion_m": 0.04,
+    "transom_immersion_note": "Median of estimated immersions. Solaris 40 is the deep outlier near 0.10 m.",
+    "transom_immersion_envelope_m": [
+      0.02,
+      0.12
+    ],
+    "transom_shape": "flat",
+    "corner_radius_m": 0.08,
+    "bow_overhang_m": 0.42,
+    "bow_overhang_note": "Median of the estimated bow overhangs that could be formed: Solaris 0.20, J/121 0.35, Arcona 415 0.48. Applied now that LOA follows the class median LWL/LOA.",
+    "lwl_over_loa_median": 0.918,
+    "implied_loa_m_at_lwl_10_80": 11.76,
+    "stem_near_vertical_depth_m": 0.36,
+    "stem_near_vertical_depth_note": "Median of the performance-cruiser depths that could be read: Solaris 40 0.22, X4.0 0.35, J/121 0.40, Arcona 415 0.55. Hallberg-Rassy 370 at 0.28 is the raked heavy bound and is not in the median.",
+    "forefoot_radius_m": 0.15,
+    "forefoot_radius_note": "Median of the performance-cruiser forefoot radii: Solaris 40 0.08, J/121 0.14, X4.0 0.15, Arcona 415 0.16. The Sysser 0.859 m radius is not used.",
+    "forefoot_extent_m": 0.16,
+    "forefoot_extent_note": "Median of the performance-cruiser fore-and-aft extents: Solaris 40 0.08, X4.0 0.16, J/121 0.16, Arcona 415 0.18."
+  }
+}

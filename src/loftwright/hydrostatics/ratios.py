@@ -49,16 +49,10 @@ class YachtRatios:
 
 
 def _layout_fp_ap(params: HullParameters) -> tuple[float, float]:
-    overhang = params.loa_m - params.lwl_m
-    x_fp = params.loa_m - 0.70 * overhang
-    x_ap = x_fp - params.lwl_m
-    if x_ap < 0.02:
-        x_ap = 0.02
-        x_fp = x_ap + params.lwl_m
-        if x_fp > params.loa_m - 0.02:
-            x_fp = params.loa_m - 0.02
-            x_ap = max(0.0, x_fp - params.lwl_m)
-    return x_fp, x_ap
+    from loftwright.hull.parametric import hull_layout
+
+    layout = hull_layout(params)
+    return float(layout.x_fp), float(layout.x_ap)
 
 
 def waterplane_intersection_points(

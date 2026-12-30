@@ -70,6 +70,11 @@ class HullParameters(CanonicalRecord):
     prismatic_target: float = 0.553
     midship_coeff_target: float = 0.729
     canoe_body_draft_m: float | None = 0.557
+    # Sysser canoe-stern family. The offshore-39 SOR selects the ND41 family.
+    section_family: str = "modern_performance_cruiser"
+    transom_variant: str = "nd41-30b"
+    # Percent of LWL from the FP. None means the selected family's precedent target.
+    lcb_pct_lwl: float | None = None
 
     def __post_init__(self) -> None:
         loa = require_positive("loa_m", self.loa_m)
@@ -126,11 +131,30 @@ class HullParameters(CanonicalRecord):
         object.__setattr__(self, "prismatic_target", cp)
         object.__setattr__(self, "midship_coeff_target", cm)
         object.__setattr__(self, "canoe_body_draft_m", canoe)
+        family = require_choice(
+            "section_family",
+            self.section_family,
+            ("modern_performance_cruiser", "nd41_performance_cruiser", "ior_cruiser_racer"),
+        )
+        object.__setattr__(self, "section_family", family)
+        if not isinstance(self.transom_variant, str) or not self.transom_variant:
+            raise ValueError("transom_variant must be a non-empty string.")
+        from loftwright.domain.family_lcb import family_lcb_target
+
+        if self.lcb_pct_lwl is None:
+            lcb = family_lcb_target(family)
+        else:
+            lcb = require_range("lcb_pct_lwl", self.lcb_pct_lwl, 53.0, 55.5)
+        object.__setattr__(self, "lcb_pct_lwl", lcb)
 
     def to_dict(self) -> dict[str, object]:
         payload = {item.name: to_plain(getattr(self, item.name)) for item in fields(self)}
         if self.canoe_body_draft_m is None:
             payload.pop("canoe_body_draft_m", None)
+        # Legacy revisions predate these fields. Omitting them keeps the
+        # stored content hash valid.
+        for name in getattr(self, "_legacy_absent", ()):
+            payload.pop(name, None)
         return payload
 
     @classmethod
@@ -144,12 +168,30 @@ class HullParameters(CanonicalRecord):
         restored = from_plain(cls, payload)
         if not isinstance(restored, cls):
             raise TypeError("HullParameters.from_dict did not return HullParameters.")
+        absent = tuple(
+            name for name in ("section_family", "transom_variant", "lcb_pct_lwl") if name not in data
+        )
+        if absent:
+            object.__setattr__(restored, "_legacy_absent", absent)
         return restored
 
     @classmethod
     def reference_39ft(cls) -> "HullParameters":
-        """Return the default ~11.9 m / 39 ft offshore cruiser parameters."""
+        """Return the Sysser canoe-stern 39 ft parameters used by the family loft."""
         return cls()
+
+    @classmethod
+    def nd41_39ft(cls) -> "HullParameters":
+        """Offshore-39 hull on the ND41 station schedule."""
+        return cls(
+            loa_m=11.76,
+            transom_beam_ratio=0.87,
+            canoe_body_draft_m=0.524,
+            prismatic_target=0.562,
+            midship_coeff_target=0.762,
+            section_family="nd41_performance_cruiser",
+            transom_variant="nd41-30b",
+        )
 
 
 CANOE_BODY_DRAFT_REQUIRED = (
