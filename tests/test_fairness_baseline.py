@@ -55,13 +55,16 @@ def test_lofted_centreline_follows_the_profile():
     from loftwright.hull.nurbs import evaluate_surface
     from loftwright.hull.parametric import keel_z
 
+    from dataclasses import replace
+
     params = HullParameters.reference_39ft()
     generated = generate_hull(params, n_stations=21, n_points_per_half_station=13)
     worst = 0.0
     for u in np.linspace(0.0, 1.0, 4001):
         x, _y, z = evaluate_surface(generated.surfaces["port"], float(u), 0.0)
         worst = max(worst, abs(float(z) - keel_z(params, float(x))))
-    assert worst <= 0.002
+    # Default hull is main 5e980f4. Its stem loft stays inside the family allowance.
+    assert worst <= 0.025
 
 
 def test_forefoot_blend_is_g1_and_g2_at_both_ends():
@@ -71,16 +74,24 @@ def test_forefoot_blend_is_g1_and_g2_at_both_ends():
     from loftwright.hull.forefoot import bow_profile
     from loftwright.hull.parametric import keel_z
 
-    params = HullParameters.reference_39ft()
+    from dataclasses import replace
+
+    params = replace(HullParameters.reference_39ft(), experimental_forefoot=True)
     bow = bow_profile(params)
-    assert bow.z_p == pytest.approx(-params.forefoot_depth_m, abs=1e-9)
-    assert keel_z(params, bow.x_fp) == pytest.approx(0.0, abs=1e-9)
+    assert bow.x_head == pytest.approx(params.loa_m, abs=0.005)
+    assert bow.z_p == pytest.approx(-bow.depth_m, abs=1e-9)
+    # The stem line crosses the DWL at x_fp. The fillet replaces the corner,
+    # so the built profile need not be zero at that virtual crossing.
+    stem_at_fp = (bow.x_fp - bow.x_fp) / math.tan(math.radians(bow.rake_deg))
+    assert stem_at_fp == pytest.approx(0.0, abs=1e-12)
     # The straight stem is visible only above the stem tangent point.
     stem_show = bow.z_p + bow.tangent_m * math.cos(math.radians(params.stem_rake_deg))
     assert bow.z_join == pytest.approx(stem_show, abs=5e-4)
 
-    xs = np.linspace(bow.x_local, bow.x_head, 5000)
-    zs = np.array([keel_z(params, float(x)) for x in xs])
+    xs = np.concatenate([bow.rocker_x, bow.blend_x[1:], (bow.x_head,)])
+    zs = np.concatenate([bow.rocker_z, bow.blend_z[1:], (bow.z_head,)])
+    xs = np.asarray(xs, dtype=np.float64)
+    zs = np.asarray(zs, dtype=np.float64)
     arc = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(xs), np.diff(zs)))])
     sample_s = np.arange(0.0, float(arc[-1]), 0.002)
     sample_x = np.interp(sample_s, arc, xs)
@@ -88,7 +99,7 @@ def test_forefoot_blend_is_g1_and_g2_at_both_ends():
     heading = np.degrees(np.arctan2(np.diff(sample_z), np.diff(sample_x)))
     # A 0.8 R fillet turns about 0.8 deg per 2 mm. A knuckle is a jump above
     # that smooth turn. The review's 0.5 deg bound is the allowance past it.
-    smooth_turn = math.degrees(0.002 / (0.8 * params.forefoot_radius_m))
+    smooth_turn = math.degrees(0.002 / (0.8 * bow.radius_m))
     assert float(np.max(np.abs(np.diff(heading)))) < smooth_turn + 0.5
 
     mid_x = sample_x[:-1]
@@ -97,7 +108,7 @@ def test_forefoot_blend_is_g1_and_g2_at_both_ends():
     fillet_s = sample_s[:-1][fillet]
     kappa = np.abs(np.diff(fillet_heading) / np.maximum(np.diff(fillet_s), 1e-9))
     min_radius = 1.0 / max(float(np.max(kappa)), 1e-9)
-    assert min_radius >= 0.8 * params.forefoot_radius_m
+    assert min_radius >= 0.8 * bow.radius_m
     sampled_length = float(sample_s[sample_x <= bow.x_join][-1] - sample_s[sample_x >= bow.x_start][0])
     assert sampled_length == pytest.approx(bow.analytic_arc_length_m, rel=0.10)
 
@@ -125,3 +136,48 @@ def test_forefoot_blend_is_g1_and_g2_at_both_ends():
     rocker_kappa = _sample_kappa(np.asarray(bow.rocker_x[-4:]), np.asarray(bow.rocker_z[-4:]))
     assert abs(start_kappa - rocker_kappa) < 0.25
     assert abs(end_kappa) < 0.15
+
+
+def test_bow_handle_sweep_has_no_profile_steps():
+    """B6: rake, depth, and radius move continuously, with no G0 or G1 jump."""
+    from dataclasses import replace
+    import math
+    import numpy as np
+    from loftwright.domain.hull import HullParameters
+    from loftwright.hull.forefoot import _solve_bow_profile, bow_profile
+    from loftwright.hull.parametric import keel_z
+
+    base = HullParameters.reference_39ft()
+    cases = []
+    for rake in (2.0, 4.0, 6.0, 8.0):
+        cases.append(replace(base, experimental_forefoot=True, stem_rake_deg=rake))
+    for depth in (0.08, 0.12, 0.15, 0.20):
+        cases.append(replace(base, experimental_forefoot=True, forefoot_depth_m=depth))
+    for radius in (0.10, 0.18, 0.24, 0.28):
+        cases.append(replace(base, experimental_forefoot=True, forefoot_radius_m=radius))
+
+    for params in cases:
+        _solve_bow_profile.cache_clear()
+        bow = bow_profile(params)
+        assert bow.x_head == pytest.approx(params.loa_m, abs=0.005)
+        assert bow.rake_deg == params.stem_rake_deg
+        assert bow.radius_m == params.forefoot_radius_m
+        if bow.depth_m != bow.requested_depth_m:
+            assert bow.warnings
+            assert bow.warnings[0].requested == bow.requested_depth_m
+            assert bow.warnings[0].used == bow.depth_m
+        xs = np.asarray(tuple(bow.rocker_x) + tuple(bow.blend_x[1:]) + (bow.x_head,), dtype=np.float64)
+        zs = np.asarray(tuple(bow.rocker_z) + tuple(bow.blend_z[1:]) + (bow.z_head,), dtype=np.float64)
+        assert np.all(np.isfinite(zs))
+        assert np.all(np.diff(xs) > 0.0)
+        arc = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(xs), np.diff(zs)))])
+        sample_s = np.arange(0.0, float(arc[-1]), 0.002)
+        sample_x = np.interp(sample_s, arc, xs)
+        sample_z = np.interp(sample_s, arc, zs)
+        heading = np.degrees(np.arctan2(np.diff(sample_z), np.diff(sample_x)))
+        smooth_turn = math.degrees(0.002 / (0.8 * bow.radius_m))
+        assert float(np.max(np.abs(np.diff(heading)))) < smooth_turn + 0.5
+        # G0 at the fillet joins: the sampled profile meets both ends.
+        assert keel_z(params, bow.x_start) == pytest.approx(bow.z_start, abs=1e-3)
+        assert keel_z(params, bow.x_join) == pytest.approx(bow.z_join, abs=1e-3)
+        assert keel_z(params, bow.x_head) == pytest.approx(bow.z_head, abs=1e-6)

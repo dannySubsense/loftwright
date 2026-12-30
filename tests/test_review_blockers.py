@@ -40,6 +40,7 @@ def _legacy_v1_payload(*, draft_m: float, revision_id: str) -> dict[str, object]
     parameters.pop("forefoot_radius_m", None)
     parameters.pop("stem_rake_deg", None)
     parameters.pop("forefoot_depth_m", None)
+    parameters.pop("experimental_forefoot", None)
     parameters["draft_m"] = draft_m
     if parameters["rocker_bow_m"] >= draft_m:
         parameters["rocker_bow_m"] = 0.05

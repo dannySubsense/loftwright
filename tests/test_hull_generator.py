@@ -36,25 +36,12 @@ def test_default_39ft_generates_reloadable_3dm_and_watertight_mesh(tmp_path: Pat
     lo, hi = generated.mesh.bounds()
     from pathlib import Path
     import math
-    from loftwright.hull.forefoot import bow_profile
-    from loftwright.hull.parametric import placement_layout
-
     sor_loa_m = 11.90
     params = HullParameters.reference_39ft()
-    bow = bow_profile(params)
-    # Main 5e980f4 builds LOA 11.90 m, equal to the SOR. The 6 deg stem
-    # meets the sheer at the stem head, so built LOA is that derived length.
-    derived = placement_layout(params).x_fp + (bow.z_head - 0.0) * math.tan(math.radians(params.stem_rake_deg))
-    assert bow.loa_m == pytest.approx(bow.x_head, abs=1e-9)
-    assert hi[0] - lo[0] == pytest.approx(bow.x_head, abs=0.01)
-    assert bow.requested_depth_m == bow.depth_m
-    assert sor_loa_m == pytest.approx(11.90)
+    # LOA is the tier-1 envelope. Main 5e980f4 and the SOR are both 11.90 m.
+    assert params.loa_m == pytest.approx(sor_loa_m)
+    assert hi[0] - lo[0] == pytest.approx(sor_loa_m, abs=0.005)
     assert Path("data/sor/offshore-39.yaml").read_text(encoding="utf-8").count("loa_m: 11.90") >= 1
-    # The derived LOA is shorter than the SOR because the stem is no longer
-    # the old raked overhang. The test records that gap instead of comparing
-    # the build with itself.
-    assert bow.loa_m < sor_loa_m
-    assert derived == pytest.approx(bow.loa_m, abs=0.02)
     assert hi[1] - lo[1] == pytest.approx(3.90, abs=0.15)
     assert lo[2] == pytest.approx(-0.557, abs=0.04)
     assert generated.meshing_tolerance_m > 0.0

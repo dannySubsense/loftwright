@@ -83,6 +83,8 @@ class HullParameters(CanonicalRecord):
     # Depth below the DWL where the straight stem meets the forefoot blend.
     # Default 0.15 m is the earlier forefoot decision.
     forefoot_depth_m: float = 0.15
+    # Opt-in forefoot radius bow. Default hull stays the main 5e980f4 geometry.
+    experimental_forefoot: bool = False
 
     def __post_init__(self) -> None:
         loa = require_positive("loa_m", self.loa_m)
@@ -170,6 +172,8 @@ class HullParameters(CanonicalRecord):
         object.__setattr__(self, "stem_rake_deg", rake)
         depth = require_range("forefoot_depth_m", self.forefoot_depth_m, 0.08, 0.36)
         object.__setattr__(self, "forefoot_depth_m", depth)
+        if not isinstance(self.experimental_forefoot, bool):
+            raise ValueError("experimental_forefoot must be a bool.")
 
     def to_dict(self) -> dict[str, object]:
         payload = {item.name: to_plain(getattr(self, item.name)) for item in fields(self)}
@@ -201,6 +205,7 @@ class HullParameters(CanonicalRecord):
                 "forefoot_radius_m",
                 "stem_rake_deg",
                 "forefoot_depth_m",
+                "experimental_forefoot",
             )
             if name not in data
         )

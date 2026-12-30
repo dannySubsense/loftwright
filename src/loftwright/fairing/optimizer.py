@@ -280,20 +280,8 @@ def _station_grids_from_port_surface(
     params: HullParameters,
     n_stations: int,
     n_points: int,
-    station_x: np.ndarray | None = None,
 ) -> dict[str, np.ndarray]:
-    if station_x is None:
-        xs = station_abscissae(params, n_stations)
-        if len(xs) != n_stations:
-            # The surface already contains the forefoot stations. Sample those
-            # abscissae from the surface instead of inserting them again.
-            xs = np.array(
-                [evaluate_surface(port_surface, float(u), 0.0)[0] for u in np.linspace(0.0, 1.0, n_stations)],
-                dtype=np.float64,
-            )
-    else:
-        xs = np.asarray(station_x, dtype=np.float64)
-    n_stations = len(xs)
+    xs = station_abscissae(params, n_stations)
     vs = np.linspace(0.0, 1.0, n_points)
     port = np.zeros((n_stations, n_points, 3), dtype=np.float64)
     for i, x in enumerate(xs):
@@ -416,7 +404,6 @@ def _rebuild_surfaces(
         generated.parameters,
         generated.n_stations,
         generated.n_points_per_half_station,
-        station_x=generated.station_grids["port"][:, 0, 0],
     )
     return {
         "port": port_surface,
@@ -563,12 +550,6 @@ def fair_hull_surface(
     accepted = 0
     step = _STEP0
     movable = _movable_mask(current.shape[0], current.shape[1], pin_ends=cfg.pin_ends)
-    # The stem is a designed profile. Fairing may move the canoe body, but
-    # moving controls at or forward of the FP kinks the bow diagonals.
-    from loftwright.hull.parametric import hull_layout
-
-    x_fp = float(hull_layout(generated.parameters).x_fp)
-    movable[current[:, 0, 0] >= x_fp - 1e-6, :] = False
     lcb_tol = cfg.lcb_drift_tol_frac_lwl * float(generated.parameters.lwl_m)
 
     for _ in range(cfg.iterations):

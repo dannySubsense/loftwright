@@ -149,34 +149,11 @@ def placement_layout(params: HullParameters) -> HullLayout:
 
 
 def hull_layout(params: HullParameters) -> HullLayout:
-    """Return AP, FP, and the built stem head.
+    """Return AP, FP, and the stem head.
 
-    LWL marks stay on the recorded placement length. The bow ends at the
-    stem head, so built LOA is an output of the rake and fillet.
+    LOA is the envelope. The stem head stays on ``params.loa_m``.
     """
-    from loftwright.hull.boundaries import _BUILDING_CURVES, _CURVE_OVERRIDE
-
-    if _BUILDING_CURVES or _CURVE_OVERRIDE is not None:
-        return placement_layout(params)
-    return _built_layout(params)
-
-
-@lru_cache(maxsize=64)
-def _built_layout(params: HullParameters) -> HullLayout:
-    placed = placement_layout(params)
-    from loftwright.hull.forefoot import bow_profile
-
-    bow = bow_profile(params)
-    return HullLayout(
-        x_stern=placed.x_stern,
-        x_bow=bow.x_head,
-        x_ap=placed.x_ap,
-        x_fp=placed.x_fp,
-        x_beam=placed.x_beam,
-        half_beam=placed.half_beam,
-        lwl_m=placed.lwl_m,
-        loa_m=bow.loa_m,
-    )
+    return placement_layout(params)
 
 
 def _layout_dict(params: HullParameters) -> dict[str, float]:
@@ -481,11 +458,12 @@ def keel_z(params: HullParameters, x: float) -> float:
 def keel_slope(params: HullParameters, x: float) -> float:
     """dz/dx of the centreline profile."""
     from loftwright.hull.boundaries import _curves, _forward_rocker_z_slope
-    from loftwright.hull.forefoot import profile_slope
+    if params.experimental_forefoot:
+        from loftwright.hull.forefoot import profile_slope
 
-    bow_slope = profile_slope(params, float(x))
-    if bow_slope is not None:
-        return bow_slope
+        bow_slope = profile_slope(params, float(x))
+        if bow_slope is not None:
+            return bow_slope
     layout = placement_layout(params)
     curves = _curves(params, params.section_family)
     x_mid = float(curves["x_mid"][0])
@@ -699,11 +677,67 @@ def lcb_beam_factor(params: HullParameters, x: float) -> float:
     return max(0.25, 1.0 + 0.30 * delta * (0.5 - xi))
 
 
-def waterline_half_beam(params: HullParameters, x: float) -> float:
-    """DWL half-breadth from the scaled family, closed at the FP."""
+def _family_waterline(params: HullParameters, x: float) -> float:
     from loftwright.hull.boundaries import family_waterline_half_beam
 
     return family_waterline_half_beam(params, float(x)) * lcb_beam_factor(params, float(x))
+
+
+def _blend_start_m(params: HullParameters) -> float:
+    layout = placement_layout(params)
+    return float(layout.x_ap) + 0.85 * float(params.lwl_m)
+
+
+def _g2_close(
+    x: float,
+    x0: float,
+    x1: float,
+    y0: float,
+    slope0: float,
+    curve0: float,
+    slope1: float,
+) -> float:
+    """Quintic close from the blend start to a stem or deck end."""
+    from loftwright.hull.forefoot import _quintic
+
+    if x <= x0:
+        return y0
+    if x >= x1:
+        return 0.0
+    return max(0.0, float(_quintic(x, x0, x1, y0, slope0, curve0, 0.0, slope1, 0.0)))
+
+
+def _curve_jets(value, x: float) -> tuple[float, float, float]:
+    step = 1.0e-3
+    y = float(value(x))
+    slope = (float(value(x + step)) - float(value(x - step))) / (2.0 * step)
+    curve = (float(value(x + step)) - 2.0 * y + float(value(x - step))) / (step * step)
+    return y, slope, curve
+
+
+def waterline_half_beam(params: HullParameters, x: float) -> float:
+    """DWL half-breadth. Main's plan stays aft of the blend; the bow closes on the stem."""
+    from loftwright.hull.boundaries import _BUILDING_CURVES, _CURVE_OVERRIDE
+
+    x = float(x)
+    if (
+        not params.experimental_forefoot
+        or _BUILDING_CURVES
+        or _CURVE_OVERRIDE is not None
+    ):
+        return _family_waterline(params, x)
+    x0 = _blend_start_m(params)
+    if x <= x0:
+        return _family_waterline(params, x)
+    from loftwright.hull.forefoot import bow_profile
+
+    bow = bow_profile(params)
+    y0, slope0, curve0 = _curve_jets(lambda station: _family_waterline(params, station), x0)
+    layout = placement_layout(params)
+    slope1 = (
+        _family_waterline(params, layout.x_fp) - _family_waterline(params, layout.x_fp - 0.02)
+    ) / 0.02
+    return _g2_close(x, x0, float(bow.x_fp), y0, slope0, curve0, slope1)
 
 
 def deck_half_beam_at_fp(params: HullParameters) -> float:
@@ -714,36 +748,45 @@ def deck_half_beam_at_fp(params: HullParameters) -> float:
 def deck_half_beam(params: HullParameters, x: float) -> float:
     """Deck-edge half-breadth from the scaled family, closed at the stem head."""
     from loftwright.hull.boundaries import _BUILDING_CURVES, _CURVE_OVERRIDE, family_deck_half_beam
-    from loftwright.hull.forefoot import built_loa_m
 
     x = float(x)
     y = family_deck_half_beam(params, x) * lcb_beam_factor(params, x)
-    if _BUILDING_CURVES or _CURVE_OVERRIDE is not None:
+    if (
+        not params.experimental_forefoot
+        or _BUILDING_CURVES
+        or _CURVE_OVERRIDE is not None
+    ):
         return y
-    layout = placement_layout(params)
-    head = built_loa_m(params)
+    x0 = _blend_start_m(params)
+    if x <= x0:
+        return y
+    head = float(params.loa_m)
     if x >= head - 1e-12:
         return 0.0
-    if x <= layout.x_fp:
-        return y
-    # Close the deck from the FP to the stem head, matching the family
-    # deck slope at the FP and keeping the plan concave.
-    y_fp = family_deck_half_beam(params, layout.x_fp) * lcb_beam_factor(params, layout.x_fp)
-    slope_fp = (
-        family_deck_half_beam(params, layout.x_fp) * lcb_beam_factor(params, layout.x_fp)
-        - family_deck_half_beam(params, layout.x_fp - 1e-3) * lcb_beam_factor(params, layout.x_fp - 1e-3)
-    ) / 1e-3
-    span = max(head - layout.x_fp, 1e-9)
-    t = min(1.0, max(0.0, (x - layout.x_fp) / span))
-    quad = -y_fp - slope_fp * span
-    return max(0.0, y_fp + slope_fp * span * t + quad * t * t)
+
+    def family_deck(station: float) -> float:
+        return family_deck_half_beam(params, station) * lcb_beam_factor(params, station)
+
+    y0, slope0, curve0 = _curve_jets(family_deck, x0)
+    slope1 = (family_deck(head) - family_deck(head - 0.02)) / 0.02
+    return _g2_close(x, x0, head, y0, slope0, curve0, slope1)
 
 
 def waterline_half_entry_angle_deg(params: HullParameters, dx_m: float = 0.04) -> float:
-    """DWL half-entry angle at the forward perpendicular, in degrees."""
-    layout = hull_layout(params)
+    """DWL half-entry angle where the stem crosses the waterline, in degrees."""
+    from loftwright.hull.boundaries import _BUILDING_CURVES, _CURVE_OVERRIDE
+    from loftwright.hull.forefoot import bow_profile
+
     dx = max(float(dx_m), 1e-4)
-    y = waterline_half_beam(params, layout.x_fp - dx)
+    if (
+        not params.experimental_forefoot
+        or _BUILDING_CURVES
+        or _CURVE_OVERRIDE is not None
+    ):
+        close = placement_layout(params).x_fp
+    else:
+        close = bow_profile(params).x_fp
+    y = waterline_half_beam(params, close - dx)
     return float(math.degrees(math.atan2(y, dx)))
 
 
@@ -996,13 +1039,21 @@ def half_section_yz(
     z_s = sheer_z(params, x)
     y_wl = waterline_half_beam(params, x)
     y_deck = deck_half_beam(params, x)
-    if x >= hull_layout(params).x_bow - 1e-12:
+    if x >= params.loa_m - 1e-12:
         return np.array([[0.0, z_s], [0.0, z_s]], dtype=np.float64)
-    layout = hull_layout(params)
-    if x >= layout.x_fp - 1e-12 and z_k >= -1e-9:
-        # Forward of the FP the station is above the DWL. Close the
-        # waterline with the plan curve instead of a fixed 14 mm floor.
-        y_wl = max(y_wl, 0.0)
+    stem_dwl = None
+    if params.experimental_forefoot:
+        from loftwright.hull.boundaries import _BUILDING_CURVES, _CURVE_OVERRIDE
+        from loftwright.hull.forefoot import bow_profile
+
+        layout = hull_layout(params)
+        stem_dwl = (
+            layout.x_fp
+            if _BUILDING_CURVES or _CURVE_OVERRIDE is not None
+            else bow_profile(params).x_fp
+        )
+        if x >= stem_dwl - 1e-12 and z_k >= -1e-9:
+            y_wl = max(y_wl, 0.0)
     target = sac_area_at(params, x)
     xi = _station_xi(params, x)
     handles = station_handles(xi, family=family, lwl_m=params.lwl_m)
@@ -1023,13 +1074,8 @@ def half_section_yz(
         target_area=None,
         deadrise_deg=deadrise,
     )
-    if x >= layout.x_fp - 1e-12 and z_k >= -1e-9:
+    if stem_dwl is not None and x >= stem_dwl - 1e-12 and z_k >= -1e-9:
         section = _rise_from_stem(section, z_k, z_s)
-    section = _ease_into_stem(params, x, section)
-    factor = lcb_beam_factor(params, x)
-    if factor != 1.0:
-        section = section.copy()
-        section[:, 0] *= factor
     return section
 
 

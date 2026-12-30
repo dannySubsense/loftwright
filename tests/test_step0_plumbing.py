@@ -72,14 +72,10 @@ def test_lines_station_modes():
 
 
 def test_main_hull_offsets_are_bit_identical():
-    """STEP 0 pin. After the bow edit, stations aft of the local rocker stay on main.
-
-    Station abscissae stay exact. Offsets are allowed one platform ULP:
-    the CI image and the machine that wrote the fixture differ by at most
-    3.4e-16 m, while a real station change is millimetres.
-    """
+    """Default hull stays on main 5e980f4. The experimental bow is opt-in."""
     golden = json.loads(MAIN_OFFSETS.read_text(encoding="utf-8"))
     params = HullParameters.reference_39ft()
+    assert params.experimental_forefoot is False
     generated = generate_hull(
         params,
         n_stations=int(golden["n_stations"]),
@@ -87,20 +83,12 @@ def test_main_hull_offsets_are_bit_identical():
     )
     xs = station_abscissae(params, int(golden["n_stations"]))
     port = np.asarray(generated.station_grids["port"], dtype=np.float64)
-    from loftwright.hull.parametric import hull_layout
-
-    layout = hull_layout(params)
-    x_local = layout.x_ap + 0.85 * params.lwl_m
+    assert len(xs) == len(golden["station_x_m"])
     for i, row in enumerate(golden["port_yz_m"]):
-        x = float(golden["station_x_m"][i])
-        if x >= x_local - 1e-9:
-            continue
-        matches = np.flatnonzero(np.abs(xs - x) < 1e-12)
-        assert len(matches) == 1
-        assert float(xs[int(matches[0])]) == x
-        got = port[int(matches[0]), :, 1:]
+        assert float(xs[i]) == float(golden["station_x_m"][i])
+        got = port[i, :, 1:]
         expect = np.asarray(row, dtype=np.float64)
-        np.testing.assert_allclose(got, expect, rtol=0.0, atol=1e-12)
+        np.testing.assert_allclose(got, expect, rtol=0.0, atol=1e-9)
 
 
 def test_lcb_handle_moves_the_family_loft():

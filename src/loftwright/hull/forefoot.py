@@ -469,7 +469,6 @@ def _solve_bow_profile(params: HullParameters) -> BowProfile:
         raise RuntimeError("bow profile cannot be solved while family curves are still being built")
     _curves(params, params.section_family)
     layout = placement_layout(params)
-    fp = float(layout.x_fp)
     requested_rake = float(params.stem_rake_deg)
     requested_depth = float(params.forefoot_depth_m)
     requested_radius = float(params.forefoot_radius_m)
@@ -480,6 +479,16 @@ def _solve_bow_profile(params: HullParameters) -> BowProfile:
     rake = math.radians(rake_deg)
     x_local = float(layout.x_ap) + LOCAL_ROCKER_FRACTION_LWL * float(params.lwl_m)
     theta_stem = 0.5 * math.pi - rake
+    # LOA is the envelope. The stem head stays on params.loa_m, and the
+    # straight stem crosses the DWL wherever that rake and sheer put it.
+    x_head = float(params.loa_m)
+    z_head = float(sheer_z(params, x_head))
+    fp = x_head - z_head * math.tan(rake)
+    if fp <= x_local + 0.30:
+        raise RuntimeError(
+            f"stem rake {rake_deg} deg cannot land the stem head on LOA {x_head} m: "
+            f"the DWL crossing {fp:.4f} m is not forward of the blend at {x_local:.4f} m"
+        )
 
     solved = None
     requested_failure = None
@@ -515,11 +524,6 @@ def _solve_bow_profile(params: HullParameters) -> BowProfile:
     if np.any(np.diff(blend_x) <= 0.0) or np.any(np.diff(blend_z) <= 0.0):
         raise RuntimeError("forefoot fillet is not monotone")
 
-    x_head = fp + float(params.freeboard_bow_m) * math.tan(rake)
-    z_head = float(sheer_z(params, x_head))
-    for _ in range(8):
-        x_head = fp + z_head * math.tan(rake)
-        z_head = float(sheer_z(params, x_head))
     return BowProfile(
         x_fp=fp,
         x_local=x_local,
@@ -615,6 +619,8 @@ def bow_profile(params: HullParameters) -> BowProfile:
 
 def bow_profile_warnings(params: HullParameters) -> tuple[BowHandleNotice, ...]:
     """Return bow-handle warnings without requiring the caller to catch them."""
+    if not params.experimental_forefoot:
+        return ()
     return _solve_bow_profile(params).warnings
 
 

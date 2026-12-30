@@ -573,19 +573,29 @@ def _forward_rocker_z_slope(
 
 
 def family_keel_z(params: HullParameters, x: float, family: str = DEFAULT_SECTION_FAMILY) -> float:
-    from loftwright.hull.parametric import placement_layout
+    from loftwright.hull.parametric import placement_layout, sheer_z
 
     layout = placement_layout(params)
     x = float(x)
     curves = _curves(params, family)
     tc = float(curves["tc"][0])
     x_mid = float(curves["x_mid"][0])
-    from loftwright.hull.forefoot import profile_z
+    if params.experimental_forefoot and not _BUILDING_CURVES and family == params.section_family:
+        from loftwright.hull.forefoot import profile_z
 
-    if not _BUILDING_CURVES and family == params.section_family:
         bow_z = profile_z(params, x)
         if bow_z is not None:
             return bow_z
+    if not params.experimental_forefoot and x >= layout.x_fp:
+        z_stem = sheer_z(params, layout.x_bow)
+        span = max(layout.x_bow - layout.x_fp, 1e-9)
+        t = min(1.0, max(0.0, (x - layout.x_fp) / span))
+        a, b, c = (float(v) for v in curves["fwd_rocker"])
+        u_fp = layout.x_fp - x_mid
+        slope_fp = 2.0 * a * u_fp + 3.0 * b * u_fp ** 2 + 4.0 * c * u_fp ** 3
+        t2 = t * t
+        t3 = t2 * t
+        return float((t3 - 2.0 * t2 + t) * slope_fp * span + (-2.0 * t3 + 3.0 * t2) * z_stem)
     if x <= x_mid:
         return _eval_rocker(curves["aft_rocker"], x_mid - max(x, layout.x_stern), tc)
     return _eval_rocker(curves["fwd_rocker"], x - x_mid, tc)
