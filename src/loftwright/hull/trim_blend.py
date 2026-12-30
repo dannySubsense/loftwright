@@ -33,10 +33,10 @@ BOW_METHODS = (BOW_METHOD_LOFT, BOW_METHOD_TRIM_BLEND)
 
 DEFAULT_WEDGE_START_AFT_OF_FP_M = 0.45
 WEDGE_START_AFT_OF_FP_RANGE_M = (0.25, 0.50)
-DEFAULT_WEDGE_OFFSET_SHEER_M = 0.080
-WEDGE_OFFSET_SHEER_RANGE_M = (0.040, 0.090)
-DEFAULT_PROFILE_OFFSET_M = 0.100
-PROFILE_OFFSET_RANGE_M = (0.070, 0.120)
+DEFAULT_WEDGE_OFFSET_SHEER_M = 0.008
+WEDGE_OFFSET_SHEER_RANGE_M = (0.008, 0.020)
+DEFAULT_PROFILE_OFFSET_M = 0.012
+PROFILE_OFFSET_RANGE_M = (0.012, 0.030)
 DEFAULT_PROFILE_TAPER_END_Z_M = -0.16
 PROFILE_TAPER_END_Z_RANGE_M = (-0.16, 0.40)
 
@@ -45,13 +45,13 @@ WEDGE_START_NOTE = (
     "This is a default, not a precedent-backed value."
 )
 WEDGE_OFFSET_SHEER_NOTE = (
-    "Default 0.080 m: added to the profile offset to make the sheer girth "
+    "Default 0.008 m: added to the profile offset to make the sheer girth "
     "setback. This is a default, not a precedent-backed value."
 )
 PROFILE_OFFSET_NOTE = (
-    "Default 0.100 m: added to the sheer offset to make the sheer girth "
-    "setback s = 0.180 m. The default stem wall is about 0.11 m of girth, "
-    "so a shorter setback stays on that wall. This is a default, not a "
+    "Default 0.012 m: added to the sheer offset to make the sheer girth "
+    "setback s = 0.020 m. The cut gates still pass at this size. A 0.180 m "
+    "setback is not required by those gates. This is a default, not a "
     "precedent-backed value."
 )
 PROFILE_TAPER_END_NOTE = (

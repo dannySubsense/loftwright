@@ -95,8 +95,8 @@ def test_trim_blend_cut_handle_sweep_keeps_the_plan_gate():
     hull = generate_hull(HullParameters.reference_39ft())
     sweeps = {
         "wedge_start_aft_of_fp_m": (0.25, 0.45, 0.50),
-        "wedge_offset_sheer_m": (0.040, 0.080, 0.090),
-        "profile_offset_m": (0.070, 0.100, 0.120),
+        "wedge_offset_sheer_m": (0.008, 0.014, 0.020),
+        "profile_offset_m": (0.012, 0.020, 0.030),
         "profile_taper_end_z_m": (-0.16, -0.08, 0.0),
     }
     for name, values in sweeps.items():

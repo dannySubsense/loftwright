@@ -100,9 +100,6 @@ public static class TrimBlendBowContract
         var text = new StringBuilder();
         text.AppendLine("Loftwright trim-blend bow report");
         text.AppendLine($"continuity: {report.Continuity}");
-        text.AppendLine($"bulge trimmed edge requested: {report.BulgeTrimmed.ToString("0.###", CultureInfo.InvariantCulture)}");
-        text.AppendLine($"bulge ribbon edge requested: {report.BulgeRibbon.ToString("0.###", CultureInfo.InvariantCulture)}");
-        text.AppendLine("bulge applied: no. RhinoCommon 8.36 CreateBlendSurface has no bulge argument.");
         text.AppendLine($"max seam normal-angle jump deg: {report.MaxSeamAngleDeg.ToString("0.###", CultureInfo.InvariantCulture)}");
         text.AppendLine($"max seam curvature mismatch 1/m: {report.MaxCurvatureMismatch.ToString("0.###", CultureInfo.InvariantCulture)}");
         text.AppendLine($"max reference deviation outside cut m: {report.MaxReferenceDeviationM.ToString("0.######", CultureInfo.InvariantCulture)}");
@@ -156,8 +153,6 @@ public sealed record RibbonStation(
 
 public sealed record TrimBlendBuildReport(
     string Continuity,
-    double BulgeTrimmed,
-    double BulgeRibbon,
     double MaxSeamAngleDeg,
     double MaxCurvatureMismatch,
     double MaxReferenceDeviationM);

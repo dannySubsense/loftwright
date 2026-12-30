@@ -38,12 +38,12 @@ public sealed class TrimBlendBowTests
     public void Report_text_names_the_three_measurements()
     {
         var text = TrimBlendBowContract.FormatReport(
-            new TrimBlendBuildReport("Curvature", 1.0, 1.0, 0.25, 0.4, 0.0));
+            new TrimBlendBuildReport("Curvature", 0.25, 0.4, 0.0));
         Assert.Contains("max seam normal-angle jump deg: 0.25", text);
         Assert.Contains("max seam curvature mismatch 1/m: 0.4", text);
         Assert.Contains("max reference deviation outside cut m: 0", text);
         Assert.Contains("Not verified by CI", text);
-        Assert.Contains("bulge applied: no", text);
+        Assert.DoesNotContain("bulge", text);
     }
 
     private static JsonElement LoadLivePayload()

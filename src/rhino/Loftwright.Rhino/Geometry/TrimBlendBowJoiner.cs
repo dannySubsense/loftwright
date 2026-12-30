@@ -17,8 +17,6 @@ public static class TrimBlendBowJoiner
         Brep reference,
         int side,
         double ribbonWidth,
-        double bulgeTrimmed,
-        double bulgeRibbon,
         double tolerance)
     {
         var pieces = hull.Split(new[] { cut }, tolerance);
@@ -60,11 +58,11 @@ public static class TrimBlendBowJoiner
         var ribbonFace = FaceForEdge(ribbon, ribbonEdge);
 
         var continuity = BlendContinuity.Curvature;
-        var blends = Blend(cutFace, cutEdge, ribbonFace, ribbonEdge, continuity, bulgeTrimmed, bulgeRibbon, tolerance);
+        var blends = Blend(cutFace, cutEdge, ribbonFace, ribbonEdge, continuity, tolerance);
         if (blends is null || blends.Length == 0)
         {
             continuity = BlendContinuity.Tangency;
-            blends = Blend(cutFace, cutEdge, ribbonFace, ribbonEdge, continuity, bulgeTrimmed, bulgeRibbon, tolerance);
+            blends = Blend(cutFace, cutEdge, ribbonFace, ribbonEdge, continuity, tolerance);
         }
 
         if (blends is null || blends.Length == 0)
@@ -80,7 +78,7 @@ public static class TrimBlendBowJoiner
             throw new InvalidOperationException("trimmed hull, blend, and stem ribbon did not join into one brep.");
         }
 
-        var report = Measure(trimmed, blends[0], cutEdge, reference, cut, continuity, bulgeTrimmed, bulgeRibbon, tolerance);
+        var report = Measure(trimmed, blends[0], cutEdge, reference, cut, continuity, tolerance);
         var sections = SectionCurves(blends[0], tolerance);
         return new TrimBlendSideResult(joined[0], sections, report);
     }
@@ -91,14 +89,8 @@ public static class TrimBlendBowJoiner
         BrepFace ribbonFace,
         BrepEdge ribbonEdge,
         BlendContinuity continuity,
-        double bulgeTrimmed,
-        double bulgeRibbon,
         double tolerance)
     {
-        // RhinoCommon 8.36 exposes continuity on CreateBlendSurface. Bulge is
-        // recorded by the command; this package has no BlendSurfaceOptions.
-        _ = bulgeTrimmed;
-        _ = bulgeRibbon;
         return Brep.CreateBlendSurface(
             cutFace,
             cutEdge,
@@ -119,8 +111,6 @@ public static class TrimBlendBowJoiner
         Brep reference,
         Curve cut,
         BlendContinuity continuity,
-        double bulgeTrimmed,
-        double bulgeRibbon,
         double tolerance)
     {
         var maxAngle = 0.0;
@@ -180,8 +170,6 @@ public static class TrimBlendBowJoiner
 
         return new TrimBlendBuildReport(
             continuity.ToString(),
-            bulgeTrimmed,
-            bulgeRibbon,
             maxAngle,
             maxCurvature,
             maxDeviation);

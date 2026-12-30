@@ -14,21 +14,13 @@ public sealed class LoftwrightTrimBlendBowCommand : Command
 
     protected override Result RunCommand(RhinoDoc doc, RunMode mode)
     {
-        var bulgeTrimmed = 1.0;
-        var bulgeRibbon = 1.0;
         var ribbonWidth = 0.020;
         var options = new GetOption();
         options.SetCommandPrompt("Trim-blend bow options");
         options.AcceptNothing(true);
-        var bulge0 = new OptionDouble(bulgeTrimmed, 0.05, 5.0);
-        var bulge1 = new OptionDouble(bulgeRibbon, 0.05, 5.0);
         var width = new OptionDouble(ribbonWidth, 0.005, 0.080);
-        options.AddOptionDouble("BulgeTrimmed", ref bulge0);
-        options.AddOptionDouble("BulgeRibbon", ref bulge1);
         options.AddOptionDouble("RibbonWidth", ref width);
         options.Get();
-        bulgeTrimmed = bulge0.CurrentValue;
-        bulgeRibbon = bulge1.CurrentValue;
         ribbonWidth = width.CurrentValue;
 
         var portHull = FindBrep(doc, "bow::trimmed_hull", "Port hull for trim");
@@ -49,8 +41,8 @@ public sealed class LoftwrightTrimBlendBowCommand : Command
         {
             var resultLayer = EnsureLayer(doc, "bow::result");
             var sectionLayer = EnsureLayer(doc, "bow::sections");
-            BuildOne(doc, portHull, portCut, stem, portReference, 1, ribbonWidth, bulgeTrimmed, bulgeRibbon, resultLayer, sectionLayer);
-            BuildOne(doc, starboardHull, starboardCut, stem, starboardReference, -1, ribbonWidth, bulgeTrimmed, bulgeRibbon, resultLayer, sectionLayer);
+            BuildOne(doc, portHull, portCut, stem, portReference, 1, ribbonWidth, resultLayer, sectionLayer);
+            BuildOne(doc, starboardHull, starboardCut, stem, starboardReference, -1, ribbonWidth, resultLayer, sectionLayer);
             doc.Views.Redraw();
             return Result.Success;
         }
@@ -69,8 +61,6 @@ public sealed class LoftwrightTrimBlendBowCommand : Command
         Brep reference,
         int side,
         double ribbonWidth,
-        double bulgeTrimmed,
-        double bulgeRibbon,
         int resultLayer,
         int sectionLayer)
     {
@@ -81,8 +71,6 @@ public sealed class LoftwrightTrimBlendBowCommand : Command
             reference,
             side,
             ribbonWidth,
-            bulgeTrimmed,
-            bulgeRibbon,
             doc.ModelAbsoluteTolerance);
         var attrs = new ObjectAttributes { LayerIndex = resultLayer, Name = side > 0 ? "Port trim-blend bow" : "Starboard trim-blend bow" };
         doc.Objects.AddBrep(built.Joined, attrs);
