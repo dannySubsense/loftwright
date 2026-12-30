@@ -1,12 +1,12 @@
 # Trim-blend bow in Rhino 8
 
-The cut is defined by plan half-breadth `h(z)`, not by a girth setback. On the default hull the stem half-breadth itself rises to about 14 mm near z = 0 and then falls to 10 mm. A girth setback follows that fall and puts a dip in the cut. `h(z)` is the stem running maximum plus a smootherstep opening, so the plan half-breadth cannot fall before the peak.
+The cut is defined by plan half-breadth `h(z)`, not by a girth setback. On the default hull the stem half-breadth itself rises to about 14 mm near z = 0 and then falls to 10 mm. That stem shape is inherited from main. A girth setback follows that fall and puts a dip in the cut. `h(z)` is the stem running maximum plus a smootherstep opening, so the plan half-breadth cannot fall before the peak. The stem half-breadth fall remains a target for the fairing tool.
 
-The opening is zero at the used taper end, reaches `profile_offset_m + wedge_offset_sheer_m` at the plan peak, and closes only above that peak. On the default handles the peak is at z = 1.240 m and the peak half-breadth is 34.0 mm. Above that height the bow closes toward the stem head, so the plan half-breadth must fall. That closing reversal is required. A dip before the maximum is not.
+The opening is zero at the used taper end, reaches `profile_offset_m + wedge_offset_sheer_m` at the plan peak, and closes only above that peak. On the default handles the peak is at z = 1.240 m and the peak half-breadth is 33.98 mm. Above that height the bow closes toward the stem head, so the plan half-breadth must fall. That closing reversal is required. A dip before the maximum is not.
 
 The dip is measured as the drop below the running maximum half-breadth from the forefoot to the peak. A slow dip whose neighbouring steps are smaller than 0.1 mm still counts.
 
-If `profile_taper_end_z_m` is below the keel at the wedge start, the cut starts at that keel height. The generator records the requested value, the used value, and the reason. On the default handles the requested taper end is -0.16 m and the keel at the wedge start is -0.1568 m. `inspect` includes that notice in `warnings` when `bow_method` is `trim_blend`.
+The default `profile_taper_end_z_m` is -0.15 m. The keel at the default wedge start is -0.1568 m, so the default cut starts at the requested height and emits no taper warning. If a requested taper end is below the keel at the wedge start, the cut starts at that keel height. The generator records the requested value, the used value, and the reason. `inspect` includes that notice in `warnings` when `bow_method` is `trim_blend`.
 
 The default peak opening is 0.020 m of plan half-breadth: `profile_offset_m` 0.012 m plus `wedge_offset_sheer_m` 0.008 m. Girth `s(z)` is the distance from the stem to the cut point. It is reported with the cut and is not the quantity that defines the cut.
 

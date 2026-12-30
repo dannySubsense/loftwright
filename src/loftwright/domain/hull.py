@@ -94,7 +94,7 @@ class HullParameters(CanonicalRecord):
     # Profile offset from the stem at the sheer, metres. Default, not precedent.
     profile_offset_m: float = 0.012
     # Height where the profile offset tapers to zero, metres. Default, not precedent.
-    profile_taper_end_z_m: float = -0.16
+    profile_taper_end_z_m: float = -0.15
 
     def __post_init__(self) -> None:
         loa = require_positive("loa_m", self.loa_m)

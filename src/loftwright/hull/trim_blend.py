@@ -40,7 +40,7 @@ DEFAULT_WEDGE_OFFSET_SHEER_M = 0.008
 WEDGE_OFFSET_SHEER_RANGE_M = (0.008, 0.020)
 DEFAULT_PROFILE_OFFSET_M = 0.012
 PROFILE_OFFSET_RANGE_M = (0.012, 0.030)
-DEFAULT_PROFILE_TAPER_END_Z_M = -0.16
+DEFAULT_PROFILE_TAPER_END_Z_M = -0.15
 PROFILE_TAPER_END_Z_RANGE_M = (-0.16, 0.40)
 
 WEDGE_START_NOTE = (
@@ -57,10 +57,11 @@ PROFILE_OFFSET_NOTE = (
     "girth setback. This is a default, not a precedent-backed value."
 )
 PROFILE_TAPER_END_NOTE = (
-    "Default z = -0.16 m: the plan opening reaches zero near the forefoot "
-    "turn into the keel. If the requested height is below the keel at the "
-    "wedge start, the cut starts at that keel height and records the "
-    "requested and used values. This is a default, not a precedent-backed value."
+    "Default z = -0.15 m: the plan opening reaches zero near the forefoot "
+    "turn into the keel, and this height is above the keel at the default "
+    "wedge start. If a requested height is below the keel at the wedge "
+    "start, the cut starts at that keel height and records the requested "
+    "and used values. This is a default, not a precedent-backed value."
 )
 
 CUT_SAMPLES = 81

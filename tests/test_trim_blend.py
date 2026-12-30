@@ -104,13 +104,26 @@ def test_trim_blend_cut_plan_is_monotone_to_the_peak():
     assert measured == pytest.approx(result.plan.max_forefoot_drop_m, abs=1e-15)
     assert measured < 1e-6
     assert result.plan.peak_z_m == pytest.approx(1.24, abs=1e-9)
-    assert float(np.max(y)) == pytest.approx(0.03399927967769243, abs=1e-6)
+    assert float(np.max(y)) == pytest.approx(0.03398064408743466, abs=1e-6)
     assert not hasattr(result, "patch_port")
     assert not hasattr(result, "blend_curves")
 
 
-def test_default_taper_end_clamp_is_reported():
+def test_default_trim_blend_emits_no_taper_clamp():
     params = _trim_params()
+    assert params.profile_taper_end_z_m == pytest.approx(-0.15)
+    handles = resolve_handles(params)
+    keel = float(keel_z(params, handles.wedge_start_x_m))
+    assert params.profile_taper_end_z_m > keel
+    generated = generate_hull(params)
+    result = generated.trim_blend
+    assert result is not None
+    assert result.notices == ()
+    assert result.cut_port[0, 2] == pytest.approx(-0.15, abs=1e-9)
+
+
+def test_requested_taper_end_below_the_keel_is_reported():
+    params = _trim_params(profile_taper_end_z_m=-0.16)
     handles = resolve_handles(params)
     used = float(keel_z(params, handles.wedge_start_x_m))
     generated = generate_hull(params)
@@ -134,9 +147,46 @@ def test_forward_wedge_start_reports_the_larger_taper_clamp():
     hull = generate_hull(HullParameters.reference_39ft())
     result = apply_trim_blend(params, hull.surfaces["port"])
     notice = next(item for item in result.notices if item.parameter == "profile_taper_end_z_m")
-    assert notice.requested == pytest.approx(-0.16)
+    assert notice.requested == pytest.approx(-0.15)
     assert notice.used == pytest.approx(-0.09245619778303604, abs=1e-6)
-    assert notice.used - notice.requested == pytest.approx(0.0675, abs=5e-4)
+    assert notice.used - notice.requested == pytest.approx(0.0575, abs=5e-4)
+
+
+def test_default_trim_blend_inspect_has_empty_warnings(tmp_path: Path):
+    import subprocess
+    import sys
+
+    from loftwright.domain.hull import HullDefinition
+    from loftwright.pipeline import build_hull_revision
+    from loftwright.revisions import RevisionStore
+
+    store = RevisionStore(tmp_path)
+    params = _trim_params()
+    build_hull_revision(
+        store,
+        HullDefinition(
+            hull_id="offshore-cruiser-39ft",
+            name="trim blend",
+            vessel_type="offshore_performance_cruiser_monohull",
+            parameters=params,
+        ),
+        "trim",
+        "trim blend",
+        "danny",
+        "default trim-blend inspect",
+        created_at_utc="2026-12-30T10:00:00Z",
+    )
+    result = subprocess.run(
+        [sys.executable, "-m", "loftwright", "inspect", "--store", str(tmp_path), "--revision", "trim"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["parameters"]["bow_method"] == "trim_blend"
+    assert payload["parameters"]["profile_taper_end_z_m"] == pytest.approx(-0.15)
+    assert payload["warnings"] == []
 
 
 def test_default_fairness_harness_still_passes():
