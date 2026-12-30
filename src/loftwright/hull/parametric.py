@@ -1025,11 +1025,58 @@ def half_section_yz(
     )
     if x >= layout.x_fp - 1e-12 and z_k >= -1e-9:
         section = _rise_from_stem(section, z_k, z_s)
+    section = _ease_into_stem(params, x, section)
     factor = lcb_beam_factor(params, x)
     if factor != 1.0:
         section = section.copy()
         section[:, 0] *= factor
     return section
+
+
+@lru_cache(maxsize=32)
+def _stem_profile_samples(params: HullParameters) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    from loftwright.hull.forefoot import bow_profile, profile_z
+
+    bow = bow_profile(params)
+    xs = np.linspace(float(bow.x_fp), float(bow.x_head), 240)
+    zs = tuple(float(profile_z(params, float(x))) for x in xs)
+    return tuple(float(x) for x in xs), zs
+
+
+def _stem_x_at_z(params: HullParameters, z: float) -> float:
+    """Return the profile station where the stem or forefoot reaches height ``z``."""
+    xs, zs = _stem_profile_samples(params)
+    if z <= zs[0]:
+        return xs[0]
+    if z >= zs[-1]:
+        return xs[-1]
+    return float(np.interp(z, zs, xs))
+
+
+def _ease_into_stem(params: HullParameters, x: float, section: np.ndarray) -> np.ndarray:
+    """Close each waterline into the stem over a run long enough to stay fair."""
+    if float(x) < 11.05:
+        return section
+    eased = np.array(section, dtype=np.float64, copy=True)
+    for i in range(len(eased)):
+        z = float(eased[i, 1])
+        if z <= 0.02:
+            continue
+        end = _stem_x_at_z(params, z)
+        run = end - float(x)
+        # Higher waterlines meet the stem farther forward and need a longer close.
+        length = 0.046 + 0.064 * min(1.0, max(0.0, z / 0.90))
+        if run < 0.0:
+            eased[i, 0] = 0.0
+            continue
+        if run >= length:
+            continue
+        t = run / length
+        weight = t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
+        eased[i, 0] *= weight
+        # Keep a millimetre stem so the section interpolant stays off the centreplane.
+        eased[i, 0] = max(float(eased[i, 0]), 0.004 * float(params.lwl_m) / 10.80)
+    return eased
 
 
 def _rise_from_stem(section: np.ndarray, z_k: float, z_s: float) -> np.ndarray:

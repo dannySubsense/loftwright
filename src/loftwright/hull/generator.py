@@ -153,6 +153,8 @@ def half_station_points(
         y_wl = 0.0
         y_deck = 0.006
     section = _fair_half_section(params, x)
+    if x >= 11.05 and len(section):
+        y_deck = float(section[-1, 0])
     join = None
     n_sub = min(max(3, (n_points + 1) // 2), n_points - 2)
     # Nearly closed bow stations need the spare samples on the lower topside.
@@ -164,7 +166,7 @@ def half_station_points(
         join = _dwl_join_index(section, y_wl)
     if join is None:
         sampled = _sample_polyline(section, n_points)
-        sampled[0] = (0.0, z_k)
+        sampled[0] = (0.0 if z_k < -1e-9 else float(section[0, 0]), z_k)
         sampled[-1] = (y_deck, z_s)
     else:
         submerged = section[: join + 1].copy()
@@ -196,7 +198,7 @@ def half_station_points(
     for i in range(1, n_points):
         points[i, 1] = max(float(points[i, 1]), float(points[i - 1, 1]))
         points[i, 2] = max(float(points[i, 2]), float(points[i - 1, 2]))
-    points[0] = (x, 0.0, z_k)
+    points[0] = (x, 0.0 if z_k < -1e-9 else float(points[0, 1]), z_k)
     if x >= _layout(params)["x_fp"] - 1e-9:
         # Keep a millimetre-scale stem thickness so the loft stays off the centreplane.
         stem_scale = params.lwl_m / 10.80
@@ -208,7 +210,55 @@ def half_station_points(
         for i in range(1, n_points):
             points[i, 1] = max(float(points[i, 1]), float(points[i - 1, 1]))
     points[-1] = (x, max(y_deck, float(points[-2, 1])), z_s)
+    if n_points == 13 and x >= 10.95 and x < bow_x - 1e-6:
+        points = _bow_ladder_station(points, z_k, z_s, y_wl)
     return points
+
+
+# Absolute topside heights shared by the bow stations. Equal indices then
+# carry the same height, so a waterline does not hook where the FP station
+# changes from a wet schedule to a dry one.
+_BOW_TOP_Z = np.array([0.0, 0.04, 0.10, 0.20, 0.40, 0.62, 0.86, 1.10], dtype=np.float64)
+
+
+def _bow_ladder_station(points: np.ndarray, z_k: float, z_s: float, y_wl: float) -> np.ndarray:
+    """Resample one 13-point bow station onto the shared topside heights."""
+    x = float(points[0, 0])
+    z = np.empty(13, dtype=np.float64)
+    if z_k < -1e-9:
+        z[:5] = np.linspace(float(z_k), 0.0, 5)
+        z[5:12] = _BOW_TOP_Z[1:]
+        z[12] = float(z_s)
+    else:
+        z[12] = float(z_s)
+        z[5:12] = _BOW_TOP_Z[1:]
+        z[:5] = np.linspace(float(z_k), 0.04, 5)
+        if float(z_k) >= 0.62 or float(z_s) - float(z_k) < 0.08:
+            z[:] = np.linspace(float(z_k), float(z_s), 13)
+        else:
+            for i in range(13):
+                z[i] = min(float(z_s), max(float(z[i]), float(z_k)))
+            for i in range(1, 13):
+                if z[i] <= z[i - 1] + 0.002:
+                    z[i] = min(float(z_s), float(z[i - 1]) + 0.002)
+            if z[-2] >= z_s - 0.002:
+                z[:] = np.linspace(float(z_k), float(z_s), 13)
+            elif float(z_s) - float(z[-4]) > 0.05:
+                # Keep the sheer sampled on the section, not across one long chord.
+                z[-4:] = np.linspace(float(z[-4]), float(z_s), 4)
+        z[0] = float(z_k)
+        z[-1] = float(z_s)
+    y = np.interp(z, points[:, 2], points[:, 1])
+    if z_k < -1e-9:
+        y[0] = 0.0
+        y[4] = float(y_wl)
+        z[4] = 0.0
+    out = np.column_stack([np.full(13, x), np.maximum(y, 0.0), z])
+    for i in range(1, 13):
+        out[i, 1] = max(float(out[i, 1]), float(out[i - 1, 1]))
+        out[i, 2] = max(float(out[i, 2]), float(out[i - 1, 2]))
+    out[-1] = (x, max(float(out[-1, 1]), float(points[-1, 1])), float(z_s))
+    return out
 
 
 def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
