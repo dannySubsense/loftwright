@@ -24,9 +24,25 @@ NV = 10
 V_DWL = 0.58
 N_U_SAMPLES = 49
 N_V_SAMPLES = 33
-# The closing-slope and waterline-fairness constraints are infeasible below
-# this control move. The solved move is reported as that conflict.
-MOVE_CAP_M = 0.280
+# Fairing stays inside a small move. An infeasible solve is reported, not relaxed.
+MOVE_CAP_M = 0.070
+CLOSE_CHORD_M = 0.25
+
+
+def _yd41_closing_bands() -> tuple[tuple[float, tuple[float, float], tuple[float, float]], ...]:
+    """YD-41 closing-slope bands for the nd41 family, scaled to LWL 10.80 m."""
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[3] / "data" / "precedent_sections" / "yd41_closing_slopes.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    bands = payload["bands_at_requested_z"]
+    rows = []
+    for z_level, key in ((-0.30, "z_m30"), (-0.20, "z_m20"), (-0.15, "z_m15")):
+        aft = bands[key]["aft"]
+        fwd = bands[key]["forward"]
+        rows.append((z_level, (float(aft[0]), float(aft[1])), (float(fwd[0]), float(fwd[1]))))
+    return tuple(rows)
 
 
 @dataclass(frozen=True)
@@ -240,7 +256,7 @@ def _fair_controls(
     z_free = np.array([z[a, b] for a, b in index], dtype=np.float64)
     start = np.concatenate([y_free, z_free])
     energy = _second_difference_energy(len(free_u), len(free_v))
-    close = 40.0
+    close = 80.0
     hessian_block = energy + close * np.eye(n_free)
     hessian = np.zeros((2 * n_free, 2 * n_free), dtype=np.float64)
     hessian[:n_free, :n_free] = hessian_block
@@ -268,7 +284,9 @@ def _fair_controls(
 
     for k, (a, b) in enumerate(index):
         add_bound(k, max(float(y[a, b]) - MOVE_CAP_M, 0.0), float(y[a, b]) + MOVE_CAP_M)
-        add_bound(n_free + k, float(z[a, b]) - 0.020, float(z[a, b]) + 0.020)
+        add_bound(n_free + k, float(z[a, b]) - MOVE_CAP_M, float(z[a, b]) + MOVE_CAP_M)
+
+    add_linear.label = "linear"
 
     def add_linear(y_row: np.ndarray | None, z_row: np.ndarray | None, known: float, low: float | None, high: float | None) -> None:
         normal = np.zeros(2 * n_free)
@@ -326,11 +344,8 @@ def _fair_controls(
         rise = max(float(evaluate(surface, u, 0.10)[2]) - keel, 0.02)
         add_linear(y_row, None, known_y, np.tan(np.radians(beta)) * rise, None)
 
-    # Closing slopes on the lower waterlines, Sysser forward band and aft envelope.
-    for z_level, aft_band, fwd_band in (
-        (-0.20, (0.25, 1.17), (0.28, 0.38)),
-        (-0.15, (0.25, 1.17), (0.28, 0.38)),
-    ):
+    # Closing slopes on the lower waterlines, YD-41 band for this family.
+    for z_level, aft_band, fwd_band in _yd41_closing_bands():
         xs = []
         rows = []
         knowns = []
@@ -362,11 +377,12 @@ def _fair_controls(
         wet = np.where(keels <= z_level)[0]
         if len(wet) < 2:
             continue
-        step = 0.18
-        for x_close, band, sign in (
-            (float(profile[wet[0]]) + step, aft_band, 1.0),
-            (float(profile[wet[-1]]) - step, fwd_band, 1.0),
+        step = CLOSE_CHORD_M
+        for end_name, x_close, band in (
+            ("aft", float(profile[wet[0]]) + step, aft_band),
+            ("forward", float(profile[wet[-1]]) - step, fwd_band),
         ):
+            add_linear.label = f"closing {end_name} z={z_level:.2f}"
             u_close = (x_close - x_ap) / max(x_fp - x_ap, 1e-9)
             v_hit = None
             previous_z = evaluate(surface, float(u_close), 0.0)[2]
@@ -381,6 +397,7 @@ def _fair_controls(
             bu, bv = _sample_basis(float(u_close), v_hit, knots_u, knots_v)
             known_y, y_row = _linear_value(bu, bv, y, free_u, free_v)
             add_linear(y_row, None, known_y, band[0] * step, band[1] * step)
+            add_linear.label = "linear"
         # Fair the waterline itself. Second differences stay small on a fair curve.
         for i in range(1, len(rows) - 1):
             add_linear(rows[i - 1] - 2.0 * rows[i] + rows[i + 1], None, knowns[i - 1] - 2.0 * knowns[i] + knowns[i + 1], -0.160, 0.160)
@@ -435,7 +452,8 @@ def _fair_controls(
         slack = normal_matrix.T @ start - np.asarray(bounds, dtype=np.float64)
         worst = int(np.argmin(slack))
         raise RuntimeError(
-            f"surface QP infeasible: worst start slack {float(slack[worst]):.4f} m on constraint {worst}"
+            "surface QP infeasible: worst start slack "
+            f"{float(slack[worst]):.4f} m on constraint {worst} ({labels[worst]})"
         ) from exc
     y_out = y.copy()
     z_out = z.copy()
