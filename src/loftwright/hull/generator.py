@@ -184,6 +184,10 @@ def half_station_points(
         points[i, 1] = max(float(points[i, 1]), float(points[i - 1, 1]))
         points[i, 2] = max(float(points[i, 2]), float(points[i - 1, 2]))
     points[0] = (x, 0.0, z_k)
+    if z_k < -1e-6 and (DWL_Z_M - z_k) <= 0.08 and n_points >= 7 and x > hull_layout_fp(params) - 0.20:
+        # Keep the section cubic from crossing y = 0 on the nearly closed stem stations.
+        points[n_points // 2 - 1, 1] += 0.0020
+        points[n_points // 2, 1] += 0.0020
     if x >= _layout(params)["x_fp"] - 1e-9:
         # Keep a millimetre-scale stem thickness so the loft stays off the centreplane.
         stem_scale = params.lwl_m / 10.80
@@ -199,6 +203,17 @@ def half_station_points(
 
 
 def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
+    xs, bow_x = _station_abscissae_base(params, n_stations)
+    return _with_forefoot_stations(params, xs, bow_x)
+
+
+def station_abscissae_for_fairness(params: HullParameters, n_stations: int) -> np.ndarray:
+    """Baseline station spacing, without the extra forefoot loft stations."""
+    xs, _bow_x = _station_abscissae_base(params, n_stations)
+    return xs
+
+
+def _station_abscissae_base(params: HullParameters, n_stations: int) -> tuple[np.ndarray, float]:
     if n_stations < 4:
         raise ValueError("n_stations must be >= 4 for a cubic loft")
     layout = _layout(params)
@@ -236,6 +251,60 @@ def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
     xs = np.concatenate([before, after])
     xs[0] = 0.0
     xs[-1] = bow_x
+    for i in range(1, len(xs)):
+        if xs[i] <= xs[i - 1]:
+            xs[i] = xs[i - 1] + 1e-4
+    xs[-1] = bow_x
+    return xs, bow_x
+
+
+def hull_layout_fp(params: HullParameters) -> float:
+    return float(_layout(params)["x_fp"])
+
+
+def params_fp(params: HullParameters) -> float:
+    return float(_layout(params)["x_fp"])
+
+
+def _with_forefoot_stations(params: HullParameters, xs: np.ndarray, bow_x: float) -> np.ndarray:
+    from loftwright.hull.forefoot import bow_profile
+
+    bow = bow_profile(params)
+    blend_x = np.asarray(bow.blend_x, dtype=np.float64)
+    blend_z = np.asarray(bow.blend_z, dtype=np.float64)
+    arc = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(blend_x), np.diff(blend_z)))])
+    quarter_x = float(np.interp(0.25 * float(arc[-1]), arc, blend_x))
+    mid_x = float(np.interp(0.50 * float(arc[-1]), arc, blend_x))
+    three_quarter_x = float(np.interp(0.75 * float(arc[-1]), arc, blend_x))
+    end_x = float(np.interp(0.90 * float(arc[-1]), arc, blend_x))
+    extras = np.array(
+        [
+            9.70,
+            0.5 * (10.00 + bow.x_start),
+            bow.x_start,
+            quarter_x,
+            mid_x,
+            three_quarter_x,
+            end_x,
+            bow.x_join,
+        ],
+        dtype=np.float64,
+    )
+    base = [float(x) for x in xs]
+    xs = np.unique(np.concatenate([xs, extras]))
+    cleaned = []
+    for x in xs:
+        x = float(x)
+        near_extra = any(abs(x - float(extra)) < 1e-6 for extra in extras)
+        if cleaned and x - cleaned[-1] < 0.010 and not near_extra and abs(x - float(params_fp(params))) > 1e-6:
+            continue
+        if cleaned and x - cleaned[-1] < 0.010 and near_extra:
+            # Drop the earlier base station, unless it is the only one so far.
+            if not any(abs(cleaned[-1] - float(extra)) < 1e-6 for extra in extras):
+                cleaned.pop()
+        cleaned.append(x)
+    xs = np.asarray(cleaned, dtype=np.float64)
+    del base
     # Keep stations strictly increasing if a mark landed on the FP.
     for i in range(1, len(xs)):
         if xs[i] <= xs[i - 1]:
@@ -244,12 +313,36 @@ def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
     return xs
 
 
+def _centreline_slopes(params: HullParameters, port: np.ndarray) -> np.ndarray:
+    """d(x, y, z)/du on the centreline, with dz/dx taken from the profile."""
+    from loftwright.hull.nurbs import _surface_parameters
+    from loftwright.hull.parametric import keel_slope
+
+    u_params, _v = _surface_parameters(port)
+    xs = port[:, 0, 0]
+    slopes = np.zeros((len(xs), 3), dtype=np.float64)
+    for i, x in enumerate(xs):
+        # Use the slower adjacent span so a short station gap cannot throw
+        # the Bezier handle past the next station.
+        speeds = []
+        if i > 0:
+            speeds.append((xs[i] - xs[i - 1]) / max(u_params[i] - u_params[i - 1], 1e-12))
+        if i + 1 < len(xs):
+            speeds.append((xs[i + 1] - xs[i]) / max(u_params[i + 1] - u_params[i], 1e-12))
+        dxdu = min(speeds)
+        slopes[i, 0] = dxdu
+        slopes[i, 1] = 0.0
+        slopes[i, 2] = keel_slope(params, float(x)) * dxdu
+    return slopes
+
+
 def build_station_grids(
     params: HullParameters,
     n_stations: int,
     n_points: int,
 ) -> dict[str, np.ndarray]:
     xs = station_abscissae(params, n_stations)
+    n_stations = len(xs)
     port = np.zeros((n_stations, n_points, 3), dtype=np.float64)
     for i, x in enumerate(xs):
         port[i] = half_station_points(params, float(x), n_points)
@@ -607,7 +700,7 @@ def generated_hull_from_surfaces(
     grids = sample_station_grids_from_surfaces(surfaces, n_stations, n_points_per_half_station)
     mesh, tolerance = tessellate_surfaces(surfaces, n_stations, n_points_per_half_station)
     dwl = []
-    xs = station_abscissae(params, n_stations)
+    xs = grids["port"][:, 0, 0]
     layout = _layout(params)
     port = grids["port"]
     for i, x in enumerate(xs):
@@ -638,7 +731,7 @@ def generated_hull_from_surfaces(
 
     return GeneratedHull(
         parameters=params,
-        n_stations=n_stations,
+        n_stations=int(grids["port"].shape[0]),
         n_points_per_half_station=n_points_per_half_station,
         mesh=mesh,
         meshing_tolerance_m=tolerance,
@@ -673,14 +766,15 @@ def generate_hull(
 
     effective_canoe_body_draft_m(params)
     grids = build_station_grids(params, n_stations, n_points_per_half_station)
+    slopes = _centreline_slopes(params, grids["port"])
     surfaces = {
-        "port": nurbs_surface_from_grid_monotone_u(grids["port"]),
-        "starboard": nurbs_surface_from_grid_monotone_u(grids["starboard"]),
+        "port": nurbs_surface_from_grid_monotone_u(grids["port"], slopes),
+        "starboard": nurbs_surface_from_grid_monotone_u(grids["starboard"], slopes),
         "deck": nurbs_surface_from_grid(grids["deck"]),
         "transom": nurbs_surface_from_grid(grids["transom"]),
     }
 
-    _, _, _, u_port, v_port = interpolate_surface_monotone_u(grids["port"])
+    _, _, _, u_port, v_port = interpolate_surface_monotone_u(grids["port"], slopes)
     _, _, _, u_deck, v_deck = interpolate_surface(grids["deck"])
     # Sample the mesh more densely than the station grid so hydrostatics
     # follow the forefoot instead of the chord between stations.
@@ -699,7 +793,7 @@ def generate_hull(
     )
 
     dwl = []
-    xs = station_abscissae(params, n_stations)
+    xs = grids["port"][:, 0, 0]
     layout = _layout(params)
     for x in xs:
         if layout["x_ap"] - 1e-9 <= x <= layout["x_fp"] + 1e-9:
@@ -727,7 +821,7 @@ def generate_hull(
 
     return GeneratedHull(
         parameters=params,
-        n_stations=n_stations,
+        n_stations=int(grids["port"].shape[0]),
         n_points_per_half_station=n_points_per_half_station,
         mesh=mesh,
         meshing_tolerance_m=tolerance,

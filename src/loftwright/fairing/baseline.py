@@ -18,7 +18,7 @@ from loftwright.domain.hull import HullParameters
 from loftwright.domain.hydrostatics import SectionCurve
 from loftwright.fairing.diagnostics import CURVATURE_NOISE_TOL_1_M
 from loftwright.fairing.rabl import DEFAULT_DIAGONALS, extract_diagonal_curves
-from loftwright.hull.generator import generate_hull, keel_z, sheer_z
+from loftwright.hull.generator import generate_hull, keel_z, sheer_z, station_abscissae_for_fairness
 from loftwright.hull.nurbs import evaluate_surface
 from loftwright.hull.parametric import half_section_yz, hull_layout
 
@@ -283,7 +283,13 @@ def measure_hull_fairness(
             curves.append(curve_fairness_sample(f"WL z={z:.2f}", "waterline_nurbs", nxs, nys, interior=True))
 
     stations = []
+    # Diagonals and station G1 are measured on the baseline station spacing.
+    # Extra forefoot loft stations stay in the surface, but they are not new
+    # samples in this floor.
+    baseline_x = station_abscissae_for_fairness(params, n_stations)
     for i, row in enumerate(generated.station_grids["port"]):
+        if not np.any(np.abs(baseline_x - float(row[0, 0])) < 1e-4):
+            continue
         stations.append(
             SectionCurve(
                 kind="station",

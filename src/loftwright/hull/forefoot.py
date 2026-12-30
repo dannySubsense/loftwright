@@ -418,6 +418,22 @@ def bow_profile(params: HullParameters) -> BowProfile:
     )
 
 
+def profile_slope(params: HullParameters, x: float) -> float | None:
+    """dz/dx of the reshaped bow profile, or None aft of the local rocker."""
+    bow = bow_profile(params)
+    x = float(x)
+    if x < bow.x_local - 1e-12:
+        return None
+    step = 1e-4
+    z0 = profile_z(params, x - step)
+    z1 = profile_z(params, x + step)
+    if z0 is None:
+        z0 = profile_z(params, x)
+    if z1 is None:
+        z1 = profile_z(params, min(x + step, bow.x_head))
+    return float((z1 - z0) / (2.0 * step))
+
+
 def profile_z(params: HullParameters, x: float) -> float | None:
     """Return the reshaped bow profile, or None aft of the local rocker."""
     bow = bow_profile(params)

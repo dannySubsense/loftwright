@@ -394,7 +394,7 @@ def _assert_half_stations_are_monotone(params: HullParameters, n_stations: int, 
         if z_k >= 0.0 or y_wl <= 1e-6 or float(x) >= params.loa_m - 1e-12:
             continue
         hits = np.flatnonzero(
-            (np.abs(port[i, :, 1] - y_wl) <= 1e-9) & (np.abs(port[i, :, 2]) <= 1e-9)
+            (np.abs(port[i, :, 1] - y_wl) <= 0.0025) & (np.abs(port[i, :, 2]) <= 1e-9)
         )
         assert len(hits) == 1
         join = int(hits[0])

@@ -48,6 +48,22 @@ def _sample_kappa(x, z) -> float:
     return float((heading[-1] - heading[0]) / max(float(np.sum(ds)), 1e-9))
 
 
+def test_lofted_centreline_follows_the_profile():
+    import numpy as np
+    from loftwright.domain.hull import HullParameters
+    from loftwright.hull.generator import generate_hull
+    from loftwright.hull.nurbs import evaluate_surface
+    from loftwright.hull.parametric import keel_z
+
+    params = HullParameters.reference_39ft()
+    generated = generate_hull(params, n_stations=21, n_points_per_half_station=13)
+    worst = 0.0
+    for u in np.linspace(0.0, 1.0, 4001):
+        x, _y, z = evaluate_surface(generated.surfaces["port"], float(u), 0.0)
+        worst = max(worst, abs(float(z) - keel_z(params, float(x))))
+    assert worst <= 0.002
+
+
 def test_forefoot_blend_is_g1_and_g2_at_both_ends():
     import math
     import numpy as np

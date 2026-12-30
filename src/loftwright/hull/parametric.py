@@ -478,6 +478,29 @@ def keel_z(params: HullParameters, x: float) -> float:
     return family_keel_z(params, float(x))
 
 
+def keel_slope(params: HullParameters, x: float) -> float:
+    """dz/dx of the centreline profile."""
+    from loftwright.hull.boundaries import _curves, _forward_rocker_z_slope
+    from loftwright.hull.forefoot import profile_slope
+
+    bow_slope = profile_slope(params, float(x))
+    if bow_slope is not None:
+        return bow_slope
+    layout = placement_layout(params)
+    curves = _curves(params, params.section_family)
+    x_mid = float(curves["x_mid"][0])
+    if float(x) <= x_mid:
+        # Aft rocker rises toward the stern as x decreases, so the slope in x
+        # is the negative of the rocker derivative in distance from midship.
+        tc = float(curves["tc"][0])
+        u = x_mid - max(float(x), layout.x_stern)
+        a, b, c = (float(v) for v in curves["aft_rocker"])
+        ds_du = 2.0 * a * u + 3.0 * b * u * u + 4.0 * c * u * u * u
+        return float(-ds_du)
+    _z, slope = _forward_rocker_z_slope(params, float(x), params.section_family)
+    return float(slope)
+
+
 def _quintic_eval(
     t: float,
     y0: float,

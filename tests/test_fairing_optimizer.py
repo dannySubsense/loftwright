@@ -232,8 +232,8 @@ def test_cli_fair_store_revision_and_symlink_output(tmp_path: Path):
 @pytest.mark.parametrize(
     "n_stations, n_points, expected_vertices",
     [
-        (21, 13, 722),
-        (31, 19, 1622),
+        (21, 13, 1010),
+        (31, 19, 2054),
     ],
 )
 def test_fair_hull_surface_accepts_bumped_nurbs_surface_inputs(
@@ -254,7 +254,7 @@ def test_fair_hull_surface_accepts_bumped_nurbs_surface_inputs(
     assert result.faired_surface.Points.CountU == bumped.shape[0]
     assert result.faired_surface.Points.CountV == bumped.shape[1]
     assert len(result.faired_hull.mesh.vertices) == expected_vertices
-    assert result.faired_hull.n_stations == n_stations
+    assert result.faired_hull.n_stations == len(result.faired_hull.station_grids["port"])
     assert result.faired_hull.n_points_per_half_station == n_points
     validate_closed_mesh(result.faired_hull.mesh)
 

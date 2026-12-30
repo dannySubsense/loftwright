@@ -216,8 +216,32 @@ def monotone_bezier_chain(points: np.ndarray, parameters: np.ndarray) -> tuple[n
     return np.asarray(controls, dtype=np.float64), np.asarray(knots, dtype=np.float64)
 
 
+def _bezier_chain_with_slopes(
+    points: np.ndarray,
+    parameters: np.ndarray,
+    slopes: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Cubic Bezier chain that interpolates points with the given dP/du."""
+    samples = _as_points(points)
+    u = np.asarray(parameters, dtype=np.float64)
+    deriv = np.asarray(slopes, dtype=np.float64)
+    controls = [samples[0]]
+    knots = [float(u[0])] * ORDER
+    last = len(samples) - 1
+    for i in range(last):
+        span = float(u[i + 1] - u[i])
+        controls.append(samples[i] + (span / 3.0) * deriv[i])
+        controls.append(samples[i + 1] - (span / 3.0) * deriv[i + 1])
+        controls.append(samples[i + 1])
+        if i < last - 1:
+            knots.extend([float(u[i + 1])] * DEGREE)
+    knots.extend([float(u[-1])] * ORDER)
+    return np.asarray(controls, dtype=np.float64), np.asarray(knots, dtype=np.float64)
+
+
 def interpolate_surface_monotone_u(
     grid: np.ndarray,
+    centreline_slopes: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Interpolate a station grid with C2 sections and monotone longitudinal Y.
 
@@ -242,7 +266,12 @@ def interpolate_surface_monotone_u(
     columns = []
     u_knots = None
     for j in range(nv):
-        control, knots = monotone_bezier_chain(row_controls[:, j, :], u_params)
+        if j == 0 and centreline_slopes is not None:
+            control, knots = _bezier_chain_with_slopes(
+                row_controls[:, j, :], u_params, centreline_slopes
+            )
+        else:
+            control, knots = monotone_bezier_chain(row_controls[:, j, :], u_params)
         columns.append(control)
         u_knots = knots
     if u_knots is None:
@@ -286,9 +315,12 @@ def nurbs_surface_from_grid(grid: np.ndarray) -> rhino.NurbsSurface:
     return _nurbs_surface_from_controls(controls, u_knots, v_knots)
 
 
-def nurbs_surface_from_grid_monotone_u(grid: np.ndarray) -> rhino.NurbsSurface:
+def nurbs_surface_from_grid_monotone_u(
+    grid: np.ndarray,
+    centreline_slopes: np.ndarray | None = None,
+) -> rhino.NurbsSurface:
     """Build a station-interpolating hull surface that preserves the Y half-space."""
-    controls, u_knots, v_knots, _, _ = interpolate_surface_monotone_u(grid)
+    controls, u_knots, v_knots, _, _ = interpolate_surface_monotone_u(grid, centreline_slopes)
     return _nurbs_surface_from_controls(controls, u_knots, v_knots)
 
 
