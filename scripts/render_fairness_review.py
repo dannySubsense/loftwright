@@ -157,16 +157,18 @@ def _surface_normals(grid: np.ndarray) -> np.ndarray:
 
 def render_zebra(params: HullParameters, out_dir: Path) -> None:
     generated = generate_hull(params, n_stations=41, n_points_per_half_station=25)
-    grid = sample_surface(generated.surfaces["port"], 220, 72)
+    grid = sample_surface(generated.surfaces["port"], 400, 120)
     normals = _surface_normals(grid)
-    light = np.array([0.15, -0.80, 0.58], dtype=np.float64)
+    # Side reflection: the light is nearly vertical, so the bands run with the waterlines.
+    light = np.array([0.04, -0.18, 0.98], dtype=np.float64)
     light /= np.linalg.norm(light)
-    shade = 0.5 + 0.5 * np.sin(48.0 * np.tensordot(normals, light, axes=([2], [0])))
+    phase = np.tensordot(normals, light, axes=([2], [0]))
+    shade = 0.5 + 0.5 * np.sin(32.0 * 2.0 * np.pi * phase)
 
     fig, ax = plt.subplots(figsize=(12.5, 4.8))
     ax.pcolormesh(grid[:, :, 0], grid[:, :, 2], shade, shading="gouraud", cmap="gray", vmin=0.0, vmax=1.0)
     _equal(ax, "x (m)", "z (m)")
-    ax.set_title("Port zebra from abeam, 220 x 72, true scale")
+    ax.set_title("Port zebra from abeam, 400 x 120, 32 stripes, true scale")
     fig.tight_layout()
     fig.savefig(out_dir / "fairness_zebra.png", dpi=150)
     plt.close(fig)
@@ -194,6 +196,14 @@ def render_zebra(params: HullParameters, out_dir: Path) -> None:
     fig.savefig(out_dir / "fairness_zebra_below.png", dpi=140)
     plt.close(fig)
 
+    fig, ax = plt.subplots(figsize=(12.2, 4.4))
+    ax.contour(grid[:, :, 0], grid[:, :, 1], phase, levels=np.linspace(-0.95, 0.95, 17), colors="#1d3557", linewidths=0.6)
+    _equal(ax, "x (m)", "y (m)")
+    ax.set_title("Half-breadth reflection lines, side light")
+    fig.tight_layout()
+    fig.savefig(out_dir / "fairness_reflection.png", dpi=140)
+    plt.close(fig)
+
     from loftwright.hull.forefoot import bow_profile
 
     bow = bow_profile(params)
@@ -210,8 +220,9 @@ def render_zebra(params: HullParameters, out_dir: Path) -> None:
     ax.axhline(0.0, color="#1f4e79", lw=0.7)
     ax.axvline(layout.x_fp, color="#888", lw=0.6, ls=":")
     ax.annotate("rocker", (bow.x_start - 0.55, keel_z(params, bow.x_start - 0.55) + 0.06), color="#1d3557")
-    ax.annotate("blend R=0.18 m", (bow.x_start + 0.01, 0.04), color="#c45c26")
-    ax.annotate("stem 6 deg", (bow.x_join + 0.01, bow.z_join + 0.18), color="#2a6f4e")
+    ax.annotate("blend R=0.18 m", (bow.x_start + 0.01, bow.z_start + 0.04), color="#c45c26")
+    ax.annotate("stem 6 deg", (bow.x_fp + 0.01, 0.18), color="#2a6f4e")
+    ax.annotate("forefoot depth 0.15 m", (bow.x_join - 0.35, bow.z_join - 0.06), color="#2a6f4e", fontsize=8)
     ax.text(
         0.02,
         0.98,

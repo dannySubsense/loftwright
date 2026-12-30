@@ -676,10 +676,31 @@ def deck_half_beam_at_fp(params: HullParameters) -> float:
 
 
 def deck_half_beam(params: HullParameters, x: float) -> float:
-    """Deck-edge half-breadth from the scaled family, closed at the stem."""
-    from loftwright.hull.boundaries import family_deck_half_beam
+    """Deck-edge half-breadth from the scaled family, closed at the stem head."""
+    from loftwright.hull.boundaries import _BUILDING_CURVES, _CURVE_OVERRIDE, family_deck_half_beam
+    from loftwright.hull.forefoot import built_loa_m
 
-    return family_deck_half_beam(params, float(x))
+    x = float(x)
+    y = family_deck_half_beam(params, x)
+    if _BUILDING_CURVES or _CURVE_OVERRIDE is not None:
+        return y
+    layout = placement_layout(params)
+    head = built_loa_m(params)
+    if x >= head - 1e-12:
+        return 0.0
+    if x <= layout.x_fp:
+        return y
+    # Close the deck from the FP to the stem head, matching the family
+    # deck slope at the FP and keeping the plan concave.
+    y_fp = family_deck_half_beam(params, layout.x_fp)
+    slope_fp = (
+        family_deck_half_beam(params, layout.x_fp)
+        - family_deck_half_beam(params, layout.x_fp - 1e-3)
+    ) / 1e-3
+    span = max(head - layout.x_fp, 1e-9)
+    t = min(1.0, max(0.0, (x - layout.x_fp) / span))
+    quad = -y_fp - slope_fp * span
+    return max(0.0, y_fp + slope_fp * span * t + quad * t * t)
 
 
 def waterline_half_entry_angle_deg(params: HullParameters, dx_m: float = 0.04) -> float:
@@ -942,18 +963,10 @@ def half_section_yz(
     if x >= hull_layout(params).x_bow - 1e-12:
         return np.array([[0.0, z_s], [0.0, z_s]], dtype=np.float64)
     layout = hull_layout(params)
-    if x >= layout.x_fp - 1e-12:
-        # Dry bow stations: one rising curve, no flat garboard and no sheer hook.
-        n = 97
-        t = np.linspace(0.0, 1.0, n)
-        ease = t * t * (3.0 - 2.0 * t)
-        y = y_deck * ease
-        z = z_k + (z_s - z_k) * (0.35 * t + 0.65 * ease)
-        y[0] = 0.0
-        z[0] = z_k
-        y[-1] = y_deck
-        z[-1] = z_s
-        return np.column_stack([y, z])
+    if x >= layout.x_fp - 1e-12 and z_k >= -1e-9:
+        # Forward of the FP the station is above the DWL. Use the family
+        # topside, closed toward the stem, so the sheer landing stays fair.
+        y_wl = max(y_wl, 0.014 * params.lwl_m / 10.80)
     target = sac_area_at(params, x)
     xi = _station_xi(params, x)
     handles = station_handles(xi, family=family, lwl_m=params.lwl_m)
@@ -963,7 +976,7 @@ def half_section_yz(
     deadrise = max(0.0, params.deadrise_mid_deg + (handles.deadrise_deg - family_mid.deadrise_deg))
     # Keep the family curve intact. SAC area is met by the planform, rocker,
     # and the family's own fullness, not by a local warp that recreates a knuckle.
-    return generate_half_section(
+    section = generate_half_section(
         z_k,
         z_s,
         y_wl,
@@ -974,6 +987,28 @@ def half_section_yz(
         target_area=None,
         deadrise_deg=deadrise,
     )
+    if x >= layout.x_fp - 1e-12 and z_k >= -1e-9:
+        section = _rise_from_stem(section, z_k, z_s)
+    return section
+
+
+def _rise_from_stem(section: np.ndarray, z_k: float, z_s: float) -> np.ndarray:
+    """Replace a flat stem foot with a short rise into the topside."""
+    # Leave the stem at about 40 deg from horizontal, then join the topside
+    # where the family section has already started to rise.
+    rise = np.where(section[:, 1] > z_k + 0.140)[0]
+    if len(rise) == 0:
+        return section
+    join = int(rise[0])
+    y_join = max(float(section[join, 0]), 0.03)
+    z_join = float(section[join, 1])
+    n = 28
+    t = np.linspace(0.0, 1.0, n)
+    y = y_join * t
+    # A steady rise off the stem, easing only near the topside join.
+    z = z_k + (z_join - z_k) * (0.82 * t + 0.18 * t * t)
+    rebuilt = np.column_stack([y, np.minimum(z, z_s)])
+    return np.vstack([rebuilt, section[join + 1 :]])
 
 
 def midship_bilge_radius_m(params: HullParameters) -> float:

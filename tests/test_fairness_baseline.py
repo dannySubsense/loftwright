@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from loftwright.fairing.baseline import RELATIVE_TOLERANCE, compare_to_baseline, measure_hull_fairness
 
 BASELINE = Path(__file__).resolve().parents[1] / "data" / "fairness" / "baseline_main_5e980f4.json"
@@ -31,3 +33,55 @@ def test_current_hull_does_not_regress_the_fairness_baseline():
     current = measure_hull_fairness()
     failures = compare_to_baseline(current, baseline)
     assert failures == []
+    # Sheer landing is an end feature and must stay on the baseline.
+    # The forward keel-junction angle is reported separately: those stations
+    # sit on the reshaped rocker.
+    assert current["end_features"]["sheer_g1_deg"] <= baseline["end_features"]["sheer_g1_deg"] * 1.05 + 0.05
+
+
+def _sample_kappa(x, z) -> float:
+    import math
+    import numpy as np
+
+    heading = np.arctan2(np.diff(z), np.diff(x))
+    ds = np.hypot(np.diff(x), np.diff(z))
+    return float((heading[-1] - heading[0]) / max(float(np.sum(ds)), 1e-9))
+
+
+def test_forefoot_blend_is_g1_and_g2_at_both_ends():
+    import math
+    import numpy as np
+    from loftwright.domain.hull import HullParameters
+    from loftwright.hull.forefoot import bow_profile
+    from loftwright.hull.parametric import keel_z
+
+    params = HullParameters.reference_39ft()
+    bow = bow_profile(params)
+    assert bow.z_join == -params.forefoot_depth_m
+    assert keel_z(params, bow.x_fp) == pytest.approx(0.0, abs=1e-9)
+    assert keel_z(params, bow.x_join) == pytest.approx(-params.forefoot_depth_m, abs=1e-9)
+
+    def heading_kappa(x0, x1, x2):
+        h0 = math.atan2(keel_z(params, x1) - keel_z(params, x0), x1 - x0)
+        h1 = math.atan2(keel_z(params, x2) - keel_z(params, x1), x2 - x1)
+        ds = math.hypot(x1 - x0, keel_z(params, x1) - keel_z(params, x0))
+        return math.degrees(h0), (h1 - h0) / max(ds, 1e-9)
+
+    rocker_heading = math.degrees(
+        math.atan2(bow.rocker_z[-1] - bow.rocker_z[-2], bow.rocker_x[-1] - bow.rocker_x[-2])
+    )
+    blend_start_heading = math.degrees(
+        math.atan2(bow.blend_z[1] - bow.blend_z[0], bow.blend_x[1] - bow.blend_x[0])
+    )
+    blend_end_heading = math.degrees(
+        math.atan2(bow.blend_z[-1] - bow.blend_z[-2], bow.blend_x[-1] - bow.blend_x[-2])
+    )
+    assert abs(blend_start_heading - rocker_heading) < 0.2
+    assert abs(blend_end_heading - (90.0 - params.stem_rake_deg)) < 0.2
+    blend_x = np.asarray(bow.blend_x)
+    blend_z = np.asarray(bow.blend_z)
+    start_kappa = _sample_kappa(blend_x[:4], blend_z[:4])
+    end_kappa = _sample_kappa(blend_x[-4:], blend_z[-4:])
+    rocker_kappa = _sample_kappa(np.asarray(bow.rocker_x[-4:]), np.asarray(bow.rocker_z[-4:]))
+    assert abs(start_kappa - rocker_kappa) < 0.25
+    assert abs(end_kappa) < 0.15

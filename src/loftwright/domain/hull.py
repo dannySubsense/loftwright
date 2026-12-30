@@ -80,6 +80,9 @@ class HullParameters(CanonicalRecord):
     forefoot_radius_m: float = 0.18
     # Stem rake from vertical, degrees. Default is the modern_ends median, 6 deg.
     stem_rake_deg: float = 6.0
+    # Depth below the DWL where the straight stem meets the forefoot blend.
+    # Default 0.15 m is the earlier forefoot decision.
+    forefoot_depth_m: float = 0.15
 
     def __post_init__(self) -> None:
         loa = require_positive("loa_m", self.loa_m)
@@ -164,6 +167,8 @@ class HullParameters(CanonicalRecord):
         object.__setattr__(self, "forefoot_radius_m", radius)
         rake = require_range("stem_rake_deg", self.stem_rake_deg, 0.0, 15.0)
         object.__setattr__(self, "stem_rake_deg", rake)
+        depth = require_range("forefoot_depth_m", self.forefoot_depth_m, 0.08, 0.36)
+        object.__setattr__(self, "forefoot_depth_m", depth)
 
     def to_dict(self) -> dict[str, object]:
         payload = {item.name: to_plain(getattr(self, item.name)) for item in fields(self)}
@@ -194,6 +199,7 @@ class HullParameters(CanonicalRecord):
                 "lcb_pct_lwl",
                 "forefoot_radius_m",
                 "stem_rake_deg",
+                "forefoot_depth_m",
             )
             if name not in data
         )

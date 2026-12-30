@@ -400,6 +400,26 @@ def measure_hull_fairness(
     }
 
 
+def _arc_length_profile(x: np.ndarray, z: np.ndarray, n: int) -> tuple[np.ndarray, np.ndarray]:
+    s = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(x), np.diff(z)))])
+    if s[-1] <= 1e-9:
+        return x, z
+    targets = np.linspace(0.0, float(s[-1]), n)
+    return np.interp(targets, s, x), np.interp(targets, s, z)
+
+
+def _heading_jump_deg(x: np.ndarray, z: np.ndarray) -> float:
+    """Largest heading change between neighbouring profile segments, in degrees."""
+    if len(x) < 3:
+        return 0.0
+    worst = 0.0
+    for i in range(1, len(x) - 1):
+        a = math.atan2(float(z[i] - z[i - 1]), float(x[i] - x[i - 1]))
+        b = math.atan2(float(z[i + 1] - z[i]), float(x[i + 1] - x[i]))
+        worst = max(worst, abs(math.degrees(b - a)))
+    return worst
+
+
 def _end_features(params, generated, keel_x, keel_zs) -> dict[str, float]:
     """End features reported apart from the interior fairness floor."""
     layout = hull_layout(params)
@@ -416,11 +436,15 @@ def _end_features(params, generated, keel_x, keel_zs) -> dict[str, float]:
         sheer_kappa = max(sheer_kappa, abs(sample.curvature_1_m[-1]), abs(sample.curvature_1_m[-2]))
         keel_g1 = max(keel_g1, _g1_worst_angle_deg(row[:3, 1], row[:3, 2]))
         sheer_g1 = max(sheer_g1, _g1_worst_angle_deg(row[-3:, 1], row[-3:, 2]))
-    bow = keel_x >= layout.x_fp - 0.4
+    bow = keel_x >= layout.x_fp - 1.8
     bow_sample = curve_fairness_sample("forefoot", "keel", keel_x[bow], keel_zs[bow])
+    # Heading is measured on arc-length samples. dz/dx blows up on the near-vertical stem.
+    arc_x, arc_z = _arc_length_profile(keel_x[bow], keel_zs[bow], 240)
+    heading_jump = _heading_jump_deg(arc_x, arc_z)
     return {
         "forefoot_max_abs_curvature_1_m": bow_sample.max_abs_curvature_1_m,
-        "forefoot_max_slope_jump": bow_sample.max_slope_jump,
+        "forefoot_max_slope_jump": heading_jump,
+        "forefoot_max_heading_jump_deg": heading_jump,
         "keel_junction_g1_deg": keel_g1,
         "keel_junction_max_abs_curvature_1_m": keel_kappa,
         "sheer_g1_deg": sheer_g1,

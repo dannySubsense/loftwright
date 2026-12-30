@@ -582,7 +582,7 @@ def family_keel_z(params: HullParameters, x: float, family: str = DEFAULT_SECTIO
     x_mid = float(curves["x_mid"][0])
     from loftwright.hull.forefoot import profile_z
 
-    if not _BUILDING_CURVES:
+    if not _BUILDING_CURVES and family == params.section_family:
         bow_z = profile_z(params, x)
         if bow_z is not None:
             return bow_z
