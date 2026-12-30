@@ -30,6 +30,10 @@ These are unresolved on `main`. BUILD_PLAN lists the owner decisions.
 2. LCB is the constant `DESIGN_LCB_PCT_LWL = 55.4`, not a `HullParameters` field.
 
 Owner-delegated LCB decision, 2026-12-30: the allowed band is 53.0–55.5% of LWL from the FP. Each section family carries its own target. ND41 is 54.3%. The default family, Sysser modern performance cruiser, is 53.25%, which is why the SOR records 53.25. The IOR family sits on the band edge at 53.0%. `lcb_pct_lwl` shifts the family SAC centroid and holds displacement. The default target leaves the SAC on the main hull.
+
+The default hull is main `5e980f4` geometry. Its built LCB is about 53.74% of LWL from the FP, against the 53.25% family target. The default target is met only after the designer applies the LCB handle.
+
+The LCB response has a low-end bias. A request of 53.00 builds about 53.37, and the default request of 53.25 builds about 53.74, both near the edge of the ±0.5% tolerance. A request of 55.5 builds 55.50. The SAC shift itself lands on the requested centroid. The lofted hull stays aft of that curve because the family match pins maximum beam and caps the station-6 waterline, so a forward shift is only partly taken up. The gap closes as the request moves aft. On the 41 and 81 grids, the built error stays under 0.1% of LWL for requests from 54.75% through 55.50%.
 3. `draft_m` is total draft including a future fin keel. The generator immerses `canoe_body_draft_m` and refuses a missing canoe draft. No appendage geometry exists.
 4. The generator lofts `DEFAULT_N_STATIONS = 21` samples along LOA. The classical SAC is 11 stations (`N_SAC_STATIONS = 11`, stations 0..10 along LWL).
 5. Stability requires `--vcg-m`. There is no mass model. Tests use `VCG = -0.35 m`.
