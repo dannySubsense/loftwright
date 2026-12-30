@@ -10,13 +10,12 @@ import numpy as np
 import pytest
 import rhino3dm
 
-from loftwright.cli import _hull_warnings
 from loftwright.domain.hull import HullParameters
 from loftwright.fairing.baseline import compare_to_baseline, measure_hull_fairness
 from loftwright.hull.generator import generate_hull, station_abscissae
 from loftwright.hull.nurbs import evaluate_surface
 from loftwright.hull.parametric import keel_z
-from loftwright.hull.trim_blend import apply_trim_blend, measure_cut_plan, resolve_handles
+from loftwright.hull.trim_blend import apply_trim_blend, measure_cut_plan
 from loftwright.hydrostatics.ratios import report_built_lcb
 
 BASELINE = Path(__file__).resolve().parents[1] / "data" / "fairness" / "baseline_main_5e980f4.json"
@@ -104,7 +103,8 @@ def test_trim_blend_cut_plan_is_monotone_to_the_peak():
     assert measured == pytest.approx(result.plan.max_forefoot_drop_m, abs=1e-15)
     assert measured < 1e-6
     assert result.plan.peak_z_m == pytest.approx(1.24, abs=1e-9)
-    assert float(np.max(y)) == pytest.approx(0.03398064408743466, abs=1e-6)
+    assert float(np.max(y)) == pytest.approx(0.21091619052321342, abs=1e-6)
+    assert result.plan.max_surface_distance_m < 1e-6
     assert not hasattr(result, "patch_port")
     assert not hasattr(result, "blend_curves")
 
@@ -112,44 +112,63 @@ def test_trim_blend_cut_plan_is_monotone_to_the_peak():
 def test_default_trim_blend_emits_no_taper_clamp():
     params = _trim_params()
     assert params.profile_taper_end_z_m == pytest.approx(-0.15)
-    handles = resolve_handles(params)
-    keel = float(keel_z(params, handles.wedge_start_x_m))
-    assert params.profile_taper_end_z_m > keel
     generated = generate_hull(params)
     result = generated.trim_blend
     assert result is not None
+    keel = float(keel_z(params, result.handles.wedge_start_x_m))
+    assert params.profile_taper_end_z_m > keel
     assert result.notices == ()
     assert result.cut_port[0, 2] == pytest.approx(-0.15, abs=1e-9)
 
 
-def test_requested_taper_end_below_the_keel_is_reported():
-    params = _trim_params(profile_taper_end_z_m=-0.16)
-    handles = resolve_handles(params)
-    used = float(keel_z(params, handles.wedge_start_x_m))
-    generated = generate_hull(params)
-    result = generated.trim_blend
-    assert result is not None
-    notice = next(item for item in result.notices if item.parameter == "profile_taper_end_z_m")
-    assert notice.requested == pytest.approx(-0.16)
-    assert notice.used == pytest.approx(used)
-    assert notice.used > notice.requested
-    assert "keel z at the wedge start" in notice.reason
-    assert result.cut_port[0, 2] == pytest.approx(used, abs=1e-9)
-    warnings = _hull_warnings(params, 53.74)
-    surfaced = [item for item in warnings if item["parameter"] == "profile_taper_end_z_m"]
-    assert len(surfaced) == 1
-    assert surfaced[0]["requested"] == pytest.approx(-0.16)
-    assert surfaced[0]["used"] == pytest.approx(used)
-
-
-def test_forward_wedge_start_reports_the_larger_taper_clamp():
-    params = _trim_params(wedge_start_aft_of_fp_m=0.25)
+def test_taper_end_stays_above_the_keel_at_the_placed_wedge_start():
     hull = generate_hull(HullParameters.reference_39ft())
-    result = apply_trim_blend(params, hull.surfaces["port"])
-    notice = next(item for item in result.notices if item.parameter == "profile_taper_end_z_m")
-    assert notice.requested == pytest.approx(-0.15)
-    assert notice.used == pytest.approx(-0.09245619778303604, abs=1e-6)
-    assert notice.used - notice.requested == pytest.approx(0.0575, abs=5e-4)
+    for aft in (0.25, 0.45, 0.50):
+        params = _trim_params(wedge_start_aft_of_fp_m=aft, profile_taper_end_z_m=-0.16)
+        result = apply_trim_blend(params, hull.surfaces["port"])
+        keel = float(keel_z(params, result.handles.wedge_start_x_m))
+        assert keel < -0.16
+        assert result.notices == ()
+        assert result.cut_port[0, 2] == pytest.approx(-0.16, abs=1e-9)
+
+
+def test_wedge_start_places_the_cut_aft_of_the_stem():
+    hull = generate_hull(HullParameters.reference_39ft())
+    starts = {}
+    for aft in (0.25, 0.45, 0.50):
+        result = apply_trim_blend(_trim_params(wedge_start_aft_of_fp_m=aft), hull.surfaces["port"])
+        stem_x = float(result.handles.wedge_start_x_m) + aft
+        assert result.cut_port[0, 0] == pytest.approx(result.handles.wedge_start_x_m, abs=1e-8)
+        assert result.handles.wedge_start_x_m == pytest.approx(stem_x - aft, abs=1e-12)
+        starts[aft] = float(result.cut_port[0, 0])
+    assert starts[0.25] - starts[0.50] == pytest.approx(0.25, abs=1e-8)
+    assert starts[0.25] - starts[0.45] == pytest.approx(0.20, abs=1e-8)
+
+
+def test_cut_samples_lie_on_the_hull_surface():
+    from loftwright.hull.trim_blend import _PortSurface
+
+    hull = generate_hull(HullParameters.reference_39ft())
+    surface = _PortSurface(hull.surfaces["port"])
+    cases = [_trim_params()]
+    for aft in (0.25, 0.50):
+        for sheer in (0.008, 0.020):
+            for profile in (0.012, 0.030):
+                for taper in (-0.16, 0.40):
+                    cases.append(
+                        _trim_params(
+                            wedge_start_aft_of_fp_m=aft,
+                            wedge_offset_sheer_m=sheer,
+                            profile_offset_m=profile,
+                            profile_taper_end_z_m=taper,
+                        )
+                    )
+    for params in cases:
+        result = apply_trim_blend(params, hull.surfaces["port"])
+        worst = max(surface.closest_distance(point) for point in result.cut_port)
+        assert worst < 1e-6
+        assert result.plan.max_surface_distance_m < 1e-6
+        assert result.plan.max_forefoot_drop_m == pytest.approx(0.0, abs=1e-6)
 
 
 def test_default_trim_blend_inspect_has_empty_warnings(tmp_path: Path):

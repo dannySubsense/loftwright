@@ -14,17 +14,18 @@ public static class TrimBlendBowContract
     public static TrimBlendBowReport ValidateCut(JsonElement payload)
     {
         var loa = payload.GetProperty("loa_m").GetDouble();
-        var setback = ReadDoubles(payload.GetProperty("setback_s_m"));
+        var girth = ReadDoubles(payload.GetProperty("girth_from_stem_m"));
         var cut = ReadPoints(payload.GetProperty("cut_port"));
+        var maxSurfaceDistance = payload.GetProperty("max_cut_surface_distance_m").GetDouble();
         var stemHead = ReadPoint(payload.GetProperty("stem_head"));
         var peakZ = payload.GetProperty("peak_z_m").GetDouble();
 
-        var setbackMonotone = true;
-        for (var i = 1; i < setback.Count; i++)
+        var girthMonotone = true;
+        for (var i = 1; i < girth.Count; i++)
         {
-            if (setback[i] + 1e-9 < setback[i - 1])
+            if (girth[i] + 1e-9 < girth[i - 1])
             {
-                setbackMonotone = false;
+                girthMonotone = false;
             }
         }
 
@@ -75,15 +76,22 @@ public static class TrimBlendBowContract
         }
 
         var stemHeadOnLoa = Math.Abs(stemHead.X - loa) <= 1e-6 && Math.Abs(stemHead.Y) <= 1e-9;
+        if (maxSurfaceDistance > 1e-6)
+        {
+            throw new InvalidOperationException(
+                $"cut sample is {maxSurfaceDistance} m off the hull surface");
+        }
+
         return new TrimBlendBowReport(
-            setbackMonotone,
+            girthMonotone,
             forefootMinima,
             closingRises,
             stemHeadOnLoa,
             peakZ,
             cut.Count,
             maxForefootDrop,
-            maxClosingRise);
+            maxClosingRise,
+            maxSurfaceDistance);
     }
 
     public static IReadOnlyList<RibbonStation> RibbonInputs(
@@ -164,7 +172,8 @@ public sealed record TrimBlendBowReport(
     double PeakZM,
     int CutSampleCount,
     double MaxForefootDropM,
-    double MaxClosingRiseM);
+    double MaxClosingRiseM,
+    double MaxCutSurfaceDistanceM);
 
 public sealed record RibbonStation(
     double StemX,

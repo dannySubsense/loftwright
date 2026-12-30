@@ -17,6 +17,7 @@ public sealed class TrimBlendBowTests
         Assert.Equal(0.0, report.MaxClosingRiseM, 6);
         Assert.Equal(0, report.ClosingRises);
         Assert.True(report.StemHeadOnLoa, "stem head must stay on LOA");
+        Assert.True(report.MaxCutSurfaceDistanceM <= 1e-6, "cut samples must lie on the hull surface");
         Assert.True(report.CutSampleCount >= 40);
     }
 
@@ -49,7 +50,8 @@ public sealed class TrimBlendBowTests
         var payload = JsonSerializer.SerializeToElement(new Dictionary<string, object>
         {
             ["loa_m"] = 11.90,
-            ["setback_s_m"] = setback,
+            ["girth_from_stem_m"] = setback,
+            ["max_cut_surface_distance_m"] = 0.0,
             ["cut_port"] = cut,
             ["stem_head"] = new[] { 11.90, 0.0, 1.38 },
             ["peak_z_m"] = zs[peak],

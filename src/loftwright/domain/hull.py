@@ -87,7 +87,7 @@ class HullParameters(CanonicalRecord):
     experimental_forefoot: bool = False
     # Opt-in local bow edit on the already-faired default hull.
     bow_method: str = "loft"
-    # Distance aft of the FP where the tapered wedge starts. Default, not precedent.
+    # Plan distance aft of the stem, at the taper height, where the cut starts.
     wedge_start_aft_of_fp_m: float = 0.45
     # Plan opening of the wedge at the sheer, metres. Default, not precedent.
     wedge_offset_sheer_m: float = 0.008

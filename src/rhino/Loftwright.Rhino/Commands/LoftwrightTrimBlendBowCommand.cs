@@ -55,10 +55,8 @@ public sealed class LoftwrightTrimBlendBowCommand : Command
                 -1,
                 ribbonWidth,
                 doc.ModelAbsoluteTolerance);
-            var resultLayer = EnsureLayer(doc, "bow::result");
-            var sectionLayer = EnsureLayer(doc, "bow::sections");
-            AddSide(doc, port, 1, resultLayer, sectionLayer);
-            AddSide(doc, starboard, -1, resultLayer, sectionLayer);
+            AddSide(doc, port, 1);
+            AddSide(doc, starboard, -1);
             doc.Views.Redraw();
             return Result.Success;
         }
@@ -69,13 +67,10 @@ public sealed class LoftwrightTrimBlendBowCommand : Command
         }
     }
 
-    private static void AddSide(
-        RhinoDoc doc,
-        TrimBlendSideResult built,
-        int side,
-        int resultLayer,
-        int sectionLayer)
+    private static void AddSide(RhinoDoc doc, TrimBlendSideResult built, int side)
     {
+        var resultLayer = EnsureLayer(doc, "bow::result");
+        var sectionLayer = EnsureLayer(doc, "bow::sections");
         var attrs = new ObjectAttributes { LayerIndex = resultLayer, Name = side > 0 ? "Port trim-blend bow" : "Starboard trim-blend bow" };
         doc.Objects.AddBrep(built.Joined, attrs);
         foreach (var section in built.Sections)
