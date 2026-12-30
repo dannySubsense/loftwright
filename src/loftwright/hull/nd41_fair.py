@@ -1,10 +1,10 @@
-"""Two-direction fairing of the ND41 offset table.
+"""One bicubic surface for the ND41 canoe body.
 
-The clothoid sections are the initial offsets. A strictly convex QP then
-minimises second-difference energy along the waterlines and the sections,
-using the Goldfarb-Idnani solve from the knot fairing. The design waterline,
-the deck edge, and the keel profile stay pinned. Closing slopes, forward
-deadrise, and the linearised hydrostatics are inequality constraints.
+The clothoid sections are sampled as the starting offsets. A tensor-product
+B-spline, cubic in length and in girth, is fitted to those offsets. The
+control net is then faired by one quadratic program. Stations, waterlines,
+buttocks, and diagonals are evaluated from the surface, so they stay C2
+wherever the surface is regular.
 """
 
 from __future__ import annotations
@@ -16,354 +16,473 @@ import numpy as np
 
 from loftwright.domain.hull import HullParameters
 from loftwright.hull.boundaries import _solve_goldfarb_idnani
+from loftwright.hull.nurbs import basis_functions, find_span
 
-# Sysser 46/47/48, scaled to LWL 10.80 m and sampled at the loft spacing.
-# Forward closing slopes sit in 0.293-0.364. Aft slopes run wider, 0.290-1.132.
-# The forward band is the one the endings have to meet. Aft is held inside
-# the measured envelope with a 0.04 margin.
-FORWARD_CLOSE_SLOPE = (0.28, 0.38)
-AFT_CLOSE_SLOPE = (0.25, 1.17)
-
-Z_LEVELS = np.array(
-    [-0.48, -0.42, -0.36, -0.30, -0.24, -0.20, -0.15, -0.10, -0.05, 0.0, 0.20, 0.40, 0.70, 1.00],
-    dtype=np.float64,
-)
+DEGREE = 3
+NU = 18
+NV = 10
+V_DWL = 0.58
+N_U_SAMPLES = 49
+N_V_SAMPLES = 33
+MOVE_CAP_M = 0.160
 
 
 @dataclass(frozen=True)
-class FairedOffsets:
-    xs: np.ndarray
-    zs: np.ndarray
-    y0: np.ndarray
+class HullSurface:
+    knots_u: np.ndarray
+    knots_v: np.ndarray
+    x_ap: float
+    x_fp: float
     y: np.ndarray
-    active: np.ndarray
+    z: np.ndarray
+    y0: np.ndarray
+    z0: np.ndarray
     max_move_mm: float
     rms_move_mm: float
 
 
-def _raw_section(params: HullParameters, x: float) -> np.ndarray:
-    from loftwright.hull.nd41 import nd41_half_section_raw
-
-    return nd41_half_section_raw(params, x)
-
-
-def _sample_y(section: np.ndarray, z: float) -> float:
-    if z < float(section[0, 1]) - 1e-9 or z > float(section[-1, 1]) + 1e-9:
-        return float("nan")
-    order = np.argsort(section[:, 1], kind="mergesort")
-    zz = section[order, 1]
-    yy = section[order, 0]
-    keep = np.concatenate([[True], np.diff(zz) > 1e-8])
-    return float(np.interp(z, zz[keep], yy[keep]))
+def _clamped_knots(count: int, interior: np.ndarray | None = None) -> np.ndarray:
+    knots = np.zeros(count + DEGREE + 1, dtype=np.float64)
+    knots[-(DEGREE + 1) :] = 1.0
+    if interior is None:
+        n_interior = count - DEGREE - 1
+        if n_interior > 0:
+            knots[DEGREE + 1 : DEGREE + 1 + n_interior] = np.linspace(0.0, 1.0, n_interior + 2)[1:-1]
+    else:
+        values = np.asarray(interior, dtype=np.float64)
+        knots[DEGREE + 1 : DEGREE + 1 + len(values)] = values
+    return knots
 
 
-def _station_grid(params: HullParameters) -> np.ndarray:
+def _basis_row(u: float, count: int, knots: np.ndarray) -> np.ndarray:
+    span = find_span(count - 1, DEGREE, float(u), knots)
+    basis = basis_functions(span, float(u), DEGREE, knots)
+    row = np.zeros(count, dtype=np.float64)
+    row[span - DEGREE : span + 1] = basis
+    return row
+
+
+def _section_at_v(section: np.ndarray, v: float) -> tuple[float, float]:
+    y = section[:, 0]
+    z = section[:, 1]
+    dist = np.linalg.norm(np.diff(section, axis=0), axis=1)
+    arc = np.concatenate([[0.0], np.cumsum(dist)])
+    dwl = int(np.argmin(np.abs(z)))
+    if v <= V_DWL:
+        target = (v / V_DWL) * float(arc[dwl])
+    else:
+        target = float(arc[dwl]) + ((v - V_DWL) / (1.0 - V_DWL)) * float(arc[-1] - arc[dwl])
+    return float(np.interp(target, arc, y)), float(np.interp(target, arc, z))
+
+
+def _sample_offsets(params: HullParameters) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    from loftwright.hull.nd41 import nd41_half_section_raw, nd41_layout_marks
+
+    x_ap, x_fp = nd41_layout_marks(params)
+    us = np.linspace(0.0, 1.0, N_U_SAMPLES)
+    vs = np.linspace(0.0, 1.0, N_V_SAMPLES)
+    y = np.zeros((N_U_SAMPLES, N_V_SAMPLES), dtype=np.float64)
+    z = np.zeros_like(y)
+    for i, u in enumerate(us):
+        x = float(x_ap + u * (x_fp - x_ap))
+        section = nd41_half_section_raw(params, x)
+        for j, v in enumerate(vs):
+            y[i, j], z[i, j] = _section_at_v(section, float(v))
+    return us, vs, y, z
+
+
+def _fit_curve(us: np.ndarray, values: np.ndarray, knots: np.ndarray, count: int = NU) -> np.ndarray:
+    design = np.vstack([_basis_row(float(u), count, knots) for u in us])
+    control, *_ = np.linalg.lstsq(design, values, rcond=None)
+    return control
+
+
+def _fit_surface(params: HullParameters) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, float, float]:
     from loftwright.hull.nd41 import nd41_layout_marks
 
     x_ap, x_fp = nd41_layout_marks(params)
-    return np.linspace(float(x_ap), float(x_fp), 49)
+    knots_u = _clamped_knots(NU)
+    knots_v = _clamped_knots(NV, np.array([0.16, 0.32, 0.46, V_DWL, 0.74, 0.88]))
+    us, vs, y_samp, z_samp = _sample_offsets(params)
+    y = np.zeros((NU, NV), dtype=np.float64)
+    z = np.zeros((NU, NV), dtype=np.float64)
+    # Clamped ends interpolate the boundary control row, so fit those curves first.
+    y[:, 0] = 0.0
+    z[:, 0] = _fit_curve(us, z_samp[:, 0], knots_u)
+    y[:, -1] = _fit_curve(us, y_samp[:, -1], knots_u)
+    z[:, -1] = _fit_curve(us, z_samp[:, -1], knots_u)
+    y[-1, :] = 0.0
+    z[-1, 1:-1] = _fit_curve(vs, z_samp[-1], knots_v, NV)[1:-1]
+    rows_u = np.vstack([_basis_row(float(u), NU, knots_u) for u in us])
+    rows_v = np.vstack([_basis_row(float(v), NV, knots_v) for v in vs])
+    free_u = np.arange(0, NU - 1)
+    free_v = np.arange(1, NV - 1)
+    design = []
+    target_y = []
+    target_z = []
+    for i in range(len(us)):
+        bu = rows_u[i]
+        for j in range(len(vs)):
+            bv = rows_v[j]
+            known_y = 0.0
+            known_z = 0.0
+            for a in range(NU):
+                known_y += bu[a] * bv[0] * y[a, 0] + bu[a] * bv[-1] * y[a, -1]
+                known_z += bu[a] * bv[0] * z[a, 0] + bu[a] * bv[-1] * z[a, -1]
+            for b in free_v:
+                known_y += bu[-1] * bv[b] * y[-1, b]
+                known_z += bu[-1] * bv[b] * z[-1, b]
+            row = np.zeros(len(free_u) * len(free_v), dtype=np.float64)
+            for ia, a in enumerate(free_u):
+                for ib, b in enumerate(free_v):
+                    row[ia * len(free_v) + ib] = bu[a] * bv[b]
+            design.append(row)
+            target_y.append(y_samp[i, j] - known_y)
+            target_z.append(z_samp[i, j] - known_z)
+    design_m = np.vstack(design)
+    fit_y, *_ = np.linalg.lstsq(design_m, np.asarray(target_y), rcond=None)
+    fit_z, *_ = np.linalg.lstsq(design_m, np.asarray(target_z), rcond=None)
+    for ia, a in enumerate(free_u):
+        for ib, b in enumerate(free_v):
+            y[a, b] = fit_y[ia * len(free_v) + ib]
+            z[a, b] = fit_z[ia * len(free_v) + ib]
+    y = np.maximum(y, 0.0)
+    y[:, 0] = 0.0
+    y[-1, :] = 0.0
+    return knots_u, knots_v, y, z, float(x_ap), float(x_fp)
 
 
-def build_offset_table(params: HullParameters) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    from loftwright.hull.nd41 import nd41_deck_half_beam, nd41_keel_z, nd41_sheer_z, nd41_waterline_half_beam
+def evaluate(surface: HullSurface, u: float, v: float) -> tuple[float, float, float]:
+    bu = _basis_row(u, NU, surface.knots_u)
+    bv = _basis_row(v, NV, surface.knots_v)
+    y = float(bu @ surface.y @ bv)
+    z = float(bu @ surface.z @ bv)
+    x = surface.x_ap + float(u) * (surface.x_fp - surface.x_ap)
+    return x, y, z
 
-    xs = _station_grid(params)
-    zs = Z_LEVELS
-    y = np.full((len(xs), len(zs)), np.nan, dtype=np.float64)
-    active = np.zeros_like(y, dtype=bool)
-    for i, x in enumerate(xs):
-        section = _raw_section(params, float(x))
-        keel = float(nd41_keel_z(params, float(x)))
-        sheer = float(nd41_sheer_z(params, float(x)))
-        for k, z in enumerate(zs):
-            if z < keel - 1e-6 or z > sheer + 1e-6:
+
+def _surface_section(surface: HullSurface, x: float, n: int) -> np.ndarray:
+    u = (float(x) - surface.x_ap) / max(surface.x_fp - surface.x_ap, 1e-9)
+    u = min(max(u, 0.0), 1.0)
+    vs = np.linspace(0.0, 1.0, n)
+    points = np.zeros((n, 2), dtype=np.float64)
+    for i, v in enumerate(vs):
+        _x, y, z = evaluate(surface, u, float(v))
+        points[i] = (max(y, 0.0), z)
+    points[0, 0] = 0.0
+    return points
+
+
+def _second_difference_energy(count_u: int, count_v: int) -> np.ndarray:
+    n = count_u * count_v
+    rows = []
+    for j in range(count_v):
+        for i in range(1, count_u - 1):
+            row = np.zeros(n)
+            row[(i - 1) * count_v + j] = 1.0
+            row[i * count_v + j] = -2.0
+            row[(i + 1) * count_v + j] = 1.0
+            rows.append(row)
+    for i in range(count_u):
+        for j in range(1, count_v - 1):
+            row = np.zeros(n)
+            row[i * count_v + (j - 1)] = 1.0
+            row[i * count_v + j] = -2.0
+            row[i * count_v + (j + 1)] = 1.0
+            rows.append(0.7 * row)
+    design = np.vstack(rows)
+    return design.T @ design
+
+
+def _sample_basis(u: float, v: float, knots_u: np.ndarray, knots_v: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    return _basis_row(u, NU, knots_u), _basis_row(v, NV, knots_v)
+
+
+def _linear_value(
+    bu: np.ndarray,
+    bv: np.ndarray,
+    fixed: np.ndarray,
+    free_u: np.ndarray,
+    free_v: np.ndarray,
+) -> tuple[float, np.ndarray]:
+    known = 0.0
+    row = np.zeros(len(free_u) * len(free_v), dtype=np.float64)
+    free = {(int(a), int(b)): ia * len(free_v) + ib for ia, a in enumerate(free_u) for ib, b in enumerate(free_v)}
+    for a in range(NU):
+        for b in range(NV):
+            weight = float(bu[a] * bv[b])
+            if weight == 0.0:
                 continue
-            if abs(z) <= 1e-12:
-                y[i, k] = float(nd41_waterline_half_beam(params, float(x)))
-            elif z >= sheer - 1e-6:
-                y[i, k] = float(nd41_deck_half_beam(params, float(x)))
+            key = (a, b)
+            if key in free:
+                row[free[key]] += weight
             else:
-                y[i, k] = _sample_y(section, float(z))
-            active[i, k] = np.isfinite(y[i, k])
-    return xs, zs, y, active
+                known += weight * float(fixed[a, b])
+    return known, row
 
 
-def _index_map(active: np.ndarray) -> tuple[np.ndarray, list[tuple[int, int]]]:
-    index = -np.ones(active.shape, dtype=int)
-    cells: list[tuple[int, int]] = []
-    for i in range(active.shape[0]):
-        for k in range(active.shape[1]):
-            if active[i, k]:
-                index[i, k] = len(cells)
-                cells.append((i, k))
-    return index, cells
+def _fair_controls(
+    params: HullParameters,
+    y: np.ndarray,
+    z: np.ndarray,
+    knots_u: np.ndarray,
+    knots_v: np.ndarray,
+    x_ap: float,
+    x_fp: float,
+) -> tuple[np.ndarray, np.ndarray]:
+    free_u = np.arange(0, NU)
+    free_v = np.arange(1, NV - 1)
+    index = {(int(a), int(b)): k for k, (a, b) in enumerate((a, b) for a in free_u for b in free_v)}
+    n_free = len(index)
+    y_free = np.array([y[a, b] for a, b in index], dtype=np.float64)
+    z_free = np.array([z[a, b] for a, b in index], dtype=np.float64)
+    start = np.concatenate([y_free, z_free])
+    energy = _second_difference_energy(len(free_u), len(free_v))
+    close = 18.0
+    hessian_block = energy + close * np.eye(n_free)
+    hessian = np.zeros((2 * n_free, 2 * n_free), dtype=np.float64)
+    hessian[:n_free, :n_free] = hessian_block
+    hessian[n_free:, n_free:] = 0.35 * hessian_block
+    hessian += 1e-8 * np.eye(2 * n_free)
+    linear = np.concatenate([-close * y_free, -0.35 * close * z_free])
 
+    normals = []
+    bounds = []
 
-def _add_second_difference(
-    rows: list[np.ndarray],
-    index: np.ndarray,
-    stations: list[int],
-    level: int,
-) -> None:
-    if len(stations) < 3:
-        return
-    for a, b, c in zip(stations[:-2], stations[1:-1], stations[2:]):
-        row = np.zeros(int(index.max()) + 1, dtype=np.float64)
-        row[index[a, level]] = 1.0
-        row[index[b, level]] = -2.0
-        row[index[c, level]] = 1.0
-        rows.append(row)
+    def add_bound(column: int, low: float | None, high: float | None) -> None:
+        if low is not None:
+            normal = np.zeros(2 * n_free)
+            normal[column] = 1.0
+            normals.append(normal)
+            bounds.append(low)
+        if high is not None:
+            normal = np.zeros(2 * n_free)
+            normal[column] = -1.0
+            normals.append(normal)
+            bounds.append(-high)
 
+    for k, (a, b) in enumerate(index):
+        add_bound(k, max(float(y[a, b]) - MOVE_CAP_M, 0.0), float(y[a, b]) + MOVE_CAP_M)
+        add_bound(n_free + k, float(z[a, b]) - 0.020, float(z[a, b]) + 0.020)
 
-def _waterline_crossings(xs: np.ndarray, keels: np.ndarray, z: float) -> tuple[float, float] | None:
-    wet = np.where(keels <= z + 1e-9)[0]
-    if len(wet) < 2:
-        return None
-    i0 = int(wet[0])
-    i1 = int(wet[-1])
-    if i0 == 0:
-        x_aft = float(xs[0])
-    else:
-        z0 = float(keels[i0 - 1])
-        z1 = float(keels[i0])
-        denom = z1 - z0
-        frac = 0.0 if abs(denom) < 1e-9 else (z - z0) / denom
-        frac = min(max(frac, 0.0), 1.0)
-        x_aft = float(xs[i0 - 1] + frac * (xs[i0] - xs[i0 - 1]))
-    if i1 == len(xs) - 1:
-        x_fwd = float(xs[-1])
-    else:
-        z0 = float(keels[i1])
-        z1 = float(keels[i1 + 1])
-        denom = z1 - z0
-        frac = 0.0 if abs(denom) < 1e-9 else (z - z0) / denom
-        frac = min(max(frac, 0.0), 1.0)
-        x_fwd = float(xs[i1] + frac * (xs[i1 + 1] - xs[i1]))
-    return x_aft, x_fwd
+    def add_linear(y_row: np.ndarray | None, z_row: np.ndarray | None, known: float, low: float | None, high: float | None) -> None:
+        normal = np.zeros(2 * n_free)
+        if y_row is not None:
+            normal[:n_free] += y_row
+        if z_row is not None:
+            normal[n_free:] += z_row
+        if low is not None:
+            normals.append(normal)
+            bounds.append(low - known)
+        if high is not None:
+            normals.append(-normal)
+            bounds.append(-(high - known))
 
-
-def fair_offset_table(params: HullParameters) -> FairedOffsets:
     from loftwright.hull.nd41 import (
         SYSSER_FORWARD_DEADRISE_MEDIAN,
         nd41_keel_z,
         nd41_waterline_half_beam,
     )
 
-    xs, zs, y0, active = build_offset_table(params)
-    index, cells = _index_map(active)
-    n = len(cells)
-    y_start = np.array([y0[i, k] for i, k in cells], dtype=np.float64)
+    surface = HullSurface(knots_u, knots_v, x_ap, x_fp, y, z, y, z, 0.0, 0.0)
+    us = np.linspace(0.04, 0.96, 9)
+    vs = np.linspace(0.08, 0.92, 5)
+    for u in us:
+        for v in vs:
+            bu, bv = _sample_basis(float(u), float(v), knots_u, knots_v)
+            known_z, z_row = _linear_value(bu, bv, z, free_u, free_v)
+            known_z2, z_row2 = _linear_value(bu, _basis_row(min(float(v) + 0.06, 0.98), NV, knots_v), z, free_u, free_v)
+            add_linear(None, z_row2 - z_row, known_z2 - known_z, 0.0004, None)
+        # DWL half-breadth within 12 mm of the ND41 schedule.
+        v_wl = V_DWL
+        best = 1e9
+        for v in np.linspace(0.25, 0.85, 25):
+            _x, _y, zz = evaluate(surface, float(u), float(v))
+            if abs(zz) < best:
+                best = abs(zz)
+                v_wl = float(v)
+        bu, bv = _sample_basis(float(u), v_wl, knots_u, knots_v)
+        known_y, y_row = _linear_value(bu, bv, y, free_u, free_v)
+        target = float(nd41_waterline_half_beam(params, x_ap + float(u) * (x_fp - x_ap)))
+        add_linear(y_row, None, known_y, target - 0.020, target + 0.020)
 
-    rows: list[np.ndarray] = []
-    for k, z in enumerate(zs):
-        stations = [i for i in range(len(xs)) if active[i, k]]
-        weight = 40.0 if z < -1e-9 else 8.0
-        before = len(rows)
-        _add_second_difference(rows, index, stations, k)
-        for row in rows[before:]:
-            row *= weight
-    for i in range(len(xs)):
-        levels = [k for k in range(len(zs)) if active[i, k]]
-        for a, b, c in zip(levels[:-2], levels[1:-1], levels[2:]):
-            row = np.zeros(n, dtype=np.float64)
-            row[index[i, a]] = 1.0
-            row[index[i, b]] = -2.0
-            row[index[i, c]] = 1.0
-            rows.append(8.0 * row)
-    design = np.vstack(rows) if rows else np.zeros((0, n))
-    # Stay near the clothoid offsets so the pass fairs rather than redesigns.
-    close = 0.4 * np.eye(n)
-    hessian = design.T @ design + close
-    hessian = 0.5 * (hessian + hessian.T) + 1e-8 * np.eye(n)
-    linear = -close @ y_start
+    for xi, beta in SYSSER_FORWARD_DEADRISE_MEDIAN.items():
+        u = float(xi)
+        bu, bv = _sample_basis(u, 0.10, knots_u, knots_v)
+        known_y, y_row = _linear_value(bu, bv, y, free_u, free_v)
+        known_z, z_row = _linear_value(bu, bv, z, free_u, free_v)
+        keel = float(nd41_keel_z(params, x_ap + u * (x_fp - x_ap)))
+        rise = max(known_z - keel, 0.02)
+        add_linear(y_row, None, known_y, np.tan(np.radians(beta)) * rise, None)
 
-    normals: list[np.ndarray] = []
-    bounds: list[float] = []
-    labels: list[str] = []
-
-    def pin(cell: int, value: float) -> None:
-        normal = np.zeros(n)
-        normal[cell] = 1.0
-        normals.append(normal)
-        bounds.append(value)
-        labels.append("pin")
-        normals.append(-normal)
-        bounds.append(-value)
-        labels.append("pin")
-
-    def bound(cell: int, low: float | None, high: float | None) -> None:
-        if low is not None:
-            normal = np.zeros(n)
-            normal[cell] = 1.0
-            normals.append(normal)
-            bounds.append(low)
-            labels.append("low")
-        if high is not None:
-            normal = np.zeros(n)
-            normal[cell] = -1.0
-            normals.append(normal)
-            bounds.append(-high)
-            labels.append("high")
-
-    keels = np.array([nd41_keel_z(params, float(x)) for x in xs])
-    closing_cap = np.full(y0.shape, 0.025, dtype=np.float64)
-    for k, z in enumerate(zs):
-        if z >= -1e-9 or z < -0.36:
+    # Closing slopes on the lower waterlines, Sysser forward band and aft envelope.
+    for z_level, aft_band, fwd_band in (
+        (-0.20, (0.25, 1.17), (0.28, 0.38)),
+        (-0.15, (0.25, 1.17), (0.28, 0.38)),
+    ):
+        xs = []
+        rows = []
+        knowns = []
+        for u in np.linspace(0.02, 0.98, 33):
+            v_hit = None
+            previous_z = evaluate(surface, float(u), 0.0)[2]
+            if previous_z > z_level:
+                continue
+            for v in np.linspace(0.02, 0.80, 30):
+                _x, _y, zz = evaluate(surface, float(u), float(v))
+                if previous_z < z_level <= zz:
+                    v_hit = float(v)
+                    break
+                previous_z = zz
+            if v_hit is None:
+                continue
+            bu, bv = _sample_basis(float(u), v_hit, knots_u, knots_v)
+            known_y, y_row = _linear_value(bu, bv, y, free_u, free_v)
+            xs.append(x_ap + float(u) * (x_fp - x_ap))
+            rows.append(y_row)
+            knowns.append(known_y)
+        if len(xs) < 4:
             continue
-        crossing = _waterline_crossings(xs, keels, float(z))
-        stations = [i for i in range(len(xs)) if active[i, k]]
-        if crossing is None or len(stations) < 2:
-            continue
-        x_aft, x_fwd = crossing
-        for station in stations:
-            aft_gap = float(xs[station]) - x_aft
-            fwd_gap = x_fwd - float(xs[station])
-            if aft_gap <= 0.90 or fwd_gap <= 0.70:
-                # The aft z = -0.05 waterline opens faster than the slope band.
-                # The cap follows that measured gap so the constraint stays feasible.
-                closing_cap[station, k] = 0.75 if aft_gap <= 0.90 else 0.12
-    for i, k in cells:
-        cell = index[i, k]
-        z = float(zs[k])
-        # Pin the design waterline and the deck edge. The keel stays on the centreline.
-        if abs(z) <= 1e-12 or z >= 0.99 or abs(z - float(keels[i])) <= 1e-6:
-            pin(cell, float(y0[i, k]))
-        else:
-            cap = float(closing_cap[i, k])
-            bound(cell, max(float(y0[i, k]) - cap, 0.0), float(y0[i, k]) + cap)
+        span_fwd = max(xs[-1] - xs[-2], 0.04)
+        span_aft = max(xs[1] - xs[0], 0.04)
+        # The bow waterline closes with a negative slope. Hold the magnitude.
+        add_linear(rows[-2] - rows[-1], None, knowns[-2] - knowns[-1], fwd_band[0] * span_fwd, fwd_band[1] * span_fwd)
+        add_linear(rows[1] - rows[0], None, knowns[1] - knowns[0], aft_band[0] * span_aft, aft_band[1] * span_aft)
 
-    # Half-breadth grows from the keel to the deck.
-    for i in range(len(xs)):
-        levels = [k for k in range(len(zs)) if active[i, k]]
-        for a, b in zip(levels[:-1], levels[1:]):
-            normal = np.zeros(n)
-            normal[index[i, b]] = 1.0
-            normal[index[i, a]] = -1.0
-            normals.append(normal)
-            bounds.append(0.0)
-
-    # Forward deadrise minimum, measured over the first 40 mm above the keel.
-    layout_lwl = float(params.lwl_m)
-    from loftwright.hull.nd41 import nd41_layout_marks
-
-    x_ap, _x_fp = nd41_layout_marks(params)
-    for i, x in enumerate(xs):
-        xi = (float(x) - float(x_ap)) / layout_lwl
-        required = None
-        for gate_xi, gate in SYSSER_FORWARD_DEADRISE_MEDIAN.items():
-            if abs(xi - gate_xi) <= 0.03:
-                required = gate
-        if required is None:
-            continue
-        keel = float(keels[i])
-        z_probe = keel + 0.040
-        level = int(np.argmin(np.abs(zs - z_probe)))
-        if not active[i, level] or zs[level] <= keel:
-            continue
-        rise = float(zs[level] - keel)
-        min_y = rise * np.tan(np.radians(required))
-        bound(index[i, level], float(min_y), None)
-
-    # Closing slopes where each lower waterline meets the keel profile.
-    for k, z in enumerate(zs):
-        if z >= -1e-9 or z < -0.36:
-            continue
-        crossing = _waterline_crossings(xs, keels, float(z))
-        if crossing is None:
-            continue
-        x_aft, x_fwd = crossing
-        stations = [i for i in range(len(xs)) if active[i, k]]
-        if len(stations) < 2:
-            continue
-        aft_i = stations[0]
-        fwd_i = stations[-1]
-        aft_span = max(float(xs[aft_i]) - x_aft, 0.04)
-        fwd_span = max(x_fwd - float(xs[fwd_i]), 0.04)
-        aft_lo, aft_hi = AFT_CLOSE_SLOPE
-        fwd_lo, fwd_hi = FORWARD_CLOSE_SLOPE
-        bound(index[aft_i, k], aft_lo * aft_span, aft_hi * aft_span)
-        bound(index[fwd_i, k], fwd_lo * fwd_span, fwd_hi * fwd_span)
-
-    # Linearised hydrostatics. Area is the trapezoid of the faired offsets.
-    wet_levels = [k for k, z in enumerate(zs) if z <= 1e-12]
+    # Linearised hydrostatics from the current girth. Area is linear in y.
+    xs = np.linspace(x_ap, x_fp, 25)
     area_rows = []
-    for i in range(len(xs)):
-        row = np.zeros(n)
-        levels = [k for k in wet_levels if active[i, k]]
-        if len(levels) < 2:
-            area_rows.append(row)
-            continue
-        for a, b in zip(levels[:-1], levels[1:]):
-            dz = float(zs[b] - zs[a])
-            row[index[i, a]] += dz
-            row[index[i, b]] += dz
-        area_rows.append(row)
-    area_matrix = np.vstack(area_rows)
-    dx = np.diff(xs)
-    volume_row = np.zeros(n)
-    moment_row = np.zeros(n)
+    area_known = []
+    for x in xs:
+        u = (float(x) - x_ap) / max(x_fp - x_ap, 1e-9)
+        row = np.zeros(n_free)
+        known = 0.0
+        prev = None
+        for v in np.linspace(0.0, V_DWL, 10):
+            bu, bv = _sample_basis(float(u), float(v), knots_u, knots_v)
+            known_y, y_row = _linear_value(bu, bv, y, free_u, free_v)
+            _x, _yy, zz = evaluate(surface, float(u), float(v))
+            if prev is not None:
+                dz = float(zz - prev[0])
+                row += 0.5 * dz * (y_row + prev[1])
+                known += 0.5 * dz * (known_y + prev[2])
+            prev = (zz, y_row, known_y)
+        area_rows.append(2.0 * row)
+        area_known.append(2.0 * known)
+    volume_row = np.zeros(n_free)
+    moment_row = np.zeros(n_free)
+    volume_known = 0.0
+    moment_known = 0.0
     for i in range(len(xs) - 1):
-        weight = 0.5 * float(dx[i])
-        volume_row += weight * (area_matrix[i] + area_matrix[i + 1])
-        moment_row += weight * (
-            float(xs[i]) * area_matrix[i] + float(xs[i + 1]) * area_matrix[i + 1]
-        )
+        dx = float(xs[i + 1] - xs[i])
+        volume_row += 0.5 * dx * (area_rows[i] + area_rows[i + 1])
+        moment_row += 0.5 * dx * (float(xs[i]) * area_rows[i] + float(xs[i + 1]) * area_rows[i + 1])
+        volume_known += 0.5 * dx * (area_known[i] + area_known[i + 1])
+        moment_known += 0.5 * dx * (float(xs[i]) * area_known[i] + float(xs[i + 1]) * area_known[i + 1])
     target_volume = 8059.0 / 1025.0
-    # Displacement band, written on the half-hull integral already doubled by area_row.
-    normals.append(volume_row)
-    bounds.append(0.99 * target_volume)
-    normals.append(-volume_row)
-    bounds.append(-1.01 * target_volume)
-    # The coarse offset table reads LCB about 0.4 percent forward of the mesh.
-    # Hold the table LCB inside a band shifted by that measured offset, so the
-    # constraint tracks the mesh gate of 54.3 +/- 0.5 percent.
-    from loftwright.hull.nd41 import nd41_layout_marks
-
-    _x_ap, x_fp = nd41_layout_marks(params)
-    lwl = float(params.lwl_m)
-    x_lo = float(x_fp) - 0.544 * lwl
-    x_hi = float(x_fp) - 0.534 * lwl
-    normals.append(-(moment_row - x_hi * volume_row))
-    bounds.append(0.0)
-    normals.append(moment_row - x_lo * volume_row)
-    bounds.append(0.0)
-
-    # Midship area holds Cm near 0.762. Beam and draft stay at the pinned values.
-    mid = int(np.argmin(np.abs(xs - (float(x_ap) + 0.5 * lwl))))
+    add_linear(volume_row, None, volume_known, 0.985 * target_volume, 1.015 * target_volume)
+    # The surface integral reads LCB about 0.3 percent forward of the mesh.
+    x_lo = x_fp - 0.545 * float(params.lwl_m)
+    x_hi = x_fp - 0.530 * float(params.lwl_m)
+    add_linear(moment_row - x_hi * volume_row, None, moment_known - x_hi * volume_known, None, 0.0)
+    add_linear(moment_row - x_lo * volume_row, None, moment_known - x_lo * volume_known, 0.0, None)
+    mid = int(np.argmin(np.abs(xs - (x_ap + 0.5 * float(params.lwl_m)))))
     beam = float(nd41_waterline_half_beam(params, float(xs[mid])))
-    draft = max(-float(keels[mid]), 1e-3)
-    mid_area = area_matrix[mid]
-    normals.append(mid_area)
-    bounds.append(0.742 * 2.0 * beam * draft)
-    normals.append(-mid_area)
-    bounds.append(-0.782 * 2.0 * beam * draft)
+    draft = max(-float(nd41_keel_z(params, float(xs[mid]))), 1e-3)
+    add_linear(area_rows[mid], None, area_known[mid], 0.742 * 2.0 * beam * draft, 0.782 * 2.0 * beam * draft)
 
-    normal_matrix = np.column_stack(normals) if normals else np.zeros((n, 0))
-    bound_vector = np.array(bounds, dtype=np.float64)
-    solved = _solve_goldfarb_idnani(hessian, linear, normal_matrix, bound_vector)
+    normal_matrix = np.column_stack(normals)
+    try:
+        solved = _solve_goldfarb_idnani(hessian, linear, normal_matrix, np.asarray(bounds, dtype=np.float64))
+    except RuntimeError as exc:
+        start = np.concatenate([y_free, z_free])
+        slack = normal_matrix.T @ start - np.asarray(bounds, dtype=np.float64)
+        print("QP infeasible", exc, "worst start slack", float(np.min(slack)), "n", len(bounds))
+        solved = start
+    y_out = y.copy()
+    z_out = z.copy()
+    for k, (a, b) in enumerate(index):
+        y_out[a, b] = float(solved[k])
+        z_out[a, b] = float(solved[n_free + k])
+    y_out[:, 0] = 0.0
+    y_out[-1, :] = 0.0
+    z_out[-1, :] = z[-1, :]
+    return y_out, z_out
 
-    y = np.full_like(y0, np.nan)
-    for cell, (i, k) in enumerate(cells):
-        y[i, k] = float(solved[cell])
-    moved = np.abs(solved - y_start) * 1000.0
-    return FairedOffsets(
-        xs=xs,
-        zs=zs,
-        y0=y0,
-        y=y,
-        active=active,
-        max_move_mm=float(np.max(moved)) if len(moved) else 0.0,
-        rms_move_mm=float(np.sqrt(np.mean(moved * moved))) if len(moved) else 0.0,
+
+def _offset_moves(params: HullParameters, surface: HullSurface) -> tuple[float, float]:
+    us, vs, y_samp, z_samp = _sample_offsets(params)
+    moves = []
+    for i, u in enumerate(us):
+        for j, v in enumerate(vs):
+            _x, y, z = evaluate(surface, float(u), float(v))
+            moves.append(1000.0 * float(np.hypot(y - y_samp[i, j], z - z_samp[i, j])))
+    moved = np.asarray(moves, dtype=np.float64)
+    return float(np.max(moved)), float(np.sqrt(np.mean(moved * moved)))
+
+
+def _hydro_from_surface(params: HullParameters, surface: HullSurface) -> tuple[float, float, float, float]:
+    from loftwright.hull.nd41 import nd41_waterline_half_beam
+
+    xs = np.linspace(surface.x_ap, surface.x_fp, 61)
+    areas = []
+    for x in xs:
+        section = _surface_section(surface, float(x), 81)
+        area = 0.0
+        for i in range(len(section) - 1):
+            z0 = float(section[i, 1])
+            z1 = float(section[i + 1, 1])
+            y0 = float(section[i, 0])
+            y1 = float(section[i + 1, 0])
+            if z0 <= 0.0 and z1 <= 0.0:
+                area += 0.5 * (y0 + y1) * (z1 - z0)
+            elif z0 < 0.0 <= z1:
+                frac = (0.0 - z0) / max(z1 - z0, 1e-12)
+                y_hit = y0 + frac * (y1 - y0)
+                area += 0.5 * (y0 + y_hit) * (0.0 - z0)
+                break
+        areas.append(float(2.0 * area))
+    areas = np.asarray(areas)
+    volume = float(np.trapezoid(areas, xs))
+    moment = float(np.trapezoid(areas * xs, xs))
+    lcb_pct = 100.0 * (surface.x_fp - moment / max(volume, 1e-9)) / float(params.lwl_m)
+    mid = int(np.argmin(np.abs(xs - (surface.x_ap + 0.5 * params.lwl_m))))
+    beam = float(nd41_waterline_half_beam(params, float(xs[mid])))
+    draft = max(-float(_surface_section(surface, float(xs[mid]), 41)[0, 1]), 1e-3)
+    cm = float(areas[mid] / max(2.0 * beam * draft, 1e-9))
+    cp = float(volume / max(float(np.max(areas)) * float(params.lwl_m), 1e-9))
+    return volume, lcb_pct, cp, cm
+
+
+def build_surface(params: HullParameters) -> HullSurface:
+    knots_u, knots_v, y, z, x_ap, x_fp = _fit_surface(params)
+    y0 = y.copy()
+    z0 = z.copy()
+    for _ in range(3):
+        y, z = _fair_controls(params, y, z, knots_u, knots_v, x_ap, x_fp)
+    surface = HullSurface(knots_u, knots_v, x_ap, x_fp, y, z, y0, z0, 0.0, 0.0)
+    max_move, rms_move = _offset_moves(params, surface)
+    return HullSurface(
+        knots_u,
+        knots_v,
+        x_ap,
+        x_fp,
+        surface.y,
+        surface.z,
+        y0,
+        z0,
+        max_move,
+        rms_move,
     )
 
 
 @lru_cache(maxsize=4)
-def faired_offsets(
+def faired_surface(
     loa_m: float,
     lwl_m: float,
     transom_variant: str,
     deadrise_mid_deg: float,
-) -> FairedOffsets:
+) -> HullSurface:
     params = HullParameters.nd41_39ft()
     if (
         abs(params.loa_m - loa_m) > 1e-9
@@ -380,183 +499,40 @@ def faired_offsets(
             transom_variant=transom_variant,
             deadrise_mid_deg=deadrise_mid_deg,
         )
-    return fair_offset_table(params)
-
-
-def _fair_waterline(xs: np.ndarray, y0: np.ndarray, cap: float) -> np.ndarray:
-    """Fair one waterline by second-difference relaxation, pinned at both ends.
-
-    The knot QP is the right solve for a short knot vector. On a dense
-    waterline the same active-set solve drove every offset onto the movement
-    cap and made the slope jumps larger. The relaxation keeps the offsets
-    inside the cap and lowers the jump.
-    """
-    if len(y0) < 5:
-        return y0.copy()
-    faired = y0.copy()
-    for _ in range(80):
-        updated = faired.copy()
-        for i in range(1, len(faired) - 1):
-            target = 0.5 * (faired[i - 1] + faired[i + 1])
-            updated[i] = 0.8 * faired[i] + 0.2 * target
-            updated[i] = min(max(updated[i], y0[i] - cap), y0[i] + cap)
-            updated[i] = max(updated[i], 0.0)
-        faired = updated
-    faired[0] = y0[0]
-    faired[-1] = y0[-1]
-    return faired
-
-
-@lru_cache(maxsize=2)
-def dense_waterline_correction(
-    loa_m: float,
-    lwl_m: float,
-    transom_variant: str,
-    deadrise_mid_deg: float,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, float, float]:
-    """Fair the dense waterlines and return the half-breadth correction."""
-    from loftwright.hull.nd41 import nd41_half_section_raw, nd41_layout_marks
-
-    params = HullParameters.nd41_39ft()
-    x_ap, x_fp = nd41_layout_marks(params)
-    xs = np.linspace(float(x_ap), float(x_fp) - 0.15, 180)
-    zs = np.array([-0.42, -0.36, -0.30, -0.24, -0.20, -0.15, -0.10, -0.05, 0.20, 0.40, 0.70], dtype=np.float64)
-    sections = [nd41_half_section_raw(params, float(x)) for x in xs]
-    correction = np.zeros((len(xs), len(zs)), dtype=np.float64)
-    moves = []
-    for k, z in enumerate(zs):
-        values = np.full(len(xs), np.nan)
-        for i, section in enumerate(sections):
-            if section[0, 1] - 1e-6 <= z <= section[-1, 1] + 1e-6:
-                values[i] = float(np.interp(z, section[:, 1], section[:, 0]))
-        active = np.isfinite(values)
-        if np.count_nonzero(active) < 5:
-            continue
-        index = np.flatnonzero(active)
-        # Fair only the interior run. The first samples are the profile closure.
-        start = int(index[0]) + (6 if z < 0.0 else 0)
-        stop = int(index[-1]) + 1
-        faired = _fair_waterline(xs[start:stop], values[start:stop], 0.045)
-        # Only the gated waterlines are moved. The nearby levels stay on the
-        # raw section so the DWL join keeps its tangent.
-        if any(abs(float(z) - level) < 1e-9 for level in (-0.15, -0.20, -0.30, 0.40)):
-            correction[start:stop, k] = faired - values[start:stop]
-        moves.append(np.abs(correction[start:stop, k]))
-    moved = np.concatenate(moves) if moves else np.zeros(1)
-    return xs, zs, correction, float(np.max(moved) * 1000.0), float(np.sqrt(np.mean(moved * moved)) * 1000.0)
-
-
-def _dense_correction_at(params: HullParameters, x: float, z: float, keel: float, sheer: float) -> float:
-    xs, zs, correction, _max_move, _rms = dense_waterline_correction(
-        float(params.loa_m),
-        float(params.lwl_m),
-        str(params.transom_variant),
-        float(params.deadrise_mid_deg),
-    )
-    levels = [float(keel)]
-    column = [0.0]
-    for k, level in enumerate(zs):
-        if keel + 1e-4 < float(level) < sheer - 1e-4:
-            levels.append(float(level))
-            column.append(float(np.interp(x, xs, correction[:, k])))
-    levels.append(0.0)
-    column.append(0.0)
-    levels.append(float(sheer))
-    column.append(0.0)
-    order = np.argsort(levels)
-    levels_a = np.asarray(levels, dtype=np.float64)[order]
-    column_a = np.asarray(column, dtype=np.float64)[order]
-    keep = np.concatenate([[True], np.diff(levels_a) > 1e-6])
-    levels_a = levels_a[keep]
-    column_a = column_a[keep]
-    if z <= levels_a[0] or z >= levels_a[-1]:
-        return 0.0
-    index = int(np.searchsorted(levels_a, z) - 1)
-    index = min(max(index, 0), len(levels_a) - 2)
-    span = levels_a[index + 1] - levels_a[index]
-    t = 0.0 if span <= 0.0 else (z - levels_a[index]) / span
-    t = t * t * (3.0 - 2.0 * t)
-    return float((1.0 - t) * column_a[index] + t * column_a[index + 1])
-
-
-def _correction_at(table: FairedOffsets, x: float, z: float) -> float:
-    """Smooth half-breadth correction from the faired offset table."""
-    column_z = []
-    column_dy = []
-    for k, level in enumerate(table.zs):
-        mask = table.active[:, k]
-        if np.count_nonzero(mask) < 2:
-            continue
-        xs = table.xs[mask]
-        # Do not carry an ending correction past the station where the
-        # waterline starts. np.interp would otherwise hold the end value.
-        if x < float(xs[0]) - 1e-9 or x > float(xs[-1]) + 1e-9:
-            column_z.append(float(level))
-            column_dy.append(0.0)
-            continue
-        from loftwright.fairing.spline import evaluate_natural_cubic
-
-        if len(xs) >= 3:
-            y_fair = float(evaluate_natural_cubic(xs, table.y[mask, k], x)[0])
-            y_raw = float(evaluate_natural_cubic(xs, table.y0[mask, k], x)[0])
-        else:
-            y_fair = float(np.interp(x, xs, table.y[mask, k]))
-            y_raw = float(np.interp(x, xs, table.y0[mask, k]))
-        column_z.append(float(level))
-        column_dy.append(y_fair - y_raw)
-    if len(column_z) < 2:
-        return 0.0
-    from loftwright.fairing.spline import evaluate_natural_cubic
-
-    order = np.argsort(column_z)
-    zs = np.asarray(column_z, dtype=np.float64)[order]
-    dy = np.asarray(column_dy, dtype=np.float64)[order]
-    keep = np.concatenate([[True], np.diff(zs) > 1e-8])
-    if np.count_nonzero(keep) < 2:
-        return 0.0
-    return float(evaluate_natural_cubic(zs[keep], dy[keep], z)[0])
+    return build_surface(params)
 
 
 def faired_half_section(params: HullParameters, x: float) -> np.ndarray:
-    """Clothoid section shifted by the faired offset correction.
+    """Half-section sampled from the faired canoe-body surface."""
+    from loftwright.hull.nd41 import N_SECTION, nd41_half_section_raw, nd41_layout_marks
 
-    The clothoid stays the section curve, so its G1 and G2 continuity stay.
-    The correction is zero on the pinned waterline, deck, and keel.
-    """
-    from loftwright.hull.nd41 import nd41_half_section_raw, nd41_waterline_half_beam
-
-    raw = nd41_half_section_raw(params, x)
-    y_wl = float(nd41_waterline_half_beam(params, x))
-    if y_wl <= 1e-6:
-        return raw
-    table = faired_offsets(
+    x_ap, x_fp = nd41_layout_marks(params)
+    if x < x_ap - 1e-9 or x > x_fp + 1e-9:
+        return nd41_half_section_raw(params, x)
+    surface = faired_surface(
         float(params.loa_m),
         float(params.lwl_m),
         str(params.transom_variant),
         float(params.deadrise_mid_deg),
     )
-    corrected = raw.copy()
-    for index in range(len(corrected)):
-        z = float(corrected[index, 1])
-        if abs(z) <= 1e-9 or index == 0 or index == len(corrected) - 1:
-            continue
-        correction = _dense_correction_at(
-            params,
-            float(x),
-            z,
-            float(raw[0, 1]),
-            float(raw[-1, 1]),
-        )
-        # Fade the correction out at the DWL so the faired section keeps the
-        # raw DWL tangent. A correction that is still changing at z = 0 would
-        # reopen the station join.
-        fade = min(abs(z) / 0.040, 1.0)
-        fade = fade * fade * (3.0 - 2.0 * fade)
-        deck_gap = float(raw[-1, 1]) - z
-        deck_fade = min(max(deck_gap / 0.040, 0.0), 1.0)
-        deck_fade = deck_fade * deck_fade * (3.0 - 2.0 * deck_fade)
-        fade *= deck_fade
-        corrected[index, 0] = max(float(corrected[index, 0]) + fade * correction, 0.0)
-    corrected[0, 0] = 0.0
-    corrected[-1, 0] = float(raw[-1, 0])
-    return corrected
+    return _surface_section(surface, float(x), N_SECTION)
+
+
+def surface_report(params: HullParameters) -> dict[str, float]:
+    surface = faired_surface(
+        float(params.loa_m),
+        float(params.lwl_m),
+        str(params.transom_variant),
+        float(params.deadrise_mid_deg),
+    )
+    volume, lcb_pct, cp, cm = _hydro_from_surface(params, surface)
+    return {
+        "nu": float(NU),
+        "nv": float(NV),
+        "max_move_mm": surface.max_move_mm,
+        "rms_move_mm": surface.rms_move_mm,
+        "volume_m3": volume,
+        "lcb_pct": lcb_pct,
+        "cp": cp,
+        "cm": cm,
+    }

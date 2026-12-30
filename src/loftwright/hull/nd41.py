@@ -1122,10 +1122,9 @@ def _solve_canoe_draft(transom_variant: str) -> float:
     draft = min(draft * 1.00455, 0.68)
     _DRAFT_OVERRIDE.pop(transom_variant, None)
     nd41_schedule.cache_clear()
-    from loftwright.hull.nd41_fair import dense_waterline_correction, faired_offsets
+    from loftwright.hull.nd41_fair import faired_surface
 
-    faired_offsets.cache_clear()
-    dense_waterline_correction.cache_clear()
+    faired_surface.cache_clear()
     return float(draft)
 
 
