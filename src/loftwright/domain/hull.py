@@ -90,9 +90,9 @@ class HullParameters(CanonicalRecord):
     # Distance aft of the FP where the tapered wedge starts. Default, not precedent.
     wedge_start_aft_of_fp_m: float = 0.45
     # Plan opening of the wedge at the sheer, metres. Default, not precedent.
-    wedge_offset_sheer_m: float = 0.045
+    wedge_offset_sheer_m: float = 0.080
     # Profile offset from the stem at the sheer, metres. Default, not precedent.
-    profile_offset_m: float = 0.070
+    profile_offset_m: float = 0.100
     # Height where the profile offset tapers to zero, metres. Default, not precedent.
     profile_taper_end_z_m: float = -0.16
     # Waterplane spacing through the cut zone, metres. Default, not precedent.
@@ -198,12 +198,12 @@ class HullParameters(CanonicalRecord):
         object.__setattr__(
             self,
             "wedge_offset_sheer_m",
-            require_range("wedge_offset_sheer_m", self.wedge_offset_sheer_m, 0.020, 0.045),
+            require_range("wedge_offset_sheer_m", self.wedge_offset_sheer_m, 0.040, 0.090),
         )
         object.__setattr__(
             self,
             "profile_offset_m",
-            require_range("profile_offset_m", self.profile_offset_m, 0.040, 0.070),
+            require_range("profile_offset_m", self.profile_offset_m, 0.070, 0.120),
         )
         object.__setattr__(
             self,

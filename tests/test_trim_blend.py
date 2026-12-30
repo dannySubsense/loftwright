@@ -97,8 +97,8 @@ def test_trim_blend_handle_sweep_is_continuous():
     hull = generate_hull(HullParameters.reference_39ft())
     sweeps = {
         "wedge_start_aft_of_fp_m": (0.25, 0.35, 0.45, 0.50),
-        "wedge_offset_sheer_m": (0.020, 0.035, 0.045),
-        "profile_offset_m": (0.040, 0.055, 0.070),
+        "wedge_offset_sheer_m": (0.040, 0.060, 0.080),
+        "profile_offset_m": (0.070, 0.090, 0.100),
         "profile_taper_end_z_m": (-0.25, -0.16, 0.0, 0.40),
         "blend_section_spacing_m": (0.040, 0.050, 0.060),
     }

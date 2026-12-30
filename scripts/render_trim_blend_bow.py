@@ -63,8 +63,11 @@ def main() -> None:
     patch = sample_surface(result.patch_port, 36, 24)
     for i in range(0, patch.shape[0], 2):
         ax.plot(patch[i, :, 1], patch[i, :, 2], color="#1d3557", lw=0.8)
+    ax.plot(result.cut_port[:, 1], result.cut_port[:, 2], color="#e76f51", lw=1.1, label="cut")
     _equal(ax, "Y (m)", "Z (m)")
-    ax.set_title("Trim-blend body plan, waterplane sections")
+    ax.set_xlim(-0.01, 0.20)
+    ax.set_title("Trim-blend body plan, bow")
+    ax.legend(frameon=False, fontsize=8)
     fig.savefig(OUT / "trim_blend_body.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
