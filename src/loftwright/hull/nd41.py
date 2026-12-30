@@ -727,7 +727,157 @@ def nd41_diagonal_half_breadth(section: np.ndarray, spec) -> float:
     return float(hits[-1][1])
 
 
+def _section_g1_excess_deg(section: np.ndarray) -> float:
+    delta = np.diff(section, axis=0)
+    length = np.hypot(delta[:, 0], delta[:, 1])
+    delta = delta[length > 1e-9]
+    if len(delta) < 3:
+        return 0.0
+    angle = np.unwrap(np.arctan2(delta[:, 1], delta[:, 0]))
+    turn = np.abs(np.diff(angle))
+    excess = [
+        max(0.0, float(value) - 0.5 * (turn[max(i - 1, 0)] + turn[min(i + 1, len(turn) - 1)]))
+        for i, value in enumerate(turn)
+    ]
+    return float(np.degrees(max(excess) if excess else 0.0))
+
+
+def _clothoid_arrival_wet(wet: np.ndarray, slope: float) -> np.ndarray | None:
+    """Rebuild a shallow wet curve so it arrives on the topside slope.
+
+    Curvature rises through a clothoid, holds on a short arc, and returns
+    through a clothoid to a straight flare. Samples cluster toward the DWL
+    so the per-sample turn stays even.
+    """
+    depth = max(-float(wet[0, 1]), 1e-4)
+    y_wl = float(wet[-1, 0])
+    slope = max(float(slope), 0.05)
+    heading_end = math.atan2(1.0, slope)
+    heading_start = math.atan2(0.015, 1.0)
+    turn = max(heading_end - heading_start, 0.05)
+    radius = 0.024 if depth < 0.08 else max(0.04, 0.35 * depth)
+    blend = max(min(0.5 * turn * radius, 0.35 * depth), 0.003)
+    arc = max(radius * max(turn - blend / radius, 0.05 * turn), 0.002)
+
+    def integrate(floor: float, flare: float) -> np.ndarray:
+        lengths = (max(floor, 1e-4), blend, arc, blend, max(flare, 1e-4))
+        kinds = ("floor", "in", "arc", "out", "flare")
+        steps = []
+        kappas = []
+        for length, kind in zip(lengths, kinds):
+            count = max(int(length / 0.00035), 3)
+            ds = length / count
+            frac = (np.arange(count) + 0.5) / count
+            if kind in ("floor", "flare"):
+                kappa = np.zeros(count)
+            elif kind == "in":
+                kappa = frac / radius
+            elif kind == "arc":
+                kappa = np.full(count, 1.0 / radius)
+            else:
+                kappa = (1.0 - frac) / radius
+            steps.append(np.full(count, ds))
+            kappas.append(kappa)
+        ds = np.concatenate(steps)
+        kappa = np.concatenate(kappas)
+        heading = heading_start + np.cumsum(kappa * ds)
+        y = np.cumsum(np.cos(heading) * ds)
+        z = -depth + np.cumsum(np.sin(heading) * ds)
+        return np.column_stack([np.concatenate([[0.0], y]), np.concatenate([[-depth], z])])
+
+    def fit_floor(flare: float) -> np.ndarray:
+        lo, hi = 0.0, 2.4
+        for _ in range(20):
+            mid = 0.5 * (lo + hi)
+            pts = integrate(mid, flare)
+            if float(pts[-1, 0]) < y_wl:
+                lo = mid
+            else:
+                hi = mid
+        return integrate(0.5 * (lo + hi), flare)
+
+    lo_f, hi_f = 0.001, 0.030
+    for _ in range(14):
+        mid = 0.5 * (lo_f + hi_f)
+        pts = fit_floor(mid)
+        if float(pts[-1, 1]) < 0.0:
+            lo_f = mid
+        else:
+            hi_f = mid
+    pts = fit_floor(0.5 * (lo_f + hi_f))
+    if abs(float(pts[-1, 1])) > 0.002 or abs(float(pts[-1, 0]) - y_wl) > 0.01:
+        return None
+    dist = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+    arc_s = np.concatenate([[0.0], np.cumsum(dist)])
+    t = np.linspace(0.0, 1.0, len(wet))
+    sample = (1.0 - (1.0 - t) ** 1.8) * float(arc_s[-1])
+    out = np.column_stack([np.interp(sample, arc_s, pts[:, 0]), np.interp(sample, arc_s, pts[:, 1])])
+    out[0] = (0.0, -depth)
+    out[-1] = (y_wl, 0.0)
+    if np.any(np.diff(out[:, 0]) < -1e-5) or np.any(np.diff(out[:, 1]) < -1e-6):
+        return None
+    return out
+
+
+def _quintic_dwl_blend(wet: np.ndarray, slope: float) -> np.ndarray:
+    """Ease the wet curve onto the topside slope before the DWL.
+
+    A cubic rewrite can meet the waterline breadth and still arrive on a
+    different chord. The quintic matches position, slope, and curvature at
+    the join, and arrives with the topside slope and zero curvature, so the
+    last chords settle before the DWL.
+    """
+    depth = max(-float(wet[0, 1]), 1e-4)
+    z_target = -min(0.12, 0.55 * depth)
+    join = int(np.searchsorted(wet[:, 1], z_target))
+    join = min(max(join, 3), len(wet) - 4)
+    z0 = float(wet[join, 1])
+    y0 = float(wet[join, 0])
+    y1 = float(wet[-1, 0])
+    h = 0.0 - z0
+    if h <= 1e-4:
+        return wet
+    m0 = (float(wet[join, 0]) - float(wet[join - 1, 0])) / max(float(wet[join, 1]) - float(wet[join - 1, 1]), 1e-9)
+    m_prev = (float(wet[join - 1, 0]) - float(wet[join - 2, 0])) / max(
+        float(wet[join - 1, 1]) - float(wet[join - 2, 1]), 1e-9
+    )
+    c0 = (m0 - m_prev) / max(float(wet[join, 1]) - float(wet[join - 1, 1]), 1e-9)
+    a0 = y0
+    a1 = m0 * h
+    a2 = 0.5 * c0 * h * h
+    matrix = np.array([[1.0, 1.0, 1.0], [3.0, 4.0, 5.0], [6.0, 12.0, 20.0]], dtype=np.float64)
+    rhs = np.array([y1 - (a0 + a1 + a2), slope * h - (a1 + 2.0 * a2), -(2.0 * a2)], dtype=np.float64)
+    a3, a4, a5 = np.linalg.solve(matrix, rhs)
+    out = wet.copy()
+    count = len(wet) - 1 - join
+    for i in range(join, len(wet)):
+        t = (i - join) / count
+        z = z0 + h * t
+        y = a0 + a1 * t + a2 * t * t + a3 * t**3 + a4 * t**4 + a5 * t**5
+        out[i] = (y, z)
+    out[-1] = (y1, 0.0)
+    if np.any(np.diff(out[:, 0]) < -1e-5) or np.any(np.diff(out[:, 1]) < -1e-6):
+        return wet
+    return out
+
+
+def nd41_half_section_raw(params: HullParameters, x: float) -> np.ndarray:
+    """Clothoid section used as the initial offset table."""
+    return _nd41_half_section_impl(params, x)
+
+
 def nd41_half_section(params: HullParameters, x: float) -> np.ndarray:
+    """One half-section after the two-direction offset fairing."""
+    from loftwright.hull.nd41_fair import faired_half_section
+
+    # The draft solve measures the clothoid sections. Fairing starts after
+    # that draft is fixed, so the offset table is not rebuilt inside the solve.
+    if params.transom_variant in _DRAFT_OVERRIDE:
+        return _nd41_half_section_impl(params, x)
+    return faired_half_section(params, x)
+
+
+def _nd41_half_section_impl(params: HullParameters, x: float) -> np.ndarray:
     """One fair half-section from the ND41 schedule, G1 across the DWL."""
     z_k = nd41_keel_z(params, x)
     z_s = nd41_sheer_z(params, x)
@@ -872,6 +1022,22 @@ def nd41_half_section(params: HullParameters, x: float) -> np.ndarray:
                         rewritten[-1] = (y_wl, 0.0)
                         if np.all(np.diff(rewritten[:, 0]) >= -1e-5) and np.all(np.diff(rewritten[:, 1]) >= -1e-5):
                             wet = rewritten
+        trial_top = hermite(m0)
+        trial = np.vstack([wet, np.column_stack([trial_top, z_top])[1:]])
+        if len(wet) > 8 and _section_g1_excess_deg(trial) > 1.6:
+            wet = _quintic_dwl_blend(wet, m0)
+            arrival = (float(wet[-1, 0]) - float(wet[-2, 0])) / max(float(wet[-1, 1]) - float(wet[-2, 1]), 1e-9)
+            m0 = arrival
+            trial_top = hermite(m0)
+            trial = np.vstack([wet, np.column_stack([trial_top, z_top])[1:]])
+            if _section_g1_excess_deg(trial) > 1.8:
+                rebuilt = _clothoid_arrival_wet(wet, m0)
+                if rebuilt is not None:
+                    wet = rebuilt
+                    arrival = (float(wet[-1, 0]) - float(wet[-2, 0])) / max(
+                        float(wet[-1, 1]) - float(wet[-2, 1]), 1e-9
+                    )
+                    m0 = arrival
         y_top = hermite(m0)
     y_top[0] = y_wl
     y_top[-1] = y_deck
@@ -956,11 +1122,15 @@ def _solve_canoe_draft(transom_variant: str) -> float:
     draft = min(draft * 1.00455, 0.68)
     _DRAFT_OVERRIDE.pop(transom_variant, None)
     nd41_schedule.cache_clear()
+    from loftwright.hull.nd41_fair import dense_waterline_correction, faired_offsets
+
+    faired_offsets.cache_clear()
+    dense_waterline_correction.cache_clear()
     return float(draft)
 
 
 def nd41_section_area_m2(params: HullParameters, x: float) -> float:
-    section = nd41_half_section(params, x)
+    section = nd41_half_section_raw(params, x)
     wet = section[section[:, 1] <= 1e-9]
     if len(wet) < 2:
         return 0.0
