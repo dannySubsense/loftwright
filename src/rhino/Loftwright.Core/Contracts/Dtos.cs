@@ -469,6 +469,27 @@ public sealed class InspectionResult
 
     [JsonPropertyName("sha256_verified")]
     public bool Sha256Verified { get; set; }
+
+    [JsonPropertyName("warnings")]
+    public List<BowHandleWarning> Warnings { get; set; } = new();
+}
+
+public sealed class BowHandleWarning
+{
+    [JsonPropertyName("parameter")]
+    public string Parameter { get; set; } = "";
+
+    [JsonPropertyName("requested")]
+    public double Requested { get; set; }
+
+    [JsonPropertyName("used")]
+    public double Used { get; set; }
+
+    [JsonPropertyName("reason")]
+    public string Reason { get; set; } = "";
+
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = "";
 }
 
 public sealed class CurvePolyline

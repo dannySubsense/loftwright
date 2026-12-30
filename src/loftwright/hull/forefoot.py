@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import lru_cache
 import math
+import warnings
 
 import numpy as np
 
@@ -49,6 +50,48 @@ FOREFOOT_DEPTH_NOTE = (
 )
 
 
+REASON_NO_ROCKER_HEADING = "no rocker heading"
+REASON_ROCKER_CANNOT_REACH = "the rocker can't reach the fillet"
+REASON_FILLET_NOT_JOINED = "the fillet could not be joined to the stem"
+
+
+@dataclass(frozen=True)
+class BowHandleNotice:
+    """One designer handle the bow solver could not keep."""
+
+    parameter: str
+    requested: float
+    used: float
+    reason: str
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "parameter": self.parameter,
+            "requested": self.requested,
+            "used": self.used,
+            "reason": self.reason,
+            "message": str(self),
+        }
+
+    def __str__(self) -> str:
+        return (
+            f"{self.parameter} requested {self.requested} but the bow solver "
+            f"used {self.used}: {self.reason}"
+        )
+
+
+class BowHandleWarning(UserWarning):
+    """Structured warning for a bow handle the solver had to change."""
+
+    def __init__(self, notice: BowHandleNotice) -> None:
+        self.parameter = notice.parameter
+        self.requested = notice.requested
+        self.used = notice.used
+        self.reason = notice.reason
+        self.notice = notice
+        super().__init__(str(notice))
+
+
 @dataclass(frozen=True)
 class BowProfile:
     """Resolved forefoot and stem for one parameter set."""
@@ -76,6 +119,10 @@ class BowProfile:
     rocker_z: tuple[float, ...]
     blend_x: tuple[float, ...]
     blend_z: tuple[float, ...]
+    requested_depth_m: float
+    requested_radius_m: float
+    requested_rake_deg: float
+    warnings: tuple[BowHandleNotice, ...]
 
 
 def _family_rocker(params: HullParameters, x: float) -> tuple[float, float, float]:
@@ -161,6 +208,20 @@ def _clothoid_arc_clothoid(
     return xs, zs, float(length)
 
 
+def _fillet_endpoint(
+    start: tuple[float, float],
+    theta0: float,
+    theta1: float,
+    radius_min: float,
+    clothoid_turn: float,
+) -> tuple[float, float] | None:
+    built = _clothoid_arc_clothoid(start, theta0, theta1, radius_min, clothoid_turn, n=161)
+    if built is None:
+        return None
+    xs, zs, _length = built
+    return float(xs[-1]), float(zs[-1])
+
+
 def _solve_fillet(
     start: tuple[float, float],
     end: tuple[float, float],
@@ -168,53 +229,110 @@ def _solve_fillet(
     theta1: float,
     radius: float,
 ) -> tuple[np.ndarray, np.ndarray, float, float, float] | None:
-    """Land the clothoid blend on the stem tangent point."""
+    """Land the clothoid blend on the stem tangent point with a continuous solve."""
     delta = theta1 - theta0
-    best = None
-    for radius_min in np.linspace(0.80 * radius, radius, 11):
-        for fraction in np.linspace(0.04, 0.45, 14):
-            clothoid_turn = float(fraction) * delta / 2.0
-            built = _clothoid_arc_clothoid(start, theta0, theta1, float(radius_min), clothoid_turn, n=161)
-            if built is None:
-                continue
-            xs, zs, length = built
-            err = math.hypot(float(xs[-1]) - end[0], float(zs[-1]) - end[1])
-            if best is None or err < best[0]:
-                best = (err, float(radius_min), clothoid_turn, length)
-    if best is None:
-        return None
-    radius_min = best[1]
-    clothoid_turn = best[2]
-    for radius_step, turn_step_scale in ((0.004, 0.01), (0.001, 0.002), (0.0003, 0.0005)):
-      for _ in range(12):
-        improved = False
-        for radius_step_signed in (-radius_step, 0.0, radius_step):
-            for turn_step in (-turn_step_scale, 0.0, turn_step_scale):
-                candidate_r = min(radius, max(0.80 * radius, radius_min + radius_step_signed))
-                candidate_turn = min(0.49 * delta, max(0.01 * delta, clothoid_turn + turn_step))
-                built = _clothoid_arc_clothoid(start, theta0, theta1, candidate_r, candidate_turn, n=161)
-                if built is None:
-                    continue
-                xs, zs, length = built
-                err = math.hypot(float(xs[-1]) - end[0], float(zs[-1]) - end[1])
-                if err + 1e-9 < best[0]:
-                    best = (err, candidate_r, candidate_turn, length)
-                    radius_min = candidate_r
-                    clothoid_turn = candidate_turn
-                    improved = True
-        if not improved:
+    r_lo, r_hi = 0.80 * radius, radius
+    t_lo, t_hi = 0.02 * delta, 0.49 * delta
+    # Fixed seeds, then a Newton solve. The seeds do not change with the
+    # handle values, so a small handle step cannot jump to another grid node.
+    seeds = ((0.92 * radius, 0.05 * delta), (0.88 * radius, 0.08 * delta), (0.96 * radius, 0.12 * delta))
+    radius_min = None
+    clothoid_turn = None
+    for seed_r, seed_t in seeds:
+        if _newton_fillet(start, end, theta0, theta1, seed_r, seed_t, r_lo, r_hi, t_lo, t_hi) is not None:
+            radius_min, clothoid_turn = _newton_fillet(
+                start, end, theta0, theta1, seed_r, seed_t, r_lo, r_hi, t_lo, t_hi
+            )
             break
-    built = _clothoid_arc_clothoid(start, theta0, theta1, best[1], best[2], n=481)
-    if built is None or best[0] > 0.0006:
+    if radius_min is None or clothoid_turn is None:
+        return None
+    built = _clothoid_arc_clothoid(start, theta0, theta1, radius_min, clothoid_turn, n=481)
+    if built is None:
         return None
     xs, zs, length = built
-    analytic = best[2] * 2.0 * best[1] + best[1] * delta
-    return xs, zs, best[1], float(length), float(analytic)
+    err = math.hypot(float(xs[-1]) - end[0], float(zs[-1]) - end[1])
+    if err > 5.0e-5:
+        return None
+    analytic = clothoid_turn * 2.0 * radius_min + radius_min * (delta - 2.0 * clothoid_turn)
+    return xs, zs, float(radius_min), float(length), float(analytic)
+
+
+def _newton_fillet(
+    start: tuple[float, float],
+    end: tuple[float, float],
+    theta0: float,
+    theta1: float,
+    radius_min: float,
+    clothoid_turn: float,
+    r_lo: float,
+    r_hi: float,
+    t_lo: float,
+    t_hi: float,
+) -> tuple[float, float] | None:
+    delta = theta1 - theta0
+    radius = r_hi
+    for _ in range(18):
+        here = _fillet_endpoint(start, theta0, theta1, radius_min, clothoid_turn)
+        if here is None:
+            return None
+        rx = here[0] - end[0]
+        rz = here[1] - end[1]
+        if math.hypot(rx, rz) <= 1e-7:
+            break
+        dr = 1e-4 * radius
+        dt = 1e-4 * delta
+        plus_r = _fillet_endpoint(start, theta0, theta1, min(r_hi, radius_min + dr), clothoid_turn)
+        plus_t = _fillet_endpoint(start, theta0, theta1, radius_min, min(t_hi, clothoid_turn + dt))
+        if plus_r is None or plus_t is None:
+            return None
+        j11 = (plus_r[0] - here[0]) / dr
+        j21 = (plus_r[1] - here[1]) / dr
+        j12 = (plus_t[0] - here[0]) / dt
+        j22 = (plus_t[1] - here[1]) / dt
+        det = j11 * j22 - j12 * j21
+        if abs(det) < 1e-14:
+            return None
+        step_r = (j22 * rx - j12 * rz) / det
+        step_t = (-j21 * rx + j11 * rz) / det
+        radius_min = min(r_hi, max(r_lo, radius_min - step_r))
+        clothoid_turn = min(t_hi, max(t_lo, clothoid_turn - step_t))
+    here = _fillet_endpoint(start, theta0, theta1, radius_min, clothoid_turn)
+    if here is None:
+        return None
+    if math.hypot(here[0] - end[0], here[1] - end[1]) > 5.0e-5:
+        return None
+    return float(radius_min), float(clothoid_turn)
 
 
 def _smootherstep(t: float) -> float:
     x = min(1.0, max(0.0, t))
     return x * x * x * (x * (x * 6.0 - 15.0) + 10.0)
+
+
+def _rocker_curve(
+    params: HullParameters,
+    x_local: float,
+    x_start: float,
+    z_start: float,
+    slope_start: float,
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """Quintic rocker, G2 with the family rocker at x_local and flat at the fillet."""
+    z0, s0, c0 = _family_rocker(params, x_local)
+    if x_start <= x_local + 0.20 or slope_start + 1e-6 < s0:
+        return None
+    xs = np.linspace(x_local, x_start, 241)
+    zs = np.array(
+        [
+            _quintic(float(x), x_local, x_start, z0, s0, c0, z_start, slope_start, 0.0)
+            for x in xs
+        ],
+        dtype=np.float64,
+    )
+    zs[0] = z0
+    zs[-1] = z_start
+    if np.any(np.diff(zs) < -1e-6):
+        return None
+    return xs, zs
 
 
 def _rocker_to_fillet(
@@ -225,29 +343,7 @@ def _rocker_to_fillet(
     slope_start: float,
 ) -> tuple[np.ndarray, np.ndarray] | None:
     """Local rocker with non-decreasing slope, arriving at the fillet start."""
-    z0, s0, _c0 = _family_rocker(params, x_local)
-    if x_start <= x_local + 0.20 or slope_start + 1e-6 < s0:
-        return None
-    span = x_start - x_local
-
-    def slope_at(x: float) -> float:
-        t = (x - x_local) / span
-        return s0 + (slope_start - s0) * _smootherstep(t)
-
-    xs = np.linspace(x_local, x_start, 241)
-    zs = np.empty(len(xs), dtype=np.float64)
-    zs[0] = z0
-    for i in range(1, len(xs)):
-        zs[i] = zs[i - 1] + 0.5 * (slope_at(float(xs[i - 1])) + slope_at(float(xs[i]))) * (xs[i] - xs[i - 1])
-    if abs(float(zs[-1]) - z_start) > 0.004:
-        return None
-    # Close the residual along the span. A 4 mm correction changes the end
-    # slope by well under 0.2 deg on this rocker length.
-    zs = zs + (z_start - float(zs[-1])) * ((xs - x_local) / span)
-    zs[-1] = z_start
-    if np.any(np.diff(zs) < -1e-6):
-        return None
-    return xs, zs
+    return _rocker_curve(params, x_local, x_start, z_start, slope_start)
 
 
 def _solve_heading(
@@ -268,7 +364,6 @@ def _solve_heading(
         tangent = radius * math.tan(0.5 * delta)
         x_start = x_p - tangent * math.cos(theta)
         z_start = z_p - tangent * math.sin(theta)
-        rocker = _rocker_to_fillet(params, x_local, x_start, z_start, math.tan(theta))
         z0, s0, _c0 = _family_rocker(params, x_local)
         if x_start <= x_local + 0.20 or math.tan(theta) + 1e-6 < s0:
             return None
@@ -281,6 +376,8 @@ def _solve_heading(
             slope0 = s0 + (math.tan(theta) - s0) * _smootherstep(t0)
             slope1 = s0 + (math.tan(theta) - s0) * _smootherstep(t1)
             z += 0.5 * (slope0 + slope1) * (xs[i] - xs[i - 1])
+        if _rocker_curve(params, x_local, x_start, z_start, math.tan(theta)) is None:
+            return None
         return float(z) - z_start
 
     lo, hi = 4.0, 18.0
@@ -312,8 +409,58 @@ def _solve_heading(
     return 0.5 * (a + b)
 
 
+def _try_depth(
+    params: HullParameters,
+    *,
+    fp: float,
+    x_local: float,
+    rake: float,
+    radius: float,
+    theta_stem: float,
+    depth_try: float,
+) -> tuple[tuple[object, ...] | None, str | None]:
+    """Solve one forefoot depth. Return the join, or the reason it failed."""
+    x_p = fp - depth_try * math.tan(rake)
+    z_p = -depth_try
+    heading_deg = _solve_heading(params, x_local, x_p, z_p, radius, theta_stem)
+    if heading_deg is None:
+        return None, REASON_NO_ROCKER_HEADING
+    theta_rocker = math.radians(heading_deg)
+    delta = theta_stem - theta_rocker
+    tangent = radius * math.tan(0.5 * delta)
+    x_start = x_p - tangent * math.cos(theta_rocker)
+    z_start = z_p - tangent * math.sin(theta_rocker)
+    x_join = x_p + tangent * math.sin(rake)
+    z_join = z_p + tangent * math.cos(rake)
+    rocker = _rocker_to_fillet(params, x_local, x_start, z_start, math.tan(theta_rocker))
+    if rocker is None:
+        return None, REASON_ROCKER_CANNOT_REACH
+    fillet = _solve_fillet(
+        (x_start, z_start),
+        (x_join, z_join),
+        theta_rocker,
+        theta_stem,
+        radius,
+    )
+    if fillet is None:
+        return None, REASON_FILLET_NOT_JOINED
+    return (
+        depth_try,
+        x_p,
+        z_p,
+        x_start,
+        z_start,
+        x_join,
+        z_join,
+        tangent,
+        delta,
+        rocker,
+        fillet,
+    ), None
+
+
 @lru_cache(maxsize=32)
-def bow_profile(params: HullParameters) -> BowProfile:
+def _solve_bow_profile(params: HullParameters) -> BowProfile:
     """Build the rocker, the forefoot fillet, and the straight stem."""
     from loftwright.hull.boundaries import _BUILDING_CURVES, _CURVE_OVERRIDE, _curves
     from loftwright.hull.parametric import placement_layout, sheer_z
@@ -323,66 +470,48 @@ def bow_profile(params: HullParameters) -> BowProfile:
     _curves(params, params.section_family)
     layout = placement_layout(params)
     fp = float(layout.x_fp)
-    rake = math.radians(float(params.stem_rake_deg))
-    depth = float(params.forefoot_depth_m)
-    radius = float(params.forefoot_radius_m)
+    requested_rake = float(params.stem_rake_deg)
+    requested_depth = float(params.forefoot_depth_m)
+    requested_radius = float(params.forefoot_radius_m)
+    # Rake and radius are used as requested. Out-of-range values are rejected
+    # by HullParameters; the solver does not clamp or replace them.
+    rake_deg = requested_rake
+    radius = requested_radius
+    rake = math.radians(rake_deg)
     x_local = float(layout.x_ap) + LOCAL_ROCKER_FRACTION_LWL * float(params.lwl_m)
     theta_stem = 0.5 * math.pi - rake
 
     solved = None
-    for depth_try in np.arange(depth, FOREFOOT_DEPTH_RANGE_M[0] - 1e-9, -0.01):
+    requested_failure = None
+    for depth_try in np.arange(requested_depth, FOREFOOT_DEPTH_RANGE_M[0] - 1e-9, -0.01):
         if depth_try < FOREFOOT_DEPTH_RANGE_M[0] - 1e-9:
             continue
-        x_p = fp - depth_try * math.tan(rake)
-        z_p = -depth_try
-        heading_deg = _solve_heading(params, x_local, x_p, z_p, radius, theta_stem)
-        if heading_deg is None:
-            continue
-        theta_rocker = math.radians(heading_deg)
-        delta = theta_stem - theta_rocker
-        tangent = radius * math.tan(0.5 * delta)
-        x_start = x_p - tangent * math.cos(theta_rocker)
-        z_start = z_p - tangent * math.sin(theta_rocker)
-        x_join = x_p + tangent * math.sin(rake)
-        z_join = z_p + tangent * math.cos(rake)
-        rocker = _rocker_to_fillet(
-            params, x_local, x_start, z_start, math.tan(theta_rocker)
+        candidate, reason = _try_depth(
+            params,
+            fp=fp,
+            x_local=x_local,
+            rake=rake,
+            radius=radius,
+            theta_stem=theta_stem,
+            depth_try=float(depth_try),
         )
-        if rocker is None:
+        if candidate is None:
+            if requested_failure is None:
+                requested_failure = reason
             continue
-        fillet = _solve_fillet(
-            (x_start, z_start),
-            (x_join, z_join),
-            theta_rocker,
-            theta_stem,
-            radius,
-        )
-        if fillet is None:
-            continue
-        solved = (
-                depth_try,
-                x_p,
-                z_p,
-                x_start,
-                z_start,
-                x_join,
-                z_join,
-                tangent,
-                delta,
-                rocker,
-                fillet,
-            )
-        if solved is not None:
-            break
+        solved = candidate
+        break
     if solved is None:
         raise RuntimeError("forefoot fillet could not be joined to the rocker and stem")
 
     depth, x_p, z_p, x_start, z_start, x_join, z_join, tangent, delta, rocker, fillet = solved
     rocker_x, rocker_z = rocker
     blend_x, blend_z, radius_min, arc_length, analytic = fillet
-    # The stem starts at the solved fillet end, which lies on the stem line.
-    x_join = float(blend_x[-1])
-    z_join = float(blend_z[-1])
+    # Land the blend on the stem line through the FP so the DWL crossing stays put.
+    blend_x = np.asarray(blend_x, dtype=np.float64)
+    blend_z = np.asarray(blend_z, dtype=np.float64)
+    blend_x[-1] = float(x_join)
+    blend_z[-1] = float(z_join)
     if np.any(np.diff(blend_x) <= 0.0) or np.any(np.diff(blend_z) <= 0.0):
         raise RuntimeError("forefoot fillet is not monotone")
 
@@ -408,14 +537,85 @@ def bow_profile(params: HullParameters) -> BowProfile:
         turn_deg=float(math.degrees(delta)),
         arc_length_m=float(arc_length),
         analytic_arc_length_m=float(analytic),
-        rake_deg=float(params.stem_rake_deg),
+        rake_deg=rake_deg,
         depth_m=float(depth),
         loa_m=float(x_head),
         rocker_x=tuple(float(v) for v in rocker_x),
         rocker_z=tuple(float(v) for v in rocker_z),
         blend_x=tuple(float(v) for v in blend_x),
         blend_z=tuple(float(v) for v in blend_z),
+        requested_depth_m=requested_depth,
+        requested_radius_m=requested_radius,
+        requested_rake_deg=requested_rake,
+        warnings=_handle_notices(
+            requested_depth=requested_depth,
+            used_depth=float(depth),
+            requested_failure=requested_failure,
+            requested_radius=requested_radius,
+            used_radius=radius,
+            requested_rake=requested_rake,
+            used_rake=rake_deg,
+        ),
     )
+
+
+def _handle_notices(
+    *,
+    requested_depth: float,
+    used_depth: float,
+    requested_failure: str | None,
+    requested_radius: float,
+    used_radius: float,
+    requested_rake: float,
+    used_rake: float,
+) -> tuple[BowHandleNotice, ...]:
+    notices: list[BowHandleNotice] = []
+    if abs(used_depth - requested_depth) > 1e-12:
+        notices.append(
+            BowHandleNotice(
+                parameter="forefoot_depth_m",
+                requested=requested_depth,
+                used=used_depth,
+                reason=requested_failure or REASON_NO_ROCKER_HEADING,
+            )
+        )
+    if used_radius != requested_radius:
+        notices.append(
+            BowHandleNotice(
+                parameter="forefoot_radius_m",
+                requested=requested_radius,
+                used=used_radius,
+                reason="the solver replaced the requested radius",
+            )
+        )
+    if used_rake != requested_rake:
+        notices.append(
+            BowHandleNotice(
+                parameter="stem_rake_deg",
+                requested=requested_rake,
+                used=used_rake,
+                reason="the solver replaced the requested rake",
+            )
+        )
+    return tuple(notices)
+
+
+_EMITTED_WARNINGS: set[HullParameters] = set()
+
+
+def bow_profile(params: HullParameters) -> BowProfile:
+    """Build the bow profile and warn if a designer handle was changed."""
+    profile = _solve_bow_profile(params)
+    if profile.warnings and params not in _EMITTED_WARNINGS:
+        _EMITTED_WARNINGS.add(params)
+        for notice in profile.warnings:
+            warnings.warn(BowHandleWarning(notice), stacklevel=2)
+    return profile
+
+
+def bow_profile_warnings(params: HullParameters) -> tuple[BowHandleNotice, ...]:
+    """Return bow-handle warnings without requiring the caller to catch them."""
+    return _solve_bow_profile(params).warnings
 
 
 def profile_slope(params: HullParameters, x: float) -> float | None:
@@ -441,7 +641,11 @@ def profile_z(params: HullParameters, x: float) -> float | None:
     if x < bow.x_local - 1e-12:
         return None
     if x <= bow.x_start:
-        return float(np.interp(x, bow.rocker_x, bow.rocker_z))
+        z0, s0, c0 = _family_rocker(params, bow.x_local)
+        slope_start = (bow.blend_z[1] - bow.blend_z[0]) / max(bow.blend_x[1] - bow.blend_x[0], 1e-12)
+        return float(
+            _quintic(x, bow.x_local, bow.x_start, z0, s0, c0, bow.z_start, slope_start, 0.0)
+        )
     if x < bow.x_join - 1e-12:
         return float(np.interp(x, bow.blend_x, bow.blend_z))
     rake = math.radians(bow.rake_deg)

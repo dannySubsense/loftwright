@@ -39,6 +39,7 @@ from loftwright.fairing.rabl import (
     extract_waterlines,
     stations_from_generated,
 )
+from loftwright.hull.forefoot import bow_profile_warnings
 from loftwright.hull.generator import (
     DEFAULT_N_POINTS_PER_HALF_STATION,
     DEFAULT_N_STATIONS,
@@ -134,6 +135,7 @@ def inspect_payload(store_dir: str, revision_id: str) -> dict[str, object]:
         "hull_3dm": hull_3dm,
         "content_sha256": revision.content_sha256,
         "sha256_verified": True,
+        "warnings": [notice.to_dict() for notice in bow_profile_warnings(inspection.parameters)],
     }
 
 
@@ -165,6 +167,9 @@ def propose_payload(
         raise CliError("staged proposal did not serialize to an object.")
     payload["ok"] = True
     payload["schema"] = "loftwright.staged_proposal.v1"
+    payload["warnings"] = [
+        notice.to_dict() for notice in bow_profile_warnings(proposal.after_parameters)
+    ]
     return payload
 
 
@@ -267,6 +272,9 @@ def accept_payload(store_dir: str, proposal_file: str) -> dict[str, object]:
         "revision_id": revision.revision_id,
         "parent_revision_id": revision.parent_revision_id,
         "content_sha256": revision.content_sha256,
+        "warnings": [
+            notice.to_dict() for notice in bow_profile_warnings(revision.hull.parameters)
+        ],
     }
 
 

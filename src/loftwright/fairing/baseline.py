@@ -38,6 +38,10 @@ FLAT_RUN_MIN_M = 0.25
 # measurement: 0.30 m at each curve end, half-breadth below 0.04 m at the
 # centreline, and the first and last 8% of each station girth.
 END_ZONE_M = 0.30
+# Main 5e980f4 ends at x = 11.90 m. The interior window is fixed in ship
+# coordinates so a shorter derived LOA cannot hide the forefoot.
+INTERIOR_X_MIN_M = 0.30
+INTERIOR_X_MAX_M = 11.60
 CENTRELINE_Y_M = 0.04
 STATION_END_FRACTION = 0.08
 
@@ -142,9 +146,12 @@ def interior_mask(kind: str, x: np.ndarray, v: np.ndarray) -> np.ndarray:
         keep &= s >= STATION_END_FRACTION * s[-1]
         keep &= s <= (1.0 - STATION_END_FRACTION) * s[-1]
         keep &= vs >= CENTRELINE_Y_M
+    elif kind in {"u_isocurve"}:
+        keep &= s >= STATION_END_FRACTION * s[-1]
+        keep &= s <= (1.0 - STATION_END_FRACTION) * s[-1]
     else:
-        keep &= xs >= float(xs[0]) + END_ZONE_M
-        keep &= xs <= float(xs[-1]) - END_ZONE_M
+        keep &= xs >= INTERIOR_X_MIN_M
+        keep &= xs <= INTERIOR_X_MAX_M
         if kind in {"waterline", "waterline_nurbs", "diagonal"}:
             keep &= vs >= CENTRELINE_Y_M
     if int(np.count_nonzero(keep)) < 5:
@@ -331,11 +338,7 @@ def measure_hull_fairness(
         curves.append(curve_fairness_sample(f"v={v:.2f}", "v_isocurve", pts[:, 0], pts[:, 2], interior=True))
 
     waterlines = [c for c in curves if c.kind == "waterline_nurbs"]
-    station_curves = [
-        c
-        for c in curves
-        if c.kind == "station" and float(c.name.split("=")[1]) <= layout.x_fp + 1e-6
-    ]
+    station_curves = [c for c in curves if c.kind == "station"]
     diagonal_curves = [c for c in curves if c.kind == "diagonal"]
     keel_curve = next(c for c in curves if c.kind == "keel")
     wet = keel_zs < -1e-6
@@ -361,6 +364,9 @@ def measure_hull_fairness(
         ),
         "station_g1_worst_angle_deg": max(c.g1_worst_angle_deg for c in station_curves),
         "max_sign_changes": max(c.sign_changes for c in scored),
+        "waterline_sign_changes": {
+            c.name: c.sign_changes for c in waterlines
+        },
     }
     return {
         "schema": "loftwright.fairness.baseline.v1",
@@ -446,9 +452,9 @@ def _end_features(params, generated, keel_x, keel_zs) -> dict[str, float]:
         sheer_g1 = max(sheer_g1, _g1_worst_angle_deg(row[-3:, 1], row[-3:, 2]))
     bow = keel_x >= layout.x_fp - 1.8
     bow_sample = curve_fairness_sample("forefoot", "keel", keel_x[bow], keel_zs[bow])
-    # Heading is measured on arc-length samples. dz/dx blows up on the near-vertical stem.
-    arc_x, arc_z = _arc_length_profile(keel_x[bow], keel_zs[bow], 240)
-    heading_jump = _heading_jump_deg(arc_x, arc_z)
+    # Heading is measured on the dense profile samples. Independent x/z
+    # interpolation against arc length was kinking the near-vertical stem.
+    heading_jump = _heading_jump_deg(keel_x[bow], keel_zs[bow])
     return {
         "forefoot_max_abs_curvature_1_m": bow_sample.max_abs_curvature_1_m,
         "forefoot_max_slope_jump": heading_jump,
@@ -493,4 +499,31 @@ def compare_to_baseline(current: dict[str, object], baseline: dict[str, object])
         failures.append(
             f"keel_flat_run_m: {now['keel_flat_run_m']} exceeds baseline {was['keel_flat_run_m']}"
         )
+    was_wl = was.get("waterline_sign_changes", {})
+    now_wl = now.get("waterline_sign_changes", {})
+    for name, baseline_signs in was_wl.items():
+        current_signs = int(now_wl.get(name, 0))
+        limit = int(baseline_signs) + max(1, int(RELATIVE_TOLERANCE * int(baseline_signs) + 0.999))
+        # One extra reversal is the existing allowance, applied per waterline.
+        limit = int(baseline_signs) + 1
+        if current_signs > limit:
+            failures.append(
+                f"{name} sign changes: {current_signs} > {limit} (baseline {baseline_signs})"
+            )
+    was_end = baseline.get("end_features", {})
+    now_end = current.get("end_features", {})
+    for key, floor in (
+        ("forefoot_max_abs_curvature_1_m", ABS_CURVATURE_FLOOR),
+        ("forefoot_max_heading_jump_deg", ABS_ANGLE_FLOOR_DEG),
+        ("keel_junction_g1_deg", ABS_ANGLE_FLOOR_DEG),
+        ("keel_junction_max_abs_curvature_1_m", ABS_CURVATURE_FLOOR),
+        ("sheer_g1_deg", ABS_ANGLE_FLOOR_DEG),
+        ("sheer_max_abs_curvature_1_m", ABS_CURVATURE_FLOOR),
+    ):
+        if key not in was_end or key not in now_end:
+            failures.append(f"end feature {key} missing")
+            continue
+        limit = _limit(float(was_end[key]), floor=floor)
+        if float(now_end[key]) > limit + 1e-12:
+            failures.append(f"end {key}: {now_end[key]} > {limit} (baseline {was_end[key]})")
     return failures

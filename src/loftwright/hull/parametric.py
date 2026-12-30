@@ -686,11 +686,24 @@ def _dwl_forward_exponent(params: HullParameters) -> float:
     return float(max(p, 1.0))
 
 
+def lcb_beam_factor(params: HullParameters, x: float) -> float:
+    """Longitudinal beam factor that moves LCB when the handle leaves the family default."""
+    from loftwright.domain.family_lcb import family_lcb_target
+
+    requested = float(params.lcb_pct_lwl if params.lcb_pct_lwl is not None else family_lcb_target(params.section_family))
+    delta = requested - family_lcb_target(params.section_family)
+    if abs(delta) <= 1e-12:
+        return 1.0
+    layout = placement_layout(params)
+    xi = (float(x) - float(layout.x_ap)) / max(float(params.lwl_m), 1e-9)
+    return max(0.25, 1.0 + 0.30 * delta * (0.5 - xi))
+
+
 def waterline_half_beam(params: HullParameters, x: float) -> float:
     """DWL half-breadth from the scaled family, closed at the FP."""
     from loftwright.hull.boundaries import family_waterline_half_beam
 
-    return family_waterline_half_beam(params, float(x))
+    return family_waterline_half_beam(params, float(x)) * lcb_beam_factor(params, float(x))
 
 
 def deck_half_beam_at_fp(params: HullParameters) -> float:
@@ -704,7 +717,7 @@ def deck_half_beam(params: HullParameters, x: float) -> float:
     from loftwright.hull.forefoot import built_loa_m
 
     x = float(x)
-    y = family_deck_half_beam(params, x)
+    y = family_deck_half_beam(params, x) * lcb_beam_factor(params, x)
     if _BUILDING_CURVES or _CURVE_OVERRIDE is not None:
         return y
     layout = placement_layout(params)
@@ -715,10 +728,10 @@ def deck_half_beam(params: HullParameters, x: float) -> float:
         return y
     # Close the deck from the FP to the stem head, matching the family
     # deck slope at the FP and keeping the plan concave.
-    y_fp = family_deck_half_beam(params, layout.x_fp)
+    y_fp = family_deck_half_beam(params, layout.x_fp) * lcb_beam_factor(params, layout.x_fp)
     slope_fp = (
-        family_deck_half_beam(params, layout.x_fp)
-        - family_deck_half_beam(params, layout.x_fp - 1e-3)
+        family_deck_half_beam(params, layout.x_fp) * lcb_beam_factor(params, layout.x_fp)
+        - family_deck_half_beam(params, layout.x_fp - 1e-3) * lcb_beam_factor(params, layout.x_fp - 1e-3)
     ) / 1e-3
     span = max(head - layout.x_fp, 1e-9)
     t = min(1.0, max(0.0, (x - layout.x_fp) / span))
@@ -987,9 +1000,9 @@ def half_section_yz(
         return np.array([[0.0, z_s], [0.0, z_s]], dtype=np.float64)
     layout = hull_layout(params)
     if x >= layout.x_fp - 1e-12 and z_k >= -1e-9:
-        # Forward of the FP the station is above the DWL. Use the family
-        # topside, closed toward the stem, so the sheer landing stays fair.
-        y_wl = max(y_wl, 0.014 * params.lwl_m / 10.80)
+        # Forward of the FP the station is above the DWL. Close the
+        # waterline with the plan curve instead of a fixed 14 mm floor.
+        y_wl = max(y_wl, 0.0)
     target = sac_area_at(params, x)
     xi = _station_xi(params, x)
     handles = station_handles(xi, family=family, lwl_m=params.lwl_m)
@@ -1012,25 +1025,39 @@ def half_section_yz(
     )
     if x >= layout.x_fp - 1e-12 and z_k >= -1e-9:
         section = _rise_from_stem(section, z_k, z_s)
+    factor = lcb_beam_factor(params, x)
+    if factor != 1.0:
+        section = section.copy()
+        section[:, 0] *= factor
     return section
 
 
 def _rise_from_stem(section: np.ndarray, z_k: float, z_s: float) -> np.ndarray:
-    """Replace a flat stem foot with a short rise into the topside."""
-    # Leave the stem at about 40 deg from horizontal, then join the topside
-    # where the family section has already started to rise.
-    rise = np.where(section[:, 1] > z_k + 0.140)[0]
+    """Join the stem foot to the topside with the topside tangent."""
+    height = max(float(z_s) - float(z_k), 1e-6)
+    rise = np.where(section[:, 1] > z_k + 0.12 * height)[0]
     if len(rise) == 0:
         return section
     join = int(rise[0])
-    y_join = max(float(section[join, 0]), 0.03)
+    y_join = max(float(section[join, 0]), 0.02 * height)
     z_join = float(section[join, 1])
-    n = 28
+    if join + 1 < len(section):
+        dy = float(section[join + 1, 0] - section[join, 0])
+        dz = float(section[join + 1, 1] - section[join, 1])
+        slope = dy / dz if abs(dz) > 1e-9 else 0.0
+    else:
+        slope = 0.0
+    n = 48
     t = np.linspace(0.0, 1.0, n)
-    y = y_join * t
-    # A steady rise off the stem, easing only near the topside join.
-    z = z_k + (z_join - z_k) * (0.82 * t + 0.18 * t * t)
-    rebuilt = np.column_stack([y, np.minimum(z, z_s)])
+    dz = z_join - z_k
+    z = z_k + dz * t
+    # dy/dt at the stem is zero so the section leaves the centreplane
+    # vertically. dy/dt at the join matches the topside tangent.
+    end_slope = max(slope, 0.0) * dz
+    y = y_join * (3.0 * t ** 2 - 2.0 * t ** 3) + end_slope * (t ** 3 - t ** 2)
+    rebuilt = np.column_stack([np.maximum(y, 0.0), np.minimum(z, z_s)])
+    rebuilt[0] = (0.0, z_k)
+    rebuilt[-1] = (y_join, z_join)
     return np.vstack([rebuilt, section[join + 1 :]])
 
 

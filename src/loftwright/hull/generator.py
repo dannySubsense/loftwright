@@ -184,10 +184,6 @@ def half_station_points(
         points[i, 1] = max(float(points[i, 1]), float(points[i - 1, 1]))
         points[i, 2] = max(float(points[i, 2]), float(points[i - 1, 2]))
     points[0] = (x, 0.0, z_k)
-    if z_k < -1e-6 and (DWL_Z_M - z_k) <= 0.08 and n_points >= 7 and x > hull_layout_fp(params) - 0.20:
-        # Keep the section cubic from crossing y = 0 on the nearly closed stem stations.
-        points[n_points // 2 - 1, 1] += 0.0020
-        points[n_points // 2, 1] += 0.0020
     if x >= _layout(params)["x_fp"] - 1e-9:
         # Keep a millimetre-scale stem thickness so the loft stays off the centreplane.
         stem_scale = params.lwl_m / 10.80
@@ -296,12 +292,14 @@ def _with_forefoot_stations(params: HullParameters, xs: np.ndarray, bow_x: float
     for x in xs:
         x = float(x)
         near_extra = any(abs(x - float(extra)) < 1e-6 for extra in extras)
-        if cleaned and x - cleaned[-1] < 0.010 and not near_extra and abs(x - float(params_fp(params))) > 1e-6:
-            continue
-        if cleaned and x - cleaned[-1] < 0.010 and near_extra:
-            # Drop the earlier base station, unless it is the only one so far.
-            if not any(abs(cleaned[-1] - float(extra)) < 1e-6 for extra in extras):
+        # Keep forefoot marks, but do not leave stations a few millimetres
+        # apart. That packing made the waterline hook at the FP.
+        keep_join = abs(x - float(bow.x_join)) <= 1e-6 or abs(x - float(params_fp(params))) <= 1e-6
+        if cleaned and x - cleaned[-1] < 0.008 and not keep_join:
+            if near_extra and not any(abs(cleaned[-1] - float(extra)) < 1e-6 for extra in extras):
                 cleaned.pop()
+            else:
+                continue
         cleaned.append(x)
     xs = np.asarray(cleaned, dtype=np.float64)
     del base

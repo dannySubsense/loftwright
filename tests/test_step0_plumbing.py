@@ -103,6 +103,23 @@ def test_main_hull_offsets_are_bit_identical():
         np.testing.assert_allclose(got, expect, rtol=0.0, atol=1e-12)
 
 
+def test_lcb_handle_moves_the_family_loft():
+    from dataclasses import replace
+    from loftwright.hull.generator import generate_hull
+    from loftwright.hydrostatics.ratios import compute_yacht_ratios
+    from loftwright.hydrostatics.solver import compute_hydrostatics
+
+    base = HullParameters.reference_39ft()
+    values = []
+    for lcb in (53.0, 53.25, 55.5):
+        params = replace(base, lcb_pct_lwl=lcb)
+        generated = generate_hull(params, n_stations=21, n_points_per_half_station=13)
+        hydro = compute_hydrostatics(generated.mesh)
+        ratios = compute_yacht_ratios(params, hydro, generated.mesh)
+        values.append(ratios.lcb_pct_lwl)
+    assert values[0] < values[1] < values[2]
+
+
 def test_forefoot_radius_is_a_bounded_parameter():
     params = HullParameters.reference_39ft()
     assert params.forefoot_radius_m == pytest.approx(0.18)

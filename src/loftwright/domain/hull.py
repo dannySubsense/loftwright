@@ -153,6 +153,7 @@ class HullParameters(CanonicalRecord):
                 "firm_bilge_performance",
                 "shallow_firm_bilge",
                 "shoal_centerboard",
+                "nd41_performance_cruiser",
             ),
         )
         object.__setattr__(self, "section_family", family)
