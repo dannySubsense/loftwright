@@ -135,7 +135,7 @@ def inspect_payload(store_dir: str, revision_id: str) -> dict[str, object]:
         "hull_3dm": hull_3dm,
         "content_sha256": revision.content_sha256,
         "sha256_verified": True,
-        "warnings": [notice.to_dict() for notice in bow_profile_warnings(inspection.parameters)],
+        "warnings": _hull_warnings(inspection.parameters, inspection.ratios.lcb_pct_lwl),
     }
 
 
@@ -171,6 +171,16 @@ def propose_payload(
         notice.to_dict() for notice in bow_profile_warnings(proposal.after_parameters)
     ]
     return payload
+
+
+def _hull_warnings(params, built_lcb_pct: float) -> list[dict[str, object]]:
+    from loftwright.domain.family_lcb import lcb_target_warning
+
+    warnings = [notice.to_dict() for notice in bow_profile_warnings(params)]
+    notice = lcb_target_warning(float(params.lcb_pct_lwl), float(built_lcb_pct))
+    if notice is not None:
+        warnings.append(notice)
+    return warnings
 
 
 def _require_mapping(name: str, value: object) -> Mapping[str, object]:
@@ -266,15 +276,14 @@ def accept_payload(store_dir: str, proposal_file: str) -> dict[str, object]:
         raise CliError("proposal file must contain a JSON object.")
     proposal = staged_proposal_from_dict(raw)
     revision = accept_staged_edit(_store(store_dir), proposal)
+    inspection = inspect_revision(_store(store_dir), revision.revision_id)
     return {
         "ok": True,
         "revision": revision.to_dict(),
         "revision_id": revision.revision_id,
         "parent_revision_id": revision.parent_revision_id,
         "content_sha256": revision.content_sha256,
-        "warnings": [
-            notice.to_dict() for notice in bow_profile_warnings(revision.hull.parameters)
-        ],
+        "warnings": _hull_warnings(revision.hull.parameters, inspection.ratios.lcb_pct_lwl),
     }
 
 

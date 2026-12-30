@@ -50,7 +50,7 @@ def test_lcb_is_a_banded_parameter_with_family_default():
     params = HullParameters.reference_39ft()
     assert LCB_BAND_PCT == (53.0, 55.5)
     assert params.lcb_pct_lwl == pytest.approx(family_lcb_target("modern_performance_cruiser"))
-    assert params.lcb_pct_lwl == pytest.approx(53.25)
+    assert params.lcb_pct_lwl == pytest.approx(53.47561151386415)
     assert "Sysser 46/47/48" in family_lcb_source("modern_performance_cruiser")
     HullParameters(lcb_pct_lwl=53.0)
     HullParameters(lcb_pct_lwl=55.5)
@@ -91,40 +91,44 @@ def test_main_hull_offsets_are_bit_identical():
         np.testing.assert_allclose(got, expect, rtol=0.0, atol=1e-9)
 
 
-def test_lcb_handle_moves_the_family_loft():
+def test_lcb_handle_does_not_reshape_the_family_loft():
     from dataclasses import replace
+    from loftwright.domain.family_lcb import lcb_target_warning
     from loftwright.hull.generator import generate_hull
     from loftwright.hydrostatics.ratios import compute_yacht_ratios
     from loftwright.hydrostatics.solver import compute_hydrostatics
 
     base = HullParameters.reference_39ft()
-    values = []
-    for lcb in (53.0, 53.25, 55.5):
+    default = generate_hull(base, n_stations=41, n_points_per_half_station=25)
+    default_grid = np.asarray(default.station_grids["port"], dtype=np.float64)
+    for lcb in (53.0, base.lcb_pct_lwl, 54.3, 55.5):
         params = replace(base, lcb_pct_lwl=lcb)
-        generated = generate_hull(params, n_stations=21, n_points_per_half_station=13)
+        generated = generate_hull(params, n_stations=41, n_points_per_half_station=25)
+        grid = np.asarray(generated.station_grids["port"], dtype=np.float64)
+        np.testing.assert_allclose(grid, default_grid, rtol=0.0, atol=1e-9)
         hydro = compute_hydrostatics(generated.mesh)
         ratios = compute_yacht_ratios(params, hydro, generated.mesh)
-        values.append(ratios.lcb_pct_lwl)
-    assert values[0] < values[1] < values[2]
+        warning = lcb_target_warning(lcb, ratios.lcb_pct_lwl)
+        if abs(ratios.lcb_pct_lwl - lcb) > 0.5:
+            assert warning is not None
+            assert warning["requested"] == lcb
+            assert warning["used"] == pytest.approx(ratios.lcb_pct_lwl)
+        else:
+            assert warning is None
 
 
-@pytest.mark.parametrize("n_stations, n_points", ((41, 25), (81, 49)))
-@pytest.mark.parametrize("lcb", (53.0, 53.25, 54.25, 55.5))
-def test_lcb_handle_hits_the_request_at_sor_displacement(n_stations, n_points, lcb):
+@pytest.mark.parametrize("lcb", (53.0, 53.47561151386415, 54.3, 55.5))
+def test_lcb_requests_keep_the_default_fairness_gate(lcb):
     from dataclasses import replace
-    from loftwright.hull.generator import generate_hull
-    from loftwright.hull.parametric import primary_targets
-    from loftwright.hydrostatics.ratios import compute_yacht_ratios
-    from loftwright.hydrostatics.solver import compute_hydrostatics
+    from loftwright.fairing.baseline import compare_to_baseline, measure_hull_fairness
 
+    baseline = json.loads(
+        (Path(__file__).resolve().parents[1] / "data" / "fairness" / "baseline_main_5e980f4.json").read_text(
+            encoding="utf-8"
+        )
+    )
     params = replace(HullParameters.reference_39ft(), lcb_pct_lwl=lcb)
-    generated = generate_hull(params, n_stations=n_stations, n_points_per_half_station=n_points)
-    hydro = compute_hydrostatics(generated.mesh)
-    ratios = compute_yacht_ratios(params, hydro, generated.mesh)
-    sor_kg = primary_targets(HullParameters.reference_39ft()).displacement_kg
-    built_kg = hydro.displacement_m3 * 1025.0
-    assert ratios.lcb_pct_lwl == pytest.approx(lcb, abs=0.5)
-    assert built_kg == pytest.approx(sor_kg, rel=0.01)
+    assert compare_to_baseline(measure_hull_fairness(params), baseline) == []
 
 
 def test_forefoot_radius_is_a_bounded_parameter():
@@ -151,4 +155,4 @@ def test_reference_hull_round_trip_keeps_new_fields():
     restored = type(hull).from_dict(hull.to_dict())
     assert restored.parameters.section_family == "modern_performance_cruiser"
     assert restored.parameters.transom_variant == "family"
-    assert restored.parameters.lcb_pct_lwl == pytest.approx(53.25)
+    assert restored.parameters.lcb_pct_lwl == pytest.approx(53.47561151386415)

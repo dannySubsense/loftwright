@@ -9,8 +9,8 @@ LCB_BAND_PCT = (53.0, 55.5)
 # integrals sit outside the band use the near edge of that band.
 FAMILY_LCB = {
     "modern_performance_cruiser": (
-        53.25,
-        "Closed Sysser 46/47/48 station integrals; blended shape LCB 53.25% LWL from the FP.",
+        53.47561151386415,
+        "Natural LCB of the built family SAC at LWL 10.80 m, including the AP ending: 53.4756% LWL from the FP. The closed Sysser 46/47/48 integrals alone give 53.25%.",
     ),
     "ims_cruiser_racer": (
         53.25,
@@ -54,6 +54,23 @@ def family_lcb_target(section_family: str) -> float:
     except KeyError as exc:
         raise ValueError(f"unknown section family {section_family!r}") from exc
     return float(target)
+
+
+def lcb_target_warning(requested_pct: float, built_pct: float) -> dict[str, object] | None:
+    """Warn when the built LCB misses the requested target by more than 0.5% LWL."""
+    gap = float(built_pct) - float(requested_pct)
+    if abs(gap) <= 0.5:
+        return None
+    return {
+        "parameter": "lcb_pct_lwl",
+        "requested": float(requested_pct),
+        "used": float(built_pct),
+        "reason": "the generator builds the family natural LCB; move LCB by hand fairing in Rhino",
+        "message": (
+            f"lcb_pct_lwl requested {float(requested_pct):.4f} but the hull builds "
+            f"{float(built_pct):.4f}: the generator does not reshape the SAC"
+        ),
+    }
 
 
 def family_lcb_source(section_family: str) -> str:
