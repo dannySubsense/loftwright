@@ -37,19 +37,38 @@ public static class TrimBlendBowContract
             }
         }
 
+        const double planTolM = 1e-6;
+        var runningMax = cut[0].Y;
+        var maxForefootDrop = 0.0;
         var forefootMinima = 0;
-        for (var i = 1; i < peak; i++)
+        for (var i = 0; i <= peak; i++)
         {
-            if (cut[i].Y < cut[i - 1].Y - 1e-4 && cut[i].Y < cut[i + 1].Y - 1e-4)
+            runningMax = Math.Max(runningMax, cut[i].Y);
+            var drop = runningMax - cut[i].Y;
+            if (drop > maxForefootDrop)
+            {
+                maxForefootDrop = drop;
+            }
+
+            if (drop > planTolM)
             {
                 forefootMinima++;
             }
         }
 
+        var runningMin = cut[peak].Y;
+        var maxClosingRise = 0.0;
         var closingRises = 0;
         for (var i = peak + 1; i < cut.Count; i++)
         {
-            if (cut[i].Y > cut[i - 1].Y + 1e-4)
+            runningMin = Math.Min(runningMin, cut[i].Y);
+            var rise = cut[i].Y - runningMin;
+            if (rise > maxClosingRise)
+            {
+                maxClosingRise = rise;
+            }
+
+            if (rise > planTolM)
             {
                 closingRises++;
             }
@@ -62,7 +81,9 @@ public static class TrimBlendBowContract
             closingRises,
             stemHeadOnLoa,
             peakZ,
-            cut.Count);
+            cut.Count,
+            maxForefootDrop,
+            maxClosingRise);
     }
 
     public static IReadOnlyList<RibbonStation> RibbonInputs(
@@ -141,7 +162,9 @@ public sealed record TrimBlendBowReport(
     int ClosingRises,
     bool StemHeadOnLoa,
     double PeakZM,
-    int CutSampleCount);
+    int CutSampleCount,
+    double MaxForefootDropM,
+    double MaxClosingRiseM);
 
 public sealed record RibbonStation(
     double StemX,

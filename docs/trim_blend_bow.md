@@ -1,12 +1,16 @@
 # Trim-blend bow in Rhino 8
 
-The cut half-breadth rises through the forefoot to one maximum near z = 1.09 m. Above that height the bow closes toward the stem head, so the plan half-breadth must fall. That closing reversal is required. A dip before the maximum is not.
+The cut is defined by plan half-breadth `h(z)`, not by a girth setback. On the default hull the stem half-breadth itself rises to about 14 mm near z = 0 and then falls to 10 mm. A girth setback follows that fall and puts a dip in the cut. `h(z)` is the stem running maximum plus a smootherstep opening, so the plan half-breadth cannot fall before the peak.
 
-At a fixed small girth the default hull waterline half-breadth itself dips near z = 0. If `profile_taper_end_z_m` is below -0.16 m, `s(z)` is still only a few millimetres there, the cut follows that dip, and the plan half-breadth gets a local minimum. The validated taper range therefore starts at -0.16 m.
+The opening is zero at the used taper end, reaches `profile_offset_m + wedge_offset_sheer_m` at the plan peak, and closes only above that peak. On the default handles the peak is at z = 1.240 m and the peak half-breadth is 34.0 mm. Above that height the bow closes toward the stem head, so the plan half-breadth must fall. That closing reversal is required. A dip before the maximum is not.
 
-The default sheer setback is 0.020 m of girth: `profile_offset_m` 0.012 m plus `wedge_offset_sheer_m` 0.008 m. The cut gates pass at that size. A 0.180 m setback is not required by the cut gates. That larger value was left from the removed Python blend, which needed the cut to leave the stem wall.
+The dip is measured as the drop below the running maximum half-breadth from the forefoot to the peak. A slow dip whose neighbouring steps are smaller than 0.1 mm still counts.
 
-The Python generator does not build the bow surface. It writes the girth-setback cut, the hull surfaces the command will split, and a locked copy of the untrimmed hull. `rhino3dm` cannot split a surface, so `bow::trimmed_hull` still holds the untrimmed NURBS until the command runs.
+If `profile_taper_end_z_m` is below the keel at the wedge start, the cut starts at that keel height. The generator records the requested value, the used value, and the reason. On the default handles the requested taper end is -0.16 m and the keel at the wedge start is -0.1568 m. `inspect` includes that notice in `warnings` when `bow_method` is `trim_blend`.
+
+The default peak opening is 0.020 m of plan half-breadth: `profile_offset_m` 0.012 m plus `wedge_offset_sheer_m` 0.008 m. Girth `s(z)` is the distance from the stem to the cut point. It is reported with the cut and is not the quantity that defines the cut.
+
+The Python generator does not build the bow surface. It writes the cut, the hull surfaces the command will split, and a locked copy of the untrimmed hull. `rhino3dm` cannot split a surface, so `bow::trimmed_hull` still holds the untrimmed NURBS until the command runs.
 
 RhinoCommon cannot run on the CI agent. The blend surface, the seam angles, and the curvature mismatch are verified only when this command is run in Rhino 8.
 
@@ -18,7 +22,7 @@ RhinoCommon cannot run on the CI agent. The blend surface, the seam angles, and 
 4. Optional setting, shown before the build:
    - `RibbonWidth`: half-breadth of the stem ribbon, metres. Default 0.020.
 5. The command does not expose bulge. The pinned RhinoCommon 8.36 `CreateBlendSurface` overload has no bulge argument, so a bulge option would not change the surface. After the command finishes, the designer can rebuild the blend with Rhino's interactive `_BlendSrf`, which has bulge sliders.
-6. The command splits each side, deletes the nose, builds a ribbon off the stem curve along Y, blends the trimmed edge to the ribbon edge, and joins the result onto `bow::result`.
+6. The command builds port and starboard before it adds either side to the document. If either side fails, the document is left unchanged. On success it splits each side, deletes the nose, builds a ribbon off the stem curve along Y, blends the trimmed edge to the ribbon edge, and joins the result onto `bow::result`.
 7. Waterplane sections of the blend are added on `bow::sections`. Select one and run `CurvatureGraph`.
 
 The command asks for G2 (`Curvature`) first. If `CreateBlendSurface` returns nothing, it retries G1 (`Tangency`) and says so in the report.
@@ -36,4 +40,4 @@ A usable seam is a small angle and a small curvature mismatch. The numbers are w
 
 ## What CI checks
 
-CI checks the cut samples, the ribbon rulings, and the report text. It does not run `Brep.Split`, `Brep.CreateBlendSurface`, or the seam measurement.
+CI checks the cut samples, including the drop below the running maximum plan half-breadth, the ribbon rulings, and the report text. It does not run `Brep.Split`, `Brep.CreateBlendSurface`, or the seam measurement.

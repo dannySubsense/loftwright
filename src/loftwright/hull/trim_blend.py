@@ -1,17 +1,20 @@
-"""Girth-setback cut for the opt-in trim-blend bow.
+"""Plan-half-breadth cut for the opt-in trim-blend bow.
 
 This is a local edit definition on the already-faired default hull. It does
 not regenerate the loft, and it does not build the bow surface. The bow
 surface is made in Rhino by ``LoftwrightTrimBlendBow``.
 
-The cut is one setback ``s(z)``: the distance from the stem, measured along
-the hull waterline. ``s(z)`` is zero at the profile taper end and rises by a
-smootherstep to the sheer setback.
+The cut is one plan half-breadth ``h(z)``. The default stem half-breadth
+itself rises to about 14 mm near z = 0 and then falls, so ``h(z)`` is the
+stem running maximum plus a smootherstep opening. The opening is zero at
+the profile taper end, reaches the peak opening at the plan peak, and
+closes only above that peak. Each cut point is the hull waterline point
+whose half-breadth equals ``h(z)``. Girth ``s(z)`` is the distance from the
+stem to that point, and it is reported only.
 
-Plan half-breadth of the cut rises from the forefoot to a single maximum.
-Above that maximum the bow closes toward the stem head, so half-breadth
-falls. That closing reversal is required by the hull. A local minimum below
-the maximum is not.
+A dip is the drop below the running maximum half-breadth from the forefoot
+to the peak. Closing above the peak is required. A rise after that closing
+has started is not.
 
 Handle defaults are construction choices, not precedent measurements.
 """
@@ -45,24 +48,28 @@ WEDGE_START_NOTE = (
     "This is a default, not a precedent-backed value."
 )
 WEDGE_OFFSET_SHEER_NOTE = (
-    "Default 0.008 m: added to the profile offset to make the sheer girth "
-    "setback. This is a default, not a precedent-backed value."
+    "Default 0.008 m: added to the profile offset to make the peak plan "
+    "opening. This is a default, not a precedent-backed value."
 )
 PROFILE_OFFSET_NOTE = (
-    "Default 0.012 m: added to the sheer offset to make the sheer girth "
-    "setback s = 0.020 m. The cut gates still pass at this size. A 0.180 m "
-    "setback is not required by those gates. This is a default, not a "
-    "precedent-backed value."
+    "Default 0.012 m: added to the sheer offset to make the peak plan "
+    "opening 0.020 m. The cut is defined by that half-breadth, not by a "
+    "girth setback. This is a default, not a precedent-backed value."
 )
 PROFILE_TAPER_END_NOTE = (
-    "Default z = -0.16 m: girth setback reaches zero near the forefoot "
-    "turn into the keel. Lower taper ends leave the cut on a narrow girth "
-    "where the hull waterline half-breadth dips near z = 0, so the validated "
-    "range starts at -0.16 m. This is a default, not a precedent-backed value."
+    "Default z = -0.16 m: the plan opening reaches zero near the forefoot "
+    "turn into the keel. If the requested height is below the keel at the "
+    "wedge start, the cut starts at that keel height and records the "
+    "requested and used values. This is a default, not a precedent-backed value."
 )
 
 CUT_SAMPLES = 81
-PLAN_TOL_M = 1.0e-4
+RISE_SAMPLES = 73
+CLOSE_SAMPLES = 9
+PLAN_TOL_M = 1.0e-6
+# Plan peak sits below the sheer so the closing samples stay on waterlines
+# that still exist. At the sheer height the constant-z waterline is the stem head.
+PEAK_BELOW_SHEER_M = 0.14
 
 
 @dataclass(frozen=True)
@@ -106,6 +113,8 @@ class CutPlanReport:
     forefoot_local_minima: int
     closing_rises: int
     closing_reversal_required: bool
+    max_forefoot_drop_m: float
+    max_closing_rise_m: float
 
 
 @dataclass(frozen=True)
@@ -243,6 +252,28 @@ class _PortSurface:
         point = np.array([float(point[0]), max(float(point[1]), 0.0), float(z)], dtype=np.float64)
         return point, target
 
+    def point_at_half_breadth(self, z: float, half_breadth: float) -> tuple[np.ndarray, float]:
+        """First waterline point, walking aft from the stem, at this half-breadth."""
+        points = self.waterline(z)
+        target = float(half_breadth)
+        if target <= float(points[0, 1]) + 1e-12:
+            return points[0].copy(), 0.0
+        seg = np.linalg.norm(np.diff(points[:, :2], axis=0), axis=1)
+        arc = np.concatenate([[0.0], np.cumsum(seg)])
+        for index in range(1, len(points)):
+            y0 = float(points[index - 1, 1])
+            y1 = float(points[index, 1])
+            if y1 + 1e-15 < target:
+                continue
+            span = max(y1 - y0, 1e-15)
+            t = (target - y0) / span
+            t = min(1.0, max(0.0, t))
+            point = (1.0 - t) * points[index - 1] + t * points[index]
+            girth = float(arc[index - 1] + t * (arc[index] - arc[index - 1]))
+            point = np.array([float(point[0]), max(float(point[1]), 0.0), float(z)], dtype=np.float64)
+            return point, girth
+        return points[-1].copy(), float(arc[-1])
+
 
 def _stem_inverse(params: HullParameters) -> tuple[np.ndarray, np.ndarray]:
     xs = np.linspace(max(0.0, params.loa_m - 2.6), float(params.loa_m), 2601)
@@ -254,46 +285,87 @@ def _x_stem_at_z(z: float, xs: np.ndarray, zs: np.ndarray) -> float:
     return float(np.interp(float(z), zs, xs))
 
 
-def setback_at_z(handles: TrimBlendHandles, z: float, z_sheer: float) -> float:
-    z_end = float(handles.profile_taper_end_z_m)
-    if z <= z_end:
-        return 0.0
-    return float(handles.sheer_setback_m) * _smootherstep((z - z_end) / max(z_sheer - z_end, 1e-9))
+def plan_opening_at_z(
+    peak_opening_m: float,
+    z: float,
+    z_bottom: float,
+    z_peak: float,
+    z_sheer: float,
+) -> float:
+    """Smootherstep opening: zero at the taper end, peak opening at the peak, closed at the sheer."""
+    if z <= z_peak:
+        span = max(z_peak - z_bottom, 1e-9)
+        return float(peak_opening_m) * _smootherstep((z - z_bottom) / span)
+    span = max(z_sheer - z_peak, 1e-9)
+    return float(peak_opening_m) * (1.0 - _smootherstep((z - z_peak) / span))
 
 
-def _sheer_cut_point(hull: _PortSurface, girth: float) -> np.ndarray:
+def _sheer_edge_points(hull: _PortSurface) -> np.ndarray:
     samples = [hull.evaluate(float(u), 1.0, 0)[0] for u in np.linspace(1.0, 0.82, 91)]
-    points = np.vstack(samples)
+    return np.vstack(samples)
+
+
+def _sheer_cut_point(hull: _PortSurface, half_breadth: float) -> tuple[np.ndarray, float]:
+    points = _sheer_edge_points(hull)
+    target = float(half_breadth)
     seg = np.linalg.norm(np.diff(points, axis=0), axis=1)
     arc = np.concatenate([[0.0], np.cumsum(seg)])
-    target = min(float(girth), float(arc[-1]))
-    index = int(np.searchsorted(arc, target))
-    index = min(max(index, 1), len(points) - 1)
-    span = max(float(arc[index] - arc[index - 1]), 1e-12)
-    t = (target - float(arc[index - 1])) / span
-    point = (1.0 - t) * points[index - 1] + t * points[index]
-    return np.array([float(point[0]), max(float(point[1]), 0.0), float(point[2])], dtype=np.float64)
+    if target <= float(points[0, 1]) + 1e-12:
+        point = np.array([float(points[0, 0]), max(float(points[0, 1]), 0.0), float(points[0, 2])])
+        return point, 0.0
+    for index in range(1, len(points)):
+        y0 = float(points[index - 1, 1])
+        y1 = float(points[index, 1])
+        if y1 + 1e-15 < target:
+            continue
+        span = max(y1 - y0, 1e-15)
+        t = min(1.0, max(0.0, (target - y0) / span))
+        point = (1.0 - t) * points[index - 1] + t * points[index]
+        girth = float(arc[index - 1] + t * (arc[index] - arc[index - 1]))
+        packed = np.array(
+            [float(point[0]), max(float(point[1]), 0.0), float(point[2])],
+            dtype=np.float64,
+        )
+        return packed, girth
+    point = np.array([float(points[-1, 0]), max(float(points[-1, 1]), 0.0), float(points[-1, 2])])
+    return point, float(arc[-1])
 
 
 def measure_cut_plan(cut: np.ndarray, setback_s: np.ndarray) -> CutPlanReport:
-    """Gate the plan map. Closing after the peak is required; a dip before it is not."""
+    """Measure plan dips as the drop below the running maximum, forefoot to peak."""
     y = np.asarray(cut[:, 1], dtype=np.float64)
     z = np.asarray(cut[:, 2], dtype=np.float64)
     peak = int(np.argmax(y))
+    running_max = float(y[0])
+    max_drop = 0.0
     forefoot_minima = 0
-    for i in range(1, peak):
-        if y[i] < y[i - 1] - PLAN_TOL_M and y[i] < y[i + 1] - PLAN_TOL_M:
+    for i in range(0, peak + 1):
+        running_max = max(running_max, float(y[i]))
+        drop = running_max - float(y[i])
+        if drop > max_drop:
+            max_drop = drop
+        if drop > PLAN_TOL_M:
             forefoot_minima += 1
+    running_min = float(y[peak])
+    max_rise = 0.0
     closing_rises = 0
     for i in range(peak + 1, len(y)):
-        if y[i] > y[i - 1] + PLAN_TOL_M:
+        running_min = min(running_min, float(y[i]))
+        rise = float(y[i]) - running_min
+        if rise > max_rise:
+            max_rise = rise
+        if rise > PLAN_TOL_M:
             closing_rises += 1
+    setback = np.asarray(setback_s, dtype=np.float64)
+    setback_monotone = bool(len(setback) < 2 or np.all(np.diff(setback) >= -1e-12))
     return CutPlanReport(
-        setback_monotone=bool(np.all(np.diff(setback_s) >= -1e-12)),
+        setback_monotone=setback_monotone,
         peak_z_m=float(z[peak]),
         forefoot_local_minima=int(forefoot_minima),
         closing_rises=int(closing_rises),
         closing_reversal_required=bool(peak < len(y) - 1 and y[-1] < y[peak] - PLAN_TOL_M),
+        max_forefoot_drop_m=float(max_drop),
+        max_closing_rise_m=float(max_rise),
     )
 
 
@@ -323,7 +395,7 @@ def _mirror_y(points: np.ndarray) -> np.ndarray:
 
 
 def apply_trim_blend(params: HullParameters, port: rhino.NurbsSurface) -> TrimBlendResult:
-    """Build the girth-setback cut on the default port surface."""
+    """Build the plan-half-breadth cut on the default port surface."""
     if params.experimental_forefoot:
         raise ValueError("trim_blend cannot be combined with experimental_forefoot")
     handles = resolve_handles(params)
@@ -331,31 +403,54 @@ def apply_trim_blend(params: HullParameters, port: rhino.NurbsSurface) -> TrimBl
     stem_xs, stem_zs = _stem_inverse(params)
     z_sheer = float(sheer_z(params, params.loa_m))
     z_start = float(keel_z(params, handles.wedge_start_x_m))
-    z_bottom = float(handles.profile_taper_end_z_m)
+    requested_bottom = float(handles.profile_taper_end_z_m)
+    z_bottom = requested_bottom
+    notices: list[TrimBlendNotice] = []
     if z_bottom < z_start:
+        notices.append(
+            TrimBlendNotice(
+                parameter="profile_taper_end_z_m",
+                requested=requested_bottom,
+                used=z_start,
+                reason="clamped to keel z at the wedge start",
+            )
+        )
         z_bottom = z_start
+    z_peak = z_sheer - PEAK_BELOW_SHEER_M
+    if z_peak <= z_bottom + 1e-9:
+        raise ValueError(
+            f"profile taper end z={z_bottom:.4f} m leaves no rise to the plan peak "
+            f"at z={z_peak:.4f} m"
+        )
 
-    dense_z = np.linspace(z_bottom, z_sheer, CUT_SAMPLES)
+    rise_z = np.linspace(z_bottom, z_peak, RISE_SAMPLES)
+    close_z = np.linspace(z_peak, z_sheer, CLOSE_SAMPLES)[1:]
+    dense_z = np.concatenate([rise_z, close_z])
     dense_cut = []
     dense_s = []
-    notices: list[TrimBlendNotice] = []
-    for z in dense_z[:-1]:
-        girth = setback_at_z(handles, float(z), z_sheer)
-        hit, used = hull.point_at_girth(float(z), girth)
-        if used + 1e-6 < girth:
-            notices.append(
-                TrimBlendNotice(
-                    parameter="girth_setback_m",
-                    requested=girth,
-                    used=used,
-                    reason=f"waterline at z={float(z):.4f} is shorter than the requested setback",
-                )
+    stem_run = 0.0
+    for z in dense_z:
+        stem_point, _ = hull.stem_at_z(float(z))
+        stem_run = max(stem_run, float(stem_point[1]))
+        opening = plan_opening_at_z(
+            float(handles.sheer_setback_m),
+            float(z),
+            z_bottom,
+            z_peak,
+            z_sheer,
+        )
+        half_breadth = stem_run + opening
+        if abs(float(z) - z_sheer) <= 1e-12:
+            hit, used = _sheer_cut_point(hull, half_breadth)
+        else:
+            hit, used = hull.point_at_half_breadth(float(z), half_breadth)
+        if abs(float(hit[1]) - half_breadth) > 1e-6:
+            raise RuntimeError(
+                f"waterline at z={float(z):.4f} cannot reach plan half-breadth "
+                f"{half_breadth:.6f} m; reached {float(hit[1]):.6f} m"
             )
-        dense_cut.append([float(hit[0]), max(float(hit[1]), 0.0), float(z)])
+        dense_cut.append([float(hit[0]), max(float(hit[1]), 0.0), float(hit[2])])
         dense_s.append(used)
-    sheer_hit = _sheer_cut_point(hull, float(handles.sheer_setback_m))
-    dense_cut.append([float(sheer_hit[0]), float(sheer_hit[1]), float(sheer_hit[2])])
-    dense_s.append(float(handles.sheer_setback_m))
     cut_port = np.asarray(dense_cut, dtype=np.float64)
     setback_s = np.asarray(dense_s, dtype=np.float64)
 
@@ -374,6 +469,14 @@ def apply_trim_blend(params: HullParameters, port: rhino.NurbsSurface) -> TrimBl
     stem_curve[-1, 0] = float(params.loa_m)
     stem_curve[-1, 2] = z_sheer
     plan = measure_cut_plan(cut_port, setback_s)
+    if plan.max_forefoot_drop_m > PLAN_TOL_M or plan.max_closing_rise_m > PLAN_TOL_M:
+        raise RuntimeError(
+            "trim-blend cut plan is not monotone: "
+            f"forefoot drop {plan.max_forefoot_drop_m:.6f} m, "
+            f"closing rise {plan.max_closing_rise_m:.6f} m"
+        )
+    if not plan.closing_reversal_required:
+        raise RuntimeError("trim-blend cut plan does not close above the peak")
     return TrimBlendResult(
         handles=handles,
         notices=tuple(notices),
@@ -407,6 +510,8 @@ def trim_blend_export_payload(result: TrimBlendResult) -> dict[str, object]:
         "stem_head": [float(result.stem_curve[-1, 0]), 0.0, float(result.stem_curve[-1, 2])],
         "peak_z_m": float(result.plan.peak_z_m),
         "forefoot_local_minima": int(result.plan.forefoot_local_minima),
+        "max_forefoot_drop_m": float(result.plan.max_forefoot_drop_m),
+        "max_closing_rise_m": float(result.plan.max_closing_rise_m),
         "closing_rises": int(result.plan.closing_rises),
         "ribbon_width_m": 0.020,
     }

@@ -39,10 +39,26 @@ public sealed class LoftwrightTrimBlendBowCommand : Command
 
         try
         {
+            var port = TrimBlendBowJoiner.BuildSide(
+                portHull,
+                portCut,
+                stem,
+                portReference,
+                1,
+                ribbonWidth,
+                doc.ModelAbsoluteTolerance);
+            var starboard = TrimBlendBowJoiner.BuildSide(
+                starboardHull,
+                starboardCut,
+                stem,
+                starboardReference,
+                -1,
+                ribbonWidth,
+                doc.ModelAbsoluteTolerance);
             var resultLayer = EnsureLayer(doc, "bow::result");
             var sectionLayer = EnsureLayer(doc, "bow::sections");
-            BuildOne(doc, portHull, portCut, stem, portReference, 1, ribbonWidth, resultLayer, sectionLayer);
-            BuildOne(doc, starboardHull, starboardCut, stem, starboardReference, -1, ribbonWidth, resultLayer, sectionLayer);
+            AddSide(doc, port, 1, resultLayer, sectionLayer);
+            AddSide(doc, starboard, -1, resultLayer, sectionLayer);
             doc.Views.Redraw();
             return Result.Success;
         }
@@ -53,25 +69,13 @@ public sealed class LoftwrightTrimBlendBowCommand : Command
         }
     }
 
-    private static void BuildOne(
+    private static void AddSide(
         RhinoDoc doc,
-        Brep hull,
-        Curve cut,
-        Curve stem,
-        Brep reference,
+        TrimBlendSideResult built,
         int side,
-        double ribbonWidth,
         int resultLayer,
         int sectionLayer)
     {
-        var built = TrimBlendBowJoiner.BuildSide(
-            hull,
-            cut,
-            stem,
-            reference,
-            side,
-            ribbonWidth,
-            doc.ModelAbsoluteTolerance);
         var attrs = new ObjectAttributes { LayerIndex = resultLayer, Name = side > 0 ? "Port trim-blend bow" : "Starboard trim-blend bow" };
         doc.Objects.AddBrep(built.Joined, attrs);
         foreach (var section in built.Sections)

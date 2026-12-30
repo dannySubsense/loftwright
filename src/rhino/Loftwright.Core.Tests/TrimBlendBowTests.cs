@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Linq;
 using System.Text.Json;
 using Loftwright.Core;
 
@@ -11,11 +12,77 @@ public sealed class TrimBlendBowTests
     {
         var payload = LoadLivePayload();
         var report = TrimBlendBowContract.ValidateCut(payload);
-        Assert.True(report.SetbackMonotone, "girth setback s(z) must be monotone");
+        Assert.Equal(0.0, report.MaxForefootDropM, 6);
         Assert.Equal(0, report.ForefootLocalMinima);
+        Assert.Equal(0.0, report.MaxClosingRiseM, 6);
         Assert.Equal(0, report.ClosingRises);
         Assert.True(report.StemHeadOnLoa, "stem head must stay on LOA");
         Assert.True(report.CutSampleCount >= 40);
+    }
+
+    [Fact]
+    public void Plan_gate_measures_drop_below_the_running_maximum()
+    {
+        var ys = new List<double>();
+        ys.AddRange(Ramp(0.00600, 0.01401));
+        ys.AddRange(Ramp(0.01401, 0.01100).Skip(1));
+        ys.AddRange(Ramp(0.01100, 0.02979).Skip(1));
+        ys.AddRange(Ramp(0.02979, 0.01400).Skip(1));
+        var zs = Linspace(-0.16, 1.38, ys.Count);
+        var cut = new List<double[]>();
+        var setback = new List<double>();
+        for (var i = 0; i < ys.Count; i++)
+        {
+            cut.Add(new[] { 0.0, ys[i], zs[i] });
+            setback.Add(0.0);
+        }
+
+        var peak = 0;
+        for (var i = 1; i < ys.Count; i++)
+        {
+            if (ys[i] > ys[peak])
+            {
+                peak = i;
+            }
+        }
+
+        var payload = JsonSerializer.SerializeToElement(new Dictionary<string, object>
+        {
+            ["loa_m"] = 11.90,
+            ["setback_s_m"] = setback,
+            ["cut_port"] = cut,
+            ["stem_head"] = new[] { 11.90, 0.0, 1.38 },
+            ["peak_z_m"] = zs[peak],
+        });
+        var report = TrimBlendBowContract.ValidateCut(payload);
+        var step = 0.0;
+        var fallEnd = Ramp(0.00600, 0.01401).Count + Ramp(0.01401, 0.01100).Count - 1;
+        for (var i = 1; i < fallEnd; i++)
+        {
+            step = Math.Max(step, Math.Abs(ys[i] - ys[i - 1]));
+        }
+
+        Assert.True(step < 1e-4, "the synthetic dip must use steps smaller than the old per-step tolerance");
+        Assert.Equal(0.00301, report.MaxForefootDropM, 5);
+        Assert.True(report.ForefootLocalMinima > 0);
+    }
+
+    private static List<double> Ramp(double start, double end)
+    {
+        var count = (int)Math.Ceiling(Math.Abs(end - start) / 7.0e-5) + 1;
+        return Linspace(start, end, count);
+    }
+
+    private static List<double> Linspace(double start, double end, int count)
+    {
+        var values = new List<double>(count);
+        for (var i = 0; i < count; i++)
+        {
+            var t = count == 1 ? 0.0 : (double)i / (count - 1);
+            values.Add(start + (end - start) * t);
+        }
+
+        return values;
     }
 
     [Fact]

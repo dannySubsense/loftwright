@@ -183,6 +183,10 @@ def _hull_warnings(params, built_lcb_pct: float) -> list[dict[str, object]]:
     notice = lcb_target_warning(float(params.lcb_pct_lwl), float(built_lcb_pct))
     if notice is not None:
         warnings.append(notice)
+    if params.bow_method == "trim_blend":
+        generated = generate_hull(params)
+        if generated.trim_blend is not None:
+            warnings.extend(notice.to_dict() for notice in generated.trim_blend.notices)
     return warnings
 
 
