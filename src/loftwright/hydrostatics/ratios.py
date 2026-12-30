@@ -229,3 +229,32 @@ def compute_yacht_ratios(
         bwl_m=float(bwl),
         canoe_draft_m=canoe,
     )
+
+
+LCB_REPORT_GRID = (81, 49)
+LCB_CONVERGENCE_GRID = (41, 25)
+
+
+def report_built_lcb(params: HullParameters) -> dict[str, object]:
+    """Measure built LCB on the 81x49 grid and the 41x25 convergence grid."""
+    from loftwright.hull.generator import generate_hull
+    from loftwright.hydrostatics.solver import compute_hydrostatics
+
+    def measure(n_stations: int, n_points: int) -> float:
+        generated = generate_hull(
+            params,
+            n_stations=n_stations,
+            n_points_per_half_station=n_points,
+        )
+        hydro = compute_hydrostatics(generated.mesh)
+        return float(compute_yacht_ratios(params, hydro, generated.mesh).lcb_pct_lwl)
+
+    built = measure(*LCB_REPORT_GRID)
+    coarser = measure(*LCB_CONVERGENCE_GRID)
+    return {
+        "requested": float(params.lcb_pct_lwl),
+        "built": built,
+        "grid": "81x49",
+        "convergence_grid": "41x25",
+        "convergence_error_pct": abs(built - coarser),
+    }

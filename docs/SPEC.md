@@ -28,6 +28,10 @@ These are unresolved on `main`. BUILD_PLAN lists the owner decisions.
 
 1. Displacement is derived today: `volume = Cp * Cm * BWL * Tc * LWL`. The classical sequence treats displacement / D/L as a primary target. Which is authoritative?
 2. LCB is the constant `DESIGN_LCB_PCT_LWL = 55.4`, not a `HullParameters` field.
+
+Owner-delegated LCB decision, 2026-12-30: the allowed band is 53.0–55.5% of LWL from the FP. ND41 carries a target of 54.3% and the IOR family carries the band edge, 53.0%. Those two figures are targets only. The default family, Sysser modern performance cruiser, uses the built hull LCB measured on the 81×49 grid: 53.741448469552% of LWL from the FP. The 41×25 grid builds 53.7443%, so the convergence difference is 0.0029%.
+
+`lcb_pct_lwl` is a reported target. It does not reshape the hull. The generator builds the default family hull for every request in the band. Inspect reports the built LCB on the 81×49 grid, with the 41×25 convergence difference beside it, and warns when the gap from the request exceeds 0.5% of LWL. The designer moves LCB by hand fairing in Rhino, and the watcher reports the built value.
 3. `draft_m` is total draft including a future fin keel. The generator immerses `canoe_body_draft_m` and refuses a missing canoe draft. No appendage geometry exists.
 4. The generator lofts `DEFAULT_N_STATIONS = 21` samples along LOA. The classical SAC is 11 stations (`N_SAC_STATIONS = 11`, stations 0..10 along LWL).
 5. Stability requires `--vcg-m`. There is no mass model. Tests use `VCG = -0.35 m`.

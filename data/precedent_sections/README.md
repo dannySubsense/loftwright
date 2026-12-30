@@ -12,6 +12,9 @@ sequence, not a generator input.
   and keep equal aspect. They do not divide `y` by BWL and `z` by Tc.
 - `offsets/` — transcribed public-domain HAER offset tables used to build the
   historic hulls
+- `ends.json`, `end_sections.json`, `modern_ends.json`, `nd41_stations.json`,
+  `yd41_closing_slopes.json`, `yd41_forefoot.json` — measure-only bow, stern,
+  and family numbers. They are reference data, not generator inputs.
 
 ## Licenses
 
@@ -36,6 +39,10 @@ in the forebody table and 6-5-5 in the afterbody table; the offsets use
 6-5-4.
 
 The Delft IGES files and HAER scans are not committed. No ORC data are used.
+
+`ends.json` records bow and stern descriptors. DSYHS values are measured
+from the IGES surfaces. A quantity the source cannot support is null.
+These files are reference measurements. They are not generator inputs.
 
 ## Families
 

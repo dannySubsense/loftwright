@@ -34,7 +34,14 @@ def test_default_39ft_generates_reloadable_3dm_and_watertight_mesh(tmp_path: Pat
     assert topology["components"] == 1
     assert topology["signed_volume"] > 0.0
     lo, hi = generated.mesh.bounds()
-    assert hi[0] - lo[0] == pytest.approx(11.90, abs=0.05)
+    from pathlib import Path
+    import math
+    sor_loa_m = 11.90
+    params = HullParameters.reference_39ft()
+    # LOA is the tier-1 envelope. Main 5e980f4 and the SOR are both 11.90 m.
+    assert params.loa_m == pytest.approx(sor_loa_m)
+    assert hi[0] - lo[0] == pytest.approx(sor_loa_m, abs=0.005)
+    assert Path("data/sor/offshore-39.yaml").read_text(encoding="utf-8").count("loa_m: 11.90") >= 1
     assert hi[1] - lo[1] == pytest.approx(3.90, abs=0.15)
     assert lo[2] == pytest.approx(-0.557, abs=0.04)
     assert generated.meshing_tolerance_m > 0.0

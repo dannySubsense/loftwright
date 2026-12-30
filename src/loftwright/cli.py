@@ -39,6 +39,8 @@ from loftwright.fairing.rabl import (
     extract_waterlines,
     stations_from_generated,
 )
+from loftwright.hull.forefoot import bow_profile_warnings
+from loftwright.hydrostatics.ratios import report_built_lcb
 from loftwright.hull.generator import (
     DEFAULT_N_POINTS_PER_HALF_STATION,
     DEFAULT_N_STATIONS,
@@ -122,18 +124,21 @@ def inspect_payload(store_dir: str, revision_id: str) -> dict[str, object]:
     inspection = inspect_revision(_store(store_dir), revision_id)
     revision = inspection.revision
     hull_3dm = _hull_3dm_path(store_dir, revision)
+    lcb_report = report_built_lcb(inspection.parameters)
     return {
         "ok": True,
         "revision": revision.to_dict(),
         "parameters": inspection.parameters.to_dict(),
         "hydrostatics": inspection.hydrostatics.to_dict(),
         "ratios": _plain(inspection.ratios),
+        "lcb": lcb_report,
         "fairness": inspection.fairness.to_dict(),
         "fairness_report": _plain(inspection.fairness_report),
         "envelope": _plain(inspection.envelope),
         "hull_3dm": hull_3dm,
         "content_sha256": revision.content_sha256,
         "sha256_verified": True,
+        "warnings": _hull_warnings(inspection.parameters, float(lcb_report["built"])),
     }
 
 
@@ -165,7 +170,20 @@ def propose_payload(
         raise CliError("staged proposal did not serialize to an object.")
     payload["ok"] = True
     payload["schema"] = "loftwright.staged_proposal.v1"
+    payload["warnings"] = [
+        notice.to_dict() for notice in bow_profile_warnings(proposal.after_parameters)
+    ]
     return payload
+
+
+def _hull_warnings(params, built_lcb_pct: float) -> list[dict[str, object]]:
+    from loftwright.domain.family_lcb import lcb_target_warning
+
+    warnings = [notice.to_dict() for notice in bow_profile_warnings(params)]
+    notice = lcb_target_warning(float(params.lcb_pct_lwl), float(built_lcb_pct))
+    if notice is not None:
+        warnings.append(notice)
+    return warnings
 
 
 def _require_mapping(name: str, value: object) -> Mapping[str, object]:
@@ -261,12 +279,16 @@ def accept_payload(store_dir: str, proposal_file: str) -> dict[str, object]:
         raise CliError("proposal file must contain a JSON object.")
     proposal = staged_proposal_from_dict(raw)
     revision = accept_staged_edit(_store(store_dir), proposal)
+    inspection = inspect_revision(_store(store_dir), revision.revision_id)
+    lcb_report = report_built_lcb(revision.hull.parameters)
     return {
         "ok": True,
         "revision": revision.to_dict(),
         "revision_id": revision.revision_id,
         "parent_revision_id": revision.parent_revision_id,
         "content_sha256": revision.content_sha256,
+        "lcb": lcb_report,
+        "warnings": _hull_warnings(revision.hull.parameters, float(lcb_report["built"])),
     }
 
 
@@ -326,15 +348,32 @@ def _diagonal_payload(curve: DiagonalCurve, *, contracted: bool, starboard: bool
     }
 
 
-def rabl_lines_payload(store_dir: str, revision_id: str, *, contracted: bool) -> dict[str, object]:
+def rabl_lines_payload(
+    store_dir: str,
+    revision_id: str,
+    *,
+    contracted: bool,
+    stations_mode: str = "lwl11",
+) -> dict[str, object]:
     store = _store(store_dir)
     revision = store.load(revision_id)
+    params = revision.hull.parameters
     generated = generate_hull(
-        revision.hull.parameters,
+        params,
         n_stations=DEFAULT_N_STATIONS,
         n_points_per_half_station=DEFAULT_N_POINTS_PER_HALF_STATION,
     )
-    stations = stations_from_generated(generated)
+    from loftwright.hull.lines_stations import lines_station_fractions
+    from loftwright.hull.parametric import half_section_yz, hull_layout
+
+    layout = hull_layout(params)
+    stations = []
+    for frac in lines_station_fractions(stations_mode):
+        x = float(layout.x_ap + frac * params.lwl_m)
+        section = half_section_yz(params, x)
+        points = tuple((x, float(y), float(z)) for y, z in section)
+        stations.append(SectionCurve(kind="station", offset_m=x, points=points))
+    stations = tuple(stations)
     waterlines = extract_waterlines(stations, WATERLINE_LEVELS_M)
     buttocks = extract_buttocks(stations, BUTTOCK_LEVELS_M)
     diagonals = extract_diagonal_curves(stations, DEFAULT_DIAGONALS)
@@ -559,6 +598,7 @@ def _build_parser() -> JsonArgumentParser:
     lines.add_argument("--store", required=True)
     lines.add_argument("--revision", required=True)
     lines.add_argument("--contracted", action="store_true")
+    lines.add_argument("--stations", default="lwl11", choices=("lwl11", "ends_half", "lwl21"))
 
     precedents = sub.add_parser("precedents", help="Run a Stage 0 Parametric Study against built-vessel precedents.")
     precedents.add_argument("--class", dest="vessel_class", default=None)
@@ -609,7 +649,14 @@ def dispatch(argv: list[str] | None = None) -> tuple[int, str]:
         if args.command == "accept":
             return 0, _dump(accept_payload(args.store, args.proposal_file))
         if args.command == "rabl-lines":
-            return 0, _dump(rabl_lines_payload(args.store, args.revision, contracted=args.contracted))
+            return 0, _dump(
+                rabl_lines_payload(
+                    args.store,
+                    args.revision,
+                    contracted=args.contracted,
+                    stations_mode=args.stations,
+                )
+            )
         if args.command == "precedents":
             return 0, _dump(precedents_payload(args))
         if args.command == "stability":

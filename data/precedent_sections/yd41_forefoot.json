@@ -1,0 +1,41 @@
+{
+  "title": "YD-41 stem and forefoot profile, scaled to LWL 10.80 m",
+  "citation": "Larsson, Eliasson and Orych, Principles of Yacht Design, Forsatio YD-41 lines reproduced in Pedro Teixeira, thesis, Instituto Superior Tecnico. https://fenix.tecnico.ulisboa.pt/downloadFile/3378094857519920/Thesis_Pedro_Teixeira_104081_V3.pdf PDF page 132, printed page 112, Figure X-1.",
+  "note": "Numbers only. The lines plan is copyrighted and was measured, not committed. No image, traced curve, or offset table is stored.",
+  "published": {
+    "loa_m": 12.50,
+    "lwl_m": 11.90,
+    "canoe_draft_m": 0.40,
+    "kind": "published"
+  },
+  "scale": {
+    "px_per_m": 213.8,
+    "method": "Profile canoe draft from the DWL row to the deepest keel pixel is 85.5 px for the published 0.40 m draft. Raster is 220 dpi from the thesis PDF.",
+    "kind": "measured",
+    "uncertainty_px_per_m": 6.0
+  },
+  "stem_rake_from_vertical_deg": {
+    "value": 2.9,
+    "kind": "measured",
+    "uncertainty_deg": 1.5,
+    "method": "Chord from the stem head to the DWL stem intersection. Head is 6.5 px forward of the DWL intersection over a 127 px rise."
+  },
+  "forefoot_radius_m": {
+    "value": 0.20,
+    "kind": "measured",
+    "uncertainty_m": 0.06,
+    "method": "Circle fit to the profile turn from the start of the tight forefoot to the stem at the DWL. Window choice moves the radius by about 0.06 m."
+  },
+  "forefoot_extent_m": {
+    "value": 0.10,
+    "kind": "measured",
+    "uncertainty_m": 0.03,
+    "method": "Horizontal run from the start of the tight turn to the DWL stem intersection."
+  },
+  "scaled_to_lwl_10_80": {
+    "forefoot_radius_m": 0.18,
+    "forefoot_extent_m": 0.09,
+    "stem_rake_from_vertical_deg": 2.9,
+    "scale": 0.9076
+  }
+}

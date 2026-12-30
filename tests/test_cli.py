@@ -74,6 +74,9 @@ def test_inspect_returns_verified_revision_bundle(tmp_path: Path):
     assert payload["parameters"]["loa_m"] == pytest.approx(11.90)
     assert payload["hydrostatics"]["displacement_kg"] > 0.0
     assert payload["ratios"]["dl_ratio"] > 0.0
+    assert payload["lcb"]["grid"] == "81x49"
+    assert payload["lcb"]["built"] == pytest.approx(53.741448469552, abs=1e-6)
+    assert payload["lcb"]["convergence_grid"] == "41x25"
     assert payload["fairness"]["max_abs_curvature_1_m"] >= 0.0
     assert payload["envelope"]["class_name"] == "offshore_cruiser"
     assert payload["hull_3dm"].endswith("geometry/hull.3dm")
@@ -228,7 +231,7 @@ def test_rabl_lines_exports_stations_waterlines_buttocks_and_diagonals(tmp_path:
     assert payload["contracted"] is False
     assert payload["x_scale"] == pytest.approx(1.0)
     assert payload["diagonal_names"] == ["D1", "D2", "D3", "D4"]
-    assert len(payload["stations"]) == 42  # 21 port + 21 starboard
+    assert len(payload["stations"]) == 22  # 11 LWL stations, port and starboard
     assert {curve["kind"] for curve in payload["stations"]} == {"station"}
     assert {curve["kind"] for curve in payload["waterlines"]} == {"waterline"}
     assert {curve["kind"] for curve in payload["buttocks"]} == {"buttock"}

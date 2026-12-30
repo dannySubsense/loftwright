@@ -62,7 +62,7 @@ def test_primary_targets_follow_the_parametric_study():
     assert targets.bwl_m == pytest.approx(3.242, abs=0.002)
     # Closed DSYHS sections give family LCB 53.25% from the FP. SOR LCB 55.4%
     # stays in the SOR; the loft follows the family shape until that is signed off.
-    assert targets.lcb_pct_lwl == pytest.approx(53.25, abs=0.05)
+    assert targets.lcb_pct_lwl == pytest.approx(53.25035624658552, abs=0.05)
     assert targets.cp == pytest.approx(0.566, abs=0.002)
     assert targets.displacement_kg == pytest.approx(8059.0, abs=2.0)
     hulls = {hull.hull_id: hull for hull in load_precedent_sections()}

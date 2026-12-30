@@ -141,6 +141,10 @@ def half_station_points(
     n_points: int,
 ) -> np.ndarray:
     """Sample one port half-station from keel to sheer, y >= 0."""
+    if params.experimental_forefoot:
+        from loftwright.hull.experimental_bow import half_station_points as experimental_half_station
+
+        return experimental_half_station(params, x, n_points)
     if n_points < 4:
         raise ValueError("n_points_per_half_station must be >= 4")
     z_k = keel_z(params, x)
@@ -222,6 +226,10 @@ def half_station_points(
 
 
 def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
+    if params.experimental_forefoot:
+        from loftwright.hull.experimental_bow import station_abscissae as experimental_stations
+
+        return experimental_stations(params, n_stations)
     if n_stations < 4:
         raise ValueError("n_stations must be >= 4 for a cubic loft")
     layout = _layout(params)
@@ -239,11 +247,24 @@ def station_abscissae(params: HullParameters, n_stations: int) -> np.ndarray:
     return xs
 
 
+def station_abscissae_for_fairness(params: HullParameters, n_stations: int) -> np.ndarray:
+    """Station spacing used by the fairness floor."""
+    if params.experimental_forefoot:
+        from loftwright.hull.experimental_bow import station_abscissae_for_fairness as experimental_fairness
+
+        return experimental_fairness(params, n_stations)
+    return station_abscissae(params, n_stations)
+
+
 def build_station_grids(
     params: HullParameters,
     n_stations: int,
     n_points: int,
 ) -> dict[str, np.ndarray]:
+    if params.experimental_forefoot:
+        from loftwright.hull.experimental_bow import build_station_grids as experimental_grids
+
+        return experimental_grids(params, n_stations, n_points)
     xs = station_abscissae(params, n_stations)
     port = np.zeros((n_stations, n_points, 3), dtype=np.float64)
     for i, x in enumerate(xs):
@@ -667,6 +688,16 @@ def generate_hull(
         raise TypeError("hull must be HullParameters, HullDefinition, or None")
 
     effective_canoe_body_draft_m(params)
+    if params.experimental_forefoot:
+        from loftwright.hull.experimental_bow import generate_hull as generate_experimental
+
+        return generate_experimental(
+            params,
+            n_stations=n_stations,
+            n_points_per_half_station=n_points_per_half_station,
+            output_dir=output_dir,
+            stem=stem,
+        )
     grids = build_station_grids(params, n_stations, n_points_per_half_station)
     surfaces = {
         "port": nurbs_surface_from_grid_monotone_u(grids["port"]),
