@@ -68,6 +68,39 @@ def test_pchip_radius_does_not_overshoot_non_decreasing_anchors():
         assert 0.0 <= radius <= 0.040 + 1e-15
 
 
+def test_reported_angle_is_the_face_angle_not_the_normal_angle():
+    from loftwright.hull.bow_radius import _HullSurface, waterline_half_entry_deg
+
+    hull = generate_hull(HullParameters.reference_39ft())
+    port = _HullSurface(hull.surfaces["port"], 1)
+    star = _HullSurface(hull.surfaces["starboard"], -1)
+    generated = generate_hull(_radius_params())
+    result = generated.bow_radius
+    assert result is not None
+    dwl = min(result.report, key=lambda sample: abs(sample.z_m - 0.0))
+    u = 0.8953
+    _, port_ders = port.evaluate(u, 0.0, 1)
+    _, star_ders = star.evaluate(u, 0.0, 1)
+    port_normal = np.cross(port_ders[0], port_ders[1])
+    star_normal = np.cross(star_ders[0], star_ders[1])
+    port_normal = port_normal / np.linalg.norm(port_normal)
+    star_normal = star_normal / np.linalg.norm(star_normal)
+    if port_normal[1] < 0.0:
+        port_normal = -port_normal
+    if star_normal[1] > 0.0:
+        star_normal = -star_normal
+    normal_angle = float(np.degrees(np.arccos(np.clip(np.dot(port_normal, star_normal), -1.0, 1.0))))
+    face_angle = 180.0 - normal_angle
+    assert dwl.included_angle_deg == pytest.approx(face_angle, abs=2.0)
+    assert abs(dwl.included_angle_deg - normal_angle) > 40.0
+    half = waterline_half_entry_deg(port, dwl.z_m)
+    assert 3.0 < half < 12.0
+    assert dwl.waterline_half_entry_deg == pytest.approx(half, abs=0.2)
+    high = max(result.report, key=lambda sample: sample.z_m if sample.z_m < 1.3 else -1.0)
+    assert high.waterline_half_entry_deg > 80.0
+    assert high.included_angle_deg > 160.0
+
+
 def test_rolling_ball_setback_follows_radius_and_included_angle():
     # A 90 degree corner: setback equals the radius.
     assert rolling_ball_setback_m(0.030, 90.0) == pytest.approx(0.030, abs=1e-12)

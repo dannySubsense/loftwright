@@ -42,7 +42,26 @@ sheer  *  small R
 forefoot *  R = 0
 ```
 
-On the default 21-station hull the stem is a narrow face, about 10 mm half-breadth, and the included angle opens toward 180 degrees above the waterline. The rolling-ball setback therefore rises to about 18.7 mm and then falls below 1 mm. The measured drop below the running maximum is about 18.4 mm. That drop is reported. It is not clamped away. A designer who needs a monotone rail has to change the anchors and read the report again.
+The included angle used for the setback is the angle between the faces. It is not the angle between the face normals. On the default hull at z = 0.013 m, the face angle is 128.6 deg and the angle between the outward normals is 51.4 deg.
+
+The waterline half-angle of entry is measured separately, from the port waterline tangent at the stem. The design DWL half-angle at the forward perpendicular is 22.25 deg. The built stem waterline does not keep that angle:
+
+| z m | waterline half-entry deg | included face angle deg |
+|---|---|---|
+| -0.150 | 24.80 | 127.98 |
+| 0.013 | 4.10 | 128.62 |
+| 0.190 | 39.12 | 98.43 |
+| 0.371 | 71.08 | 150.55 |
+| 0.535 | 83.47 | 169.90 |
+| 0.699 | 89.08 | 178.87 |
+| 0.863 | 88.65 | 176.58 |
+| 1.049 | 87.69 | 175.28 |
+| 1.208 | 89.63 | 178.84 |
+| 1.380 | 28.90 | 167.80 |
+
+At z = 0.013 m the waterline half-entry is 4.10 deg, so the waterlines meet at about 8 deg. That is not the 128.6 deg face angle. The stem is raked, and the waterplane cut is not the plane normal to the stem edge. Above about z = 0.5 m the waterline half-entry is 83 to 90 deg, and the face angle is 170 to 179 deg. That is a blunt entry. A half-entry near 90 deg means the waterline leaves the stem nearly athwartships. It does not mean the faces are parallel to the centreplane.
+
+The rolling-ball setback therefore rises to about 18.7 mm and then falls below 1 mm. The measured drop below the running maximum is about 18.4 mm. That drop is reported. It is not clamped away. The inherited stem half-breadth rise to 14 mm near z = 0 and fall to 10 mm remains a fairing-tool target.
 
 Where the face derivative collapses, the included angle is bridged from the neighbouring stations that still have a usable face angle. That keeps a bad derivative from throwing the rail off the stem.
 

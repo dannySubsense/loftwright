@@ -55,6 +55,7 @@ class RadiusSample:
     z_m: float
     radius_m: float
     included_angle_deg: float
+    waterline_half_entry_deg: float
     setback_m: float
     port_point: np.ndarray
     starboard_point: np.ndarray
@@ -402,6 +403,118 @@ def _normal_included_angle(port: _HullSurface, starboard: _HullSurface, u: float
     return 180.0 - float(np.rad2deg(np.arccos(cosine)))
 
 
+def waterline_half_entry_deg(port: _HullSurface, z: float, girth_m: float = 0.020) -> float:
+    """Half-angle between the waterline tangent and the centreplane, at the stem.
+
+    The trace follows the constant-z curve on the port surface. The angle is
+    measured from the chord over the first ``girth_m`` of that curve.
+    """
+    z = float(z)
+    target = float(girth_m)
+    sheer_z = float(port.evaluate(1.0, 1.0, 0)[0][2])
+    if z >= sheer_z - 0.002:
+        head = port.evaluate(1.0, 1.0, 0)[0]
+        aft = port.evaluate(0.995, 1.0, 0)[0]
+        delta = aft - head
+        return float(np.degrees(np.arctan2(abs(float(delta[1])), abs(float(delta[0])))))
+    # Stem station at this height, from the v=0 edge.
+    lo, hi = 0.70, 1.0
+    for _ in range(50):
+        mid = 0.5 * (lo + hi)
+        if float(port.evaluate(mid, 0.0, 0)[0][2]) < z:
+            lo = mid
+        else:
+            hi = mid
+    u = 0.5 * (lo + hi)
+    v = 0.0
+    point = port.evaluate(u, v, 0)[0]
+    stem = point.copy()
+    travelled = 0.0
+    for _ in range(800):
+        _, ders = port.evaluate(u, v, 1)
+        su, sv = ders
+        du, dv = float(sv[2]), float(-su[2])
+        tangent = su * du + sv * dv
+        norm = float(np.linalg.norm(tangent))
+        step = 0.0004
+        if norm < 1e-10:
+            u = float(np.clip(u - 0.0003, 0.0, 1.0))
+        else:
+            du, dv = du / norm * step, dv / norm * step
+            moved = su * du + sv * dv
+            if float(moved[1]) < 0.0:
+                du, dv = -du, -dv
+            u = float(np.clip(u + du, 0.0, 1.0))
+            v = float(np.clip(v + dv, 0.0, 1.0))
+        solved = _waterline_point_near(port, u, z, point)
+        if solved is None:
+            break
+        nxt, v, ders = solved
+        jump = float(np.linalg.norm(nxt - point))
+        if jump > 0.008 or jump < 1e-8:
+            # The stem band is degenerate in v. Step aft in u and keep the
+            # waterline crossing nearest the previous point.
+            found = None
+            for du in (-0.0002, -0.0005, -0.001, -0.002, 0.0002):
+                trial_u = float(np.clip(u + du, 0.0, 1.0))
+                trial = _waterline_point_near(port, trial_u, z, point)
+                if trial is None:
+                    continue
+                trial_jump = float(np.linalg.norm(trial[0] - point))
+                if 1e-7 < trial_jump <= 0.008 and float(trial[0][1]) + 1e-6 >= float(point[1]):
+                    found = (trial_u, trial[1], trial[0], trial[2])
+                    break
+            if found is None:
+                break
+            u, v, nxt, ders = found
+            jump = float(np.linalg.norm(nxt - point))
+        travelled += jump
+        point = nxt
+        if travelled >= target:
+            tangent = _waterline_tangent(ders)
+            if tangent is not None:
+                return float(np.degrees(np.arctan2(abs(float(tangent[1])), abs(float(tangent[0])))))
+            break
+    delta = point - stem
+    if travelled < 0.008 or float(np.linalg.norm(delta[:2])) < 1e-6:
+        raise RuntimeError(f"waterline at z={z:.4f} did not leave the stem")
+    return float(np.degrees(np.arctan2(abs(float(delta[1])), abs(float(delta[0])))))
+
+
+def _waterline_tangent(ders: list[np.ndarray]) -> np.ndarray | None:
+    su, sv = ders
+    du, dv = float(sv[2]), float(-su[2])
+    tangent = su * du + sv * dv
+    if float(np.linalg.norm(tangent)) < 1e-10:
+        return None
+    return tangent
+
+
+def _waterline_point_near(
+    port: _HullSurface,
+    u: float,
+    z: float,
+    previous: np.ndarray,
+) -> tuple[np.ndarray, float, list[np.ndarray]] | None:
+    best = None
+    prev_v = 0.0
+    prev_p = port.evaluate(u, 0.0, 0)[0]
+    for v in np.linspace(0.0, 1.0, 161)[1:]:
+        point = port.evaluate(u, float(v), 0)[0]
+        if (float(prev_p[2]) - z) * (float(point[2]) - z) <= 0.0 and abs(float(point[2]) - float(prev_p[2])) > 1e-14:
+            frac = (z - float(prev_p[2])) / (float(point[2]) - float(prev_p[2]))
+            v_hit = prev_v + frac * (float(v) - prev_v)
+            hit, ders = port.evaluate(u, v_hit, 1)
+            dist = float(np.linalg.norm(hit - previous))
+            if best is None or dist < best[0]:
+                best = (dist, hit, v_hit, ders)
+        prev_v = float(v)
+        prev_p = point
+    if best is None:
+        return None
+    return best[1], best[2], best[3]
+
+
 def _bridge_failed_angles(angles: list[float]) -> list[float]:
     """Replace a collapsed face-angle reading with the neighbouring valid angles."""
     fixed = list(angles)
@@ -451,6 +564,7 @@ def _contact_at(
         z_m=float(stem_point[2]),
         radius_m=float(radius_m),
         included_angle_deg=float(angle),
+        waterline_half_entry_deg=float("nan"),
         setback_m=float(setback),
         port_point=port_point,
         starboard_point=star_point,
@@ -480,13 +594,31 @@ def _nurbs_curve_from_points(points: np.ndarray) -> rhino.NurbsCurve:
     return curve
 
 
-def _report_samples(samples: tuple[RadiusSample, ...]) -> tuple[RadiusSample, ...]:
+def _report_samples(samples: tuple[RadiusSample, ...], port: _HullSurface) -> tuple[RadiusSample, ...]:
     zs = np.array([sample.z_m for sample in samples], dtype=np.float64)
     targets = np.linspace(float(zs[0]), float(zs[-1]), REPORT_HEIGHTS)
     chosen: list[RadiusSample] = []
     for z in targets:
         index = int(np.argmin(np.abs(zs - z)))
-        chosen.append(samples[index])
+        sample = samples[index]
+        try:
+            half = waterline_half_entry_deg(port, sample.z_m)
+        except RuntimeError:
+            half = float("nan")
+        chosen.append(
+            RadiusSample(
+                t=sample.t,
+                z_m=sample.z_m,
+                radius_m=sample.radius_m,
+                included_angle_deg=sample.included_angle_deg,
+                waterline_half_entry_deg=half,
+                setback_m=sample.setback_m,
+                port_point=sample.port_point,
+                starboard_point=sample.starboard_point,
+                port_uv=sample.port_uv,
+                starboard_uv=sample.starboard_uv,
+            )
+        )
     return tuple(chosen)
 
 
@@ -561,7 +693,7 @@ def apply_bow_radius(
     return BowRadiusResult(
         anchors=anchors,
         samples=samples,
-        report=_report_samples(samples),
+        report=_report_samples(samples, port),
         rail_port=rail_port,
         rail_starboard=rail_starboard,
         rail_uv_port=rail_uv_port,
@@ -602,6 +734,7 @@ def bow_radius_export_payload(result: BowRadiusResult) -> dict[str, object]:
                 "z_m": sample.z_m,
                 "radius_m": sample.radius_m,
                 "included_angle_deg": sample.included_angle_deg,
+                "waterline_half_entry_deg": sample.waterline_half_entry_deg,
                 "setback_m": sample.setback_m,
             }
             for sample in result.report
