@@ -183,10 +183,19 @@ def _hull_warnings(params, built_lcb_pct: float) -> list[dict[str, object]]:
     notice = lcb_target_warning(float(params.lcb_pct_lwl), float(built_lcb_pct))
     if notice is not None:
         warnings.append(notice)
-    if params.bow_method == "trim_blend":
+    if params.bow_method == "radius":
         generated = generate_hull(params)
-        if generated.trim_blend is not None:
-            warnings.extend(notice.to_dict() for notice in generated.trim_blend.notices)
+        if generated.bow_radius is not None and not generated.bow_radius.setback_monotone:
+            warnings.append(
+                {
+                    "parameter": "bow_radius_anchors",
+                    "message": (
+                        "bow-radius rail setback falls "
+                        f"{generated.bow_radius.max_setback_drop_m:.6f} m "
+                        "below its running maximum"
+                    ),
+                }
+            )
     return warnings
 
 

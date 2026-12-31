@@ -42,10 +42,7 @@ def _legacy_v1_payload(*, draft_m: float, revision_id: str) -> dict[str, object]
     parameters.pop("forefoot_depth_m", None)
     parameters.pop("experimental_forefoot", None)
     parameters.pop("bow_method", None)
-    parameters.pop("wedge_start_aft_of_fp_m", None)
-    parameters.pop("wedge_offset_sheer_m", None)
-    parameters.pop("profile_offset_m", None)
-    parameters.pop("profile_taper_end_z_m", None)
+    parameters.pop("bow_radius_anchors", None)
     parameters["draft_m"] = draft_m
     if parameters["rocker_bow_m"] >= draft_m:
         parameters["rocker_bow_m"] = 0.05

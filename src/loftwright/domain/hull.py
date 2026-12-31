@@ -24,6 +24,37 @@ from loftwright.domain.validate import (
 
 VESSEL_TYPES = frozenset({"offshore_performance_cruiser_monohull"})
 
+# Construction bounds for a bow-radius anchor. Not precedent measurements.
+BOW_RADIUS_R_RANGE_M = (0.0, 0.080)
+
+
+def _validate_bow_radius_anchors(anchors: object) -> tuple[tuple[float, float], ...]:
+    if not isinstance(anchors, (list, tuple)) or len(anchors) < 2:
+        raise ValueError("bow_radius_anchors must contain at least two (t, R) anchors.")
+    cleaned: list[tuple[float, float]] = []
+    previous_t = None
+    previous_r = None
+    for index, item in enumerate(anchors):
+        if not isinstance(item, (list, tuple)) or len(item) != 2:
+            raise ValueError(f"bow_radius_anchors[{index}] must be a (t, R) pair.")
+        t = require_range(f"bow_radius_anchors[{index}].t", item[0], 0.0, 1.0)
+        radius = require_range(
+            f"bow_radius_anchors[{index}].R",
+            item[1],
+            BOW_RADIUS_R_RANGE_M[0],
+            BOW_RADIUS_R_RANGE_M[1],
+        )
+        if previous_t is not None and t <= previous_t:
+            raise ValueError("bow_radius_anchors t values must be strictly increasing.")
+        if previous_r is not None and radius + 1e-15 < previous_r:
+            raise ValueError("bow_radius_anchors R values must be non-decreasing.")
+        cleaned.append((t, radius))
+        previous_t = t
+        previous_r = radius
+    if cleaned[0][0] != 0.0 or cleaned[-1][0] != 1.0:
+        raise ValueError("bow_radius_anchors must start at t=0 and end at t=1.")
+    return tuple(cleaned)
+
 
 @dataclass(frozen=True)
 class HullParameters(CanonicalRecord):
@@ -87,14 +118,15 @@ class HullParameters(CanonicalRecord):
     experimental_forefoot: bool = False
     # Opt-in local bow edit on the already-faired default hull.
     bow_method: str = "loft"
-    # Plan distance aft of the stem, at the taper height, where the cut starts.
-    wedge_start_aft_of_fp_m: float = 0.45
-    # Plan opening of the wedge at the sheer, metres. Default, not precedent.
-    wedge_offset_sheer_m: float = 0.008
-    # Profile offset from the stem at the sheer, metres. Default, not precedent.
-    profile_offset_m: float = 0.012
-    # Height where the profile offset tapers to zero, metres. Default, not precedent.
-    profile_taper_end_z_m: float = -0.15
+    # Radius anchors along the stem: (normalised arc length t, radius R in metres).
+    # Defaults are construction choices, not precedent measurements.
+    bow_radius_anchors: tuple[tuple[float, float], ...] = (
+        (0.00, 0.000),
+        (0.25, 0.012),
+        (0.50, 0.024),
+        (0.75, 0.034),
+        (1.00, 0.040),
+    )
 
     def __post_init__(self) -> None:
         loa = require_positive("loa_m", self.loa_m)
@@ -184,30 +216,11 @@ class HullParameters(CanonicalRecord):
         object.__setattr__(self, "forefoot_depth_m", depth)
         if not isinstance(self.experimental_forefoot, bool):
             raise ValueError("experimental_forefoot must be a bool.")
-        method = require_choice("bow_method", self.bow_method, ("loft", "trim_blend"))
+        method = require_choice("bow_method", self.bow_method, ("loft", "radius"))
         object.__setattr__(self, "bow_method", method)
-        if method == "trim_blend" and self.experimental_forefoot:
-            raise ValueError("bow_method trim_blend cannot be combined with experimental_forefoot.")
-        object.__setattr__(
-            self,
-            "wedge_start_aft_of_fp_m",
-            require_range("wedge_start_aft_of_fp_m", self.wedge_start_aft_of_fp_m, 0.25, 0.50),
-        )
-        object.__setattr__(
-            self,
-            "wedge_offset_sheer_m",
-            require_range("wedge_offset_sheer_m", self.wedge_offset_sheer_m, 0.008, 0.020),
-        )
-        object.__setattr__(
-            self,
-            "profile_offset_m",
-            require_range("profile_offset_m", self.profile_offset_m, 0.012, 0.030),
-        )
-        object.__setattr__(
-            self,
-            "profile_taper_end_z_m",
-            require_range("profile_taper_end_z_m", self.profile_taper_end_z_m, -0.16, 0.40),
-        )
+        if method == "radius" and self.experimental_forefoot:
+            raise ValueError("bow_method radius cannot be combined with experimental_forefoot.")
+        object.__setattr__(self, "bow_radius_anchors", _validate_bow_radius_anchors(self.bow_radius_anchors))
 
     def to_dict(self) -> dict[str, object]:
         payload = {item.name: to_plain(getattr(self, item.name)) for item in fields(self)}
@@ -241,10 +254,7 @@ class HullParameters(CanonicalRecord):
                 "forefoot_depth_m",
                 "experimental_forefoot",
                 "bow_method",
-                "wedge_start_aft_of_fp_m",
-                "wedge_offset_sheer_m",
-                "profile_offset_m",
-                "profile_taper_end_z_m",
+                "bow_radius_anchors",
             )
             if name not in data
         )
