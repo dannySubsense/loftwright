@@ -705,9 +705,18 @@ def generate_hull(
         "deck": nurbs_surface_from_grid(grids["deck"]),
         "transom": nurbs_surface_from_grid(grids["transom"]),
     }
-
+    # Tessellation stays on the main surface parameters so the aft samples
+    # keep the main knot spacing after the bow controls are refitted.
     _, _, _, u_port, v_port = interpolate_surface_monotone_u(grids["port"])
     _, _, _, u_deck, v_deck = interpolate_surface(grids["deck"])
+    from loftwright.hull.bow_rebuild import apply_local_bow_rebuild
+
+    grids, surfaces, _blend = apply_local_bow_rebuild(
+        params,
+        grids,
+        surfaces,
+        station_abscissae(params, n_stations),
+    )
     mesh, tolerance = tessellate_surfaces(
         surfaces,
         n_stations,
