@@ -60,8 +60,8 @@ def test_primary_targets_follow_the_parametric_study():
     assert params.prismatic_target == pytest.approx(0.553)
     assert params.midship_coeff_target == pytest.approx(0.729)
     assert targets.bwl_m == pytest.approx(3.242, abs=0.002)
-    # Closed DSYHS sections give family LCB 53.25% from the FP. SOR LCB 55.4%
-    # stays in the SOR; the loft follows the family shape until that is signed off.
+    # Closed DSYHS sections give family LCB 53.25% from the FP. The loft
+    # follows that family shape. The designer LCB handle stays in the 53.0-55.5% band.
     assert targets.lcb_pct_lwl == pytest.approx(53.25035624658552, abs=0.05)
     assert targets.cp == pytest.approx(0.566, abs=0.002)
     assert targets.displacement_kg == pytest.approx(8059.0, abs=2.0)

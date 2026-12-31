@@ -183,7 +183,8 @@ def primary_targets(params: HullParameters, sac_model: str = "family") -> Primar
     The family SAC keeps the precedent area-curve shape. Its Cp and LCB are
     the integrals of that curve, because a fixed shape cannot be scaled onto
     a different Cp or LCB. The beta curve still uses the recorded Cp and the
-    55.4% LCB.
+    requested LCB, which defaults to the family precedent target in the
+    53.0-55.5% band.
     """
     canoe = effective_canoe_body_draft_m(params)
     bwl = design_bwl_m(params)

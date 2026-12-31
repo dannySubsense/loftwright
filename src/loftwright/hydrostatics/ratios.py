@@ -10,6 +10,7 @@ perpendicular, matching the usual yacht-design convention.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
@@ -235,7 +236,8 @@ LCB_REPORT_GRID = (81, 49)
 LCB_CONVERGENCE_GRID = (41, 25)
 
 
-def report_built_lcb(params: HullParameters) -> dict[str, object]:
+@lru_cache(maxsize=32)
+def _report_built_lcb_cached(params: HullParameters) -> dict[str, object]:
     """Measure built LCB on the 81x49 grid and the 41x25 convergence grid."""
     from loftwright.hull.generator import generate_hull
     from loftwright.hydrostatics.solver import compute_hydrostatics
@@ -258,3 +260,8 @@ def report_built_lcb(params: HullParameters) -> dict[str, object]:
         "convergence_grid": "41x25",
         "convergence_error_pct": abs(built - coarser),
     }
+
+
+def report_built_lcb(params: HullParameters) -> dict[str, object]:
+    """Return a copy of the cached built-LCB report."""
+    return dict(_report_built_lcb_cached(params))

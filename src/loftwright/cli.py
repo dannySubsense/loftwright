@@ -170,9 +170,9 @@ def propose_payload(
         raise CliError("staged proposal did not serialize to an object.")
     payload["ok"] = True
     payload["schema"] = "loftwright.staged_proposal.v1"
-    payload["warnings"] = [
-        notice.to_dict() for notice in bow_profile_warnings(proposal.after_parameters)
-    ]
+    lcb_report = report_built_lcb(proposal.after_parameters)
+    payload["lcb"] = lcb_report
+    payload["warnings"] = _hull_warnings(proposal.after_parameters, float(lcb_report["built"]))
     return payload
 
 
@@ -183,6 +183,19 @@ def _hull_warnings(params, built_lcb_pct: float) -> list[dict[str, object]]:
     notice = lcb_target_warning(float(params.lcb_pct_lwl), float(built_lcb_pct))
     if notice is not None:
         warnings.append(notice)
+    if params.bow_method == "radius":
+        generated = generate_hull(params)
+        if generated.bow_radius is not None and not generated.bow_radius.setback_monotone:
+            warnings.append(
+                {
+                    "parameter": "bow_radius_anchors",
+                    "message": (
+                        "bow-radius rail setback falls "
+                        f"{generated.bow_radius.max_setback_drop_m:.6f} m "
+                        "below its running maximum"
+                    ),
+                }
+            )
     return warnings
 
 
@@ -279,7 +292,6 @@ def accept_payload(store_dir: str, proposal_file: str) -> dict[str, object]:
         raise CliError("proposal file must contain a JSON object.")
     proposal = staged_proposal_from_dict(raw)
     revision = accept_staged_edit(_store(store_dir), proposal)
-    inspection = inspect_revision(_store(store_dir), revision.revision_id)
     lcb_report = report_built_lcb(revision.hull.parameters)
     return {
         "ok": True,

@@ -439,9 +439,9 @@ def render_sac(path: Path, generated, hydro, ratios) -> None:
         0.02,
         0.98,
         (
-            f"Target Cp {design.sac.cp:.3f}   actual Cp {hydro.cp:.3f}\n"
+            f"Family SAC Cp {design.sac.cp:.3f}   actual Cp {hydro.cp:.3f}\n"
             f"Target Cm {targets.cm:.3f}   actual Cm {hydro.cm:.3f}\n"
-            f"Target LCB {design.sac.lcb_pct_lwl:.2f}%   actual {ratios.lcb_pct_lwl:.2f}%\n"
+            f"Family SAC LCB {design.sac.lcb_pct_lwl:.2f}%   actual {ratios.lcb_pct_lwl:.2f}%\n"
             f"Ax {targets.ax_m2:.3f} m²   RMS area error {evaluation.rms_area_error_m2:.3f} m²\n"
             f"Mesh {generated.n_stations} × {generated.n_points_per_half_station}"
         ),
