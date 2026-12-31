@@ -1,0 +1,612 @@
+{
+  "title": "DSYHS stem waterline half-entry, scaled to LWL 10.80 m",
+  "provenance": {
+    "source": "Delft Systematic Yacht Hull Series IGES, DOI 10.4121/21501330",
+    "license": "CC0-1.0",
+    "archive": "geometriesIGSmodelscale.zip",
+    "archive_md5": "87870d25f6afd676a3a2a9b9028715e1",
+    "files": [
+      "IGS/SYSSER01_surface.igs",
+      "IGS/SYSSER25_surface.igs",
+      "IGS/SYSSER44_surface.igs",
+      "IGS/SYSSER46_surface.igs",
+      "IGS/SYSSER47_surface.igs",
+      "IGS/SYSSER48_surface.igs"
+    ],
+    "method": "Each IGES hull surface was scaled uniformly so the measured model LWL becomes 10.80 m, and z was shifted so the DWL is z=0. Waterline points were taken from the NURBS surface. Half-entry is the chord angle from the stem, measured aft along the waterline by arc length of 50, 100 and 200 mm. Heights are metres relative to the DWL, matching the loftwright hull. A height above that hull sheer is omitted. Sheer rows are measured 3 mm below the scaled sheer.",
+    "note": "Measured numbers only. The IGES files are not committed. These bands are generator targets."
+  },
+  "hulls": {
+    "dsyhs-sysser-01": {
+      "sheer_z_m": 1.2836112295432887,
+      "scale_to_lwl_10_80": 6.7171388062400545,
+      "measured_model_lwl_m": 1.6078274264582817,
+      "z_dwl_model_m": 0.12700506113245055,
+      "rows": {
+        "-0.1": {
+          "nose_half_width_m": 0.0,
+          "stem_x_m": 10.561622710288155,
+          "half_entry_50mm_deg": 29.424042866341516,
+          "half_entry_100mm_deg": 28.799147426288485,
+          "half_entry_200mm_deg": 28.03480337677307,
+          "forward_curvature_peak_1_m": 3.855780103234307
+        },
+        "0.0": {
+          "nose_half_width_m": 0.0,
+          "stem_x_m": 10.757824050263915,
+          "half_entry_50mm_deg": 29.412141847972283,
+          "half_entry_100mm_deg": 28.87931961648283,
+          "half_entry_200mm_deg": 28.164271774096793,
+          "forward_curvature_peak_1_m": 3.797719626164299
+        },
+        "0.2": {
+          "nose_half_width_m": 0.0,
+          "stem_x_m": 11.114794519907159,
+          "half_entry_50mm_deg": 28.1309998522801,
+          "half_entry_100mm_deg": 27.82031751914606,
+          "half_entry_200mm_deg": 27.326780571943814,
+          "forward_curvature_peak_1_m": 2.0528021439967694
+        },
+        "0.4": {
+          "nose_half_width_m": 0.0,
+          "stem_x_m": 11.440001151992293,
+          "half_entry_50mm_deg": 26.30606256325709,
+          "half_entry_100mm_deg": 26.264186274351655,
+          "half_entry_200mm_deg": 25.849624200376358,
+          "forward_curvature_peak_1_m": 2.130664325250628
+        },
+        "0.6": {
+          "nose_half_width_m": 0.0,
+          "stem_x_m": 11.73513498726351,
+          "half_entry_50mm_deg": 24.51084958078894,
+          "half_entry_100mm_deg": 24.625517920952067,
+          "half_entry_200mm_deg": 24.533301296274523,
+          "forward_curvature_peak_1_m": 2.259919617548805
+        },
+        "0.8": {
+          "nose_half_width_m": 0.0,
+          "stem_x_m": 11.998614431229388,
+          "half_entry_50mm_deg": 22.94279599760003,
+          "half_entry_100mm_deg": 23.726268798157758,
+          "half_entry_200mm_deg": 24.407635077411012,
+          "forward_curvature_peak_1_m": 1.693118580428206
+        },
+        "1.0": {
+          "nose_half_width_m": 0.0,
+          "stem_x_m": 12.230425721247602,
+          "half_entry_50mm_deg": 23.136433297687663,
+          "half_entry_100mm_deg": 24.601531828143973,
+          "half_entry_200mm_deg": 25.188128747334584,
+          "forward_curvature_peak_1_m": 2.6089791780634117
+        },
+        "1.2": {
+          "nose_half_width_m": 0.00014729745135299915,
+          "stem_x_m": 12.438746959244742,
+          "half_entry_50mm_deg": 25.44213936697381,
+          "half_entry_100mm_deg": 25.95460072680097,
+          "half_entry_200mm_deg": 26.117122847674455,
+          "forward_curvature_peak_1_m": 4.169946202856498
+        },
+        "sheer": {
+          "nose_half_width_m": 5.2902511320837616e-06,
+          "stem_x_m": 12.517804541895462,
+          "half_entry_50mm_deg": 26.99086511747513,
+          "half_entry_100mm_deg": 27.06445953706417,
+          "half_entry_200mm_deg": 26.90611276457558,
+          "forward_curvature_peak_1_m": 2.2692974051317694
+        }
+      }
+    },
+    "dsyhs-sysser-25": {
+      "sheer_z_m": 0.9211867875399203,
+      "scale_to_lwl_10_80": 5.393211089557398,
+      "measured_model_lwl_m": 2.0025175763862637,
+      "z_dwl_model_m": 0.09260884986981945,
+      "rows": {
+        "-0.1": {
+          "nose_half_width_m": 0.0,
+          "stem_x_m": 10.705602312110422,
+          "half_entry_50mm_deg": 14.896986343031383,
+          "half_entry_100mm_deg": 14.380841838397208,
+          "half_entry_200mm_deg": 14.103487866399103,
+          "forward_curvature_peak_1_m": 5.142115769552157
+        },
+        "0.0": {
+          "nose_half_width_m": 0.0,
+          "stem_x_m": 10.798051296050218,
+          "half_entry_50mm_deg": 15.838046095447227,
+          "half_entry_100mm_deg": 15.434811189860836,
+          "half_entry_200mm_deg": 15.221058191199658,
+          "forward_curvature_peak_1_m": 2.5433390231832576
+        },
+        "0.2": {
+          "nose_half_width_m": 0.0,
+          "stem_x_m": 10.944959335161803,
+          "half_entry_50mm_deg": 15.762044016592528,
+          "half_entry_100mm_deg": 15.756808810946573,
+          "half_entry_200mm_deg": 15.817396830377742,
+          "forward_curvature_peak_1_m": 1.8228768343935784
+        },
+        "0.4": {
+          "nose_half_width_m": 0.0,
+          "stem_x_m": 11.076068806339492,
+          "half_entry_50mm_deg": 16.385122659017057,
+          "half_entry_100mm_deg": 16.393479814953018,
+          "half_entry_200mm_deg": 16.44912832614728,
+          "forward_curvature_peak_1_m": 0.9289843289973064
+        },
+        "0.6": {
+          "nose_half_width_m": 0.0,
+          "stem_x_m": 11.202087240026868,
+          "half_entry_50mm_deg": 16.891049131341177,
+          "half_entry_100mm_deg": 16.902955436107174,
+          "half_entry_200mm_deg": 16.94976634976423,
+          "forward_curvature_peak_1_m": 0.6445902231864928
+        },
+        "0.8": {
+          "nose_half_width_m": 0.0,
+          "stem_x_m": 11.32646993161402,
+          "half_entry_50mm_deg": 17.20479050832578,
+          "half_entry_100mm_deg": 17.216319162921156,
+          "half_entry_200mm_deg": 17.231358071828847,
+          "forward_curvature_peak_1_m": null
+        },
+        "1.0": null,
+        "1.2": null,
+        "sheer": {
+          "nose_half_width_m": 0.0,
+          "stem_x_m": 11.40008820266772,
+          "half_entry_50mm_deg": 17.295121208450198,
+          "half_entry_100mm_deg": 17.306922574080662,
+          "half_entry_200mm_deg": 17.319951656104056,
+          "forward_curvature_peak_1_m": null
+        }
+      }
+    },
+    "dsyhs-sysser-44": {
+      "sheer_z_m": 1.1297650353821398,
+      "scale_to_lwl_10_80": 6.315520501712987,
+      "measured_model_lwl_m": 1.7100728272627201,
+      "z_dwl_model_m": 0.11639291775939806,
+      "rows": {
+        "-0.1": {
+          "nose_half_width_m": 0.0001514457849010923,
+          "stem_x_m": 10.715700015736687,
+          "half_entry_50mm_deg": 20.037368081339313,
+          "half_entry_100mm_deg": 19.26519051408941,
+          "half_entry_200mm_deg": 18.165684132474933,
+          "forward_curvature_peak_1_m": 8.527931649953144
+        },
+        "0.0": {
+          "nose_half_width_m": 7.625154447424703e-17,
+          "stem_x_m": 10.812104442018926,
+          "half_entry_50mm_deg": 19.71344266163843,
+          "half_entry_100mm_deg": 18.974902259720704,
+          "half_entry_200mm_deg": 18.14049266158885,
+          "forward_curvature_peak_1_m": 5.6246511584479295
+        },
+        "0.2": {
+          "nose_half_width_m": 7.625154447424705e-17,
+          "stem_x_m": 10.977830286520424,
+          "half_entry_50mm_deg": 18.995735589833092,
+          "half_entry_100mm_deg": 18.761147197432532,
+          "half_entry_200mm_deg": 18.589072926600913,
+          "forward_curvature_peak_1_m": 1.6751614086609343
+        },
+        "0.4": {
+          "nose_half_width_m": 7.625154447424703e-17,
+          "stem_x_m": 11.128599997024576,
+          "half_entry_50mm_deg": 19.359364082310243,
+          "half_entry_100mm_deg": 19.297385297916293,
+          "half_entry_200mm_deg": 19.259249348813096,
+          "forward_curvature_peak_1_m": 0.6920998435335093
+        },
+        "0.6": {
+          "nose_half_width_m": 7.625154447424702e-17,
+          "stem_x_m": 11.277027453819684,
+          "half_entry_50mm_deg": 20.075769354534494,
+          "half_entry_100mm_deg": 20.043845026021817,
+          "half_entry_200mm_deg": 19.987462648986913,
+          "forward_curvature_peak_1_m": 0.36841688876222434
+        },
+        "0.8": {
+          "nose_half_width_m": 7.625154447424703e-17,
+          "stem_x_m": 11.42467732709942,
+          "half_entry_50mm_deg": 20.672587433821477,
+          "half_entry_100mm_deg": 20.64970243937639,
+          "half_entry_200mm_deg": 20.62072108413578,
+          "forward_curvature_peak_1_m": 0.27763517039900787
+        },
+        "1.0": {
+          "nose_half_width_m": 7.625154447424703e-17,
+          "stem_x_m": 11.57182532369919,
+          "half_entry_50mm_deg": 21.17355852834662,
+          "half_entry_100mm_deg": 21.153876269801742,
+          "half_entry_200mm_deg": 21.127970407165883,
+          "forward_curvature_peak_1_m": null
+        },
+        "1.2": null,
+        "sheer": {
+          "nose_half_width_m": 7.625154447424703e-17,
+          "stem_x_m": 11.664898332053031,
+          "half_entry_50mm_deg": 21.445472179151373,
+          "half_entry_100mm_deg": 21.426922251085,
+          "half_entry_200mm_deg": 21.40205074796128,
+          "forward_curvature_peak_1_m": null
+        }
+      }
+    },
+    "dsyhs-sysser-46": {
+      "sheer_z_m": 1.3010119443727672,
+      "scale_to_lwl_10_80": 6.3182577936584305,
+      "measured_model_lwl_m": 1.7093319634472415,
+      "z_dwl_model_m": 0.09242691654231355,
+      "rows": {
+        "-0.1": {
+          "nose_half_width_m": 2.228117821965582e-09,
+          "stem_x_m": 10.705218598745553,
+          "half_entry_50mm_deg": 19.078493657064538,
+          "half_entry_100mm_deg": 19.018645889775616,
+          "half_entry_200mm_deg": 18.881295696550616,
+          "forward_curvature_peak_1_m": 8.116844956657356
+        },
+        "0.0": {
+          "nose_half_width_m": 1.7073096252278714e-17,
+          "stem_x_m": 10.82968413438617,
+          "half_entry_50mm_deg": 15.331096898788942,
+          "half_entry_100mm_deg": 19.469754304555842,
+          "half_entry_200mm_deg": 20.221913042175956,
+          "forward_curvature_peak_1_m": 24.12325118350659
+        },
+        "0.2": {
+          "nose_half_width_m": 1.70730962522787e-17,
+          "stem_x_m": 11.034854374781968,
+          "half_entry_50mm_deg": 14.73545882375846,
+          "half_entry_100mm_deg": 15.943760201431461,
+          "half_entry_200mm_deg": 17.813115623542465,
+          "forward_curvature_peak_1_m": 17.411797970378434
+        },
+        "0.4": {
+          "nose_half_width_m": 1.7073096252278704e-17,
+          "stem_x_m": 11.222335144120597,
+          "half_entry_50mm_deg": 17.52183853136665,
+          "half_entry_100mm_deg": 17.86466719258648,
+          "half_entry_200mm_deg": 18.22475748773297,
+          "forward_curvature_peak_1_m": 3.674981317928874
+        },
+        "0.6": {
+          "nose_half_width_m": 1.70730962522787e-17,
+          "stem_x_m": 11.407754544210457,
+          "half_entry_50mm_deg": 19.038431001548535,
+          "half_entry_100mm_deg": 19.21791983718051,
+          "half_entry_200mm_deg": 19.408183819167242,
+          "forward_curvature_peak_1_m": 2.146743494108673
+        },
+        "0.8": {
+          "nose_half_width_m": 1.7073096252278704e-17,
+          "stem_x_m": 11.592397999907199,
+          "half_entry_50mm_deg": 20.178032816199725,
+          "half_entry_100mm_deg": 20.26862439596365,
+          "half_entry_200mm_deg": 20.36654351226195,
+          "forward_curvature_peak_1_m": null
+        },
+        "1.0": {
+          "nose_half_width_m": 1.7073096252278704e-17,
+          "stem_x_m": 11.77654124018226,
+          "half_entry_50mm_deg": 20.954152082387157,
+          "half_entry_100mm_deg": 20.954152082387157,
+          "half_entry_200mm_deg": 20.984467410583896,
+          "forward_curvature_peak_1_m": null
+        },
+        "1.2": {
+          "nose_half_width_m": 1.7073096252278704e-17,
+          "stem_x_m": 11.960362656547474,
+          "half_entry_50mm_deg": 21.51111600290362,
+          "half_entry_100mm_deg": 21.51111600290362,
+          "half_entry_200mm_deg": 21.498261664781054,
+          "forward_curvature_peak_1_m": null
+        },
+        "sheer": {
+          "nose_half_width_m": 1.7073096252278704e-17,
+          "stem_x_m": 12.050439618150463,
+          "half_entry_50mm_deg": 21.72632812926818,
+          "half_entry_100mm_deg": 21.72632812926818,
+          "half_entry_200mm_deg": 21.696761604081466,
+          "forward_curvature_peak_1_m": null
+        }
+      }
+    },
+    "dsyhs-sysser-47": {
+      "sheer_z_m": 1.1623290014241188,
+      "scale_to_lwl_10_80": 6.316231977828156,
+      "measured_model_lwl_m": 1.7098802003965652,
+      "z_dwl_model_m": 0.08412403175811242,
+      "rows": {
+        "-0.1": {
+          "nose_half_width_m": 7.6523100587311e-17,
+          "stem_x_m": 10.632859438469087,
+          "half_entry_50mm_deg": 20.168721653182057,
+          "half_entry_100mm_deg": 19.25984925993968,
+          "half_entry_200mm_deg": 18.320687767768806,
+          "forward_curvature_peak_1_m": 6.790869807297747
+        },
+        "0.0": {
+          "nose_half_width_m": 7.6523100587311e-17,
+          "stem_x_m": 10.764084520324188,
+          "half_entry_50mm_deg": 20.78892212192206,
+          "half_entry_100mm_deg": 20.24110180826019,
+          "half_entry_200mm_deg": 19.72025784466131,
+          "forward_curvature_peak_1_m": 3.3531673337608567
+        },
+        "0.2": {
+          "nose_half_width_m": 7.652310058731098e-17,
+          "stem_x_m": 10.9542367807464,
+          "half_entry_50mm_deg": 21.020541641081824,
+          "half_entry_100mm_deg": 20.90270349999974,
+          "half_entry_200mm_deg": 20.755195485890813,
+          "forward_curvature_peak_1_m": 1.0871713310665052
+        },
+        "0.4": {
+          "nose_half_width_m": 7.6523100587311e-17,
+          "stem_x_m": 11.114555816714233,
+          "half_entry_50mm_deg": 21.782807593023783,
+          "half_entry_100mm_deg": 21.713712730050652,
+          "half_entry_200mm_deg": 21.623749625748776,
+          "forward_curvature_peak_1_m": 0.7588526188614533
+        },
+        "0.6": {
+          "nose_half_width_m": 7.6523100587311e-17,
+          "stem_x_m": 11.262175971438376,
+          "half_entry_50mm_deg": 22.565477727870178,
+          "half_entry_100mm_deg": 22.5009607207917,
+          "half_entry_200mm_deg": 22.39266962257034,
+          "forward_curvature_peak_1_m": 0.7078010859781252
+        },
+        "0.8": {
+          "nose_half_width_m": 7.6523100587311e-17,
+          "stem_x_m": 11.408385546591067,
+          "half_entry_50mm_deg": 23.15316503561256,
+          "half_entry_100mm_deg": 23.0673650636764,
+          "half_entry_200mm_deg": 22.99235943032523,
+          "forward_curvature_peak_1_m": null
+        },
+        "1.0": {
+          "nose_half_width_m": 7.652310058731098e-17,
+          "stem_x_m": 11.554560902410788,
+          "half_entry_50mm_deg": 23.451062387796973,
+          "half_entry_100mm_deg": 23.35389761526574,
+          "half_entry_200mm_deg": 23.266270785423753,
+          "forward_curvature_peak_1_m": null
+        },
+        "1.2": null,
+        "sheer": {
+          "nose_half_width_m": 7.652310058731099e-17,
+          "stem_x_m": 11.671001484085082,
+          "half_entry_50mm_deg": 23.532908331698597,
+          "half_entry_100mm_deg": 23.430451578667732,
+          "half_entry_200mm_deg": 23.336616199900366,
+          "forward_curvature_peak_1_m": null
+        }
+      }
+    },
+    "dsyhs-sysser-48": {
+      "sheer_z_m": 1.1204079224079486,
+      "scale_to_lwl_10_80": 6.3175467421559155,
+      "measured_model_lwl_m": 1.7095243519028418,
+      "z_dwl_model_m": 0.08806142338692075,
+      "rows": {
+        "-0.1": {
+          "nose_half_width_m": 4.144709189235172e-05,
+          "stem_x_m": 10.714535447812773,
+          "half_entry_50mm_deg": 28.486002876180425,
+          "half_entry_100mm_deg": 24.988724114565585,
+          "half_entry_200mm_deg": 22.56234718927408,
+          "forward_curvature_peak_1_m": 18.2031328330001
+        },
+        "0.0": {
+          "nose_half_width_m": 8.517487631871204e-17,
+          "stem_x_m": 10.830545152996091,
+          "half_entry_50mm_deg": 26.372337035362612,
+          "half_entry_100mm_deg": 24.192500651321794,
+          "half_entry_200mm_deg": 22.125829500438467,
+          "forward_curvature_peak_1_m": 9.382937531268642
+        },
+        "0.2": {
+          "nose_half_width_m": 8.517487631871204e-17,
+          "stem_x_m": 11.044826808204796,
+          "half_entry_50mm_deg": 22.709277890039267,
+          "half_entry_100mm_deg": 22.391411928138993,
+          "half_entry_200mm_deg": 21.75546100823146,
+          "forward_curvature_peak_1_m": 3.0168599627385575
+        },
+        "0.4": {
+          "nose_half_width_m": 8.517487631871204e-17,
+          "stem_x_m": 11.252510340868135,
+          "half_entry_50mm_deg": 22.517360842980406,
+          "half_entry_100mm_deg": 22.36082865684341,
+          "half_entry_200mm_deg": 22.166195875658495,
+          "forward_curvature_peak_1_m": 1.5411937158034417
+        },
+        "0.6": {
+          "nose_half_width_m": 8.517487631871201e-17,
+          "stem_x_m": 11.46048613195915,
+          "half_entry_50mm_deg": 22.57312521479972,
+          "half_entry_100mm_deg": 22.50665805685865,
+          "half_entry_200mm_deg": 22.328373338405584,
+          "forward_curvature_peak_1_m": 1.0707288451423398
+        },
+        "0.8": {
+          "nose_half_width_m": 8.517487631871204e-17,
+          "stem_x_m": 11.66863491702127,
+          "half_entry_50mm_deg": 22.50727677700424,
+          "half_entry_100mm_deg": 22.437748961591858,
+          "half_entry_200mm_deg": 22.37029944219655,
+          "forward_curvature_peak_1_m": 0.8548327662606569
+        },
+        "1.0": {
+          "nose_half_width_m": 8.517487631871202e-17,
+          "stem_x_m": 11.876925616861522,
+          "half_entry_50mm_deg": 22.326340836802974,
+          "half_entry_100mm_deg": 22.25935012657076,
+          "half_entry_200mm_deg": 22.193481775835902,
+          "forward_curvature_peak_1_m": null
+        },
+        "1.2": null,
+        "sheer": {
+          "nose_half_width_m": 8.517487631871202e-17,
+          "stem_x_m": 11.999244672064503,
+          "half_entry_50mm_deg": 22.186494058332272,
+          "half_entry_100mm_deg": 22.121797008470594,
+          "half_entry_200mm_deg": 22.062997795754814,
+          "forward_curvature_peak_1_m": null
+        }
+      }
+    }
+  },
+  "bands": {
+    "-0.1": {
+      "half_entry_50mm_deg": [
+        14.896986343031383,
+        29.424042866341516
+      ],
+      "half_entry_100mm_deg": [
+        14.380841838397208,
+        28.799147426288485
+      ],
+      "half_entry_200mm_deg": [
+        14.103487866399103,
+        28.03480337677307
+      ],
+      "forward_curvature_peak_1_m_max": 18.2031328330001,
+      "hull_count": 6
+    },
+    "0.0": {
+      "half_entry_50mm_deg": [
+        15.331096898788942,
+        29.412141847972283
+      ],
+      "half_entry_100mm_deg": [
+        15.434811189860836,
+        28.87931961648283
+      ],
+      "half_entry_200mm_deg": [
+        15.221058191199658,
+        28.164271774096793
+      ],
+      "forward_curvature_peak_1_m_max": 24.12325118350659,
+      "hull_count": 6
+    },
+    "0.2": {
+      "half_entry_50mm_deg": [
+        14.73545882375846,
+        28.1309998522801
+      ],
+      "half_entry_100mm_deg": [
+        15.756808810946573,
+        27.82031751914606
+      ],
+      "half_entry_200mm_deg": [
+        15.817396830377742,
+        27.326780571943814
+      ],
+      "forward_curvature_peak_1_m_max": 17.411797970378434,
+      "hull_count": 6
+    },
+    "0.4": {
+      "half_entry_50mm_deg": [
+        16.385122659017057,
+        26.30606256325709
+      ],
+      "half_entry_100mm_deg": [
+        16.393479814953018,
+        26.264186274351655
+      ],
+      "half_entry_200mm_deg": [
+        16.44912832614728,
+        25.849624200376358
+      ],
+      "forward_curvature_peak_1_m_max": 3.674981317928874,
+      "hull_count": 6
+    },
+    "0.6": {
+      "half_entry_50mm_deg": [
+        16.891049131341177,
+        24.51084958078894
+      ],
+      "half_entry_100mm_deg": [
+        16.902955436107174,
+        24.625517920952067
+      ],
+      "half_entry_200mm_deg": [
+        16.94976634976423,
+        24.533301296274523
+      ],
+      "forward_curvature_peak_1_m_max": 2.259919617548805,
+      "hull_count": 6
+    },
+    "0.8": {
+      "half_entry_50mm_deg": [
+        17.20479050832578,
+        23.15316503561256
+      ],
+      "half_entry_100mm_deg": [
+        17.216319162921156,
+        23.726268798157758
+      ],
+      "half_entry_200mm_deg": [
+        17.231358071828847,
+        24.407635077411012
+      ],
+      "forward_curvature_peak_1_m_max": 1.693118580428206,
+      "hull_count": 6
+    },
+    "1.0": {
+      "half_entry_50mm_deg": [
+        20.954152082387157,
+        23.451062387796973
+      ],
+      "half_entry_100mm_deg": [
+        20.954152082387157,
+        24.601531828143973
+      ],
+      "half_entry_200mm_deg": [
+        20.984467410583896,
+        25.188128747334584
+      ],
+      "forward_curvature_peak_1_m_max": 2.6089791780634117,
+      "hull_count": 5
+    },
+    "1.2": {
+      "half_entry_50mm_deg": [
+        21.51111600290362,
+        25.44213936697381
+      ],
+      "half_entry_100mm_deg": [
+        21.51111600290362,
+        25.95460072680097
+      ],
+      "half_entry_200mm_deg": [
+        21.498261664781054,
+        26.117122847674455
+      ],
+      "forward_curvature_peak_1_m_max": 4.169946202856498,
+      "hull_count": 2
+    },
+    "sheer": {
+      "half_entry_50mm_deg": [
+        17.295121208450198,
+        26.99086511747513
+      ],
+      "half_entry_100mm_deg": [
+        17.306922574080662,
+        27.06445953706417
+      ],
+      "half_entry_200mm_deg": [
+        17.319951656104056,
+        26.90611276457558
+      ],
+      "forward_curvature_peak_1_m_max": 2.2692974051317694,
+      "hull_count": 6
+    }
+  }
+}

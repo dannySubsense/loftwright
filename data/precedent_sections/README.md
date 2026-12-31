@@ -44,6 +44,11 @@ The Delft IGES files and HAER scans are not committed. No ORC data are used.
 from the IGES surfaces. A quantity the source cannot support is null.
 These files are reference measurements. They are not generator inputs.
 
+`dsyhs_stem_entry.json` records stem waterline half-entry on Sysser 01, 25,
+44, 46, 47 and 48, scaled to LWL 10.80 m. The half-entry is the chord angle
+over 50, 100 and 200 mm of arc aft of the stem. The per-height bands in that
+file are the target for the local bow rebuild.
+
 ## Families
 
 Sections vary. The dataset keeps families separate:
